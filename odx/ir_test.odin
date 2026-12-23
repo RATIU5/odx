@@ -833,6 +833,48 @@ f :: proc() {
 }
 
 @(test)
+items_inside_an_assert_call_carry_its_offset_and_idents_are_recorded :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    src := `package a
+
+f :: proc(x: int) {
+    assert(g(x) > 0, "m")
+    ensure(h(x))
+    k(x)
+}
+`
+    ir := lower_source(src)
+    assert_at := strings.index(src, "assert(")
+    calls := items_of(ir, .Call)
+    if !testing.expect_value(t, len(calls), 5) {
+        return
+    }
+    want := []struct {
+        name: string,
+        at:   u32,
+    } {
+        {"assert", NO_OFFSET},
+        {"g", u32(assert_at)},
+        {"ensure", NO_OFFSET},
+        {"h", NO_OFFSET},
+        {"k", NO_OFFSET},
+    }
+    for c, i in calls {
+        testing.expect_value(t, c.name, want[i].name)
+        testing.expectf(t, c.in_assert == want[i].at, "%s: in_assert %d", c.name, c.in_assert)
+    }
+    testing.expect_value(t, calls[1].text, "g(x)")
+    idents := items_of(ir, .Ident)
+    names := make([dynamic]string)
+    for item in idents {
+        testing.expect_value(t, item.in_assert, u32(assert_at))
+        testing.expect(t, item.ident_offset != NO_OFFSET)
+        append(&names, item.name)
+    }
+    testing.expectf(t, strings.join(names[:], " ") == "assert g x", "got %v", names)
+}
+
+@(test)
 a_syntax_error_degrades_the_file_and_valid_code_does_not :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     sound := lower_source("package a\n\nf :: proc() {}\n")

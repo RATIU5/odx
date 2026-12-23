@@ -4,7 +4,7 @@ Thing :: struct {
     assert: proc(ok: bool),
 }
 
-g :: proc(ok: bool) -> bool {
+is_ok :: proc(ok: bool) -> bool {
     return ok
 }
 
@@ -15,6 +15,6 @@ f :: proc(a, b, c: bool, t: Thing) {
     assert((a && b), "message")
     assert(a)
     assert(a || b)
-    assert(g(a && b))
+    assert(is_ok(a && b))
     t.assert(a && b)
 }

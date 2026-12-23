@@ -36,6 +36,7 @@ IR_Item_Kind :: enum u8 {
     Body_Call,
     Arg,
     Assert,
+    Ident,
 }
 
 IR_Item_Flag :: enum u8 {
@@ -91,6 +92,7 @@ IR_Item :: struct {
     line:         u32,
     proc_depth:   u32,
     arg_count:    u32,
+    in_assert:    u32,
     kind:         IR_Item_Kind,
     flags:        bit_set[IR_Item_Flag],
 }
@@ -154,12 +156,13 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
 
 @(private = "file")
 Lowering :: struct {
-    ir:     ^IR_File,
-    owner:  u32,
-    depth:  u32,
-    defers: u32,
-    stmt:   ^ast.Expr,
-    open:   [dynamic]^ast.Node,
+    ir:          ^IR_File,
+    owner:       u32,
+    depth:       u32,
+    defers:      u32,
+    stmt:        ^ast.Expr,
+    assert_call: ^ast.Node,
+    open:        [dynamic]^ast.Node,
 }
 
 @(private = "file")
@@ -559,6 +562,9 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         case ^ast.Defer_Stmt:
             low.defers -= 1
         }
+        if closed == low.assert_call {
+            low.assert_call = nil
+        }
         return nil
     }
     append(&low.open, node)
@@ -579,12 +585,26 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         if low.defers > 0 {
             flags += {.Deferred}
         }
-        add_item(low, .Call, node, text_of(src, n.expr), "", u32(len(n.args)), flags)
+        text := text_of(src, node) if low.assert_call != nil else ""
+        add_item(low, .Call, node, text_of(src, n.expr), text, u32(len(n.args)), flags)
+        if low.assert_call == nil && is_assert_callee(n.expr) {
+            low.assert_call = node
+        }
+    case ^ast.Ident:
+        if low.assert_call != nil {
+            add_item(low, .Ident, node, n.name, "")
+        }
     case ^ast.Selector_Expr:
         name := n.field.name if n.field != nil else ""
         add_item(low, .Selector, node, name, text_of(src, n.expr))
     }
     return v
+}
+
+@(private = "file")
+is_assert_callee :: proc(callee: ^ast.Expr) -> bool {
+    ident := as_ident(callee)
+    return ident != nil && ident.name == "assert"
 }
 
 @(private = "file")
@@ -661,10 +681,11 @@ add_item :: proc(
             text = text,
             owner = low.owner,
             offset = u32(at.pos.offset),
-            ident_offset = named_ident_offset(at),
+            ident_offset = u32(at.pos.offset) if kind == .Ident else named_ident_offset(at),
             line = u32(at.pos.line),
             proc_depth = low.depth,
             arg_count = arg_count,
+            in_assert = u32(low.assert_call.pos.offset) if low.assert_call != nil else NO_OFFSET,
             kind = kind,
             flags = flags,
         },

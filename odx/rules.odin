@@ -47,6 +47,8 @@ Rule :: enum u8 {
     No_Recursion,
     Loop_Bound,
     Unchecked_Error,
+    Assert_Pure,
+    Assert_On_Error,
 }
 
 Ignore_Mode :: enum u8 {
@@ -450,6 +452,27 @@ RULES := [Rule]Rule_Info {
         why = "Odin compiles a dropped multi-result call, so a failure is silently lost.",
         fix = "Bind the error and handle it, return it with or_return, or discard it visibly " +
         "with _ =.",
+    },
+    .Assert_Pure = {
+        id = "assert-pure",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "Asserts can be compiled out, so a call in one that changes state makes the " +
+        "program behave differently with asserts off.",
+        fix = "Make the call before the assert and assert on its result; an ignore with a " +
+        "reason is the exception.",
+    },
+    .Assert_On_Error = {
+        id = "assert-on-error",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "An assert can be compiled out, so it must not guard a failure that can happen " +
+        "in production.",
+        fix = "Use ensure, or handle the error; an ignore with a reason is the exception.",
     },
 }
 

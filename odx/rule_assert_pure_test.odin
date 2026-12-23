@@ -1,0 +1,137 @@
+package odx
+
+import "core:fmt"
+import "core:slice"
+import "core:testing"
+
+@(private = "file")
+PURE_SOURCE :: `package fx
+
+import "base:runtime"
+import "core:math"
+import "core:slice"
+import "core:strings"
+
+Stack :: struct {
+    n: int,
+}
+
+pop_item :: proc(s: ^Stack) -> int {
+    return s.n
+}
+
+is_ok :: proc(x: int) -> bool {
+    return x > 0
+}
+
+in_range :: proc(x: int, a: runtime.Allocator) -> bool {
+    return x > 0
+}
+
+bump :: proc(x: ^int) -> bool {
+    x^ += 1
+    return true
+}
+
+#assert(size_of(int) == 8)
+
+main :: proc() {
+    s: Stack
+    x: int
+    xs: []int
+    text: string
+    assert(len(xs) > 0)
+    assert(is_ok(x))
+    assert(x < 5)
+    assert(f64(x) > 1)
+    assert(min(x, 3) < max(x, 4), "bounds")
+    assert(slice.contains(xs, 1))
+    assert(strings.has_prefix(text, "a"))
+    assert(strings.contains(text, "b"))
+    assert(math.is_nan(f64(x)))
+    ensure(pop_item(&s) > 0)
+    assert(pop_item(&s) > 0)
+    assert(bump(&x), "message")
+    assert(in_range(x, context.allocator))
+}
+`
+
+@(private = "file")
+BROKEN_PURE_SOURCE :: `package fx
+
+bump :: proc(x: ^int) -> bool {
+    x^ += 1
+    return true
+}
+
+main :: proc() {
+    x: int
+    assert(bump(&x))
+    y: int = "bad"
+    _ = y
+}
+`
+
+rule_lines :: proc(fx: ^Fixture, rule: Rule) -> []string {
+    result: Result
+    add_semantic_findings(fx.packages[:], &result, fx.root)
+    sort_and_dedupe_findings(&result.findings)
+    lines := make([dynamic]string, context.temp_allocator)
+    for f in result.findings {
+        if f.rule == rule {
+            held := " held back" if f.held_back else ""
+            append(&lines, fmt.tprintf("%s:%d:%d %s%s", f.path, f.line, f.col, f.message, held))
+        }
+    }
+    return lines[:]
+}
+
+@(private = "file")
+pure_line :: proc(line: int, name: string, held: bool = false) -> string {
+    suffix := " held back" if held else ""
+    return fmt.tprintf(
+        "main.odin:%d:12 `assert` calls `%s`, which may change state, " +
+        "so turning asserts off changes the program%s",
+        line,
+        name,
+        suffix,
+    )
+}
+
+@(test)
+an_assert_that_calls_a_proc_that_may_change_state_is_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = PURE_SOURCE}})
+    want := []string{pure_line(46, "pop_item"), pure_line(47, "bump"), pure_line(48, "in_range")}
+    got := rule_lines(&fx, .Assert_Pure)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}
+
+@(test)
+a_package_that_does_not_compile_gets_no_assert_pure :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = BROKEN_PURE_SOURCE}})
+    testing.expect_value(t, len(rule_lines(&fx, .Assert_Pure)), 0)
+}
+
+@(test)
+a_package_without_semantics_gets_no_assert_pure :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = PURE_SOURCE}})
+    package_in(fx, ".").semantics = {}
+    testing.expect_value(t, len(rule_lines(&fx, .Assert_Pure)), 0)
+}
+
+@(test)
+a_pending_package_holds_assert_pure_back :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = PURE_SOURCE}})
+    package_in(fx, ".").status = .Pending
+    want := []string {
+        pure_line(46, "pop_item", true),
+        pure_line(47, "bump", true),
+        pure_line(48, "in_range", true),
+    }
+    got := rule_lines(&fx, .Assert_Pure)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}

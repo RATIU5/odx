@@ -13,6 +13,8 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
     defer virtual.arena_destroy(&arena)
     root := real_root(repo_root, context.temp_allocator)
     for &pkg in packages {
+        found: [dynamic]Finding
+        defer delete(found)
         for path in pkg.semantics {
             if path == "" {
                 continue
@@ -23,16 +25,21 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
                     texts     = make(map[u32]string, virtual.arena_allocator(&arena)),
                     allocator = virtual.arena_allocator(&arena),
                 }
-                add_unchecked_errors(result, &pkg, sem, root, &sources)
+                add_unchecked_errors(&found, &pkg, sem, root, &sources)
+                add_assert_findings(&found, &pkg, sem, root)
             }
             virtual.arena_free_all(&arena)
+        }
+        sort_and_dedupe_findings(&found)
+        for finding in found {
+            add_rule_finding(result, &pkg, finding)
         }
     }
 }
 
 @(private = "file")
 add_unchecked_errors :: proc(
-    result: ^Result,
+    found: ^[dynamic]Finding,
     pkg: ^Package,
     sem: Semantics,
     root: string,
@@ -66,7 +73,7 @@ add_unchecked_errors :: proc(
                 rule    = .Unchecked_Error,
                 message = fmt.aprintf("`%s` returns an error that this call drops", item.name),
             }
-            add_rule_finding(result, pkg, finding)
+            append(found, finding)
         }
     }
 }
