@@ -97,43 +97,188 @@ add_rule_finding_keeps_a_held_back_finding_held_back_in_a_strict_package :: proc
     }
 }
 
+Rule_Flags :: struct {
+    id:              string,
+    ignorable:       bool,
+    runs_when_muted: bool,
+    held_back:       bool,
+    needs_parse:     bool,
+}
+RULE_FLAGS_WANT := [Rule]Rule_Flags {
+    .Odin = {
+        id = "odin",
+        ignorable = false,
+        runs_when_muted = true,
+        held_back = false,
+        needs_parse = false,
+    },
+    .Parse_Unsupported = {
+        id = "parse-unsupported",
+        ignorable = false,
+        runs_when_muted = true,
+        held_back = false,
+        needs_parse = false,
+    },
+    .Import_Escape = {
+        id = "import-escape",
+        ignorable = false,
+        runs_when_muted = true,
+        held_back = false,
+        needs_parse = true,
+    },
+    .Path_Case = {
+        id = "path-case",
+        ignorable = false,
+        runs_when_muted = true,
+        held_back = false,
+        needs_parse = true,
+    },
+    .Line_Length = {
+        id = "line-length",
+        ignorable = true,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Ignore_Invalid = {
+        id = "ignore-invalid",
+        ignorable = false,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Ignore_Unused = {
+        id = "ignore-unused",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Pending_Stale = {
+        id = "pending-stale",
+        ignorable = false,
+        runs_when_muted = true,
+        held_back = false,
+        needs_parse = false,
+    },
+    .Block_Comment = {
+        id = "block-comment",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .One_Line_Block = {
+        id = "one-line-block",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Auto_Cast = {
+        id = "auto-cast",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Fallthrough = {
+        id = "fallthrough",
+        ignorable = true,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Bounds_Check_Directive = {
+        id = "bounds-check-directive",
+        ignorable = true,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Vet_Disabled = {
+        id = "vet-disabled",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Feature_Relaxed = {
+        id = "feature-relaxed",
+        ignorable = true,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Transmute = {
+        id = "transmute",
+        ignorable = true,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Format = {
+        id = "format",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Proc_Length = {
+        id = "proc-length",
+        ignorable = true,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Nesting_Depth = {
+        id = "nesting-depth",
+        ignorable = true,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Name_Case = {
+        id = "name-case",
+        ignorable = true,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Package_Name = {
+        id = "package-name",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+    },
+    .File_Name = {
+        id = "file-name",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Import_Alias = {
+        id = "import-alias",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Import_Order = {
+        id = "import-order",
+        ignorable = false,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+}
+
 @(test)
 rules_table_matches_the_contract_flag_by_flag :: proc(t: ^testing.T) {
-    Flags :: struct {
-        id:              string,
-        ignorable:       bool,
-        runs_when_muted: bool,
-        held_back:       bool,
-        needs_parse:     bool,
-    }
-    want := [Rule]Flags {
-        .Odin                   = {"odin", false, true, false, false},
-        .Parse_Unsupported      = {"parse-unsupported", false, true, false, false},
-        .Import_Escape          = {"import-escape", false, true, false, true},
-        .Path_Case              = {"path-case", false, true, false, true},
-        .Line_Length            = {"line-length", true, false, true, false},
-        .Ignore_Invalid         = {"ignore-invalid", false, true, true, false},
-        .Ignore_Unused          = {"ignore-unused", false, false, true, false},
-        .Pending_Stale          = {"pending-stale", false, true, false, false},
-        .Block_Comment          = {"block-comment", false, false, true, true},
-        .One_Line_Block         = {"one-line-block", false, false, true, true},
-        .Auto_Cast              = {"auto-cast", false, false, true, true},
-        .Fallthrough            = {"fallthrough", true, false, true, true},
-        .Bounds_Check_Directive = {"bounds-check-directive", true, false, true, true},
-        .Vet_Disabled           = {"vet-disabled", false, false, true, false},
-        .Feature_Relaxed        = {"feature-relaxed", true, false, true, false},
-        .Transmute              = {"transmute", true, false, true, true},
-        .Format                 = {"format", false, false, true, true},
-        .Proc_Length            = {"proc-length", true, false, true, true},
-        .Nesting_Depth          = {"nesting-depth", true, false, true, true},
-        .Name_Case              = {"name-case", true, false, true, true},
-        .Package_Name           = {"package-name", false, false, true, false},
-        .File_Name              = {"file-name", false, false, true, false},
-        .Import_Alias           = {"import-alias", false, false, true, true},
-        .Import_Order           = {"import-order", false, false, true, true},
-    }
     for got, rule in RULES {
-        w := want[rule]
+        w := RULE_FLAGS_WANT[rule]
         testing.expectf(t, got.id == w.id, "%v: id %q, want %q", rule, got.id, w.id)
         testing.expectf(
             t,
