@@ -1,0 +1,2 @@
+PATH=${ODX_TESTS}/fake-odin/no-sanitize:${PATH}
+ODX_TEST_SANITIZER=on
