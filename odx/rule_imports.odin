@@ -42,7 +42,7 @@ import_group :: proc(path: string) -> Import_Group {
     return .Collection if strings.contains(path, ":") else .Relative
 }
 
-import_step :: proc(prev, next: Import_Group, blanks, non_blanks: int) -> Import_Break {
+import_step :: proc(prev, next: Import_Group, blanks, non_blanks: u32) -> Import_Break {
     switch {
     case next < prev:
         return .Out_Of_Order
@@ -105,7 +105,7 @@ check_import_order :: proc(w: ^File_Walk, decls: []^ast.Stmt) {
         }
         group := import_group(path)
         if prev != nil {
-            blanks, non_blanks := gap_lines(w.src, prev.end.offset, import_start(next))
+            blanks, non_blanks := gap_lines(w.src, u32(prev.end.offset), import_start(next))
             was, now := IMPORT_GROUP_LABELS[prev_group], IMPORT_GROUP_LABELS[group]
             allocator := w.findings.allocator
             message: string
@@ -141,10 +141,10 @@ check_import_order :: proc(w: ^File_Walk, decls: []^ast.Stmt) {
 }
 
 @(private = "file")
-import_start :: proc(decl: ^ast.Import_Decl) -> int {
-    start := decl.import_tok.pos.offset
+import_start :: proc(decl: ^ast.Import_Decl) -> u32 {
+    start := u32(decl.import_tok.pos.offset)
     for attribute in decl.attributes {
-        start = min(start, attribute.pos.offset)
+        start = min(start, u32(attribute.pos.offset))
     }
     return start
 }
@@ -152,15 +152,15 @@ import_start :: proc(decl: ^ast.Import_Decl) -> int {
 // Counts the lines between two imports, without the `//` lines directly above the second one, which
 // belong to it.
 @(private = "file")
-gap_lines :: proc(src: string, from, to: int) -> (blanks, non_blanks: int) {
+gap_lines :: proc(src: string, from, to: u32) -> (blanks, non_blanks: u32) {
     assert(from <= to)
-    assert(to <= len(src))
+    assert(to <= u32(len(src)))
     first := strings.index_byte(src[from:to], '\n')
     if first < 0 {
         return
     }
-    between := src[from + first + 1:strings.last_index_byte(src[:to], '\n') + 1]
-    comments := 0
+    between := src[from + u32(first) + 1:strings.last_index_byte(src[:to], '\n') + 1]
+    comments := u32(0)
     for line in strings.split_lines_iterator(&between) {
         text := strings.trim_space(line)
         if strings.has_prefix(text, "//") {

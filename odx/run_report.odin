@@ -25,28 +25,28 @@ RUN_EXIT_NAMES := [Run_Exit]string {
 
 Run_Site :: struct {
     file:      string,
-    line:      int,
-    col:       int,
+    line:      u32,
+    col:       u32,
     proc_name: string,
 }
 
 Run_Leak :: struct {
     site:  Run_Site,
-    bytes: int,
+    bytes: u64,
 }
 
 Run_Report :: struct {
     exit:      Run_Exit,
-    peak:      int,
-    allocs:    int,
+    peak:      u64,
+    allocs:    u64,
     leaks:     [dynamic]Run_Leak,
     bad_frees: [dynamic]Run_Site,
 }
 
 Run_Anchor :: struct {
     path: string,
-    line: int,
-    col:  int,
+    line: u32,
+    col:  u32,
 }
 
 @(require_results)
@@ -64,7 +64,7 @@ parse_run_report :: proc(
     if header != RUN_REPORT_HEADER {
         return
     }
-    singles: [3]int
+    singles: [3]u32
     for line in strings.split_lines_iterator(&rest) {
         if line == "end" {
             return report, singles == {1, 1, 1} && strings.trim_space(rest) == ""
@@ -78,7 +78,7 @@ parse_run_report :: proc(
 }
 
 @(private = "file")
-read_run_line :: proc(report: ^Run_Report, fields: []string, singles: ^[3]int) -> bool {
+read_run_line :: proc(report: ^Run_Report, fields: []string, singles: ^[3]u32) -> bool {
     assert(len(fields) > 0)
     switch fields[0] {
     case "exit":
@@ -122,10 +122,10 @@ read_exit :: proc(text: string, into: ^Run_Exit) -> bool {
 }
 
 @(private = "file")
-read_count :: proc(text: string, into: ^int) -> bool {
+read_count :: proc(text: string, into: ^$T) -> bool {
     n, ok := strconv.parse_int(text, 10)
-    into^ = n
-    return ok && n >= 0
+    into^ = T(n)
+    return ok && n >= 0 && u64(n) <= u64(max(T))
 }
 
 @(private = "file")
@@ -148,11 +148,13 @@ run_site_finding :: proc(
     }
     prefix := fmt.tprintf("%s/", root)
     if strings.has_prefix(site.file, prefix) {
-        finding.path, finding.line, finding.col = site.file[len(prefix):], site.line, site.col
+        finding.path = site.file[len(prefix):]
+        finding.line, finding.col = int(site.line), int(site.col)
         finding.message = what
         return finding
     }
-    finding.path, finding.line, finding.col = anchor.path, anchor.line, anchor.col
+    finding.path = anchor.path
+    finding.line, finding.col = int(anchor.line), int(anchor.col)
     finding.message = fmt.aprintf(
         "%s (%s %s:%d:%d)",
         what,
@@ -184,7 +186,7 @@ add_run_findings :: proc(
     leaks := slice.clone(report.leaks[:], context.temp_allocator)
     slice.sort_by(leaks, proc(a, b: Run_Leak) -> bool {return run_site_less(a.site, b.site)})
     for first := 0; first < len(leaks); {
-        bytes, end := 0, first
+        bytes, end := u64(0), first
         for end < len(leaks) && leaks[end].site == leaks[first].site {
             bytes += leaks[end].bytes
             end += 1

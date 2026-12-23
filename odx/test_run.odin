@@ -20,11 +20,11 @@ Test_Run :: struct {
 }
 
 @(require_results)
-select_test_packages :: proc(packages: []Package, allocator: runtime.Allocator) -> []int {
-    selected := make([dynamic]int, allocator)
+select_test_packages :: proc(packages: []Package, allocator: runtime.Allocator) -> []u32 {
+    selected := make([dynamic]u32, allocator)
     for pkg, i in packages {
         if _, compiled := pkg.compile.(Compiled); compiled && first_test_file(pkg) != "" {
-            append(&selected, i)
+            append(&selected, u32(i))
         }
     }
     return selected[:]
@@ -292,19 +292,19 @@ test_event_finding :: proc(
     }
     path, line := fallback, 1
     if event.site.file != "" {
-        path, line = site_location(pkg, event.site, fallback)
+        path, line = site_path(pkg, event.site.file, fallback), event.site.line
     }
     return Finding{path = path, line = line, col = 1, rule = rule, message = message}, true
 }
 
 @(private = "file")
-site_location :: proc(pkg: Package, site: Test_Site, fallback: string) -> (string, int) {
+site_path :: proc(pkg: Package, site_file, fallback: string) -> string {
     for file in pkg.files {
-        if os.base(file.path) == site.file {
-            return file.path, site.line
+        if os.base(file.path) == site_file {
+            return file.path
         }
     }
-    return fallback, site.line
+    return fallback
 }
 
 @(private = "file")
@@ -324,7 +324,7 @@ signal_name :: proc(reason: string) -> string {
 
 settle_test_runs :: proc(
     packages: []Package,
-    selected: []int,
+    selected: []u32,
     runs: []Test_Run,
     root: string,
     timeout: time.Duration,
@@ -409,7 +409,7 @@ run_tests :: proc(
         budget      = &budget,
     }
     for index, i in selected {
-        assert(index < len(packages))
+        assert(index < u32(len(packages)))
         dir := root
         if packages[index].dir != "." {
             dir = fmt.aprintf("%s/%s", root, packages[index].dir, allocator = scratch)
@@ -429,7 +429,7 @@ run_tests :: proc(
     return
 }
 
-run_group :: proc() -> int {
+run_group :: proc() -> i32 {
     command := os.args[2:]
     if posix.setpgid(0, 0) != .OK {
         _, _ = os.write_string(os.stderr, "odx: can't start a process group for the tests\n")

@@ -372,7 +372,7 @@ count_condition_operands_counts_the_leaves_of_an_and_or_tree :: proc(t: ^testing
         assert(parse_error == nil)
         decl := file.decls[0].derived.(^ast.Value_Decl)
         got := count_condition_operands(decl.values[0])
-        testing.expectf(t, u32(got) == c.want, "%s: got %d, want %d", c.expr, got, c.want)
+        testing.expectf(t, got == c.want, "%s: got %d, want %d", c.expr, got, c.want)
     }
 }
 

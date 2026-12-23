@@ -216,7 +216,7 @@ unparen_and_or :: proc(expr: ^ast.Expr) -> (binary: ^ast.Binary_Expr, ok: bool) 
 
 // odx:ignore no-recursion expression trees nest only as deep as the source
 @(require_results)
-count_condition_operands :: proc(expr: ^ast.Expr) -> int {
+count_condition_operands :: proc(expr: ^ast.Expr) -> u32 {
     binary, ok := unparen_and_or(expr)
     if !ok {
         return 1
@@ -266,7 +266,7 @@ check_loop_bound :: proc(w: ^File_Walk, loop: ^ast.For_Stmt) {
 
 @(private = "file")
 Density_Count :: struct {
-    ops:       int,
+    ops:       u32,
     satisfied: bool,
 }
 

@@ -17,7 +17,7 @@ Type_Name :: struct {
 
 Judged_Struct :: struct {
     key:           Decl_Key,
-    package_index: int,
+    package_index: u32,
     file:          string,
     ir:            IR_File,
     decl:          IR_Decl,
@@ -43,7 +43,7 @@ Field_Facts :: struct {
     allocator:     runtime.Allocator,
     structs:       [dynamic]Judged_Struct,
     types:         map[Type_Name]Decl_Key,
-    type_packages: map[Decl_Key]int,
+    type_packages: map[Decl_Key]u32,
     field_structs: map[Decl_Key]Decl_Key,
     holds:         map[Decl_Key][dynamic]Decl_Key,
     procs:         map[Decl_Key]Proc_Homes,
@@ -53,7 +53,7 @@ Field_Facts :: struct {
 @(private = "file")
 File_Facts :: struct {
     pkg:    Package,
-    index:  int,
+    index:  u32,
     file:   Source_File,
     sem:    Semantics,
     sem_id: u32,
@@ -64,7 +64,7 @@ field_facts :: proc(packages: []Package, allocator: runtime.Allocator) -> (facts
     facts.allocator = allocator
     facts.structs = make([dynamic]Judged_Struct, allocator)
     facts.types = make(map[Type_Name]Decl_Key, 0, allocator)
-    facts.type_packages = make(map[Decl_Key]int, 0, allocator)
+    facts.type_packages = make(map[Decl_Key]u32, 0, allocator)
     facts.field_structs = make(map[Decl_Key]Decl_Key, 0, allocator)
     facts.holds = make(map[Decl_Key][dynamic]Decl_Key, 0, allocator)
     facts.procs = make(map[Decl_Key]Proc_Homes, 0, allocator)
@@ -72,7 +72,7 @@ field_facts :: proc(packages: []Package, allocator: runtime.Allocator) -> (facts
     for p, i in packages {
         for file in p.files {
             if is_source_to_judge(file) {
-                add_declared_types(&facts, p.name, i, file)
+                add_declared_types(&facts, p.name, u32(i), file)
             }
         }
     }
@@ -80,7 +80,7 @@ field_facts :: proc(packages: []Package, allocator: runtime.Allocator) -> (facts
 }
 
 @(private = "file")
-add_declared_types :: proc(facts: ^Field_Facts, pkg: string, index: int, file: Source_File) {
+add_declared_types :: proc(facts: ^Field_Facts, pkg: string, index: u32, file: Source_File) {
     for d, i in file.ir.decls {
         if d.parent != NO_DECL || d.kind == .Var || d.kind == .Proc || d.kind == .Other {
             continue
@@ -104,11 +104,11 @@ add_field_facts :: proc(
     facts: ^Field_Facts,
     owners: map[string]File_Owner,
     packages: []Package,
-    index: int,
+    index: u32,
     sem: Semantics,
     root: string,
 ) {
-    assert(index < len(packages))
+    assert(index < u32(len(packages)))
     for file in packages[index].files {
         if !is_source_to_judge(file) {
             continue
@@ -127,7 +127,7 @@ add_field_facts :: proc(
 add_type_facts :: proc(facts: ^Field_Facts, owners: map[string]File_Owner, source: File_Facts) {
     ir := source.file.ir
     for use in ir.type_uses {
-        assert(int(use.owner) < len(ir.decls))
+        assert(use.owner < u32(len(ir.decls)))
         d := ir.decls[use.owner]
         if d.is_test {
             continue
@@ -154,7 +154,7 @@ add_home :: proc(
     name: string,
     role: IR_Type_Role,
     type: Decl_Key,
-    package_index: int,
+    package_index: u32,
 ) {
     homes := facts.procs[key] or_else new_homes(name, facts.allocator)
     same_package := facts.type_packages[type] == package_index
@@ -240,7 +240,7 @@ add_use_facts :: proc(facts: ^Field_Facts, owners: map[string]File_Owner, source
         writes[write.field] = write
     }
     for item in ir.items {
-        assert(int(item.owner) < len(ir.decls))
+        assert(item.owner < u32(len(ir.decls)))
         if item.kind != .Selector || ir.decls[item.owner].is_test {
             continue
         }
@@ -320,7 +320,7 @@ add_field_leak_findings :: proc(
     packages: []Package,
     result: ^Result,
     facts: Field_Facts,
-    tangled: map[Decl_Key]int,
+    tangled: map[Decl_Key]u32,
     scratch: runtime.Allocator,
 ) {
     writers := make(map[Decl_Key]string, 0, scratch)
@@ -351,13 +351,13 @@ add_field_leak_findings :: proc(
         if s.key not_in used_by_own || !has_unseen_field(s, seen_outside) {
             continue
         }
-        assert(s.package_index < len(packages))
+        assert(s.package_index < u32(len(packages)))
         add_struct_leaks(&packages[s.package_index], result, s, writers)
     }
 }
 
 @(private = "file", require_results)
-shares_a_tangle :: proc(tangled: map[Decl_Key]int, owned, type: Decl_Key) -> bool {
+shares_a_tangle :: proc(tangled: map[Decl_Key]u32, owned, type: Decl_Key) -> bool {
     a, owner_is_tangled := tangled[owned]
     b, type_is_tangled := tangled[type]
     return owner_is_tangled && type_is_tangled && a == b

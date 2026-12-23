@@ -32,7 +32,7 @@ check_long_file :: proc(file: ^Source_File, src: string) {
 // counts.
 check_wide_directories :: proc(packages: []Package, scratch: runtime.Allocator) {
     seen := make(Dir_Set, len(packages), scratch)
-    holders := make(map[string]int, len(packages), scratch)
+    holders := make(map[string]u32, len(packages), scratch)
     for p in packages {
         if len(p.files) == 0 {
             continue
@@ -43,7 +43,7 @@ check_wide_directories :: proc(packages: []Package, scratch: runtime.Allocator) 
         }
     }
     for &p in packages {
-        members := len(p.files) + holders[p.dir]
+        members := u32(len(p.files)) + holders[p.dir]
         if len(p.files) == 0 || members <= WIDE_DIRECTORY_LIMIT {
             continue
         }

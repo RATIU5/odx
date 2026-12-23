@@ -10,21 +10,21 @@ MAX_PATH_HOPS :: 6
 
 @(private = "file")
 Call_Frame :: struct {
-    node: int,
-    next: int,
+    node: u32,
+    next: u32,
 }
 
 @(private = "file")
 Proc_Ref :: struct {
-    file: int,
-    decl: int,
+    file: u32,
+    decl: u32,
 }
 
 check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
     for &pkg in packages {
         procs := make([dynamic]Proc_Ref, scratch)
         names := make([dynamic]string, scratch)
-        by_name := make(map[string]int, 0, scratch)
+        by_name := make(map[string]u32, 0, scratch)
         for file, fi in pkg.files {
             if !file.parsed || file.ir.degraded {
                 continue
@@ -34,14 +34,14 @@ check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
                     continue
                 }
                 if d.name not_in by_name {
-                    by_name[d.name] = len(procs)
+                    by_name[d.name] = u32(len(procs))
                 }
-                append(&procs, Proc_Ref{fi, di})
+                append(&procs, Proc_Ref{u32(fi), u32(di)})
                 append(&names, d.name)
             }
         }
         assert(len(names) == len(procs))
-        edges := make([][]int, len(procs), scratch)
+        edges := make([][]u32, len(procs), scratch)
         for ref, i in procs {
             edges[i] = callees(pkg.files[ref.file].ir, ref.decl, by_name, scratch)
         }
@@ -72,13 +72,13 @@ check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
 @(private = "file", require_results)
 callees :: proc(
     ir: IR_File,
-    decl: int,
-    by_name: map[string]int,
+    decl: u32,
+    by_name: map[string]u32,
     allocator: runtime.Allocator,
-) -> []int {
+) -> []u32 {
     d := ir.decls[decl]
     items := ir.items[d.first_item:d.first_item + d.item_count]
-    found := make([dynamic]int, allocator)
+    found := make([dynamic]u32, allocator)
     for item in items {
         target, is_proc := by_name[item.name]
         if item.kind == .Call && is_proc && !is_shadowed(items, item) {
@@ -103,16 +103,16 @@ is_shadowed :: proc(items: []IR_Item, call: IR_Item) -> bool {
 }
 
 @(require_results)
-cycle_paths :: proc(names: []string, edges: [][]int, allocator: runtime.Allocator) -> []string {
-    n := len(names)
+cycle_paths :: proc(names: []string, edges: [][]u32, allocator: runtime.Allocator) -> []string {
+    n := u32(len(names))
     paths := make([]string, n, allocator)
     adj := sorted_edges(names, edges, allocator)
     comp := strongly_connected(adj, allocator)
-    sizes := make([]int, n, allocator)
+    sizes := make([]u32, n, allocator)
     for c in comp {
         sizes[c] += 1
     }
-    visited := make([]int, n, allocator)
+    visited := make([]u32, n, allocator)
     for i in 0 ..< n {
         if sizes[comp[i]] > 1 || slice.contains(adj[i], i) {
             paths[i] = cycle_text(names, adj, comp, visited, i, allocator)
@@ -122,12 +122,12 @@ cycle_paths :: proc(names: []string, edges: [][]int, allocator: runtime.Allocato
 }
 
 @(private = "file", require_results)
-sorted_edges :: proc(names: []string, edges: [][]int, allocator: runtime.Allocator) -> [][]int {
-    adj := make([][]int, len(edges), allocator)
+sorted_edges :: proc(names: []string, edges: [][]u32, allocator: runtime.Allocator) -> [][]u32 {
+    adj := make([][]u32, len(edges), allocator)
     by_name := names
     for list, i in edges {
         sorted := slice.clone(list, allocator)
-        slice.sort_by_with_data(sorted, proc(x, y: int, data: rawptr) -> bool {
+        slice.sort_by_with_data(sorted, proc(x, y: u32, data: rawptr) -> bool {
                 names := (^[]string)(data)^
                 return names[x] < names[y] || (names[x] == names[y] && x < y)
             }, &by_name)
@@ -137,15 +137,15 @@ sorted_edges :: proc(names: []string, edges: [][]int, allocator: runtime.Allocat
 }
 
 @(require_results)
-strongly_connected :: proc(adj: [][]int, allocator: runtime.Allocator) -> []int {
-    n := len(adj)
-    index := make([]int, n, allocator)
-    low := make([]int, n, allocator)
-    comp := make([]int, n, allocator)
+strongly_connected :: proc(adj: [][]u32, allocator: runtime.Allocator) -> []u32 {
+    n := u32(len(adj))
+    index := make([]u32, n, allocator)
+    low := make([]u32, n, allocator)
+    comp := make([]u32, n, allocator)
     on_stack := make([]bool, n, allocator)
-    open := make([dynamic]int, allocator)
+    open := make([dynamic]u32, allocator)
     frames := make([dynamic]Call_Frame, allocator)
-    visited, components := 0, 0
+    visited, components := u32(0), u32(0)
     for root in 0 ..< n {
         if index[root] != 0 {
             continue
@@ -158,9 +158,8 @@ strongly_connected :: proc(adj: [][]int, allocator: runtime.Allocator) -> []int 
         for len(frames) > 0 {
             frame := &frames[len(frames) - 1]
             v := frame.node
-            if frame.next < len(adj[v]) {
+            if frame.next < u32(len(adj[v])) {
                 w := adj[v][frame.next]
-                assert(w >= 0)
                 assert(w < n)
                 frame.next += 1
                 if index[w] == 0 {
@@ -199,21 +198,21 @@ strongly_connected :: proc(adj: [][]int, allocator: runtime.Allocator) -> []int 
 @(private = "file", require_results)
 cycle_text :: proc(
     names: []string,
-    adj: [][]int,
-    comp, visited: []int,
-    start: int,
+    adj: [][]u32,
+    comp, visited: []u32,
+    start: u32,
     allocator: runtime.Allocator,
 ) -> string {
     assert(len(comp) == len(adj))
     assert(len(visited) == len(adj))
     assert(len(names) == len(adj))
-    assert(start < len(adj))
+    assert(start < u32(len(adj)))
     frames := make([dynamic]Call_Frame, allocator)
     append(&frames, Call_Frame{start, 0})
     visited[start] = start + 1
     for len(frames) > 0 {
         frame := &frames[len(frames) - 1]
-        if frame.next == len(adj[frame.node]) {
+        if frame.next == u32(len(adj[frame.node])) {
             pop(&frames)
             continue
         }

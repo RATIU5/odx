@@ -72,8 +72,8 @@ expect_lines :: proc(t: ^testing.T, name: string, got: [dynamic]string, want: []
 }
 
 @(private = "file")
-edge_to :: proc(to: int) -> []int {
-    edge := make([]int, 1, context.allocator)
+edge_to :: proc(to: u32) -> []u32 {
+    edge := make([]u32, 1, context.allocator)
     edge[0] = to
     return edge
 }
@@ -84,7 +84,7 @@ cycle_paths_names_one_cycle_through_each_proc_on_a_cycle :: proc(t: ^testing.T) 
     cases := []struct {
         name:  string,
         names: []string,
-        edges: [][]int,
+        edges: [][]u32,
         want:  []string,
     } {
         {"a self loop", {"a"}, {{0}}, {"a -> a"}},
@@ -147,10 +147,10 @@ cycle_paths_caps_a_long_path_at_six_hops :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     for n in 6 ..= 8 {
         names := make([]string, n, context.temp_allocator)
-        edges := make([][]int, n, context.temp_allocator)
+        edges := make([][]u32, n, context.temp_allocator)
         for i in 0 ..< n {
             names[i] = fmt.aprintf("n%d", i, allocator = context.temp_allocator)
-            edges[i] = edge_to((i + 1) % n)
+            edges[i] = edge_to(u32((i + 1) % n))
         }
         got := cycle_paths(names, edges, context.allocator)
         want := "n0 -> n1 -> n2 -> n3 -> n4 -> n5 -> n0"
@@ -166,10 +166,10 @@ cycle_paths_survives_a_chain_ten_thousand_deep :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     N :: 10000
     names := make([]string, N, context.temp_allocator)
-    edges := make([][]int, N, context.temp_allocator)
+    edges := make([][]u32, N, context.temp_allocator)
     for i in 0 ..< N {
         names[i] = fmt.aprintf("p%05d", i, allocator = context.temp_allocator)
-        edges[i] = edge_to(i + 1) if i + 1 < N else {}
+        edges[i] = edge_to(u32(i + 1)) if i + 1 < N else {}
     }
     got := cycle_paths(names, edges, context.allocator)
     reported := 0

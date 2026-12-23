@@ -33,14 +33,14 @@ stale_pending :: proc(
     for p in packages {
         package_dirs[p.dir] = {}
     }
-    first_with_dir := make(map[string]int, len(entries), temp)
+    first_with_dir := make(map[string]i32, len(entries), temp)
     stale := make([dynamic]Finding, allocator)
     for entry, i in entries {
         dir, _ := os.clean_path(entry.dir, temp)
         earlier := first_with_dir[dir] or_else -1
-        assert(earlier < i)
+        assert(earlier < i32(i))
         if earlier < 0 {
-            first_with_dir[dir] = i
+            first_with_dir[dir] = i32(i)
         }
         on_disk := dir if dir in package_dirs else package_dir_ignoring_case(packages, dir)
         message: string

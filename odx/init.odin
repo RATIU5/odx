@@ -22,8 +22,8 @@ Init_Report :: struct {
     odin:           string,
     pending:        []string,
     vendored:       []string,
-    strict:         int,
-    skipped:        int,
+    strict:         u32,
+    skipped:        u32,
     not_compiling:  []string,
     // False when odinfmt.json is already there with the bytes init writes.
     writes_odinfmt: bool,
@@ -42,7 +42,7 @@ Dir_Fact :: enum {
 
 // Runs `odx init` in the working directory and returns the exit code. What it allocates with
 // `context.allocator` lives until the process exits.
-run_init :: proc() -> int {
+run_init :: proc() -> i32 {
     result := Result {
         rule_set = RULE_SET,
     }
@@ -260,7 +260,7 @@ render_config :: proc(report: Init_Report, allocator: runtime.Allocator) -> stri
     if len(report.pending) > 0 {
         strings.write_string(&b, ",\n\t\"pending\": {")
         for dir, i in report.pending {
-            start_json_item(&b, i)
+            start_json_item(&b, u32(i))
             render_json_string(&b, dir)
             strings.write_string(&b, ": ")
             render_json_string(&b, "odx init")
@@ -270,7 +270,7 @@ render_config :: proc(report: Init_Report, allocator: runtime.Allocator) -> stri
     if len(report.vendored) > 0 {
         strings.write_string(&b, ",\n\t\"vendored\": [")
         for dir, i in report.vendored {
-            start_json_item(&b, i)
+            start_json_item(&b, u32(i))
             render_json_string(&b, dir)
         }
         strings.write_string(&b, "\n\t]")
@@ -280,7 +280,7 @@ render_config :: proc(report: Init_Report, allocator: runtime.Allocator) -> stri
 }
 
 @(private = "file")
-start_json_item :: proc(b: ^strings.Builder, index: int) {
+start_json_item :: proc(b: ^strings.Builder, index: u32) {
     strings.write_string(b, ",\n\t\t" if index > 0 else "\n\t\t")
 }
 

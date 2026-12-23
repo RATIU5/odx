@@ -75,7 +75,7 @@ main_anchor :: proc(pkg: Package) -> Run_Anchor {
                decl.kind == .Proc &&
                decl.parent == NO_DECL &&
                decl.privacy == .Public {
-                return Run_Anchor{file.path, int(decl.first_line), int(decl.col)}
+                return Run_Anchor{file.path, decl.first_line, decl.col}
             }
         }
     }

@@ -36,7 +36,7 @@ import_step_judges_order_before_spacing :: proc(t: ^testing.T) {
     cases := []struct {
         name:          string,
         prev, next:    Import_Group,
-        blanks, other: int,
+        blanks, other: u32,
         want:          Import_Break,
     } {
         {"one group, adjacent", .Base_Core, .Base_Core, 0, 0, .None},

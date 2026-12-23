@@ -58,11 +58,11 @@ run :: proc() -> int {
     case Error:
         append(&result.errors, parsed)
     case Init_Command:
-        return run_init()
+        return int(run_init())
     case Format_Child_Command:
         return run_format(parsed)
     case Group_Child_Command:
-        return run_group()
+        return int(run_group())
     case Run_Command:
         cmd = parsed.output
         if run_repo(parsed, &result) != nil {

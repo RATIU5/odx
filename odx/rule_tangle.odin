@@ -11,33 +11,33 @@ Tangle_Decl :: struct {
     name:          string,
     path:          string,
     key:           Decl_Key,
-    package_index: int,
-    line:          int,
-    col:           int,
+    package_index: u32,
+    line:          u32,
+    col:           u32,
     is_type:       bool,
 }
 
 Tangle_Graph :: struct {
     decls:    [dynamic]Tangle_Decl,
-    declared: map[Decl_Key]int,
-    edges:    map[[2]int]struct{},
+    declared: map[Decl_Key]u32,
+    edges:    map[[2]u32]struct{},
 }
 
 Tangles :: struct {
-    node_of: []int,
-    comp:    []int,
-    sizes:   []int,
+    node_of: []u32,
+    comp:    []u32,
+    sizes:   []u32,
 }
 
 @(require_results)
 tangle_graph :: proc(packages: []Package, allocator: runtime.Allocator) -> (graph: Tangle_Graph) {
     graph.decls = make([dynamic]Tangle_Decl, allocator)
-    graph.declared = make(map[Decl_Key]int, 0, allocator)
-    graph.edges = make(map[[2]int]struct{}, 0, allocator)
+    graph.declared = make(map[Decl_Key]u32, 0, allocator)
+    graph.edges = make(map[[2]u32]struct{}, 0, allocator)
     for p, i in packages {
         for file in p.files {
             if is_source_to_judge(file) {
-                add_nodes(&graph, i, file)
+                add_nodes(&graph, u32(i), file)
             }
         }
     }
@@ -45,8 +45,8 @@ tangle_graph :: proc(packages: []Package, allocator: runtime.Allocator) -> (grap
 }
 
 @(private = "file")
-add_nodes :: proc(graph: ^Tangle_Graph, package_index: int, file: Source_File) {
-    of_decl := make([]int, len(file.ir.decls), context.temp_allocator)
+add_nodes :: proc(graph: ^Tangle_Graph, package_index: u32, file: Source_File) {
+    of_decl := make([]i32, len(file.ir.decls), context.temp_allocator)
     for d, i in file.ir.decls {
         of_decl[i] = -1
         skipped := d.kind == .Proc_Group || d.kind == .Foreign_Block || d.kind == .Other
@@ -54,8 +54,8 @@ add_nodes :: proc(graph: ^Tangle_Graph, package_index: int, file: Source_File) {
             continue
         }
         nominal := d.kind == .Struct || d.kind == .Union || d.kind == .Enum || d.is_distinct
-        of_decl[i] = len(graph.decls)
-        graph.declared[{file.path, d.name_offset}] = len(graph.decls)
+        of_decl[i] = i32(len(graph.decls))
+        graph.declared[{file.path, d.name_offset}] = u32(len(graph.decls))
         append(
             &graph.decls,
             Tangle_Decl {
@@ -63,17 +63,17 @@ add_nodes :: proc(graph: ^Tangle_Graph, package_index: int, file: Source_File) {
                 path = file.path,
                 key = {file.path, d.start},
                 package_index = package_index,
-                line = int(d.first_line),
-                col = int(d.col),
+                line = d.first_line,
+                col = d.col,
                 is_type = nominal && d.kind != .Var,
             },
         )
     }
     for member in file.ir.members {
-        assert(int(member.owner) < len(of_decl))
+        assert(member.owner < u32(len(of_decl)))
         owner := of_decl[member.owner]
         if owner >= 0 && member.name != "" && member.name != "_" {
-            graph.declared[{file.path, member.offset}] = owner
+            graph.declared[{file.path, member.offset}] = u32(owner)
         }
     }
 }
@@ -94,7 +94,7 @@ add_tangle_edges :: proc(
             continue
         }
         for name in file.ir.names {
-            assert(int(name.owner) < len(file.ir.decls))
+            assert(name.owner < u32(len(file.ir.decls)))
             owner := file.ir.decls[name.owner]
             from, known := graph.declared[{file.path, owner.name_offset}]
             if !known {
@@ -115,7 +115,7 @@ add_tangle_edges :: proc(
 add_edge :: proc(
     graph: ^Tangle_Graph,
     owners: map[string]File_Owner,
-    from: int,
+    from: u32,
     sem: Semantics,
     e: Sem_Entity,
 ) {
@@ -127,7 +127,7 @@ add_edge :: proc(
         return
     }
     to, known := graph.declared[{file.path, e.offset}]
-    assert(from < len(graph.decls))
+    assert(from < u32(len(graph.decls)))
     if known && to != from && graph.decls[to].package_index == graph.decls[from].package_index {
         graph.edges[{from, to}] = {}
     }
@@ -141,11 +141,11 @@ find_tangles :: proc(
 ) -> (
     tangles: Tangles,
 ) {
-    count := len(graph.decls)
-    assert(len(graph.declared) >= count)
-    tangles.node_of = make([]int, count, allocator)
+    count := u32(len(graph.decls))
+    assert(u32(len(graph.declared)) >= count)
+    tangles.node_of = make([]u32, count, allocator)
     for d, i in graph.decls {
-        tangles.node_of[i] = i
+        tangles.node_of[i] = u32(i)
         owned := facts.procs[d.key].owned
         if owned == {} {
             continue
@@ -155,9 +155,9 @@ find_tangles :: proc(
             tangles.node_of[i] = type
         }
     }
-    lists := make([][dynamic]int, count, allocator)
+    lists := make([][dynamic]u32, count, allocator)
     for &list in lists {
-        list = make([dynamic]int, allocator)
+        list = make([dynamic]u32, allocator)
     }
     for edge in graph.edges {
         assert(edge.x < count)
@@ -167,14 +167,14 @@ find_tangles :: proc(
             append(&lists[from], to)
         }
     }
-    adj := make([][]int, count, allocator)
+    adj := make([][]u32, count, allocator)
     for list, i in lists {
         adj[i] = list[:]
     }
     tangles.comp = strongly_connected(adj, allocator)
-    tangles.sizes = make([]int, count, allocator)
+    tangles.sizes = make([]u32, count, allocator)
     for node, i in tangles.node_of {
-        if node == i {
+        if node == u32(i) {
             tangles.sizes[tangles.comp[i]] += 1
         }
     }
@@ -186,12 +186,12 @@ tangled_types :: proc(
     graph: Tangle_Graph,
     tangles: Tangles,
     allocator: runtime.Allocator,
-) -> map[Decl_Key]int {
-    types := make(map[Decl_Key]int, 0, allocator)
+) -> map[Decl_Key]u32 {
+    types := make(map[Decl_Key]u32, 0, allocator)
     for d, i in graph.decls {
         assert(i < len(tangles.comp))
         comp := tangles.comp[i]
-        if d.is_type && tangles.node_of[i] == i && tangles.sizes[comp] > 1 {
+        if d.is_type && tangles.node_of[i] == u32(i) && tangles.sizes[comp] > 1 {
             types[d.key] = comp
         }
     }
@@ -205,11 +205,11 @@ add_tangle_findings :: proc(
     tangles: Tangles,
     scratch: runtime.Allocator,
 ) {
-    members := make(map[int][dynamic]Tangle_Decl, 0, scratch)
+    members := make(map[u32][dynamic]Tangle_Decl, 0, scratch)
     for d, i in graph.decls {
         assert(i < len(tangles.comp))
         comp := tangles.comp[i]
-        if tangles.node_of[i] != i || tangles.sizes[comp] <= TANGLE_LIMIT {
+        if tangles.node_of[i] != u32(i) || tangles.sizes[comp] <= TANGLE_LIMIT {
             continue
         }
         list := members[comp] or_else make([dynamic]Tangle_Decl, scratch)
@@ -223,12 +223,12 @@ add_tangle_findings :: proc(
         first := list[0]
         finding := Finding {
             path    = first.path,
-            line    = first.line,
-            col     = first.col,
+            line    = int(first.line),
+            col     = int(first.col),
             rule    = .Tangle,
             message = tangle_message(list[:], scratch),
         }
-        assert(first.package_index < len(packages))
+        assert(first.package_index < u32(len(packages)))
         add_rule_finding(result, &packages[first.package_index], finding)
     }
 }

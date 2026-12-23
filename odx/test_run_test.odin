@@ -158,7 +158,7 @@ the_sanitizer_flag_is_added_next_to_debug_when_the_preflight_passed :: proc(t: ^
 Expected_Finding :: struct {
     rule:    Rule,
     path:    string,
-    line:    int,
+    line:    u32,
     message: string,
 }
 
@@ -169,7 +169,7 @@ expect_findings :: proc(t: ^testing.T, got: []Finding, want: []Expected_Finding)
     }
     for w, i in want {
         f := got[i]
-        same_place := f.path == w.path && f.line == w.line && f.col == 1
+        same_place := f.path == w.path && u32(f.line) == w.line && f.col == 1
         testing.expectf(
             t,
             f.rule == w.rule && same_place && f.message == w.message,
@@ -300,7 +300,7 @@ a_sanitizer_abort_becomes_one_finding_at_its_summary_site :: proc(t: ^testing.T)
 
 @(test)
 an_ignore_covers_a_test_timeout_and_a_sanitizer_abort :: proc(t: ^testing.T) {
-    covers := []Line_Run{{1, max(int)}}
+    covers := []Line_Run{{1, max(type_of(Line_Run{}.last))}}
     file := test_file("lib/probe_test.odin", true)
     file.ignores = make([dynamic]Ignore, context.temp_allocator)
     append(&file.ignores, Ignore{rules = {.Test_Timeout, .Address_Sanitizer}, covers = covers})
