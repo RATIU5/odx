@@ -9,7 +9,12 @@ app/app.odin:23:19: raw-int-width: `uint` changes width with the target
 app/app.odin:23:28: raw-int-width: `int` changes width with the target
 app/app.odin:24:12: raw-int-width: `int` changes width with the target
 app/app_test.odin:8:8: raw-int-width: `int` changes width with the target
-odx: 10 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+app/fields.odin:9:13: raw-int-width: `int` changes width with the target
+app/fields.odin:23:18: raw-int-width: `int` changes width with the target
+app/fields.odin:25:17: raw-int-width: `int` changes width with the target
+app/fields.odin:26:19: raw-int-width: `int` changes width with the target
+app/fields.odin:27:17: raw-int-width: `int` changes width with the target
+odx: 15 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict
 odx: app: the compiler doesn't check 1 files tagged #+test
