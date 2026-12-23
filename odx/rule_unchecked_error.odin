@@ -7,11 +7,17 @@ import "core:odin/ast"
 import "core:odin/tokenizer"
 import "core:strings"
 
-add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: string) {
+add_semantic_findings :: proc(
+    packages: []Package,
+    result: ^Result,
+    repo_root: string,
+    odin_root: string = "",
+) {
     arena: virtual.Arena
     arena_init_or_die(&arena)
     defer virtual.arena_destroy(&arena)
     root := real_root(repo_root, context.temp_allocator)
+    library := "" if odin_root == "" else real_root(odin_root, context.temp_allocator)
     kept: virtual.Arena
     arena_init_or_die(&kept)
     defer virtual.arena_destroy(&kept)
@@ -41,9 +47,11 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
                 add_shown_procs(&shown, owners, packages, u32(i), sem, root, keep)
                 add_field_facts(&fields, owners, packages, u32(i), sem, root)
                 add_tangle_edges(&graph, owners, pkg, sem, root)
+                mark_allowed_casts(&pkg, sem, root, library, &sources)
             }
             virtual.arena_free_all(&arena)
         }
+        add_raw_int_casts(&found, &pkg)
         sort_and_dedupe_findings(&found)
         for finding in found {
             add_rule_finding(result, &pkg, finding)

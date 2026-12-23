@@ -22,7 +22,6 @@ Source_Cache :: struct {
     allocator: runtime.Allocator,
 }
 
-@(private = "file")
 Callee :: struct {
     file: u32,
     tree: ^ast.File,
@@ -118,7 +117,7 @@ node_text :: proc(tree: ^ast.File, node: ^ast.Node) -> string {
     return tree.src[node.pos.offset:node.end.offset]
 }
 
-@(private = "file", require_results)
+@(require_results)
 find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Callee, bool) {
     e := sem.entities[entity]
     if e.file == NO_SEMANTIC || e.offset == NO_SEMANTIC {
@@ -183,6 +182,22 @@ callee_named :: proc(from: Callee, name: string) -> (Callee, bool) {
         }
     }
     return {}, false
+}
+
+@(require_results)
+param_index :: proc(callee: Callee, label: string) -> (index: u32, found: bool) {
+    if callee.lit.type.params == nil {
+        return 0, false
+    }
+    for field in callee.lit.type.params.list {
+        for name in field.names {
+            if node_text(callee.tree, name) == label {
+                return index, true
+            }
+            index += 1
+        }
+    }
+    return 0, false
 }
 
 @(private = "file", require_results)

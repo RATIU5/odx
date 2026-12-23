@@ -32,6 +32,7 @@ Source_File :: struct {
     // The paths the file names, and its own link when it is a symlink, before resolving.
     paths:        [dynamic]Path_Ref,
     findings:     [dynamic]Finding,
+    casts:        [dynamic]Boundary_Cast,
     ignores:      [dynamic]Ignore,
     // Empty unless `parsed`. Its strings borrow the file's text, which lives as long as the walk's
     // allocator.
@@ -319,6 +320,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
     file.path = strings.clone(path, w.allocator)
     file.paths = make([dynamic]Path_Ref, w.allocator)
     file.findings = make([dynamic]Finding, w.allocator)
+    file.casts = make([dynamic]Boundary_Cast, w.allocator)
     file.ignores = make([dynamic]Ignore, w.allocator)
     check_file_name(&file.findings, file.path)
     data, err := os.read_entire_file(abs, scratch)
@@ -367,7 +369,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
         }
         if parse_error == nil {
             collect_path_refs(parsed, &file.paths)
-            walk_file(parsed, file.path, &file.findings, &layout)
+            walk_file(parsed, file.path, &file.findings, &layout, &file.casts)
             file.ir = lower_file(parsed, w.allocator)
         }
         check_line_length(&file.findings, file.path, src, layout)

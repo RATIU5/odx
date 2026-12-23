@@ -14,6 +14,7 @@ BLOCK_COMMENT_MESSAGE :: "block comments aren't allowed"
 ONE_LINE_BLOCK_MESSAGE :: "this block opens and closes on one line"
 BOUNDS_CHECK_MESSAGE :: "'#bounds_check' isn't allowed"
 NO_BOUNDS_CHECK_MESSAGE :: "'#no_bounds_check' isn't allowed"
+USING_MESSAGE :: "'using' isn't allowed"
 ASSERT_SPLIT_MESSAGE :: "split the && in this assert into one assert per condition"
 LOOP_BOUND_MESSAGE :: "this loop has no bound; bound it or say why it ends"
 ASSERT_DENSITY_OPS :: 6
@@ -496,4 +497,15 @@ reported_tag_items :: proc(text: string, rule: Rule, allocator: runtime.Allocato
         }
     }
     return names[:]
+}
+
+check_using :: proc(w: ^File_Walk, list: ^ast.Field_List) {
+    if list == nil {
+        return
+    }
+    for field in list.list {
+        if .Using in field.flags && len(field.names) > 0 {
+            report(w, .No_Using, field.names[0].pos, USING_MESSAGE)
+        }
+    }
 }

@@ -271,7 +271,7 @@ check :: proc(
             return
         }
         add_file_findings(packages, result)
-        add_semantic_findings(packages, result, root)
+        add_semantic_findings(packages, result, root, odin_root.path)
         apply_ignores(packages, result)
     }
 }

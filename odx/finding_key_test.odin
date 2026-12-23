@@ -27,11 +27,11 @@ keys_of :: proc(src: string) -> []string {
 keys_do_not_change_when_lines_are_added_above_or_decls_are_reordered :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     BASE ::
-        "package a\n\nfirst :: proc() {\n    x := transmute(int)1.0\n}\n\n" +
-        "second :: proc() {\n    y := transmute(int)2.0\n}\n"
+        "package a\n\nfirst :: proc() {\n    x := transmute(i64)1.0\n}\n\n" +
+        "second :: proc() {\n    y := transmute(i64)2.0\n}\n"
     MOVED ::
-        "package a\n\n// a comment\n\n\n\nsecond :: proc() {\n    y := transmute(int)2.0\n}\n\n" +
-        "first :: proc() {\n    x := transmute(int)1.0\n}\n"
+        "package a\n\n// a comment\n\n\n\nsecond :: proc() {\n    y := transmute(i64)2.0\n}\n\n" +
+        "first :: proc() {\n    x := transmute(i64)1.0\n}\n"
 
     base := keys_of(BASE)
     moved := keys_of(MOVED)
@@ -83,21 +83,21 @@ keys_of_syntax_rules_ignore_order_blank_lines_comments_and_local_names :: proc(t
         },
         {
             "assert-density",
-            "package a\n\nfirst :: proc(a: []int) {\n    x := a[0] + a[1] + a[2] + 1\n" +
+            "package a\n\nfirst :: proc(a: []i64) {\n    x := a[0] + a[1] + a[2] + 1\n" +
             "    _ = x\n}\n\n" +
-            "second :: proc(a: []int) {\n    y := a[0] + a[1] + a[2] + 1\n    _ = y\n}\n",
+            "second :: proc(a: []i64) {\n    y := a[0] + a[1] + a[2] + 1\n    _ = y\n}\n",
             "package a\n\n// a comment\n\n" +
-            "\nsecond :: proc(a: []int) {\n    k := a[0] + a[1] + a[2] + 1\n    _ = k\n}\n\n" +
-            "first :: proc(a: []int) {\n    j := a[0] + a[1] + a[2] + 1\n    _ = j\n}\n",
+            "\nsecond :: proc(a: []i64) {\n    k := a[0] + a[1] + a[2] + 1\n    _ = k\n}\n\n" +
+            "first :: proc(a: []i64) {\n    j := a[0] + a[1] + a[2] + 1\n    _ = j\n}\n",
         },
         {
             "time-in-test",
             "package a\n\nimport \"core:time\"\n\n" +
-            "@(test)\nfirst :: proc(t: ^int) {\n    a := time.now()\n    _ = a\n}\n\n" +
-            "@(test)\nsecond :: proc(t: ^int) {\n    b := time.now()\n    _ = b\n}\n",
+            "@(test)\nfirst :: proc(t: ^i64) {\n    a := time.now()\n    _ = a\n}\n\n" +
+            "@(test)\nsecond :: proc(t: ^i64) {\n    b := time.now()\n    _ = b\n}\n",
             "package a\n\n// a comment\n\nimport \"core:time\"\n\n" +
-            "\n@(test)\nsecond :: proc(t: ^int) {\n    c := time.now()\n    _ = c\n}\n\n" +
-            "@(test)\nfirst :: proc(t: ^int) {\n    d := time.now()\n    _ = d\n}\n",
+            "\n@(test)\nsecond :: proc(t: ^i64) {\n    c := time.now()\n    _ = c\n}\n\n" +
+            "@(test)\nfirst :: proc(t: ^i64) {\n    d := time.now()\n    _ = d\n}\n",
         },
     }
 
@@ -132,8 +132,8 @@ keys_of_syntax_rules_ignore_order_blank_lines_comments_and_local_names :: proc(t
 keys_name_the_enclosing_decl_and_count_repeats_from_zero :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     SRC ::
-        "package a\n\nouter :: proc() {\n    a := transmute(int)1.0\n" +
-        "    inner := proc() {\n        b := transmute(int)2.0\n    }\n    _ = inner\n}\n"
+        "package a\n\nouter :: proc() {\n    a := transmute(i64)1.0\n" +
+        "    inner := proc() {\n        b := transmute(i64)2.0\n    }\n    _ = inner\n}\n"
 
     keys := keys_of(SRC)
 

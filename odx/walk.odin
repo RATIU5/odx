@@ -21,6 +21,8 @@ File_Walk :: struct {
     code_line_sums: []u32,
     time_alias:     string,
     sync_alias:     string,
+    casts:          ^[dynamic]Boundary_Cast,
+    boundary_casts: map[u32]struct{},
 }
 
 // Runs every rule that reads the AST on `file`, and records in `layout` what `line-length` needs
@@ -28,7 +30,13 @@ File_Walk :: struct {
 // `context.allocator`, and `layout` grows with its lists' own allocator. The caller sets the first
 // to its scratch arena, where the `delete`s here do nothing and the caller's `arena_free_all`
 // reclaims the lists.
-walk_file :: proc(file: ^ast.File, path: string, findings: ^[dynamic]Finding, layout: ^Layout) {
+walk_file :: proc(
+    file: ^ast.File,
+    path: string,
+    findings: ^[dynamic]Finding,
+    layout: ^Layout,
+    casts: ^[dynamic]Boundary_Cast = nil,
+) {
     w := File_Walk {
         path           = path,
         src            = file.src,
@@ -39,11 +47,14 @@ walk_file :: proc(file: ^ast.File, path: string, findings: ^[dynamic]Finding, la
         code_line_sums = code_line_prefix_sums(file.src, file.comments[:]),
         time_alias     = import_local_name(file.decls[:], "core:time"),
         sync_alias     = import_local_name(file.decls[:], "core:sync"),
+        casts          = casts,
+        boundary_casts = make(map[u32]struct{}, context.allocator),
     }
     defer {
         delete(w.ancestors)
         delete(w.procs)
         delete(w.code_line_sums, context.allocator)
+        delete(w.boundary_casts)
     }
     check_block_comments(&w, file.comments[:])
     check_import_order(&w, file.decls[:])
@@ -90,6 +101,11 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         report(w, .Auto_Cast, n.pos, AUTO_CAST_MESSAGE)
     case ^ast.Call_Expr:
         check_assert_split(w, n)
+        defer_boundary_casts(w, n)
+    case ^ast.Ident:
+        if !in_foreign_block(w) {
+            check_raw_int_name(w, n, parent)
+        }
     case ^ast.Binary_Expr:
         check_condition_complexity(w, n)
     case ^ast.Type_Cast:
@@ -103,6 +119,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Struct_Type:
         check_field_names(w, n.poly_params)
         check_field_names(w, n.fields, .Field)
+        check_using(w, n.fields)
     case ^ast.Union_Type:
         check_field_names(w, n.poly_params)
     case ^ast.Bit_Field_Type:
@@ -172,6 +189,7 @@ visit_proc_type :: proc(w: ^File_Walk, n: ^ast.Proc_Type) {
     check_bounds_check(w, n.pos, .Bounds_Check in n.tags, .No_Bounds_Check in n.tags)
     check_field_names(w, n.params, .Parameter)
     check_field_names(w, n.results, .Result)
+    check_using(w, n.params)
 }
 
 @(private = "file")
@@ -231,18 +249,19 @@ in_foreign_block :: proc(w: ^File_Walk) -> bool {
 
 // `message` must outlive the findings.
 report :: proc(w: ^File_Walk, rule: Rule, pos: tokenizer.Pos, message: string) {
+    append(w.findings, walk_finding(w, rule, pos, message))
+}
+
+walk_finding :: proc(w: ^File_Walk, rule: Rule, pos: tokenizer.Pos, message: string) -> Finding {
     line, col := source_position(w.src, pos)
-    append(
-        w.findings,
-        Finding {
-            path = w.path,
-            line = line,
-            col = col,
-            rule = rule,
-            message = message,
-            decl = enclosing_decl_path(w),
-        },
-    )
+    return {
+        path = w.path,
+        line = line,
+        col = col,
+        rule = rule,
+        message = message,
+        decl = enclosing_decl_path(w),
+    }
 }
 
 @(private = "file")

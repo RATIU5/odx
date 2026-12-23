@@ -263,13 +263,9 @@ allocator_param :: proc(
     variadic_before: bool,
     found: bool,
 ) {
-    open := strings.index_byte(text, '(')
-    close := closing_index(text, i64(open))
-    if !strings.has_prefix(text, "proc") || close < 0 {
+    if !proc_params(text, params) {
         return 0, false, false
     }
-    clear(params)
-    split_top_level(text[open + 1:close], params)
     for param, i in params {
         type := param
         if colon := strings.index_byte(param, ':'); colon >= 0 {
@@ -281,6 +277,18 @@ allocator_param :: proc(
         variadic_before ||= strings.has_prefix(strings.trim_prefix(type, "#c_vararg "), "..")
     }
     return 0, false, false
+}
+
+@(require_results)
+proc_params :: proc(text: string, params: ^[dynamic]string) -> bool {
+    open := strings.index_byte(text, '(')
+    close := closing_index(text, i64(open))
+    if !strings.has_prefix(text, "proc") || close < 0 {
+        return false
+    }
+    clear(params)
+    split_top_level(text[open + 1:close], params)
+    return true
 }
 
 @(private = "file")
