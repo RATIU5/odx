@@ -44,6 +44,7 @@ Rule :: enum u8 {
     Address_Sanitizer,
     Struct_Size_Assert,
     Condition_Complexity,
+    No_Recursion,
 }
 
 Ignore_Mode :: enum u8 {
@@ -418,6 +419,15 @@ RULES := [Rule]Rule_Info {
         needs_parse = true,
         why = "A condition that joins many operands is hard to read and to test.",
         fix = "Name the parts or split the condition; an ignore with a reason is the exception.",
+    },
+    .No_Recursion = {
+        id = "no-recursion",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "Recursion has no static bound on stack use or run time.",
+        fix = "Use a loop with an explicit stack; an ignore with a reason is the exception.",
     },
 }
 

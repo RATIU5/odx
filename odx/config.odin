@@ -473,6 +473,7 @@ expected :: proc(r: ^Json_Reader, what: string) -> Syntax_Error {
     return {r.token.offset, what}
 }
 
+// odx:ignore no-recursion JSON values nest; depth is bounded by the file
 @(private = "file", require_results)
 read_value :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     token := r.token
@@ -506,6 +507,7 @@ read_value :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Err
     return
 }
 
+// odx:ignore no-recursion JSON values nest; depth is bounded by the file
 @(private = "file", require_results)
 read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     object := make(Json_Object)
@@ -550,6 +552,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
     }
 }
 
+// odx:ignore no-recursion JSON values nest; depth is bounded by the file
 @(private = "file", require_results)
 read_array :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     array := make(Json_Array)

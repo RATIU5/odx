@@ -203,6 +203,7 @@ unparen_and_or :: proc(expr: ^ast.Expr) -> (binary: ^ast.Binary_Expr, ok: bool) 
     return binary, ok && is_and_or(binary)
 }
 
+// odx:ignore no-recursion expression trees nest only as deep as the source
 @(require_results)
 count_condition_operands :: proc(expr: ^ast.Expr) -> int {
     binary, ok := unparen_and_or(expr)

@@ -453,6 +453,7 @@ foreign_procedure_names :: proc(path: string, allocator: runtime.Allocator) -> [
 }
 
 // Foreign blocks often sit inside file-scope `when` statements, as in `core:c/libc`.
+// odx:ignore no-recursion walks nested foreign blocks, depth bounded by the source nesting
 @(private = "file")
 collect_foreign_procedures :: proc(
     stmt: ^ast.Stmt,

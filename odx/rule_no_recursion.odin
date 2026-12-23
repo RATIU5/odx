@@ -1,0 +1,225 @@
+package odx
+
+import "base:runtime"
+import "core:fmt"
+import "core:slice"
+import "core:strings"
+
+@(private = "file")
+MAX_PATH_HOPS :: 6
+
+@(private = "file")
+Call_Frame :: struct {
+    node: int,
+    next: int,
+}
+
+@(private = "file")
+Proc_Ref :: struct {
+    file: int,
+    decl: int,
+}
+
+check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
+    for &pkg in packages {
+        procs := make([dynamic]Proc_Ref, scratch)
+        names := make([dynamic]string, scratch)
+        by_name := make(map[string]int, 0, scratch)
+        for file, fi in pkg.files {
+            if !file.parsed || file.ir.degraded {
+                continue
+            }
+            for d, di in file.ir.decls {
+                if d.kind != .Proc || !d.has_body || d.parent != NO_DECL {
+                    continue
+                }
+                if d.name not_in by_name {
+                    by_name[d.name] = len(procs)
+                }
+                append(&procs, Proc_Ref{fi, di})
+                append(&names, d.name)
+            }
+        }
+        edges := make([][]int, len(procs), scratch)
+        for ref, i in procs {
+            edges[i] = callees(pkg.files[ref.file].ir, ref.decl, by_name, scratch)
+        }
+        for path, i in cycle_paths(names[:], edges, scratch) {
+            if path == "" {
+                continue
+            }
+            file := &pkg.files[procs[i].file]
+            d := file.ir.decls[procs[i].decl]
+            message := fmt.aprintf(
+                "`%s` is recursive: %s",
+                d.name,
+                path,
+                allocator = file.findings.allocator,
+            )
+            finding := Finding {
+                path    = file.path,
+                line    = int(d.first_line),
+                col     = int(d.col),
+                rule    = .No_Recursion,
+                message = message,
+            }
+            append(&file.findings, finding)
+        }
+    }
+}
+
+@(private = "file", require_results)
+callees :: proc(
+    ir: IR_File,
+    decl: int,
+    by_name: map[string]int,
+    allocator: runtime.Allocator,
+) -> []int {
+    d := ir.decls[decl]
+    items := ir.items[d.first_item:d.first_item + d.item_count]
+    found := make([dynamic]int, allocator)
+    for item in items {
+        target, is_proc := by_name[item.name]
+        if item.kind == .Call && is_proc && !is_parameter(items, item.name) {
+            append(&found, target)
+        }
+    }
+    return found[:]
+}
+
+@(private = "file", require_results)
+is_parameter :: proc(items: []IR_Item, name: string) -> bool {
+    for item in items {
+        if item.kind == .Param && item.name == name {
+            return true
+        }
+    }
+    return false
+}
+
+@(require_results)
+cycle_paths :: proc(names: []string, edges: [][]int, allocator: runtime.Allocator) -> []string {
+    n := len(names)
+    paths := make([]string, n, allocator)
+    adj := sorted_edges(names, edges, allocator)
+    comp := strongly_connected(adj, allocator)
+    sizes := make([]int, n, allocator)
+    for c in comp {
+        sizes[c] += 1
+    }
+    visited := make([]int, n, allocator)
+    for i in 0 ..< n {
+        if sizes[comp[i]] > 1 || slice.contains(adj[i], i) {
+            paths[i] = cycle_text(names, adj, comp, visited, i, allocator)
+        }
+    }
+    return paths
+}
+
+@(private = "file", require_results)
+sorted_edges :: proc(names: []string, edges: [][]int, allocator: runtime.Allocator) -> [][]int {
+    adj := make([][]int, len(edges), allocator)
+    by_name := names
+    for list, i in edges {
+        sorted := slice.clone(list, allocator)
+        slice.sort_by_with_data(sorted, proc(x, y: int, data: rawptr) -> bool {
+                names := (^[]string)(data)^
+                return names[x] < names[y] || (names[x] == names[y] && x < y)
+            }, &by_name)
+        adj[i] = slice.unique(sorted)
+    }
+    return adj
+}
+
+@(private = "file", require_results)
+strongly_connected :: proc(adj: [][]int, allocator: runtime.Allocator) -> []int {
+    n := len(adj)
+    index := make([]int, n, allocator)
+    low := make([]int, n, allocator)
+    comp := make([]int, n, allocator)
+    on_stack := make([]bool, n, allocator)
+    open := make([dynamic]int, allocator)
+    frames := make([dynamic]Call_Frame, allocator)
+    visited, components := 0, 0
+    for root in 0 ..< n {
+        if index[root] != 0 {
+            continue
+        }
+        visited += 1
+        index[root], low[root] = visited, visited
+        on_stack[root] = true
+        append(&open, root)
+        append(&frames, Call_Frame{root, 0})
+        for len(frames) > 0 {
+            frame := &frames[len(frames) - 1]
+            v := frame.node
+            if frame.next < len(adj[v]) {
+                w := adj[v][frame.next]
+                frame.next += 1
+                if index[w] == 0 {
+                    visited += 1
+                    index[w], low[w] = visited, visited
+                    on_stack[w] = true
+                    append(&open, w)
+                    append(&frames, Call_Frame{w, 0})
+                } else if on_stack[w] {
+                    low[v] = min(low[v], index[w])
+                }
+                continue
+            }
+            if low[v] == index[v] {
+                for {
+                    w := pop(&open)
+                    on_stack[w] = false
+                    comp[w] = components
+                    if w == v {
+                        break
+                    }
+                }
+                components += 1
+            }
+            pop(&frames)
+            if len(frames) > 0 {
+                parent := frames[len(frames) - 1].node
+                low[parent] = min(low[parent], low[v])
+            }
+        }
+    }
+    return comp
+}
+
+@(private = "file", require_results)
+cycle_text :: proc(
+    names: []string,
+    adj: [][]int,
+    comp, visited: []int,
+    start: int,
+    allocator: runtime.Allocator,
+) -> string {
+    frames := make([dynamic]Call_Frame, allocator)
+    append(&frames, Call_Frame{start, 0})
+    visited[start] = start + 1
+    for len(frames) > 0 {
+        frame := &frames[len(frames) - 1]
+        if frame.next == len(adj[frame.node]) {
+            pop(&frames)
+            continue
+        }
+        w := adj[frame.node][frame.next]
+        frame.next += 1
+        if w == start {
+            break
+        }
+        if comp[w] == comp[start] && visited[w] != start + 1 {
+            visited[w] = start + 1
+            append(&frames, Call_Frame{w, 0})
+        }
+    }
+    text := strings.builder_make(allocator)
+    for frame in frames[:min(len(frames), MAX_PATH_HOPS + 1)] {
+        strings.write_string(&text, names[frame.node])
+        strings.write_string(&text, " -> ")
+    }
+    strings.write_string(&text, "..." if len(frames) > MAX_PATH_HOPS else names[start])
+    return strings.to_string(text)
+}

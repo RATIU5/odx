@@ -35,5 +35,6 @@ test-timeout            not ignorable  The test runner has no time limit, so one
 address-sanitizer       not ignorable  AddressSanitizer found memory used after it was freed or past its end, and it ends the whole test run at the first one.
 struct-size-assert      not ignorable  A packed struct's layout is a contract with disk, wire or hardware and changes silently when a field changes.
 condition-complexity    ignorable      A condition that joins many operands is hard to read and to test.
+no-recursion            ignorable      Recursion has no static bound on stack use or run time.
 --- stderr
 --- exit 0

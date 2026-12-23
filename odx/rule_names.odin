@@ -22,6 +22,7 @@ check_name :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_K
 }
 
 // Checks a name the parser holds as an expression: an identifier, or `&v` in a by-reference range.
+// odx:ignore no-recursion expression trees nest only as deep as the source
 check_name_expr :: proc(w: ^File_Walk, expr: ^ast.Expr, kind: Name_Kind) {
     if expr == nil {
         return
@@ -65,6 +66,7 @@ is_composite_literal :: proc(value: ^ast.Expr) -> bool {
 
 // `known` is false for an alias or a call, which gets no case: the declaration alone doesn't say
 // what its right side names.
+// odx:ignore no-recursion expression trees nest only as deep as the source
 @(private = "file", require_results)
 constant_kind :: proc(expr: ^ast.Expr, has_type: bool) -> (kind: Name_Kind, known: bool) {
     value := unwrap_expr(expr)

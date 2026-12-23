@@ -292,6 +292,7 @@ run_command :: proc(
 
 // Recreates symlinks as symlinks, dangling ones included, where `os.copy_directory_all` follows
 // them and fails on a dangling one.
+// odx:ignore no-recursion directory tree copy, depth bounded by the fixture tree
 @(require_results)
 copy_tree :: proc(dst, src: string) -> os.Error {
     ta := context.temp_allocator

@@ -198,6 +198,7 @@ find_vendored_trees :: proc(root: string, allocator: runtime.Allocator) -> [dyna
 
 // Appends each vendored tree under `rel` to `trees`, cloned with `trees`' allocator. Its listings
 // use `context.temp_allocator`.
+// odx:ignore no-recursion directory tree walk, depth bounded by the tree
 @(private = "file")
 walk_for_vendored :: proc(trees: ^[dynamic]string, abs, rel: string) {
     entries, err := os.read_directory_by_path(abs, -1, context.temp_allocator)
@@ -218,6 +219,7 @@ walk_for_vendored :: proc(trees: ^[dynamic]string, abs, rel: string) {
     }
 }
 
+// odx:ignore no-recursion directory tree walk, depth bounded by the tree
 @(private = "file")
 holds_odin_file :: proc(abs: string) -> bool {
     entries, err := os.read_directory_by_path(abs, -1, context.temp_allocator)

@@ -181,6 +181,7 @@ FIELD_MODIFIERS :: ast.Field_Flags {
     .No_Capture,
 }
 
+// odx:ignore no-recursion AST lowering follows the source nesting, which the parser bounds
 @(private = "file")
 lower_stmt :: proc(low: ^Lowering, stmt: ^ast.Stmt, parent: u32) {
     #partial switch n in stmt.derived {
@@ -224,6 +225,7 @@ add_assert :: proc(low: ^Lowering, stmt: ^ast.Stmt) {
     }
 }
 
+// odx:ignore no-recursion AST lowering follows the source nesting, which the parser bounds
 @(private = "file")
 lower_foreign_block :: proc(low: ^Lowering, n: ^ast.Foreign_Block_Decl) {
     src := low.ir.src

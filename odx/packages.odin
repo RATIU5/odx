@@ -134,6 +134,7 @@ discover :: proc(
     check_wide_directories(w.packages[:], w.listings)
     check_pass_through_procs(w.packages[:], w.listings)
     check_struct_size_asserts(w.packages[:])
+    check_recursion(w.packages[:], w.listings)
     for p in w.packages {
         if p.status == .Pending {
             result.pending += 1
@@ -208,6 +209,7 @@ dir_entry_kind :: proc(entry: os.File_Info) -> Dir_Entry_Kind {
 }
 
 // `project` is the name the compiler gives a build of this directory.
+// odx:ignore no-recursion directory tree walk, depth bounded by the tree
 @(private = "file")
 walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
     entries, err := list_dir(abs, w.listings)
