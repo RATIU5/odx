@@ -53,6 +53,7 @@ run :: proc() -> int {
     result := Result {
         rule_set = RULE_SET,
     }
+    note_err: os.Error
     cmd: Check_Command
     switch parsed in parse_args(os.args[1:], context.allocator) {
     case Error:
@@ -78,12 +79,14 @@ run :: proc() -> int {
         return print(explain_output(parsed.rule, parsed.json, context.allocator))
     case Check_Command:
         cmd = parsed
-        if check_repo(&result) != nil {
+        result, note_err = check_repo()
+        if note_err != nil {
             return 2
         }
     case Test_Command:
         cmd = Check_Command(parsed)
-        if test_repo(&result) != nil {
+        result, note_err = test_repo()
+        if note_err != nil {
             return 2
         }
     }
@@ -104,13 +107,13 @@ print :: proc(text: string) -> int {
 // What it allocates with `context.allocator` lives until the process exits, and the result's
 // findings borrow from it.
 @(private = "file", require_results)
-check_repo :: proc(result: ^Result) -> (note_err: os.Error) {
-    assert(result != nil)
-    repo := locate_repo(result)
+check_repo :: proc() -> (result: Result, note_err: os.Error) {
+    result.rule_set = RULE_SET
+    repo := locate_repo(&result)
     if len(result.errors) > 0 {
         return
     }
-    config, odin := load(repo, result)
+    config, odin := load(repo, &result)
     if len(result.errors) > 0 {
         return
     }
@@ -122,16 +125,16 @@ check_repo :: proc(result: ^Result) -> (note_err: os.Error) {
         _ = os.write_string(os.stderr, note) or_return
     }
     odin_root := read_odin_root(odin, context.allocator)
-    packages := discover(repo.root, config, result, context.allocator)
+    packages := discover(repo.root, config, &result, context.allocator)
     if len(result.errors) > 0 {
         return
     }
-    check(odin, odin_root, repo.root, config, packages[:], result)
+    check(odin, odin_root, repo.root, config, packages[:], &result)
     if len(result.errors) > 0 {
         return
     }
-    note_test_tagged(packages[:], result)
-    note_muted(packages[:], result)
+    note_test_tagged(packages[:], &result)
+    note_muted(packages[:], &result)
     stale := stale_pending(
         repo.root,
         config.pending[:],
@@ -147,12 +150,13 @@ check_repo :: proc(result: ^Result) -> (note_err: os.Error) {
 }
 
 @(private = "file", require_results)
-test_repo :: proc(result: ^Result) -> (note_err: os.Error) {
-    repo := locate_repo(result)
+test_repo :: proc() -> (result: Result, note_err: os.Error) {
+    result.rule_set = RULE_SET
+    repo := locate_repo(&result)
     if len(result.errors) > 0 {
         return
     }
-    config, odin := load(repo, result)
+    config, odin := load(repo, &result)
     if len(result.errors) > 0 {
         return
     }
@@ -164,11 +168,11 @@ test_repo :: proc(result: ^Result) -> (note_err: os.Error) {
         _ = os.write_string(os.stderr, note) or_return
     }
     // odx:ignore resource-defer the test findings borrow these strings until the process exits
-    packages := discover(repo.root, config, result, context.allocator)
+    packages := discover(repo.root, config, &result, context.allocator)
     if len(result.errors) > 0 {
         return
     }
-    run_tests(odin, repo.root, config, packages[:], result, context.allocator) or_return
+    run_tests(odin, repo.root, config, packages[:], &result, context.allocator) or_return
     if len(result.errors) > 0 {
         return
     }

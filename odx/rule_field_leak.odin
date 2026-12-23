@@ -352,7 +352,9 @@ add_field_leak_findings :: proc(
             continue
         }
         assert(s.package_index < u32(len(packages)))
-        add_struct_leaks(&packages[s.package_index], result, s, writers)
+        for finding in struct_leaks(s, writers, scratch) {
+            add_rule_finding(result, &packages[s.package_index], finding)
+        }
     }
 }
 
@@ -382,13 +384,13 @@ has_unseen_field :: proc(s: Judged_Struct, seen_outside: map[Decl_Key]struct{}) 
     return false
 }
 
-@(private = "file")
-add_struct_leaks :: proc(
-    pkg: ^Package,
-    result: ^Result,
+@(private = "file", require_results)
+struct_leaks :: proc(
     s: Judged_Struct,
     writers: map[Decl_Key]string,
-) {
+    scratch: runtime.Allocator,
+) -> []Finding {
+    findings := make([dynamic]Finding, scratch)
     for member in s.ir.members {
         writer, written := writers[{s.file, member.offset}]
         if member.owner != s.index || !written {
@@ -409,8 +411,9 @@ add_struct_leaks :: proc(
             ),
             decl    = s.decl.name,
         }
-        add_rule_finding(result, pkg, finding)
+        append(&findings, finding)
     }
+    return findings[:]
 }
 
 @(private = "file", require_results)

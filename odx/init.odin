@@ -43,10 +43,7 @@ Dir_Fact :: enum {
 // Runs `odx init` in the working directory and returns the exit code. What it allocates with
 // `context.allocator` lives until the process exits.
 run_init :: proc() -> i32 {
-    result := Result {
-        rule_set = RULE_SET,
-    }
-    root, report := plan_init(&result)
+    result, root, report := plan_init()
     if len(result.errors) == 0 {
         text := render_config(report, context.allocator)
         defer delete(text, context.allocator)
@@ -92,9 +89,9 @@ run_init :: proc() -> i32 {
 // their strings from the packages of both passes, which are also allocated with `context.allocator`
 // and never freed, so all of it lives until the process exits.
 @(private = "file")
-plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
-    assert(result != nil)
-    repo := locate_repo(result)
+plan_init :: proc() -> (result: Result, root: string, report: Init_Report) {
+    result.rule_set = RULE_SET
+    repo := locate_repo(&result)
     if len(result.errors) > 0 {
         return
     }
@@ -109,14 +106,15 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
         return
     }
     // Both files are looked at before anything is written, so a refused init changes nothing.
-    report.writes_odinfmt = needs_odinfmt(repo.root, result)
+    report.writes_odinfmt = needs_odinfmt(repo.root, &result)
     if len(result.errors) > 0 {
         return
     }
-    _, odin := load(repo, result)
+    _, odin := load(repo, &result)
     if len(result.errors) > 0 {
         return
     }
+    assert(repo.root != "")
     root = repo.root
     report.odin = result.odin
     config := Config {
@@ -126,11 +124,11 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
 
     odin_root := read_odin_root(odin, context.allocator)
     // odx:ignore resource-defer the report's findings borrow these strings until the process exits
-    packages := discover(root, config, result, context.allocator)
+    packages := discover(root, config, &result, context.allocator)
     if len(result.errors) > 0 {
         return
     }
-    check(odin, odin_root, root, config, packages[:], result)
+    check(odin, odin_root, root, config, packages[:], &result)
     if len(result.errors) > 0 {
         return
     }
