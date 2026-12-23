@@ -62,6 +62,9 @@ forwarded_callee :: proc(ir: IR_File, d: IR_Decl) -> (callee: string, forwards: 
         return
     }
     callee = items[call_at].name
+    if is_builtin_type(callee) {
+        return "", false
+    }
     args := items[call_at + 1:call_at + 1 + int(items[call_at].arg_count)]
     root := callee_root(callee)
     forwarded := 0
@@ -96,4 +99,29 @@ callee_root :: proc(callee: string) -> string {
         }
     }
     return callee
+}
+
+@(private = "file", require_results)
+is_builtin_type :: proc(name: string) -> bool {
+    switch name {
+    case "bool", "b8", "b16", "b32", "b64":
+        return true
+    case "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128":
+        return true
+    case "int", "uint", "uintptr", "f16", "f32", "f64", "byte", "rune":
+        return true
+    case "i16le", "i16be", "i32le", "i32be", "i64le", "i64be", "i128le", "i128be":
+        return true
+    case "u16le", "u16be", "u32le", "u32be", "u64le", "u64be", "u128le", "u128be":
+        return true
+    case "f16le", "f16be", "f32le", "f32be", "f64le", "f64be":
+        return true
+    case "complex32", "complex64", "complex128":
+        return true
+    case "quaternion64", "quaternion128", "quaternion256":
+        return true
+    case "string", "cstring", "rawptr", "typeid", "any":
+        return true
+    }
+    return false
 }

@@ -94,3 +94,11 @@ variadic :: proc(values: ..int) {
 defaulted :: proc(a: int, b: int = 2) -> int {
     return add(a, b)
 }
+
+to_u32 :: proc(a: int) -> u32 {
+    return u32(a)
+}
+
+to_f64 :: proc(a: int) -> f64 {
+    return f64(a)
+}

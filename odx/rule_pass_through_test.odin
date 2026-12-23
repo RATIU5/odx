@@ -76,6 +76,14 @@ pass_through_proc_reports_a_proc_that_only_forwards_its_parameters :: proc(t: ^t
             "f",
             "g",
         },
+        {
+            "a conversion to a type that is not builtin",
+            "convert :: proc(x: int) -> Foo { return Foo(x) }",
+            3,
+            1,
+            "convert",
+            "Foo",
+        },
     }
     for c in cases {
         got := findings_of(c.decls)
@@ -149,6 +157,14 @@ pass_through_proc_skips_anything_that_is_not_a_plain_forward :: proc(t: ^testing
         {"a using parameter", "f :: proc(using a: Foo) { g(a) }"},
         {"a named result", "f :: proc(a: int) -> (r: int) { return g(a) }"},
         {"a struct", "S :: struct {\n    f: proc(a: int),\n}"},
+        {"a conversion to u32", "to_u32 :: proc(x: int) -> u32 { return u32(x) }"},
+        {"a conversion to int", "to_int :: proc(x: u32) -> int { return int(x) }"},
+        {"a conversion to f64", "to_f64 :: proc(x: int) -> f64 { return f64(x) }"},
+        {
+            "a conversion to a sized endian type",
+            "to_le :: proc(x: int) -> u32le { return u32le(x) }",
+        },
+        {"a conversion to string", "to_string :: proc(x: cstring) -> string { return string(x) }"},
     }
     for c in cases {
         got := findings_of(c.decls)
