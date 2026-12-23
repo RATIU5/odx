@@ -146,7 +146,7 @@ check_time_in_test :: proc(w: ^File_Walk, decl: ^ast.Value_Decl) {
     }
 }
 
-@(private = "file", require_results)
+@(require_results)
 has_test_attribute :: proc(decl: ^ast.Value_Decl) -> bool {
     for attribute in decl.attributes {
         for elem in attribute.elems {

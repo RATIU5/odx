@@ -5,8 +5,62 @@ import "core:odin/ast"
 import "core:odin/tokenizer"
 import "core:strings"
 
+@(private = "file")
+DIGITS :: "0123456789"
+
+@(private = "file", rodata)
+UNITS := [?]string {
+    "ns",
+    "us",
+    "ms",
+    "s",
+    "sec",
+    "secs",
+    "seconds",
+    "minutes",
+    "hours",
+    "bytes",
+    "kib",
+    "mib",
+    "gib",
+}
+
+@(private = "file", rodata)
+ABBREVIATIONS := [?]string {
+    "arr",
+    "buf",
+    "cb",
+    "cfg",
+    "cnt",
+    "cur",
+    "curr",
+    "dest",
+    "dst",
+    "fn",
+    "func",
+    "msg",
+    "num",
+    "obj",
+    "ptr",
+    "ret",
+    "src",
+    "str",
+    "tmp",
+    "val",
+}
+
 // The message is allocated with the findings' allocator.
 check_name :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_Kind) {
+    check_name_case(w, name, pos, kind)
+    if name == "_" || in_foreign_block(w) {
+        return
+    }
+    check_name_qualifier_order(w, name, pos, kind)
+    check_name_abbreviation(w, name, pos, kind)
+}
+
+@(private = "file")
+check_name_case :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_Kind) {
     want := NAME_CASES[kind]
     if name == "_" || has_case(name, want) {
         return
@@ -19,6 +73,76 @@ check_name :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_K
         allocator = w.findings.allocator,
     )
     report(w, .Name_Case, pos, message)
+}
+
+@(private = "file")
+check_name_qualifier_order :: proc(
+    w: ^File_Walk,
+    name: string,
+    pos: tokenizer.Pos,
+    kind: Name_Kind,
+) {
+    first, previous, last: string
+    count: u32
+    rest := name
+    for part in strings.split_iterator(&rest, "_") {
+        previous, last = last, strings.trim_right(part, DIGITS)
+        if count == 0 {
+            first = last
+        }
+        count += 1
+    }
+    if count < 2 {
+        return
+    }
+    qualifier: string
+    switch {
+    case is_listed(first, {"max", "min", "total"}):
+        qualifier = first
+    case is_listed(last, UNITS[:]) && is_listed(previous, {"max", "min"}):
+        qualifier = previous
+    case:
+        return
+    }
+    message := fmt.aprintf(
+        "%s '%s' should end in '%s'",
+        NAME_KIND_LABELS[kind],
+        name,
+        qualifier,
+        allocator = w.findings.allocator,
+    )
+    report(w, .Name_Qualifier_Order, pos, message)
+}
+
+@(private = "file")
+check_name_abbreviation :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_Kind) {
+    rest := name
+    for part in strings.split_iterator(&rest, "_") {
+        word := strings.trim_right(part, DIGITS)
+        singular := strings.trim_suffix(strings.trim_suffix(word, "s"), "S")
+        if !is_listed(word, ABBREVIATIONS[:]) && !is_listed(singular, ABBREVIATIONS[:]) {
+            continue
+        }
+        message := fmt.aprintf(
+            "%s '%s' abbreviates with '%s'",
+            NAME_KIND_LABELS[kind],
+            name,
+            word,
+            allocator = w.findings.allocator,
+        )
+        report(w, .Name_Abbreviation, pos, message)
+        return
+    }
+}
+
+@(private = "file", require_results)
+is_listed :: proc(word: string, list: []string) -> bool {
+    for listed in list {
+        if strings.equal_fold(word, listed) {
+            return true
+        }
+    }
+    return false
 }
 
 // Checks a name the parser holds as an expression: an identifier, or `&v` in a by-reference range.
@@ -51,7 +175,11 @@ check_value_decl_names :: proc(w: ^File_Walk, decl: ^ast.Value_Decl) {
         } else if is_composite_literal(value) && len(w.procs) == 0 {
             kind = .Package_Literal
         }
-        check_name(w, ident.name, ident.pos, kind)
+        if kind == .Proc && has_test_attribute(decl) {
+            check_name_case(w, ident.name, ident.pos, kind)
+        } else {
+            check_name(w, ident.name, ident.pos, kind)
+        }
     }
 }
 
@@ -157,7 +285,7 @@ param_kind :: proc(field: ^ast.Field) -> Name_Kind {
 }
 
 check_poly_name :: proc(w: ^File_Walk, poly: ^ast.Poly_Type, parent: ^ast.Node) {
-    check_name(w, poly.type.name, poly.type.pos, poly_name_kind(poly, parent))
+    check_name_case(w, poly.type.name, poly.type.pos, poly_name_kind(poly, parent))
 }
 
 // `.Poly_Type` or `.Poly_Value`, by where the `$` name sits under `parent`.

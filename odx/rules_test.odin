@@ -462,6 +462,20 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = true,
     },
+    .Name_Qualifier_Order = {
+        id = "name-qualifier-order",
+        ignore = .Never,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Name_Abbreviation = {
+        id = "name-abbreviation",
+        ignore = .Never,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
 }
 
 @(test)

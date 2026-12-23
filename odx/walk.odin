@@ -241,7 +241,6 @@ is_proc_or_foreign_block_body :: proc(parent: ^ast.Node) -> bool {
 }
 
 // Foreign blocks often sit inside file-scope `when` statements, so any ancestor counts.
-@(private = "file")
 in_foreign_block :: proc(w: ^File_Walk) -> bool {
     for ancestor in w.ancestors {
         if _, is_foreign := ancestor.node.derived.(^ast.Foreign_Block_Decl); is_foreign {

@@ -59,6 +59,8 @@ Rule :: enum u8 {
     No_Using,
     Unchecked_Allocator_Error,
     Static_Limits,
+    Name_Qualifier_Order,
+    Name_Abbreviation,
 }
 
 Ignore_Mode :: enum u8 {
@@ -593,6 +595,25 @@ RULES := [Rule]Rule_Info {
         "can silently break the code that relies on it.",
         fix = "Name the constant in an `assert` or `#assert` that states what it must satisfy; " +
         "an ignore with a reason is the exception.",
+    },
+    .Name_Qualifier_Order = {
+        id = "name-qualifier-order",
+        ignore = .Never,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A qualifier at the end of a name keeps related names together, as latency_ms_max " +
+        "and latency_ms_min.",
+        fix = "Move max, min or total to the end of the name, after the unit.",
+    },
+    .Name_Abbreviation = {
+        id = "name-abbreviation",
+        ignore = .Never,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A whole word reads the same to everyone, but an abbreviation has to be decoded.",
+        fix = "Write the word out, such as buffer for buf or message for msg.",
     },
 }
 
