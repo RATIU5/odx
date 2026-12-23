@@ -54,6 +54,7 @@ Rule :: enum u8 {
     Resource_Defer,
     Shallow_Module,
     Field_Leak,
+    Tangle,
 }
 
 Ignore_Mode :: enum u8 {
@@ -533,6 +534,17 @@ RULES := [Rule]Rule_Info {
         "keep.",
         fix = "Add a proc on the type that makes the change; an ignore with a reason is the " +
         "exception.",
+    },
+    .Tangle = {
+        id = "tangle",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "Declarations that know each other in a circle can't be read, tested or changed " +
+        "one at a time.",
+        fix = "Remove one reference so the circle breaks, such as by giving a proc another " +
+        "first parameter; an ignore with a reason is the exception.",
     },
 }
 

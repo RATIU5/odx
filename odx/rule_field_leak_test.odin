@@ -704,3 +704,48 @@ one_ignore_on_the_struct_covers_every_field :: proc(t: ^testing.T) {
     )
     expect_leaks(t, got, {})
 }
+
+@(test)
+a_proc_of_a_type_in_the_same_circle_is_inside :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    source := `package fx
+
+Account :: struct {
+    balance: int,
+    seal:    int,
+    ledger:  ^Ledger,
+}
+Ledger :: struct {
+    total: int,
+}
+
+close :: proc(a: ^Account) {
+    a.seal = 1
+}
+
+post :: proc(l: ^Ledger, a: ^Account) {
+    a.balance = l.total
+}
+`
+    got := leak_lines(t, {{path = "bank.odin", text = source}})
+    expect_leaks(t, got, {})
+
+    open, _ := strings.replace(source, "    ledger:  ^Ledger,\n", "", 1, context.allocator)
+    got = leak_lines(t, {{path = "bank.odin", text = open}})
+    expect_leaks(t, got, {leak("bank.odin", 3, "Account", "balance", "post")})
+
+    free, _ := strings.replace(
+        source,
+        "l: ^Ledger, a: ^Account",
+        "n: int, a: ^Account",
+        1,
+        context.allocator,
+    )
+    free, _ = strings.replace(free, "l.total", "n", 1, context.allocator)
+    free = strings.concatenate(
+        {free, "\nread :: proc(l: ^Ledger, a: ^Account) {\n    _ = l.total\n}\n"},
+        context.allocator,
+    )
+    got = leak_lines(t, {{path = "bank.odin", text = free}})
+    expect_leaks(t, got, {leak("bank.odin", 3, "Account", "balance", "post")})
+}

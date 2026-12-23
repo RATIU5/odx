@@ -320,6 +320,7 @@ add_field_leak_findings :: proc(
     packages: []Package,
     result: ^Result,
     facts: Field_Facts,
+    tangled: map[Decl_Key]int,
     scratch: runtime.Allocator,
 ) {
     writers := make(map[Decl_Key]string, 0, scratch)
@@ -335,7 +336,10 @@ add_field_leak_findings :: proc(
         if is_own_proc(homes, type) || is_own_proc(literal, type) {
             used_by_own[type] = {}
         }
-        if is_inside(facts, homes, type, scratch) || is_inside(facts, literal, type, scratch) {
+        if is_inside(facts, homes, type, scratch) ||
+           is_inside(facts, literal, type, scratch) ||
+           shares_a_tangle(tangled, homes.owned, type) ||
+           shares_a_tangle(tangled, literal.owned, type) {
             continue
         }
         seen_outside[use.field] = {}
@@ -350,6 +354,13 @@ add_field_leak_findings :: proc(
         assert(s.package_index < len(packages))
         add_struct_leaks(&packages[s.package_index], result, s, writers)
     }
+}
+
+@(private = "file", require_results)
+shares_a_tangle :: proc(tangled: map[Decl_Key]int, owned, type: Decl_Key) -> bool {
+    a, owner_is_tangled := tangled[owned]
+    b, type_is_tangled := tangled[type]
+    return owner_is_tangled && type_is_tangled && a == b
 }
 
 @(private = "file", require_results)
