@@ -1,0 +1,2 @@
+check --sarif
+check --pending --sarif

@@ -8,6 +8,10 @@ import "core:strings"
 
 JSON_VERSION :: 1
 
+SARIF_SCHEMA ::
+    "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/" +
+    "sarif-schema-2.1.0.json"
+
 MUTED_LINE :: "odx: %s: compile errors hide this package's other findings"
 
 // `odin check` leaves a file tagged `#+test` out, and only `odin test` compiles it, which odx can't
@@ -19,7 +23,7 @@ RETRIES_LINE :: "odx: the compiler died by a signal %d times, and odx ran it aga
 HELP :: `odx checks Odin code against one standard.
 
 Usage:
-  odx check [--json] [--pending] [--max-findings N] [--summary-line]
+  odx check [--json] [--sarif] [--pending] [--max-findings N] [--summary-line]
   odx init
   odx rules [--json]
   odx explain <rule> [--json]
@@ -28,6 +32,7 @@ Usage:
 
   odx check           Checks every package under the repo root and prints the findings.
     --json            Prints the same result as one JSON document on stdout.
+    --sarif           Prints the result as one SARIF 2.1.0 document on stdout; not with --json.
     --pending         Also prints the held-back findings of pending packages.
     --max-findings N  Prints only the first N finding lines; not with --json.
     --summary-line    Adds a last stdout line "odx-summary key=value ..."; not with --json.
@@ -334,11 +339,15 @@ render_findings :: proc(
     if !failed {
         render_finding_notes(err, lines, false)
     }
-    if cmd.json {
+    if cmd.json || cmd.sarif {
         if !failed && cmd.pending {
             render_finding_notes(err, lines, true)
         }
-        render_json(out, result, cmd, failed)
+        if cmd.sarif {
+            render_sarif(out, result, cmd, failed)
+        } else {
+            render_json(out, result, cmd, failed)
+        }
         return
     }
     if failed {
@@ -468,6 +477,92 @@ render_json :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, f
         render_json_string(out, info.name)
     }
     strings.write_string(out, "]}}\n")
+}
+
+@(private = "file")
+render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, failed: bool) {
+    fmt.sbprintf(
+        out,
+        `{{"$schema":"%s","version":"2.1.0","runs":[{{"tool":{{"driver":` +
+        `{{"name":"odx","version":"%s","rules":[`,
+        SARIF_SCHEMA,
+        RELEASE,
+    )
+    for info, rule in RULES {
+        if rule != min(Rule) {
+            strings.write_byte(out, ',')
+        }
+        strings.write_string(out, `{"id":`)
+        render_json_string(out, info.id)
+        strings.write_string(out, `,"shortDescription":{"text":`)
+        render_json_string(out, info.why)
+        strings.write_string(out, `},"help":{"text":`)
+        render_json_string(out, info.fix)
+        strings.write_string(out, `}}`)
+    }
+    strings.write_string(out, `]}},"results":[`)
+    count := failed ? 0 : count_shown_findings(result.findings[:])
+    written := 0
+    for f in result.findings {
+        if failed || (f.held_back && !cmd.pending) {
+            continue
+        }
+        if written > 0 {
+            strings.write_byte(out, ',')
+        }
+        written += 1
+        fmt.sbprintf(
+            out,
+            `{{"ruleId":"%s","ruleIndex":%d,"level":"error","message":{{"text":`,
+            RULES[f.rule].id,
+            int(f.rule),
+        )
+        render_json_string(out, f.message)
+        strings.write_string(out, `},"locations":[{"physicalLocation":{"artifactLocation":{"uri":`)
+        render_json_string(out, f.path)
+        fmt.sbprintf(
+            out,
+            `}},"region":{{"startLine":%d,"startColumn":%d}}}}}}],"partialFingerprints":` +
+            `{{"odxFindingKey/v1":`,
+            f.line,
+            f.col,
+        )
+        render_json_string(out, f.key)
+        strings.write_byte(out, '}')
+        if f.held_back {
+            strings.write_string(out, `,"properties":{"held_back":true}`)
+        }
+        strings.write_byte(out, '}')
+    }
+    fmt.sbprintf(
+        out,
+        `],"invocations":[{{"executionSuccessful":%v,"toolExecutionNotifications":[`,
+        !failed,
+    )
+    for e, i in result.errors {
+        if i > 0 {
+            strings.write_byte(out, ',')
+        }
+        strings.write_string(out, `{"level":"error","message":{"text":`)
+        render_json_string(out, e.message)
+        fmt.sbprintf(out, `}},"properties":{{"code":"%s"}}}}`, ERROR_CODES[e.code])
+    }
+    ignored, pending, skipped := result.ignored, result.pending, result.skipped
+    if failed {
+        ignored, pending, skipped = 0, 0, 0
+    }
+    fmt.sbprintf(
+        out,
+        `]}}],"properties":{{"findings":%d,"ignored":%d,"pending":%d,"skipped":%d,"rules":%d,` +
+        `"odin":`,
+        count,
+        ignored,
+        pending,
+        skipped,
+        result.rule_set,
+    )
+    render_json_string(out, result.odin)
+    strings.write_string(out, "}}]}\n")
 }
 
 render_json_string :: proc(out: ^strings.Builder, s: string) {

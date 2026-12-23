@@ -2,7 +2,7 @@
 odx checks Odin code against one standard.
 
 Usage:
-  odx check [--json] [--pending] [--max-findings N] [--summary-line]
+  odx check [--json] [--sarif] [--pending] [--max-findings N] [--summary-line]
   odx init
   odx rules [--json]
   odx explain <rule> [--json]
@@ -11,6 +11,7 @@ Usage:
 
   odx check           Checks every package under the repo root and prints the findings.
     --json            Prints the same result as one JSON document on stdout.
+    --sarif           Prints the result as one SARIF 2.1.0 document on stdout; not with --json.
     --pending         Also prints the held-back findings of pending packages.
     --max-findings N  Prints only the first N finding lines; not with --json.
     --summary-line    Adds a last stdout line "odx-summary key=value ..."; not with --json.

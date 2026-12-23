@@ -32,6 +32,8 @@ parse_args_accepts_each_command :: proc(t: ^testing.T) {
             {"check", "--summary-line", "--max-findings", "2"},
             Check_Command{summary_line = true, max_findings = 2},
         },
+        {{"check", "--sarif"}, Check_Command{sarif = true}},
+        {{"check", "--pending", "--sarif"}, Check_Command{pending = true, sarif = true}},
         {{"init"}, Init_Command{}},
         {{"--help"}, Help_Command{}},
         {{"--version"}, Version_Command{}},
@@ -136,6 +138,48 @@ parse_args_reports_usage :: proc(t: ^testing.T) {
         {
             {"check", "--max-findings", "2", "--max-findings", "3"},
             "'--max-findings' given twice for 'check'; run 'odx --help'",
+        },
+    }
+    for c in cases {
+        got := parse_args(c.args, context.allocator)
+        err, is_err := got.(Error)
+        testing.expectf(
+            t,
+            is_err && err.code == .Usage,
+            "%v: got %v, want a usage error",
+            c.args,
+            got,
+        )
+        testing.expect_value(t, err.message, c.message)
+        delete(err.message)
+    }
+}
+
+@(test)
+parse_args_reports_sarif_conflicts :: proc(t: ^testing.T) {
+    cases := []struct {
+        args:    []string,
+        message: string,
+    } {
+        {
+            {"check", "--sarif", "--json"},
+            "'--sarif' can't be combined with '--json'; run 'odx --help'",
+        },
+        {
+            {"check", "--json", "--sarif"},
+            "'--sarif' can't be combined with '--json'; run 'odx --help'",
+        },
+        {
+            {"check", "--sarif", "--max-findings", "2"},
+            "'--max-findings' can't be combined with '--sarif'; run 'odx --help'",
+        },
+        {
+            {"check", "--max-findings", "2", "--sarif"},
+            "'--max-findings' can't be combined with '--sarif'; run 'odx --help'",
+        },
+        {
+            {"check", "--sarif", "--summary-line"},
+            "'--summary-line' can't be combined with '--sarif'; run 'odx --help'",
         },
     }
     for c in cases {

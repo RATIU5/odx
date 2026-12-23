@@ -1,0 +1,2 @@
+check --sarif --max-findings 2
+check --max-findings 2 --sarif

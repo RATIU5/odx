@@ -1,0 +1,10 @@
+=== odx check --sarif --summary-line
+--- stdout
+--- stderr
+odx: error: usage: '--summary-line' can't be combined with '--sarif'; run 'odx --help'
+--- exit 2
+=== odx check --summary-line --sarif
+--- stdout
+--- stderr
+odx: error: usage: '--summary-line' can't be combined with '--sarif'; run 'odx --help'
+--- exit 2

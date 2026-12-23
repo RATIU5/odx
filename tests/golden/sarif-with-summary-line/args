@@ -1,0 +1,2 @@
+check --sarif --summary-line
+check --summary-line --sarif

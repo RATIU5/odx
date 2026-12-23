@@ -6,6 +6,7 @@ import "core:strings"
 
 Check_Command :: struct {
     json:         bool,
+    sarif:        bool,
     pending:      bool,
     // How many finding lines the text output prints, and 0 for all of them.
     max_findings: int,
@@ -81,6 +82,8 @@ parse_check :: proc(name: string, rest: []string, allocator: runtime.Allocator) 
         switch rest[i] {
         case "--json":
             cmd.json = true
+        case "--sarif":
+            cmd.sarif = true
         case "--pending":
             cmd.pending = true
         case SUMMARY_LINE_FLAG:
@@ -114,6 +117,15 @@ parse_check :: proc(name: string, rest: []string, allocator: runtime.Allocator) 
     }
     if cmd.json && cmd.summary_line {
         return usage(allocator, "'%s' can't be combined with '--json'", SUMMARY_LINE_FLAG)
+    }
+    if cmd.sarif && cmd.json {
+        return usage(allocator, "'--sarif' can't be combined with '--json'")
+    }
+    if cmd.sarif && cmd.max_findings > 0 {
+        return usage(allocator, "'%s' can't be combined with '--sarif'", MAX_FINDINGS_FLAG)
+    }
+    if cmd.sarif && cmd.summary_line {
+        return usage(allocator, "'%s' can't be combined with '--sarif'", SUMMARY_LINE_FLAG)
     }
     return cmd
 }

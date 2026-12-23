@@ -349,6 +349,160 @@ json_escapes_control_characters :: proc(t: ^testing.T) {
     )
 }
 
+sarif_prefix :: proc() -> string {
+    b := strings.builder_make(context.temp_allocator)
+    strings.write_string(
+        &b,
+        `{"$schema":"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/` +
+        `sarif-schema-2.1.0.json","version":"2.1.0","runs":[{"tool":{"driver":` +
+        `{"name":"odx","version":"` +
+        RELEASE +
+        `","rules":[`,
+    )
+    for info, rule in RULES {
+        if rule != min(Rule) {
+            strings.write_byte(&b, ',')
+        }
+        strings.write_string(&b, `{"id":`)
+        render_json_string(&b, info.id)
+        strings.write_string(&b, `,"shortDescription":{"text":`)
+        render_json_string(&b, info.why)
+        strings.write_string(&b, `},"help":{"text":`)
+        render_json_string(&b, info.fix)
+        strings.write_string(&b, `}}`)
+    }
+    strings.write_string(&b, `]}},`)
+    return strings.to_string(b)
+}
+
+LINE_LENGTH_RESULT ::
+    `{"ruleId":"line-length","ruleIndex":4,"level":"error",` +
+    `"message":{"text":"line is 120 \"wide\""},"locations":[{"physicalLocation":` +
+    `{"artifactLocation":{"uri":"a/b.odin"},"region":{"startLine":3,"startColumn":7}}}],` +
+    `"partialFingerprints":{"odxFindingKey/v1":"line-length:a/b.odin:f:0"}}`
+
+HELD_RESULT ::
+    `{"ruleId":"odin","ruleIndex":0,"level":"error","message":{"text":"held"},` +
+    `"locations":[{"physicalLocation":{"artifactLocation":{"uri":"p/q.odin"},` +
+    `"region":{"startLine":1,"startColumn":1}}}],` +
+    `"partialFingerprints":{"odxFindingKey/v1":"odin:p/q.odin:g:0"},` +
+    `"properties":{"held_back":true}}`
+
+sarif_sample_result :: proc() -> Result {
+    result := sample_result()
+    result.findings[0].key = "line-length:a/b.odin:f:0"
+    result.findings[1].key = "odin:p/q.odin:g:0"
+    return result
+}
+
+@(test)
+sarif_prints_one_document :: proc(t: ^testing.T) {
+    result := sarif_sample_result()
+    defer delete(result.findings)
+
+    w: Written
+    defer destroy_written(&w)
+    write_to_builders(t, &w, result, {sarif = true})
+
+    testing.expect_value(
+        t,
+        strings.to_string(w.out),
+        strings.concatenate(
+            {
+                sarif_prefix(),
+                `"results":[`,
+                LINE_LENGTH_RESULT,
+                `],"invocations":[{"executionSuccessful":true,"toolExecutionNotifications":[]}],` +
+                `"properties":{"findings":1,"ignored":2,"pending":1,"skipped":3,"rules":1,` +
+                `"odin":"dev-x"}}]}` +
+                "\n",
+            },
+            context.temp_allocator,
+        ),
+    )
+    testing.expect_value(t, strings.to_string(w.err), "")
+}
+
+@(test)
+sarif_prints_held_back_results_only_with_pending :: proc(t: ^testing.T) {
+    result := sarif_sample_result()
+    defer delete(result.findings)
+
+    w: Written
+    defer destroy_written(&w)
+    write_to_builders(t, &w, result, {sarif = true, pending = true})
+
+    testing.expect_value(
+        t,
+        strings.to_string(w.out),
+        strings.concatenate(
+            {
+                sarif_prefix(),
+                `"results":[`,
+                LINE_LENGTH_RESULT,
+                ",",
+                HELD_RESULT,
+                `],"invocations":[{"executionSuccessful":true,"toolExecutionNotifications":[]}],` +
+                `"properties":{"findings":1,"ignored":2,"pending":1,"skipped":3,"rules":1,` +
+                `"odin":"dev-x"}}]}` +
+                "\n",
+            },
+            context.temp_allocator,
+        ),
+    )
+}
+
+@(test)
+sarif_error_has_no_results :: proc(t: ^testing.T) {
+    result := sarif_sample_result()
+    defer delete(result.findings)
+    append(&result.errors, Error{.Odin_Missing, `no "odin"`})
+    defer delete(result.errors)
+
+    w: Written
+    defer destroy_written(&w)
+    write_to_builders(t, &w, result, {sarif = true, pending = true})
+
+    testing.expect_value(
+        t,
+        strings.to_string(w.out),
+        strings.concatenate(
+            {
+                sarif_prefix(),
+                `"results":[],"invocations":[{"executionSuccessful":false,` +
+                `"toolExecutionNotifications":[{"level":"error",` +
+                `"message":{"text":"no \"odin\""},"properties":{"code":"odin-missing"}}]}],` +
+                `"properties":{"findings":0,"ignored":0,"pending":0,"skipped":0,"rules":1,` +
+                `"odin":"dev-x"}}]}` +
+                "\n",
+            },
+            context.temp_allocator,
+        ),
+    )
+    testing.expect_value(t, strings.to_string(w.err), "odx: error: odin-missing: no \"odin\"\n")
+}
+
+@(test)
+sarif_escapes_control_characters :: proc(t: ^testing.T) {
+    result := Result {
+        rule_set = 1,
+        odin     = "dev-x",
+    }
+    append(
+        &result.findings,
+        Finding{path = `a\b.odin`, line = 1, col = 1, rule = .Odin, message = "tab\tnl\nbell\x01"},
+    )
+    defer delete(result.findings)
+
+    w: Written
+    defer destroy_written(&w)
+    write_to_builders(t, &w, result, {sarif = true})
+
+    out := strings.to_string(w.out)
+    testing.expect(t, strings.contains(out, `"message":{"text":"tab\tnl\nbell\u0001"}`), out)
+    testing.expect(t, strings.contains(out, `"uri":"a\\b.odin"`), out)
+}
+
 @(test)
 sort_prints_a_finding_once_whichever_packages_it_counts_against :: proc(t: ^testing.T) {
     findings := make([dynamic]Finding)
@@ -545,10 +699,11 @@ max_findings_note_follows_the_run_notes_and_hides_the_notes_of_cut_findings :: p
 }
 
 @(test)
-help_names_every_command_and_exit_code_in_under_41_lines :: proc(t: ^testing.T) {
+help_names_every_command_and_exit_code_in_under_42_lines :: proc(t: ^testing.T) {
     wanted := []string {
         "odx check",
         "--json",
+        "--sarif",
         "--pending",
         "--max-findings N",
         "odx init",
@@ -567,7 +722,7 @@ help_names_every_command_and_exit_code_in_under_41_lines :: proc(t: ^testing.T) 
         testing.expectf(t, !strings.contains(HELP, unwanted), "the help text names %q", unwanted)
     }
     testing.expect(t, strings.has_suffix(HELP, "\n"), "the help text must end its last line")
-    testing.expect(t, strings.count(HELP, "\n") < 41, "the help text must stay under 41 lines")
+    testing.expect(t, strings.count(HELP, "\n") < 42, "the help text must stay under 42 lines")
 }
 
 @(test)

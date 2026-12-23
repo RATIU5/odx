@@ -1,0 +1,10 @@
+=== odx check --sarif --json
+--- stdout
+--- stderr
+odx: error: usage: '--sarif' can't be combined with '--json'; run 'odx --help'
+--- exit 2
+=== odx check --json --sarif
+--- stdout
+--- stderr
+odx: error: usage: '--sarif' can't be combined with '--json'; run 'odx --help'
+--- exit 2
