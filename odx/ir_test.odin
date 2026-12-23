@@ -402,6 +402,60 @@ f :: proc() {
 }
 
 @(test)
+a_call_item_records_whether_it_is_a_whole_statement_or_inside_a_defer :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+f :: proc() {
+    a()
+    x := b()
+    _ = c()
+    d() or_return
+    defer e()
+    defer {
+        g()
+    }
+    if h() {}
+    i(j())
+    k.l()
+    m() or_else 0
+    for n(); o(); p() {}
+}
+`,
+    )
+    S :: bit_set[IR_Item_Flag]{.Statement}
+    D :: bit_set[IR_Item_Flag]{.Statement, .Deferred}
+    want := []struct {
+        callee: string,
+        flags:  bit_set[IR_Item_Flag],
+    } {
+        {"a", S},
+        {"b", {}},
+        {"c", {}},
+        {"d", {}},
+        {"e", D},
+        {"g", D},
+        {"h", {}},
+        {"i", S},
+        {"j", {}},
+        {"k.l", S},
+        {"m", {}},
+        {"n", S},
+        {"o", {}},
+        {"p", S},
+    }
+    calls := items_of(ir, .Call)
+    if !testing.expect_value(t, len(calls), len(want)) {
+        return
+    }
+    for w, i in want {
+        testing.expectf(t, calls[i].name == w.callee, "call %d is %q", i, calls[i].name)
+        testing.expectf(t, calls[i].flags == w.flags, "%q has flags %v", w.callee, calls[i].flags)
+    }
+}
+
+@(test)
 a_call_or_selector_item_records_the_offset_of_the_identifier_it_names :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     cases := []struct {

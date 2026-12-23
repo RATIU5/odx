@@ -1,0 +1,145 @@
+package odx
+
+import "base:runtime"
+import "core:fmt"
+import "core:mem/virtual"
+import "core:odin/tokenizer"
+import "core:os"
+import "core:strings"
+
+add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: string) {
+    arena: virtual.Arena
+    arena_init_or_die(&arena)
+    defer virtual.arena_destroy(&arena)
+    root := real_root(repo_root, context.temp_allocator)
+    for &pkg in packages {
+        for path in pkg.semantics {
+            if path == "" {
+                continue
+            }
+            sem, loaded := load_semantics(path, virtual.arena_allocator(&arena))
+            if loaded {
+                sources := Source_Cache {
+                    texts     = make(map[u32]string, virtual.arena_allocator(&arena)),
+                    allocator = virtual.arena_allocator(&arena),
+                }
+                add_unchecked_errors(result, &pkg, sem, root, &sources)
+            }
+            virtual.arena_free_all(&arena)
+        }
+    }
+}
+
+@(private = "file")
+add_unchecked_errors :: proc(
+    result: ^Result,
+    pkg: ^Package,
+    sem: Semantics,
+    root: string,
+    sources: ^Source_Cache,
+) {
+    for &file in pkg.files {
+        if !file.parsed || file.ir.degraded {
+            continue
+        }
+        index, mapped := sem_file_index(sem, root, file)
+        if !mapped {
+            continue
+        }
+        for item in file.ir.items {
+            if item.kind != .Call || .Statement not_in item.flags || .Deferred in item.flags {
+                continue
+            }
+            entity, resolved := resolve_item(sem, index, item)
+            if !resolved || !is_checked_proc(sem, entity) || !returns_error(sem, entity, sources) {
+                continue
+            }
+            pos := tokenizer.Pos {
+                offset = int(item.offset),
+                line   = int(item.line),
+            }
+            line, col := source_position(file.ir.src, pos)
+            finding := Finding {
+                path    = file.path,
+                line    = line,
+                col     = col,
+                rule    = .Unchecked_Error,
+                message = fmt.aprintf("`%s` returns an error that this call drops", item.name),
+            }
+            add_rule_finding(result, pkg, finding)
+        }
+    }
+}
+
+@(private = "file", require_results)
+is_checked_proc :: proc(sem: Semantics, entity: u32) -> bool {
+    return entity_kind(sem, entity) == .Procedure && sem.entities[entity].pkg != "runtime"
+}
+
+@(private = "file", require_results)
+returns_error :: proc(sem: Semantics, entity: u32, sources: ^Source_Cache) -> bool {
+    optional, optional_known := false, false
+    for text in proc_results(sem, entity) {
+        if !is_error_result(text) {
+            continue
+        }
+        if !strings.has_suffix(text, "Allocator_Error") {
+            return true
+        }
+        if !optional_known {
+            e := sem.entities[entity]
+            optional = has_optional_allocator_error(source_text(sem, sources, e.file), e.offset)
+            optional_known = true
+        }
+        if !optional {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file")
+Source_Cache :: struct {
+    texts:     map[u32]string,
+    allocator: runtime.Allocator,
+}
+
+@(private = "file", require_results)
+source_text :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> string {
+    if text, cached := sources.texts[file]; cached {
+        return text
+    }
+    text := ""
+    if int(file) < len(sem.files) {
+        data, err := os.read_entire_file(sem.files[file], sources.allocator)
+        if err == nil {
+            text = string(data)
+        }
+    }
+    sources.texts[file] = text
+    return text
+}
+
+SIGNATURE_CAP :: 600
+
+@(require_results)
+has_optional_allocator_error :: proc(src: string, offset: u32) -> bool {
+    if int(offset) >= len(src) {
+        return false
+    }
+    head := src[offset:]
+    head = head[:min(len(head), SIGNATURE_CAP)]
+    end := len(head)
+    if brace := strings.index_byte(head, '{'); brace >= 0 {
+        end = brace
+    }
+    if dashes := strings.index(head[:end], "---"); dashes >= 0 {
+        end = dashes
+    }
+    return strings.contains(head[:end], "#optional_allocator_error")
+}
+
+@(require_results)
+is_error_result :: proc(text: string) -> bool {
+    return text == "Error" || strings.has_suffix(text, "_Error")
+}

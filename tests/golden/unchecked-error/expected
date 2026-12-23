@@ -1,0 +1,12 @@
+--- stdout
+app/app.odin:35:5: unchecked-error: `f` returns an error that this call drops
+app/app.odin:36:5: unchecked-error: `g` returns an error that this call drops
+app/app.odin:37:5: unchecked-error: `os.remove` returns an error that this call drops
+app/app.odin:38:5: unchecked-error: `o.remove` returns an error that this call drops
+app/app.odin:40:9: unchecked-error: `g` returns an error that this call drops
+app/app.odin:55:5: unchecked-error: `alloc_bad` returns an error that this call drops
+app/linux.odin:5:5: unchecked-error: `f` returns an error that this call drops
+odx: 7 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

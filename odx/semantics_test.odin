@@ -7,14 +7,12 @@ import "core:slice"
 import "core:strings"
 import "core:testing"
 
-@(private = "file")
 Fixture_File :: struct {
     path: string,
     text: string,
     link: string,
 }
 
-@(private = "file")
 Fixture :: struct {
     root:     string,
     packages: [dynamic]Package,
@@ -71,7 +69,6 @@ remove_semantics_dir :: proc(data: rawptr) {
     delete(dir)
 }
 
-@(private = "file")
 checked_fixture :: proc(t: ^testing.T, files: []Fixture_File) -> (fx: Fixture, ok: bool) {
     allocator := context.temp_allocator
     odin, _, version_error := read_odin_version()
@@ -86,6 +83,9 @@ checked_fixture :: proc(t: ^testing.T, files: []Fixture_File) -> (fx: Fixture, o
     kept_dir, clone_err := strings.clone_to_cstring(semantics_dir, context.allocator)
     testing.expect_value(t, clone_err, nil)
     testing.cleanup(t, remove_semantics_dir, rawptr(kept_dir))
+    kept_root, root_clone_err := strings.clone_to_cstring(root, context.allocator)
+    testing.expect_value(t, root_clone_err, nil)
+    testing.cleanup(t, remove_semantics_dir, rawptr(kept_root))
     fx.root = real_root(root, allocator)
     for f in files {
         path := fmt.aprintf("%s/%s", root, f.path, allocator = allocator)
@@ -114,11 +114,9 @@ checked_fixture :: proc(t: ^testing.T, files: []Fixture_File) -> (fx: Fixture, o
         allocator,
     )
     finish_compile(checks, fx.packages[:], &result, allocator)
-    os.remove_all(root)
     return fx, true
 }
 
-@(private = "file")
 package_in :: proc(fx: Fixture, dir: string) -> ^Package {
     for &p in fx.packages {
         if p.dir == dir {

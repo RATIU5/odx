@@ -294,7 +294,7 @@ run_captured :: proc(
     close_all :: proc(files: ^[Stream]^os.File) {
         for &file in files {
             if file != nil {
-                os.close(file)
+                _ = os.close(file)
                 file = nil
             }
         }

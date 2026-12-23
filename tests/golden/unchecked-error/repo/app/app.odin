@@ -1,0 +1,76 @@
+package app
+
+import "base:runtime"
+import "core:os"
+import o "core:os"
+import "core:strings"
+
+Error :: enum {
+    None,
+    Bad,
+}
+
+Holder :: struct {
+    cb: proc() -> Error,
+}
+
+f :: proc() -> Error {
+    return nil
+}
+
+g :: proc() -> (int, Error) {
+    return 0, nil
+}
+
+h :: proc() -> bool {
+    return true
+}
+
+forwarded :: proc() -> Error {
+    f() or_return
+    return nil
+}
+
+drops :: proc(path: string) {
+    f()
+    g()
+    os.remove(path)
+    o.remove(path)
+    if h() {
+        g()
+    }
+}
+
+alloc_ok :: proc() -> (int, runtime.Allocator_Error) #optional_allocator_error {
+    return 0, nil
+}
+
+alloc_bad :: proc() -> (int, runtime.Allocator_Error) {
+    return 0, nil
+}
+
+optional_drops :: proc() {
+    sb: strings.Builder
+    alloc_ok()
+    alloc_bad()
+    strings.write_string(&sb, "x")
+    strings.builder_init(&sb)
+}
+
+handles :: proc(path: string, holder: Holder) {
+    err := f()
+    _ = err
+    _ = f()
+    _, _ = g()
+    _ = forwarded()
+    h()
+    holder.cb()
+    defer f()
+    defer os.remove(path)
+    _ = os.remove(path)
+    n := i64(len(path))
+    _ = n
+    items: [dynamic]int
+    append(&items, 1)
+    delete(items)
+}

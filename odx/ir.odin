@@ -42,6 +42,8 @@ IR_Item_Flag :: enum u8 {
     Default,
     Variadic,
     Flagged,
+    Statement,
+    Deferred,
 }
 
 IR_Decl :: struct {
@@ -152,10 +154,12 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
 
 @(private = "file")
 Lowering :: struct {
-    ir:    ^IR_File,
-    owner: u32,
-    depth: u32,
-    open:  [dynamic]^ast.Node,
+    ir:     ^IR_File,
+    owner:  u32,
+    depth:  u32,
+    defers: u32,
+    stmt:   ^ast.Expr,
+    open:   [dynamic]^ast.Node,
 }
 
 @(private = "file")
@@ -549,8 +553,11 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     low := (^Lowering)(v.data)
     if node == nil {
         closed := pop(&low.open)
-        if _, is_proc := closed.derived.(^ast.Proc_Lit); is_proc {
+        #partial switch _ in closed.derived {
+        case ^ast.Proc_Lit:
             low.depth -= 1
+        case ^ast.Defer_Stmt:
+            low.defers -= 1
         }
         return nil
     }
@@ -560,8 +567,19 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Proc_Lit:
         low.depth += 1
         add_signature(low, n.type)
+    case ^ast.Defer_Stmt:
+        low.defers += 1
+    case ^ast.Expr_Stmt:
+        low.stmt = n.expr
     case ^ast.Call_Expr:
-        add_item(low, .Call, node, text_of(src, n.expr), "", u32(len(n.args)))
+        flags: bit_set[IR_Item_Flag]
+        if node == low.stmt {
+            flags += {.Statement}
+        }
+        if low.defers > 0 {
+            flags += {.Deferred}
+        }
+        add_item(low, .Call, node, text_of(src, n.expr), "", u32(len(n.args)), flags)
     case ^ast.Selector_Expr:
         name := n.field.name if n.field != nil else ""
         add_item(low, .Selector, node, name, text_of(src, n.expr))

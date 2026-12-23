@@ -37,5 +37,6 @@ struct-size-assert      not ignorable  A packed struct's layout is a contract wi
 condition-complexity    ignorable      A condition that joins many operands is hard to read and to test.
 no-recursion            ignorable      Recursion has no static bound on stack use or run time.
 loop-bound              ignorable      A loop with no visible bound can run forever, so its exit must be argued.
+unchecked-error         not ignorable  Odin compiles a dropped multi-result call, so a failure is silently lost.
 --- stderr
 --- exit 0

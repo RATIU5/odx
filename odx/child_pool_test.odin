@@ -458,7 +458,7 @@ run_captured_kills_the_whole_group_of_a_child_that_leads_one :: proc(t: ^testing
         context.temp_allocator,
         group = true,
     )
-    os.close(writer)
+    _ = os.close(writer)
     testing.expect_value(t, ran, true)
     testing.expect_value(t, end.timed_out, true)
 

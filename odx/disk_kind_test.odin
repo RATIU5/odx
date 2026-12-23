@@ -35,7 +35,7 @@ make_fifo_repo :: proc(t: ^testing.T, repo: ^Fifo_Repo, dirs, fifos: []string) {
 
 @(private = "file")
 destroy_fifo_repo :: proc(repo: ^Fifo_Repo) {
-    os.remove_all(repo.root)
+    _ = os.remove_all(repo.root)
     virtual.arena_destroy(&repo.arena)
 }
 

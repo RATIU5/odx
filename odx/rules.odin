@@ -46,6 +46,7 @@ Rule :: enum u8 {
     Condition_Complexity,
     No_Recursion,
     Loop_Bound,
+    Unchecked_Error,
 }
 
 Ignore_Mode :: enum u8 {
@@ -439,6 +440,16 @@ RULES := [Rule]Rule_Info {
         why = "A loop with no visible bound can run forever, so its exit must be argued.",
         fix = "Give the loop a bound (a range, a counter limit or a condition on a bounded " +
         "value); an ignore with a reason saying why it ends is the exception.",
+    },
+    .Unchecked_Error = {
+        id = "unchecked-error",
+        ignore = .Never,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "Odin compiles a dropped multi-result call, so a failure is silently lost.",
+        fix = "Bind the error and handle it, return it with or_return, or discard it visibly " +
+        "with _ =.",
     },
 }
 

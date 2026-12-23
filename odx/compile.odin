@@ -249,7 +249,7 @@ fresh_semantics_path :: proc(
     allocator: runtime.Allocator,
 ) -> string {
     path := fmt.aprintf("%s/%d-%s.json", dir, pkg, TARGETS[target].name, allocator = allocator)
-    os.remove(path)
+    _ = os.remove(path)
     return path
 }
 
