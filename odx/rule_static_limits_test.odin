@@ -1,0 +1,252 @@
+package odx
+
+import "core:strings"
+import "core:testing"
+
+@(private = "file")
+file_of_source :: proc(path, src: string) -> Source_File {
+    tree, parse_error := parse_source(src, context.allocator)
+    assert(parse_error == nil)
+    return Source_File {
+        path = path,
+        parsed = true,
+        findings = make([dynamic]Finding, context.allocator),
+        ir = lower_file(tree, context.allocator),
+    }
+}
+
+@(private = "file")
+package_of_sources :: proc(sources: []string) -> Package {
+    pkg := Package {
+        dir   = "a",
+        files = make([dynamic]Source_File, context.allocator),
+    }
+    for src, i in sources {
+        path := strings.concatenate({"a/", string([]u8{u8('a' + i)}), ".odin"}, context.allocator)
+        append(
+            &pkg.files,
+            file_of_source(
+                path,
+                strings.concatenate({"package a\n\n", src, "\n"}, context.allocator),
+            ),
+        )
+    }
+    return pkg
+}
+
+@(private = "file")
+findings_of :: proc(packages: []Package) -> [dynamic]Finding {
+    check_static_limits(packages, context.allocator)
+    found := make([dynamic]Finding, context.allocator)
+    for pkg in packages {
+        for f in pkg.files {
+            append(&found, ..f.findings[:])
+        }
+    }
+    return found
+}
+
+@(private = "file")
+limit_findings :: proc(sources: ..string) -> [dynamic]Finding {
+    packages := []Package{package_of_sources(sources)}
+    return findings_of(packages)
+}
+
+@(private = "file")
+in_proc :: proc(body: string) -> string {
+    return strings.concatenate(
+        {"f :: proc(n: i32, xs: []u8) {\n    ", body, "\n}"},
+        context.allocator,
+    )
+}
+
+@(test)
+static_limits_reports_an_unasserted_constant_at_its_declaration :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    got := limit_findings("é, LIMIT :: \"é\", 4", in_proc("if n > LIMIT {}"))
+    if !testing.expectf(t, len(got) == 1, "got %v", got) {
+        return
+    }
+    testing.expect_value(t, got[0].rule, Rule.Static_Limits)
+    testing.expect_value(t, got[0].path, "a/a.odin")
+    testing.expect_value(t, got[0].line, 3)
+    testing.expect_value(t, got[0].col, 4)
+    testing.expect_value(
+        t,
+        got[0].message,
+        "constant `LIMIT` is used in a condition, so name it in an `assert` or `#assert`",
+    )
+}
+
+@(test)
+static_limits_reads_every_kind_of_condition_and_range_bound :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        name: string,
+        use:  string,
+    } {
+        {"an if", in_proc("if n > LIMIT {}")},
+        {"an else if", in_proc("if n > 0 {} else if n > LIMIT {}")},
+        {"an if with an init", in_proc("if m := n if n > 0 else 1; m > LIMIT {}")},
+        {"a for", in_proc("for i: i32; i < LIMIT; i += 1 {}")},
+        {"a for with one part", in_proc("for n < LIMIT {}")},
+        {"a when", in_proc("when LIMIT > 2 {}")},
+        {"a file-scope when", "when LIMIT > 2 {\n}"},
+        {"a ternary", in_proc("_ = 1 if n > LIMIT else 2")},
+        {"a ternary when", in_proc("_ = 1 when LIMIT > 2 else 2")},
+        {"the outer of two conditions", in_proc("if (n if n > 0 else 1) > LIMIT {}")},
+        {"a half open range", in_proc("for _ in 0 ..< LIMIT {}")},
+        {"a closed range", in_proc("for _ in 0 ..= LIMIT {}")},
+        {"a lower bound", in_proc("for _ in LIMIT ..< n {}")},
+        {"an unrolled range", in_proc("#unroll for _ in 0 ..< LIMIT {}")},
+        {"a call in a condition", in_proc("if n > min(n, LIMIT) {}")},
+        {"an index in a condition", in_proc("if xs[LIMIT].x > 0 {}")},
+        {
+            "a nested proc",
+            "f :: proc() {\n    g :: proc(n: i32) {\n        if n > LIMIT {}\n    }\n}",
+        },
+    }
+    for c in cases {
+        got := limit_findings("LIMIT :: 4", c.use)
+        testing.expectf(t, len(got) == 1, "%s: got %v", c.name, got)
+    }
+}
+
+@(test)
+static_limits_skips_a_constant_that_no_condition_uses :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        name: string,
+        use:  string,
+    } {
+        {"an array length", "buf: [LIMIT]u8"},
+        {"a binding", in_proc("ok := n > LIMIT")},
+        {"a call argument", in_proc("m := min(n, LIMIT)")},
+        {"a switch case", in_proc("switch n {\n    case LIMIT:\n    }")},
+        {"a tagless case", in_proc("switch {\n    case n > LIMIT:\n    }")},
+        {"a case range", in_proc("switch n {\n    case 0 ..< LIMIT:\n    }")},
+        {"an if body", in_proc("if n > 0 {\n        _ = LIMIT\n    }")},
+        {"a ranged value", in_proc("for _ in xs[:LIMIT] {}")},
+        {"a ternary value", in_proc("_ = LIMIT if n > 0 else 2")},
+        {"a field of that name", in_proc("if n > xs.LIMIT {}")},
+        {"an enum value of that name", in_proc("if n == .LIMIT {}")},
+        {"a named argument", in_proc("if g(LIMIT = 1) {}")},
+        {"a constant of another package", in_proc("if n > other.LIMIT {}")},
+        {"a parameter of that name", "f :: proc(LIMIT: i32) {\n    if LIMIT > 0 {}\n}"},
+        {"a local of that name", in_proc("LIMIT := n\n    if LIMIT > 0 {}")},
+    }
+    for c in cases {
+        got := limit_findings("LIMIT :: 4", c.use)
+        testing.expectf(t, len(got) == 0, "%s: got %v", c.name, got)
+    }
+}
+
+@(test)
+static_limits_takes_every_numeric_constant_and_no_other_kind :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    numeric := []string {
+        "4",
+        "0x10",
+        "1.5",
+        "-1",
+        "~u32(0)",
+        "max(u32)",
+        "(2 + 3)",
+        "1 << 4",
+        "size_of(u64) * 2",
+        "len(\"abc\")",
+        "u16(7)",
+        "BASE",
+        "BASE * 2",
+        "time.Second * BASE",
+        "BASE if ODIN_DEBUG else 2",
+        "#config(LIMIT, 8)",
+    }
+    for value in numeric {
+        decl := strings.concatenate({"BASE :: 4\nLIMIT :: ", value}, context.allocator)
+        got := limit_findings(decl, in_proc("if n > LIMIT {}"))
+        testing.expectf(t, len(got) == 1, "%s: got %v", value, got)
+    }
+    other := []string {
+        "\"abc\"",
+        "'a'",
+        "true",
+        "BASE > 2",
+        "!false",
+        "NAME",
+        "NAME + \"d\"",
+        "cstring(\"abc\")",
+        "[2]u8{1, 2}",
+        "struct {}",
+        "other.Value",
+        "LIMIT",
+    }
+    for value in other {
+        decl := strings.concatenate(
+            {"BASE :: 4\nNAME :: \"abc\"\nLIMIT :: ", value},
+            context.allocator,
+        )
+        got := limit_findings(decl, in_proc("if n > LIMIT {}"))
+        testing.expectf(t, len(got) == 0, "%s: got %v", value, got)
+    }
+}
+
+@(test)
+static_limits_takes_constants_from_a_file_scope_when :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    got := limit_findings("when ODIN_DEBUG {\n    LIMIT :: 4\n}", in_proc("if n > LIMIT {}"))
+    testing.expectf(t, len(got) == 1, "got %v", got)
+}
+
+@(test)
+static_limits_accepts_any_assert_that_names_the_constant :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        name:  string,
+        claim: string,
+    } {
+        {"a file-scope #assert", "#assert(LIMIT > 0)"},
+        {"a #assert in a file-scope when", "when ODIN_DEBUG {\n    #assert(LIMIT > 0)\n}"},
+        {"a #assert in a proc", "g :: proc() {\n    #assert(LIMIT > 0)\n}"},
+        {"an assert in a proc", "g :: proc(n: i32) {\n    assert(n <= LIMIT)\n}"},
+        {"an ensure", "g :: proc(n: i32) {\n    ensure(n <= LIMIT)\n}"},
+        {"an assert message", "g :: proc(n: i32) {\n    assert(n > 0, message(LIMIT))\n}"},
+        {"an assert that nests it", "#assert(size_of([LIMIT]u8) == 4)"},
+    }
+    for c in cases {
+        got := limit_findings("LIMIT :: 4", in_proc("if n > LIMIT {}"), c.claim)
+        testing.expectf(t, len(got) == 0, "%s: got %v", c.name, got)
+    }
+    got := limit_findings("LIMIT :: 4", in_proc("if n > LIMIT {}"), "#assert(OTHER > 0)")
+    testing.expectf(t, len(got) == 1, "got %v", got)
+}
+
+@(test)
+static_limits_reads_groups_per_package :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    packages := []Package {
+        package_of_sources({"LIMIT :: 4", in_proc("if n > LIMIT {}")}),
+        package_of_sources({"#assert(LIMIT > 0)"}),
+    }
+    packages[1].dir = "b"
+    got := findings_of(packages)
+    testing.expectf(t, len(got) == 1, "got %v", got)
+}
+
+@(test)
+static_limits_skips_a_file_odx_could_not_read_whole_and_still_reads_its_asserts :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    sources := []string {
+        "LIMIT :: 4\nf :: proc(n: i32) {\n    if n > LIMIT {}\n}",
+        "#assert(LIMIT > 0)",
+    }
+    pkg := package_of_sources(sources)
+    pkg.files[0].ir.degraded = true
+    packages := []Package{pkg}
+    testing.expect_value(t, len(findings_of(packages)), 0)
+    packages[0].files[0].ir.degraded = false
+    packages[0].files[1].ir.degraded = true
+    testing.expect_value(t, len(findings_of(packages)), 0)
+}

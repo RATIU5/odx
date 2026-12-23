@@ -160,6 +160,20 @@ IR_Name :: struct {
     owner:  u32,
 }
 
+IR_Const :: struct {
+    name:      string,
+    ref:       string,
+    line:      u32,
+    col:       u32,
+    is_number: bool,
+}
+
+IR_Mention :: struct {
+    name:       string,
+    owner:      u32,
+    is_claimed: bool,
+}
+
 IR_Type_Role :: enum u8 {
     Held,
     First_Param,
@@ -189,6 +203,8 @@ IR_File :: struct {
     made:      [dynamic]IR_Made,
     type_uses: [dynamic]IR_Type_Use,
     names:     [dynamic]IR_Name,
+    constants: [dynamic]IR_Const,
+    mentions:  [dynamic]IR_Mention,
     degraded:  bool,
 }
 
@@ -202,6 +218,8 @@ destroy_ir_file :: proc(ir: ^IR_File) {
     delete(ir.made)
     delete(ir.type_uses)
     delete(ir.names)
+    delete(ir.constants)
+    delete(ir.mentions)
     ir^ = {}
 }
 
@@ -218,6 +236,8 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
     ir.made = make([dynamic]IR_Made, allocator)
     ir.type_uses = make([dynamic]IR_Type_Use, allocator)
     ir.names = make([dynamic]IR_Name, allocator)
+    ir.constants = make([dynamic]IR_Const, allocator)
+    ir.mentions = make([dynamic]IR_Mention, allocator)
     low := Lowering {
         ir     = &ir,
         open   = make([dynamic]^ast.Node, allocator),
@@ -340,6 +360,7 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
     src := low.ir.src
     attrs := read_attributes(n.attributes[:])
     paired := len(n.values) == len(n.names)
+    add_constants(low, n)
     for name, i in n.names {
         value: ^ast.Expr
         if paired {
@@ -683,6 +704,8 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Value_Decl:
         if in_body(low) {
             add_declared(low, n)
+        } else {
+            add_constants(low, n)
         }
     case ^ast.Range_Stmt:
         add_range_declared(low, n)
@@ -723,6 +746,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         add_cast_type(low, n.expr)
     case ^ast.Ident:
         add_name(low, n)
+        add_mention(low, n)
         if low.assert_call != nil {
             add_item(low, .Ident, node, n.name, "")
         }
@@ -736,6 +760,152 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         add_item(low, .Selector, node, name, text_of(src, n.expr))
     }
     return v
+}
+
+@(private = "file")
+add_constants :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
+    if n.is_mutable {
+        return
+    }
+    for target, i in n.names {
+        ident := as_ident(target)
+        if ident == nil || ident.name == "_" || i >= len(n.values) {
+            continue
+        }
+        c := IR_Const {
+            name = ident.name,
+        }
+        c.line, c.col = source_position(low.ir.src, ident.pos)
+        c.is_number, c.ref = classify_number(n.values[i])
+        append(&low.ir.constants, c)
+    }
+}
+
+@(private = "file", require_results)
+classify_number :: proc(value: ^ast.Expr) -> (is_number: bool, ref: string) {
+    for e := value; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Basic_Lit:
+            #partial switch v.tok.kind {
+            case .Integer, .Float, .Imag:
+                return true, ""
+            }
+            return false, ""
+        case ^ast.Ident:
+            return false, v.name
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Type_Cast:
+            e = v.expr
+        case ^ast.Auto_Cast:
+            e = v.expr
+        case ^ast.Ternary_If_Expr:
+            e = v.x
+        case ^ast.Ternary_When_Expr:
+            e = v.x
+        case ^ast.Unary_Expr:
+            #partial switch v.op.kind {
+            case .Add, .Sub, .Xor:
+                e = v.expr
+            case:
+                return false, ""
+            }
+        case ^ast.Binary_Expr:
+            #partial switch v.op.kind {
+            case .Cmp_Eq, .Not_Eq, .Lt, .Gt, .Lt_Eq, .Gt_Eq, .Cmp_And, .Cmp_Or, .In, .Not_In:
+                return false, ""
+            }
+            e = v.left
+            if _, literal := v.right.derived.(^ast.Basic_Lit); literal {
+                e = v.right
+            } else if _, imported := v.left.derived.(^ast.Selector_Expr); imported {
+                e = v.right
+            }
+        case ^ast.Call_Expr:
+            switch callee_name(v.expr) {
+            case "len", "cap", "size_of", "align_of", "offset_of", "min", "max", "abs", "clamp":
+                return true, ""
+            }
+            directive, is_directive := v.expr.derived.(^ast.Basic_Directive)
+            if is_directive && directive.name == "config" && len(v.args) == 2 {
+                e = v.args[1]
+            } else if len(v.args) == 1 {
+                e = v.args[0]
+            } else {
+                return false, ""
+            }
+        case:
+            return false, ""
+        }
+    }
+    return false, ""
+}
+
+@(private = "file")
+add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
+    if is_selected_field(low, ident) || is_member_name(low, ident) {
+        return
+    }
+    conditioned, claimed := false, false
+    #reverse for node, i in low.open[:len(low.open) - 1] {
+        child := low.open[i + 1]
+        #partial switch p in node.derived {
+        case ^ast.If_Stmt:
+            conditioned |= child == p.cond
+        case ^ast.When_Stmt:
+            conditioned |= child == p.cond
+        case ^ast.For_Stmt:
+            conditioned |= child == p.cond
+        case ^ast.Ternary_If_Expr:
+            conditioned |= child == p.cond
+        case ^ast.Ternary_When_Expr:
+            conditioned |= child == p.cond
+        case ^ast.Range_Stmt:
+            conditioned |= child == p.expr && is_range(p.expr)
+        case ^ast.Unroll_Range_Stmt:
+            conditioned |= child == p.expr && is_range(p.expr)
+        case ^ast.Call_Expr:
+            claimed |= child != p.expr && is_claim(p.expr)
+        }
+    }
+    if conditioned || claimed {
+        append(&low.ir.mentions, IR_Mention{ident.name, low.owner, claimed})
+    }
+}
+
+@(private = "file", require_results)
+is_member_name :: proc(low: ^Lowering, ident: ^ast.Ident) -> bool {
+    if len(low.open) < 2 {
+        return false
+    }
+    #partial switch p in low.open[len(low.open) - 2].derived {
+    case ^ast.Implicit_Selector_Expr:
+        return true
+    case ^ast.Field_Value:
+        return p.field == ident
+    }
+    return false
+}
+
+@(private = "file", require_results)
+is_range :: proc(expr: ^ast.Expr) -> bool {
+    if expr == nil {
+        return false
+    }
+    binary, is_binary := expr.derived.(^ast.Binary_Expr)
+    return is_binary && (binary.op.kind == .Range_Half || binary.op.kind == .Range_Full)
+}
+
+@(private = "file", require_results)
+is_claim :: proc(callee: ^ast.Expr) -> bool {
+    if callee == nil {
+        return false
+    }
+    if directive, is_directive := callee.derived.(^ast.Basic_Directive); is_directive {
+        return directive.name == "assert"
+    }
+    ident := as_ident(callee)
+    return ident != nil && (ident.name == "assert" || ident.name == "ensure")
 }
 
 @(private = "file", require_results)
