@@ -127,6 +127,7 @@ discover :: proc(
     slice.sort_by(w.packages[:], proc(a, b: Package) -> bool {
         return a.dir != b.dir && (a.dir == "." || (b.dir != "." && a.dir < b.dir))
     })
+    check_wide_directories(w.packages[:], w.listings)
     for p in w.packages {
         if p.status == .Pending {
             result.pending += 1
@@ -335,6 +336,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
         file.package_line, file.package_col = text_position(src, header.package_offset)
     }
     check_package_name(&file, dir)
+    check_long_file(&file, src)
     check_file_tags(&file.findings, file.path, src, header.tags[:], scratch)
     parse_error: Maybe(Parse_Error)
     {

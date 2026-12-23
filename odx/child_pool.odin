@@ -1,3 +1,4 @@
+// odx:ignore wide-directory the checker is one package, as Odin needs
 package odx
 
 import "base:runtime"

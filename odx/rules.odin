@@ -34,6 +34,8 @@ Rule :: enum u8 {
     Import_Order,
     Assert_Split,
     Time_In_Test,
+    Long_File,
+    Wide_Directory,
 }
 
 Ignore_Mode :: enum u8 {
@@ -308,6 +310,26 @@ RULES := [Rule]Rule_Info {
         "common cure for flakiness that hides the race.",
         fix = "Inject a clock parameter or wait on a sync primitive; an ignore with a reason is " +
         "the exception.",
+    },
+    .Long_File = {
+        id = "long-file",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+        why = "A file of over 2000 lines is too long to hold in mind and mixes concerns that " +
+        "belong in separate files.",
+        fix = "Split the file by concern; an ignore with a reason is the exception.",
+    },
+    .Wide_Directory = {
+        id = "wide-directory",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+        why = "A directory of over 15 files and directories is hard to scan, and its package " +
+        "likely does more than one job.",
+        fix = "Move files into subpackages; an ignore with a reason is the exception.",
     },
 }
 

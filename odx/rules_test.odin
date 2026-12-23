@@ -287,6 +287,20 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = true,
     },
+    .Long_File = {
+        id = "long-file",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Wide_Directory = {
+        id = "wide-directory",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = false,
+    },
 }
 
 @(test)
