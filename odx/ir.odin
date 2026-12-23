@@ -47,6 +47,8 @@ IR_Item_Kind :: enum u8 {
     Context_Allocator,
     Passed_Ident,
     Alias,
+    Declared,
+    Sent_Ident,
 }
 
 IR_Item_Flag :: enum u8 {
@@ -607,12 +609,15 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Case_Clause:
         append(&low.scopes, u32(n.end.offset))
     case ^ast.Value_Decl:
-        if n.is_mutable && in_body(low) {
-            add_locals(low, n)
+        if in_body(low) {
+            add_declared(low, n)
         }
+    case ^ast.Range_Stmt:
+        add_range_declared(low, n)
     case ^ast.Assign_Stmt:
         if n.op.kind == .Eq && !assigns_to_blank(n) {
             add_handoffs(low, n.rhs)
+            add_key_handoffs(low, n)
         }
         if n.op.kind == .Eq && sets_context_allocator(n) {
             add_item(low, .Context_Allocator, node, "", text_of(src, n.rhs[0]))
@@ -632,18 +637,18 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         }
         text := text_of(src, node) if low.assert_call != nil else ""
         add_item(low, .Call, node, text_of(src, n.expr), text, u32(len(n.args)), flags)
-        add_call_handoffs(low, n)
         if low.assert_call == nil && is_assert_callee(n.expr) {
             low.assert_call = node
         }
+        add_call_handoffs(low, n)
     case ^ast.Ident:
         if low.assert_call != nil {
             add_item(low, .Ident, node, n.name, "")
         }
         if low.defers > 0 && !is_selected_field(low, n) {
             add_item(low, .Defer_Ident, node, n.name, "")
-        } else if low.returns > 0 && !is_selected_field(low, n) && !is_measured(low, n) {
-            add_item(low, .Return_Ident, node, n.name, "")
+        } else if low.returns > 0 && !is_selected_field(low, n) {
+            add_returned(low, n)
         }
     case ^ast.Selector_Expr:
         name := n.field.name if n.field != nil else ""
@@ -666,13 +671,34 @@ is_selected_field :: proc(low: ^Lowering, ident: ^ast.Ident) -> bool {
     return is_selector && selector.field == ident
 }
 
-@(private = "file", require_results)
-is_measured :: proc(low: ^Lowering, ident: ^ast.Ident) -> bool {
-    if len(low.open) < 2 {
-        return false
+@(private = "file")
+add_returned :: proc(low: ^Lowering, ident: ^ast.Ident) {
+    keeper: ^ast.Call_Expr
+    walk: #reverse for node, i in low.open {
+        #partial switch n in node.derived {
+        case ^ast.Call_Expr:
+            if as_ident(n.expr) == ident {
+                continue
+            }
+            if measures(n) {
+                if i == len(low.open) - 2 {
+                    return
+                }
+                continue
+            }
+            if copies(n) {
+                return
+            }
+            keeper = n
+        case ^ast.Return_Stmt:
+            break walk
+        }
     }
-    call, is_call := low.open[len(low.open) - 2].derived.(^ast.Call_Expr)
-    return is_call && as_ident(call.expr) != ident && measures(call)
+    if keeper == nil {
+        add_item(low, .Return_Ident, ident, ident.name, "")
+    } else {
+        add_item(low, .Passed_Ident, keeper, ident.name, "")
+    }
 }
 
 @(private = "file", require_results)
@@ -715,7 +741,41 @@ hands_off_args :: proc(call: ^ast.Call_Expr) -> bool {
 }
 
 @(private = "file")
+add_sent :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
+    for arg, i in call.args {
+        value, label := arg, ""
+        if pair, named := arg.derived.(^ast.Field_Value); named {
+            value, label = pair.value, text_of(low.ir.src, pair.field)
+        }
+        clear(&low.stack)
+        append(&low.stack, value)
+        for len(low.stack) > 0 {
+            e := pop(&low.stack)
+            if e == nil {
+                continue
+            }
+            if ident := push_parts(&low.stack, e); ident != nil {
+                add_item(low, .Sent_Ident, call, ident.name, label, u32(i))
+            }
+        }
+    }
+}
+
+@(private = "file")
+add_key_handoffs :: proc(low: ^Lowering, n: ^ast.Assign_Stmt) {
+    for target in n.lhs {
+        if target == nil {
+            continue
+        }
+        if index, is_index := target.derived.(^ast.Index_Expr); is_index {
+            add_handoffs(low, {index.index})
+        }
+    }
+}
+
+@(private = "file")
 add_call_handoffs :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
+    add_sent(low, call)
     if hands_off_args(call) {
         add_handoffs(low, call.args[1:len(call.args) - int(call.ellipsis.kind != .Invalid)])
     }
@@ -760,6 +820,33 @@ unwrap_call :: proc(expr: ^ast.Expr) -> ^ast.Call_Expr {
         }
     }
     return nil
+}
+
+@(private = "file")
+add_declared :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
+    for target in n.names {
+        if ident := as_ident(target); ident != nil && ident.name != "_" {
+            add_item(low, .Declared, ident, ident.name, "")
+            low.ir.items[len(low.ir.items) - 1].offset = u32(n.end.offset)
+        }
+    }
+    if n.is_mutable {
+        add_locals(low, n)
+    }
+}
+
+@(private = "file")
+add_range_declared :: proc(low: ^Lowering, n: ^ast.Range_Stmt) {
+    if n.body == nil {
+        return
+    }
+    for value in n.vals {
+        ident := as_ident(value)
+        if ident != nil && ident.name != "_" {
+            add_item(low, .Declared, ident, ident.name, "")
+            low.ir.items[len(low.ir.items) - 1].scope_end = u32(n.body.end.offset)
+        }
+    }
 }
 
 @(private = "file")
@@ -809,7 +896,7 @@ add_handoffs :: proc(low: ^Lowering, exprs: []^ast.Expr) {
         }
         if call, is_call := e.derived.(^ast.Call_Expr); is_call {
             add_passed(low, call)
-        } else if ident := push_parts(low, e); ident != nil {
+        } else if ident := push_parts(&low.stack, e); ident != nil {
             add_item(low, .Handoff_Ident, ident, ident.name, "")
         }
     }
@@ -828,27 +915,41 @@ add_passed :: proc(low: ^Lowering, keeper: ^ast.Call_Expr) {
             if !measures(call) && !copies(call) {
                 append(&low.stack, ..call.args)
             }
-        } else if ident := push_parts(low, e); ident != nil {
+        } else if ident := push_parts(&low.stack, e); ident != nil {
             add_item(low, .Passed_Ident, keeper, ident.name, "")
         }
     }
 }
 
-@(private = "file", require_results)
-push_parts :: proc(low: ^Lowering, expr: ^ast.Expr) -> ^ast.Ident {
+@(require_results)
+push_parts :: proc(stack: ^[dynamic]^ast.Expr, expr: ^ast.Expr) -> ^ast.Ident {
     #partial switch v in expr.derived {
     case ^ast.Ident:
         return v
     case ^ast.Paren_Expr:
-        append(&low.stack, v.expr)
+        append(stack, v.expr)
     case ^ast.Field_Value:
-        append(&low.stack, v.value)
+        append(stack, v.value)
     case ^ast.Comp_Lit:
-        append(&low.stack, ..v.elems)
+        append(stack, ..v.elems)
     case ^ast.Slice_Expr:
-        append(&low.stack, v.expr)
+        append(stack, v.expr)
     case ^ast.Or_Return_Expr:
-        append(&low.stack, v.expr)
+        append(stack, v.expr)
+    case ^ast.Ternary_If_Expr:
+        append(stack, v.x, v.y)
+    case ^ast.Ternary_When_Expr:
+        append(stack, v.x, v.y)
+    case ^ast.Type_Cast:
+        append(stack, v.expr)
+    case ^ast.Auto_Cast:
+        append(stack, v.expr)
+    case ^ast.Unary_Expr:
+        if v.op.kind == .And && v.expr != nil {
+            if _, literal := v.expr.derived.(^ast.Comp_Lit); literal {
+                append(stack, v.expr)
+            }
+        }
     }
     return nil
 }
@@ -1043,7 +1144,7 @@ lower_comments :: proc(ir: ^IR_File, file: ^ast.File) {
     }
 }
 
-@(private = "file")
+@(require_results)
 named_ident_offset :: proc(node: ^ast.Node) -> u32 {
     expr: ^ast.Expr
     #partial switch n in node.derived {
