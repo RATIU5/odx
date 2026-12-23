@@ -21,6 +21,8 @@ import "../../odx"
 
 CASE_TIMEOUT :: 30 * time.Second
 
+DEFAULT_ENV :: "ODX_TEST_SANITIZER=off"
+
 @(rodata)
 WRITTEN_FILES := [?]string{odx.CONFIG_FILE, odx.ODINFMT_FILE}
 
@@ -187,6 +189,7 @@ run_case :: proc(
     if env_err != nil {
         return "", "could not read the environment"
     }
+    env = apply_env(env, DEFAULT_ENV, tests_dir)
     if env_text, err := os.read_entire_file(fmt.tprintf("%s/env", dir), ta); err == nil {
         env = apply_env(env, string(env_text), tests_dir)
     }

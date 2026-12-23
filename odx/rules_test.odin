@@ -336,6 +336,13 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = false,
     },
+    .Address_Sanitizer = {
+        id = "address-sanitizer",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+    },
 }
 
 @(test)

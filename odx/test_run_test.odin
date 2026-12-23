@@ -35,6 +35,18 @@ FAILURE_OUTPUT ::
     "free.\n\n"
 
 @(private = "file")
+SANITIZER_OUTPUT ::
+    "[INFO ] --- [2026-12-23 10:41:38] The random seed sent to every test is: 5.\n" +
+    "==13120==ERROR: AddressSanitizer: heap-use-after-free on address 0x604000002018 " +
+    "at pc 0x000102fd7498 bp 0x00016d719c30 sp 0x00016d719c28\n" +
+    "READ of size 8 at 0x604000002018 thread T1\n" +
+    "    #0 0x000102fd7494 in probe::use_after_free probe_test.odin:12\n" +
+    "\n" +
+    "SUMMARY: AddressSanitizer: heap-use-after-free probe_test.odin:12 in " +
+    "probe::use_after_free\n" +
+    "==13120==ABORTING\n"
+
+@(private = "file")
 CLEAN_OUTPUT ::
     "[INFO ] --- [2026-12-23 10:41:37] The random seed sent to every test is: 7.\n" +
     "\nFinished 1 test in 99µs. The test was successful.\n\n"
@@ -97,7 +109,14 @@ the_test_command_runs_odin_test_for_the_host_with_the_memory_flags :: proc(t: ^t
     config.defines = make([dynamic]Define, context.temp_allocator)
     append(&config.collections, Collection{"shared", "/repo/shared"})
     append(&config.defines, Define{"MODE", "fast"})
-    got := test_command("/bin/odin", "/repo/lib", "/tmp/out/0", config, context.temp_allocator)
+    got := test_command(
+        "/bin/odin",
+        "/repo/lib",
+        "/tmp/out/0",
+        config,
+        false,
+        context.temp_allocator,
+    )
     want := []string {
         "/bin/odin",
         "test",
@@ -114,6 +133,24 @@ the_test_command_runs_odin_test_for_the_host_with_the_memory_flags :: proc(t: ^t
     testing.expect_value(t, len(got), len(want))
     for arg, i in want {
         testing.expectf(t, i < len(got) && got[i] == arg, "argument %d: got %v", i, got)
+    }
+}
+
+@(test)
+the_sanitizer_flag_is_added_next_to_debug_when_the_preflight_passed :: proc(t: ^testing.T) {
+    config: Config
+    got := test_command(
+        "/bin/odin",
+        "/repo/lib",
+        "/tmp/out/0",
+        config,
+        true,
+        context.temp_allocator,
+    )
+    testing.expect_value(t, len(got), 10)
+    if len(got) == 10 {
+        testing.expect_value(t, got[5], "-debug")
+        testing.expect_value(t, got[9], "-sanitize:address")
     }
 }
 
@@ -235,6 +272,52 @@ failures_bad_frees_and_signals_become_findings :: proc(t: ^testing.T) {
                 "lib/probe_test.odin",
                 12,
                 "test `probe.fails_expect_value` failed: expected 3 to be 4, got 3",
+            },
+        },
+    )
+}
+
+@(test)
+a_sanitizer_abort_becomes_one_finding_at_its_summary_site :: proc(t: ^testing.T) {
+    pkg := package_of(
+        "lib",
+        test_file("lib/lib.odin", false),
+        test_file("lib/probe_test.odin", true),
+    )
+    result := settled_findings(&pkg, SANITIZER_OUTPUT)
+    expect_findings(
+        t,
+        result.findings[:],
+        {
+            {
+                .Address_Sanitizer,
+                "lib/probe_test.odin",
+                12,
+                "AddressSanitizer: heap-use-after-free in `probe::use_after_free`; " +
+                "the sanitizer stops the whole test run, so the other tests did not run",
+            },
+        },
+    )
+    testing.expect_value(t, exit_code(result), 1)
+}
+
+@(test)
+a_sanitizer_event_without_a_site_is_anchored_at_the_first_test_file :: proc(t: ^testing.T) {
+    pkg := package_of("lib", test_file("lib/probe_test.odin", true))
+    result := settled_findings(
+        &pkg,
+        "==1==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x1\n==1==ABORTING\n",
+    )
+    expect_findings(
+        t,
+        result.findings[:],
+        {
+            {
+                .Address_Sanitizer,
+                "lib/probe_test.odin",
+                1,
+                "AddressSanitizer: stack-buffer-overflow; the sanitizer stops the whole test " +
+                "run, so the other tests did not run",
             },
         },
     )
@@ -368,6 +451,18 @@ a_run_with_a_finish_line_is_a_report_and_one_without_is_an_error :: proc(t: ^tes
         "exited 1 without a test result; its output:\n" +
         "\t/r/lib/a_test.odin(8:7) Error: Dereferencing 'p', which is always nil here \n" +
         "\t\tx := p^ ",
+    )
+
+    aborted, _ := read_test_end(ended(Exited{134}, "", SANITIZER_OUTPUT), context.temp_allocator)
+    testing.expect_value(t, aborted.error, "")
+    testing.expect_value(t, aborted.report.finished, false)
+    testing.expect_value(t, len(aborted.report.events), 1)
+
+    silent_abort, _ := read_test_end(ended(Exited{134}, "", "boom\n"), context.temp_allocator)
+    testing.expect_value(
+        t,
+        silent_abort.error,
+        "exited 134 without a test result; its output:\n\tboom",
     )
 
     crashed, _ := read_test_end(ended(Signaled{11}, "", ""), context.temp_allocator)

@@ -48,6 +48,7 @@ first_test_file :: proc(pkg: Package) -> string {
 test_command :: proc(
     odin, dir, out: string,
     config: Config,
+    sanitize: bool,
     allocator: runtime.Allocator,
 ) -> []string {
     context.allocator = allocator
@@ -64,6 +65,9 @@ test_command :: proc(
         "-vet-uninitialized",
         "-ignore-unused-defineables",
     )
+    if sanitize {
+        append(&args, "-sanitize:address")
+    }
     for c in config.collections {
         append(&args, fmt.aprintf("-collection:%s=%s", c.name, c.path))
     }
@@ -90,7 +94,7 @@ read_test_end :: proc(
     }
     text := strings.concatenate({end.captured[.Stdout], end.captured[.Stderr]}, allocator)
     run.report = parse_test_run(text, allocator)
-    if run.report.finished || run.report.no_tests {
+    if run.report.finished || run.report.no_tests || has_sanitizer_event(run.report) {
         return
     }
     switch status in end.status {
@@ -103,6 +107,16 @@ read_test_end :: proc(
         run.error = strings.to_string(b)
     }
     return
+}
+
+@(private = "file")
+has_sanitizer_event :: proc(report: Test_Run_Report) -> bool {
+    for event in report.events {
+        if event.kind == .Sanitizer {
+            return true
+        }
+    }
+    return false
 }
 
 @(private = "file")
@@ -263,7 +277,18 @@ test_event_finding :: proc(
         )
         rule = .Test_Failed
     case .Sanitizer:
-        return
+        in_proc := ""
+        if event.site.proc_name != "" {
+            in_proc = fmt.aprintf(" in `%s`", event.site.proc_name, allocator = allocator)
+        }
+        message = fmt.aprintf(
+            "AddressSanitizer: %s%s; the sanitizer stops the whole test run, " +
+            "so the other tests did not run",
+            event.name,
+            in_proc,
+            allocator = allocator,
+        )
+        rule = .Address_Sanitizer
     }
     path, line := fallback, 1
     if event.site.file != "" {
@@ -329,6 +354,8 @@ run_tests :: proc(
     packages: []Package,
     result: ^Result,
     allocator: runtime.Allocator,
+) -> (
+    note_err: os.Error,
 ) {
     selected := select_test_packages(packages, allocator)
     if len(selected) == 0 {
@@ -357,6 +384,15 @@ run_tests :: proc(
     }
     defer os.remove_all(out_dir)
 
+    plan := plan_sanitizer(odin, odx_path, out_dir, allocator)
+    if plan.error != "" {
+        append(&result.errors, Error{.Compiler_Output, plan.error})
+        return
+    }
+    if plan.note != "" {
+        _ = os.write_string(os.stderr, plan.note) or_return
+    }
+
     work: virtual.Arena
     arena_init_or_die(&work)
     defer virtual.arena_destroy(&work)
@@ -378,7 +414,7 @@ run_tests :: proc(
             dir = fmt.aprintf("%s/%s", root, packages[index].dir, allocator = scratch)
         }
         out := fmt.aprintf("%s/%d", out_dir, i, allocator = scratch)
-        command := test_command(odin, dir, out, config, scratch)
+        command := test_command(odin, dir, out, config, plan.enabled, scratch)
         pool_config.commands[i] = make([]string, len(command) + 2, scratch)
         pool_config.commands[i][0], pool_config.commands[i][1] = odx_path, GROUP_COMMAND
         copy(pool_config.commands[i][2:], command)
@@ -388,6 +424,7 @@ run_tests :: proc(
     join_pool(&pool)
     defer destroy_pool(&pool)
     settle_test_runs(packages, selected, pool.runs, root, pool.timeout, result, allocator)
+    return
 }
 
 run_group :: proc() -> int {

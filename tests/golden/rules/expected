@@ -32,5 +32,6 @@ memory-leak             not ignorable  A test that allocates through context.all
 bad-free                not ignorable  Freeing a pointer twice, or one the allocator never gave out, corrupts the heap.
 test-failed             not ignorable  A failing test shows code that doesn't do what its test says it does.
 test-timeout            not ignorable  The test runner has no time limit, so one test that never returns hangs the whole run.
+address-sanitizer       not ignorable  AddressSanitizer found memory used after it was freed or past its end, and it ends the whole test run at the first one.
 --- stderr
 --- exit 0

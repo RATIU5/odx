@@ -160,7 +160,7 @@ test_repo :: proc(result: ^Result) -> (note_err: os.Error) {
     if len(result.errors) > 0 {
         return
     }
-    run_tests(odin, repo.root, config, packages[:], result, context.allocator)
+    run_tests(odin, repo.root, config, packages[:], result, context.allocator) or_return
     if len(result.errors) > 0 {
         return
     }

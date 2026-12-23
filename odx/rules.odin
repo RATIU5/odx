@@ -41,6 +41,7 @@ Rule :: enum u8 {
     Bad_Free,
     Test_Failed,
     Test_Timeout,
+    Address_Sanitizer,
 }
 
 Ignore_Mode :: enum u8 {
@@ -386,6 +387,16 @@ RULES := [Rule]Rule_Info {
         why = "The test runner has no time limit, so one test that never returns hangs the " +
         "whole run.",
         fix = "Find the test that doesn't return, or give it testing.set_fail_timeout.",
+    },
+    .Address_Sanitizer = {
+        id = "address-sanitizer",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+        why = "AddressSanitizer found memory used after it was freed or past its end, and it " +
+        "ends the whole test run at the first one.",
+        fix = "Fix the access at the reported line, and rerun to see the next finding.",
     },
 }
 
