@@ -5,7 +5,7 @@ app/app.odin:12:1: time-in-test: `reads_the_clock` uses the real clock: time.now
 app/app.odin:18:1: time-in-test: `many_calls` uses the real clock: time.sleep, time.now, time.tick_now
 app/app.odin:26:1: time-in-test: `nested` uses the real clock: time.sleep
 app/app.odin:34:1: time-in-test: `timed_wait` uses the real clock: sync.cond_wait_with_timeout
-odx: 6 findings, 0 ignored, 0 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
+odx: 6 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 2, the running compiler and every package strict
+odx: no odx.json, so rule set 3, the running compiler and every package strict
 --- exit 1

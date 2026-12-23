@@ -5,7 +5,7 @@ app/app.odin:6:5: one-line-block: this block opens and closes on one line
 app/app.odin:7:21: one-line-block: this block opens and closes on one line
 app/app.odin:8:12: one-line-block: this block opens and closes on one line
 app/app.odin:8:24: one-line-block: this block opens and closes on one line
-odx: 6 findings, 0 ignored, 0 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
+odx: 6 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 2, the running compiler and every package strict
+odx: no odx.json, so rule set 3, the running compiler and every package strict
 --- exit 1

@@ -2,7 +2,7 @@
 app/link.odin:3:1: import-escape: import '../../data' resolves outside the repo and the Odin root's base, core and vendor
 app/link.odin:3:1: odin: Syntax Error: Path does not exist: ../../data
 app/link.odin:5:9: import-escape: #load '../../data/hello.txt' resolves outside the repo and the Odin root's base, core and vendor
-odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
+odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 2, the running compiler and every package strict
+odx: no odx.json, so rule set 3, the running compiler and every package strict
 --- exit 1
