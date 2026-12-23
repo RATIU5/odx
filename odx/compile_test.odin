@@ -94,6 +94,7 @@ check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
             c.target,
             c.strict,
             config,
+            "",
             context.temp_allocator,
         )
         want := slice.concatenate([][]string{base, c.want}, context.temp_allocator)
@@ -118,6 +119,7 @@ check_command_leaves_out_the_package_flags_for_a_package_without_a_name :: proc(
         .Darwin_Arm64,
         true,
         {},
+        "",
         context.temp_allocator,
     )
     want := []string {
@@ -140,6 +142,125 @@ check_command_leaves_out_the_package_flags_for_a_package_without_a_name :: proc(
         "got  %s\nwant %s",
         strings.join(got, " ", context.temp_allocator),
         strings.join(want, " ", context.temp_allocator),
+    )
+}
+
+@(test)
+check_command_exports_the_semantics_of_a_strict_check_only :: proc(t: ^testing.T) {
+    pkg := Package {
+        dir    = "foo",
+        name   = "bar",
+        status = .Strict,
+    }
+    path := "/run/0-darwin_arm64.json"
+    strict := check_command(
+        "/bin/odin",
+        "/repo/foo",
+        pkg,
+        .Darwin_Arm64,
+        true,
+        {},
+        path,
+        context.temp_allocator,
+    )
+    n := len(strict)
+    testing.expect_value(t, strict[n - 2], "-export-semantics:json")
+    testing.expect_value(t, strict[n - 1], "-export-semantics-file:/run/0-darwin_arm64.json")
+
+    loose := check_command(
+        "/bin/odin",
+        "/repo/foo",
+        pkg,
+        .Darwin_Arm64,
+        false,
+        {},
+        path,
+        context.temp_allocator,
+    )
+    for arg in loose {
+        testing.expectf(t, !strings.has_prefix(arg, "-export-semantics"), "got %s", arg)
+    }
+}
+
+@(test)
+fresh_semantics_path_removes_a_file_left_at_the_path :: proc(t: ^testing.T) {
+    allocator := context.temp_allocator
+    dir, err := os.make_directory_temp("", "odx-semantics-*", allocator)
+    testing.expect_value(t, err, nil)
+    defer os.remove_all(dir)
+
+    a := fresh_semantics_path(dir, 3, .Linux_Amd64, allocator)
+    b := fresh_semantics_path(dir, 3, .Darwin_Arm64, allocator)
+    c := fresh_semantics_path(dir, 4, .Linux_Amd64, allocator)
+    testing.expect_value(t, a, fmt.tprintf("%s/3-linux_amd64.json", dir))
+    testing.expect(t, a != b && a != c && b != c, "each package and target needs its own path")
+
+    testing.expect_value(t, os.write_entire_file(a, "stale"), nil)
+    testing.expect_value(t, fresh_semantics_path(dir, 3, .Linux_Amd64, allocator), a)
+    testing.expect(t, !os.exists(a), "the stale file is still there")
+}
+
+@(test)
+finish_compile_records_where_a_strict_check_wrote_the_semantics :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    allocator := context.temp_allocator
+
+    odin, _, version_error := read_odin_version()
+    testing.expect_value(t, version_error, nil)
+    odin_root := read_odin_root(odin, allocator)
+    testing.expect_value(t, odin_root.error, "")
+
+    root, err := os.make_directory_temp("", "odx-semantics-repo-*", allocator)
+    testing.expect_value(t, err, nil)
+    defer os.remove_all(root)
+    semantics_dir, semantics_err := os.make_directory_temp("", "odx-semantics-*", allocator)
+    testing.expect_value(t, semantics_err, nil)
+    defer os.remove_all(semantics_dir)
+    for d in ([]string{"good", "broken", "loose"}) {
+        testing.expect_value(t, os.make_directory(fmt.tprintf("%s/%s", root, d)), nil)
+        src := fmt.tprintf("package %s\n\nx :: 1\n", d)
+        if d == "broken" {
+            src = "package broken\n\nx :: proc( {\n"
+        }
+        testing.expect_value(
+            t,
+            os.write_entire_file(fmt.tprintf("%s/%s/a.odin", root, d), src),
+            nil,
+        )
+    }
+
+    compiled := Compiled {
+        targets = {.Darwin_Arm64},
+    }
+    packages := []Package {
+        {dir = "good", name = "good", status = .Strict, compile = compiled},
+        {dir = "broken", name = "broken", status = .Strict, compile = compiled},
+        {dir = "loose", name = "loose", status = .Pending, compile = compiled},
+    }
+    budget: Child_Budget
+    init_child_budget(&budget, 2)
+    checks := start_compile(
+        odin,
+        odin_root.path,
+        root,
+        {},
+        packages,
+        &budget,
+        semantics_dir,
+        allocator,
+    )
+    result: Result
+    finish_compile(checks, packages, &result, allocator)
+
+    good := packages[0].semantics[.Darwin_Arm64]
+    testing.expect_value(t, good, fmt.tprintf("%s/0-darwin_arm64.json", semantics_dir))
+    testing.expect(t, os.exists(good), "the compiler wrote no file")
+    testing.expect_value(t, packages[0].semantics[.Linux_Amd64], "")
+    testing.expect_value(t, packages[1].semantics[.Darwin_Arm64], "")
+    testing.expect_value(
+        t,
+        packages[2].semantics[.Darwin_Arm64],
+        fmt.tprintf("%s/2-darwin_arm64.json", semantics_dir),
     )
 }
 

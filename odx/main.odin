@@ -146,6 +146,17 @@ check :: proc(
             return
         }
         check_paths(packages, root, odin_root.path, config.collections[:], context.allocator)
+        semantics_dir, semantics_err := os.make_directory_temp(
+            "",
+            "odx-semantics-*",
+            context.allocator,
+        )
+        if semantics_err != nil {
+            semantics_dir = ""
+        }
+        defer if semantics_dir != "" {
+            os.remove_all(semantics_dir)
+        }
         budget: Child_Budget
         init_child_budget(&budget, worker_count())
         // The checks start first, because a compile error must not wait for a slot that a print
@@ -157,6 +168,7 @@ check :: proc(
             config,
             packages,
             &budget,
+            semantics_dir,
             context.allocator,
         )
         format := start_format(root, packages, &budget, context.allocator)

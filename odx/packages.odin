@@ -77,6 +77,7 @@ Package :: struct {
     muted:       bool,
     // How many findings were dropped because it is muted, without those an ignore covers.
     muted_count: int,
+    semantics:   [Target]string,
 }
 
 @(private = "file")

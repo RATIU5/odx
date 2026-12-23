@@ -20,9 +20,10 @@ STDERR_LINES_SHOWN :: 40
 
 @(private = "file")
 Check_Job :: struct {
-    pkg:    int,
-    target: Target,
-    strict: bool,
+    pkg:            int,
+    target:         Target,
+    strict:         bool,
+    semantics_path: string,
 }
 
 @(private = "file")
@@ -50,6 +51,7 @@ start_compile :: proc(
     config: Config,
     packages: []Package,
     budget: ^Child_Budget,
+    semantics_dir: string,
     allocator: runtime.Allocator,
 ) -> ^Check_Jobs {
     checks := new(Check_Jobs, allocator)
@@ -84,7 +86,10 @@ start_compile :: proc(
         timeout        = debug_timeout("ODX_CHECK_TIMEOUT_MS", CHECK_TIMEOUT),
         budget         = budget,
     }
-    for job, i in jobs {
+    for &job, i in jobs {
+        if job.strict && semantics_dir != "" {
+            job.semantics_path = fresh_semantics_path(semantics_dir, job.pkg, job.target, scratch)
+        }
         dir := code.repo_root
         if packages[job.pkg].dir != "." {
             dir = fmt.aprintf("%s/%s", code.repo_root, packages[job.pkg].dir, allocator = scratch)
@@ -96,6 +101,7 @@ start_compile :: proc(
             job.target,
             job.strict,
             config,
+            job.semantics_path,
             scratch,
         )
     }
@@ -137,6 +143,12 @@ finish_compile :: proc(
             )
             append(&result.errors, Error{.Compiler_Output, message})
             return
+        }
+    }
+
+    for job in jobs {
+        if job.semantics_path != "" && os.exists(job.semantics_path) {
+            packages[job.pkg].semantics[job.target] = strings.clone(job.semantics_path, allocator)
         }
     }
 
@@ -230,6 +242,17 @@ reports_name_conflict :: proc(entry: Compiler_Entry, placed: Placed, packages: [
     return false
 }
 
+fresh_semantics_path :: proc(
+    dir: string,
+    pkg: int,
+    target: Target,
+    allocator: runtime.Allocator,
+) -> string {
+    path := fmt.aprintf("%s/%d-%s.json", dir, pkg, TARGETS[target].name, allocator = allocator)
+    os.remove(path)
+    return path
+}
+
 // Command line of one check. The package-scoped flags take the package's name, never its
 // directory, and are left out for a package no file names. Allocates with `allocator`.
 check_command :: proc(
@@ -238,6 +261,7 @@ check_command :: proc(
     target: Target,
     strict: bool,
     config: Config,
+    semantics_path: string,
     allocator: runtime.Allocator,
 ) -> []string {
     context.allocator = allocator
@@ -270,6 +294,13 @@ check_command :: proc(
                 &args,
                 fmt.aprintf("-vet-packages:%s", pkg.name),
                 fmt.aprintf("-strict-style-packages:%s", pkg.name),
+            )
+        }
+        if semantics_path != "" {
+            append(
+                &args,
+                "-export-semantics:json",
+                fmt.aprintf("-export-semantics-file:%s", semantics_path),
             )
         }
     } else {
