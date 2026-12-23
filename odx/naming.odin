@@ -102,6 +102,7 @@ has_case :: proc(name: string, want: Case) -> bool {
     }
     rest := name
     is_first := true
+    // odx:ignore loop-bound each pass consumes a word and it ends with the input
     for {
         word := rest
         underscore := strings.index_byte(rest, '_')

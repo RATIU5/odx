@@ -366,3 +366,70 @@ count_condition_operands_counts_the_leaves_of_an_and_or_tree :: proc(t: ^testing
         testing.expectf(t, got == c.want, "%s: got %d, want %d", c.expr, got, c.want)
     }
 }
+
+@(private = "file")
+loop_bound_positions :: proc(t: ^testing.T, src: string) -> [dynamic][2]int {
+    file, parse_error := parse_source(src, context.allocator)
+    assert(parse_error == nil)
+    findings := make([dynamic]Finding, context.allocator)
+    layout := Layout {
+        gaps               = make([dynamic]Alignment_Gap, context.allocator),
+        foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
+    }
+    walk_file(file, "a.odin", &findings, &layout)
+    positions := make([dynamic][2]int, context.allocator)
+    for f in findings {
+        if f.rule == .Loop_Bound {
+            testing.expect_value(t, f.message, LOOP_BOUND_MESSAGE)
+            append(&positions, [2]int{f.line, f.col})
+        }
+    }
+    return positions
+}
+
+@(test)
+loop_bound_reports_a_for_with_no_init_condition_or_post_statement :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    head := "package a\n\nf :: proc(cond: bool, n: int, xs: []int) {\n"
+    cases := []struct {
+        name:  string,
+        body:  string,
+        wants: [][2]int,
+    } {
+        {"a bare for", "    for {\n        break\n    }\n", {{4, 5}}},
+        {"a for on true", "    for true {\n        break\n    }\n", {{4, 5}}},
+        {"a for with empty clauses", "    for ;; {\n        break\n    }\n", {{4, 5}}},
+        {"a labeled for", "    outer: for {\n        break outer\n    }\n", {{4, 12}}},
+        {
+            "a proc literal in a bounded loop",
+            "    for i in 0 ..< n {\n        g := proc() {\n" +
+            "            for {\n            }\n        }\n        g()\n    }\n",
+            {{6, 13}},
+        },
+        {
+            "nested infinite loops",
+            "    for {\n        for {\n        }\n    }\n",
+            {{4, 5}, {5, 9}},
+        },
+        {"a condition", "    for cond {\n    }\n", {}},
+        {"a counter", "    for i := 0; i < n; i += 1 {\n    }\n", {}},
+        {"an init with no condition", "    for i := 0; ; i += 1 {\n        break\n    }\n", {}},
+        {
+            "a post with no condition",
+            "    i := 0\n    for ; ; i += 1 {\n        break\n    }\n",
+            {},
+        },
+        {"a range over a slice", "    for x in xs {\n    }\n", {}},
+        {"a range over numbers", "    for i in 0 ..< n {\n    }\n", {}},
+        {"a condition on a literal other than true", "    for false {\n    }\n", {}},
+    }
+    for c in cases {
+        got := loop_bound_positions(t, strings.concatenate({head, c.body, "}\n"}))
+        testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
+        if len(got) == len(c.wants) {
+            for want, i in c.wants {
+                testing.expectf(t, got[i] == want, "%s: got %v, want %v", c.name, got[i], want)
+            }
+        }
+    }
+}

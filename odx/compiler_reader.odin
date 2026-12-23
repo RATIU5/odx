@@ -287,6 +287,7 @@ join_msgs :: proc(msgs: []string) -> string {
 delete_ids :: proc(message: string) -> string {
     b := strings.builder_make()
     rest := message
+    // odx:ignore loop-bound each pass consumes input and it ends when no match is left
     for {
         i := strings.index(rest, "/* ")
         if i < 0 {
@@ -352,6 +353,7 @@ replace_root :: proc(text, root, with: string) -> string {
     needle := strings.concatenate({root, "/"}, context.temp_allocator)
     b := strings.builder_make()
     rest := text
+    // odx:ignore loop-bound each pass consumes input and it ends when no match is left
     for {
         i := strings.index(rest, needle)
         if i < 0 {

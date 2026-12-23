@@ -168,6 +168,7 @@ strongly_connected :: proc(adj: [][]int, allocator: runtime.Allocator) -> []int 
                 continue
             }
             if low[v] == index[v] {
+                // odx:ignore loop-bound pops the component stack and ends at the component root
                 for {
                     w := pop(&open)
                     on_stack[w] = false

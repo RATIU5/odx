@@ -15,6 +15,7 @@ ONE_LINE_BLOCK_MESSAGE :: "this block opens and closes on one line"
 BOUNDS_CHECK_MESSAGE :: "'#bounds_check' isn't allowed"
 NO_BOUNDS_CHECK_MESSAGE :: "'#no_bounds_check' isn't allowed"
 ASSERT_SPLIT_MESSAGE :: "split the && in this assert into one assert per condition"
+LOOP_BOUND_MESSAGE :: "this loop has no bound; bound it or say why it ends"
 CONDITION_OPERAND_LIMIT :: 4
 CONDITION_COMPLEXITY_MESSAGE ::
     "this condition joins %d operands with && and ||, more than %d; " +
@@ -236,6 +237,20 @@ check_condition_complexity :: proc(w: ^File_Walk, binary: ^ast.Binary_Expr) {
             allocator = w.findings.allocator,
         )
         report(w, .Condition_Complexity, binary.pos, message)
+    }
+}
+
+check_loop_bound :: proc(w: ^File_Walk, loop: ^ast.For_Stmt) {
+    if loop.init != nil || loop.post != nil {
+        return
+    }
+    unbounded := loop.cond == nil
+    if loop.cond != nil {
+        cond, is_ident := loop.cond.derived.(^ast.Ident)
+        unbounded = is_ident && cond.name == "true"
+    }
+    if unbounded {
+        report(w, .Loop_Bound, loop.for_pos, LOOP_BOUND_MESSAGE)
     }
 }
 

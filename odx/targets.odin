@@ -225,6 +225,7 @@ parse_build_tag :: proc(tag: string, target: Target) -> bool {
         this_kind_os_seen := false
         this_kind_arch_seen := false
         num_tokens := 0
+        // odx:ignore loop-bound each pass consumes a tag token and it ends with the tag
         for {
             p: string
             p, s = tag_get_token(s, ":")
@@ -311,6 +312,7 @@ parse_build_project_directory_tag :: proc(tag, project: string) -> bool {
     any_correct := false
     for len(s) > 0 {
         this_kind_correct := true
+        // odx:ignore loop-bound each pass consumes a tag token and it ends with the tag
         for {
             p: string
             p, s = tag_get_token(s, ":")

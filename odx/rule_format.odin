@@ -476,6 +476,7 @@ format_printer :: proc() -> Print_Proc {
             }
     case "hang":
         return proc(src: string) -> (out: string, ok: bool) {
+                // odx:ignore loop-bound the fixture hangs on purpose so the timeout path is tested
                 for {
                     time.sleep(time.Second)
                 }

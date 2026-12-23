@@ -1,0 +1,9 @@
+--- stdout
+app/app.odin:4:5: loop-bound: this loop has no bound; bound it or say why it ends
+app/app.odin:7:5: loop-bound: this loop has no bound; bound it or say why it ends
+app/app.odin:10:12: loop-bound: this loop has no bound; bound it or say why it ends
+app/app.odin:14:9: loop-bound: this loop has no bound; bound it or say why it ends
+odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

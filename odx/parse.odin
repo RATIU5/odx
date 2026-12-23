@@ -29,6 +29,7 @@ scan_header :: proc(src: string, allocator: runtime.Allocator) -> (header: Heade
     header.package_offset = -1
     t: tokenizer.Tokenizer
     tokenizer.init(&t, src, "", nil)
+    // odx:ignore loop-bound each pass consumes a token and it ends at EOF
     for {
         token := tokenizer.scan(&t)
         #partial switch token.kind {

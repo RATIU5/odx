@@ -84,6 +84,7 @@ RESERVED_COLLECTIONS := [?]string{"base", "core", "vendor", "shared"}
 find_repo :: proc(cwd: string, allocator: runtime.Allocator) -> Repo {
     for marker in ([]string{CONFIG_FILE, ".git"}) {
         dir := cwd
+        // odx:ignore loop-bound walks up the directories and ends at the filesystem root
         for {
             if os.exists(fmt.tprintf("%s/%s", dir, marker)) {
                 return {strings.clone(dir, allocator), marker == CONFIG_FILE}
@@ -516,6 +517,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
         advance(r) or_return
         return object, nil
     }
+    // odx:ignore loop-bound each pass consumes a token and it ends at the closing brace
     for {
         key_token := r.token
         if key_token.kind != .String {
@@ -561,6 +563,7 @@ read_array :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Err
         advance(r) or_return
         return array, nil
     }
+    // odx:ignore loop-bound each pass consumes a token and it ends at the closing bracket
     for {
         append(&array, read_value(r) or_return)
         #partial switch r.token.kind {

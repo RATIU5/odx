@@ -372,6 +372,7 @@ write_stream :: proc(b: ^strings.Builder, name, raw: string, placeholders: Place
 hide_digits_after :: proc(text, prefix, with: string, allocator: runtime.Allocator) -> string {
     b := strings.builder_make(allocator)
     rest := text
+    // odx:ignore loop-bound each pass consumes input and it ends when no match is left
     for {
         at := strings.index(rest, prefix)
         if at < 0 {
@@ -394,6 +395,7 @@ expand :: proc(value: string, env: []string, tests_dir: string) -> string {
     ta := context.temp_allocator
     b := strings.builder_make(ta)
     rest := value
+    // odx:ignore loop-bound each pass consumes input and it ends when no match is left
     for {
         open := strings.index(rest, "${")
         close := strings.index_byte(rest[max(open, 0):], '}')

@@ -119,6 +119,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         check_name_expr(w, n.label, .Label)
     case ^ast.For_Stmt:
         check_name_expr(w, n.label, .Label)
+        check_loop_bound(w, n)
     case ^ast.Switch_Stmt:
         check_name_expr(w, n.label, .Label)
     case ^ast.Type_Switch_Stmt:

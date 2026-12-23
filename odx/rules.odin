@@ -45,6 +45,7 @@ Rule :: enum u8 {
     Struct_Size_Assert,
     Condition_Complexity,
     No_Recursion,
+    Loop_Bound,
 }
 
 Ignore_Mode :: enum u8 {
@@ -428,6 +429,16 @@ RULES := [Rule]Rule_Info {
         needs_parse = true,
         why = "Recursion has no static bound on stack use or run time.",
         fix = "Use a loop with an explicit stack; an ignore with a reason is the exception.",
+    },
+    .Loop_Bound = {
+        id = "loop-bound",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A loop with no visible bound can run forever, so its exit must be argued.",
+        fix = "Give the loop a bound (a range, a counter limit or a condition on a bounded " +
+        "value); an ignore with a reason saying why it ends is the exception.",
     },
 }
 

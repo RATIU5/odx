@@ -172,6 +172,7 @@ pool_worker :: proc($Run: typeid) -> proc(pool: ^Pool(Run), worker: int, has_slo
     return proc(pool: ^Pool(Run), worker: int, has_slot: bool) {
             allocator := virtual.arena_allocator(&pool.arenas[worker])
             has_slot := has_slot
+            // odx:ignore loop-bound ends when the pool stops or the slots run out
             for {
                 if !take_slot(pool.budget, &pool.stop, has_slot) {
                     break
@@ -205,6 +206,7 @@ pool_worker :: proc($Run: typeid) -> proc(pool: ^Pool(Run), worker: int, has_slo
 @(private = "file")
 take_slot :: proc(budget: ^Child_Budget, stop: ^bool, held: bool) -> bool {
     held := held
+    // odx:ignore loop-bound ends when the pool stop flag is set
     for {
         if sync.atomic_load(stop) {
             if held {
@@ -517,6 +519,7 @@ child_ending :: proc(
     if !block {
         flags += {.NOHANG}
     }
+    // odx:ignore loop-bound ends when the child is reaped or waitid fails
     for {
         info: posix.siginfo_t
         if posix.waitid(.P_PID, posix.id_t(pid), &info, flags) == -1 {

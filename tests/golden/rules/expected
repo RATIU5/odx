@@ -36,5 +36,6 @@ address-sanitizer       not ignorable  AddressSanitizer found memory used after 
 struct-size-assert      not ignorable  A packed struct's layout is a contract with disk, wire or hardware and changes silently when a field changes.
 condition-complexity    ignorable      A condition that joins many operands is hard to read and to test.
 no-recursion            ignorable      Recursion has no static bound on stack use or run time.
+loop-bound              ignorable      A loop with no visible bound can run forever, so its exit must be argued.
 --- stderr
 --- exit 0
