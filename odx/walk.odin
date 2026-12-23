@@ -74,25 +74,14 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         .Bounds_Check in node.state_flags,
         .No_Bounds_Check in node.state_flags,
     )
+    record_layout(w, node)
     #partial switch n in node.derived {
     case ^ast.Block_Stmt:
-        check_name_expr(w, n.label, .Label)
-        is_body := is_proc_or_foreign_block_body(parent)
-        check_block(w, n, is_body)
-        if !is_body {
-            depth += 1
-            check_nesting_depth(w, n, depth)
-        }
+        depth = visit_block(w, n, parent, depth)
     case ^ast.Proc_Lit:
-        depth = 0
-        if n.body != nil {
-            open_proc(w, n, parent)
-            opens_proc_frame = true
-        }
+        depth, opens_proc_frame = visit_proc_lit(w, n, parent)
     case ^ast.Proc_Type:
-        check_bounds_check(w, n.pos, .Bounds_Check in n.tags, .No_Bounds_Check in n.tags)
-        check_field_names(w, n.params, .Parameter)
-        check_field_names(w, n.results, .Result)
+        visit_proc_type(w, n)
     case ^ast.Auto_Cast:
         report(w, .Auto_Cast, n.pos, AUTO_CAST_MESSAGE)
     case ^ast.Type_Cast:
@@ -104,23 +93,16 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             report(w, .Fallthrough, n.tok.pos, FALLTHROUGH_MESSAGE)
         }
     case ^ast.Struct_Type:
-        record_struct_gaps(w.layout, w.src, n.fields)
         check_field_names(w, n.poly_params)
         check_field_names(w, n.fields, .Field)
     case ^ast.Union_Type:
         check_field_names(w, n.poly_params)
     case ^ast.Bit_Field_Type:
-        record_bit_field_gaps(w.layout, w.src, n.fields)
-        for field in n.fields {
-            check_name_expr(w, field.name, .Field)
-        }
+        visit_bit_field_type(w, n)
     case ^ast.Enum_Type:
-        record_value_gaps(w.layout, w.src, n.fields)
         check_enum_member_names(w, n.fields)
     case ^ast.Poly_Type:
         check_poly_name(w, n, parent)
-    case ^ast.Comp_Lit:
-        record_value_gaps(w.layout, w.src, n.elems)
     case ^ast.Import_Decl:
         check_import_names(w, n)
     case ^ast.Foreign_Import_Decl:
@@ -138,17 +120,79 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         check_name_expr(w, n.label, .Label)
         check_range_names(w, n.vals)
     case ^ast.Unroll_Range_Stmt:
-        check_name_expr(w, n.label, .Label)
-        vals := [2]^ast.Expr{n.val0, n.val1}
-        check_range_names(w, vals[:1 if n.val1 == nil else 2])
+        visit_unroll_range_stmt(w, n)
     case ^ast.Value_Decl:
         check_value_decl_names(w, n)
+    }
+    append(&w.ancestors, Ancestor{node, depth, opens_proc_frame})
+    return v
+}
+
+@(private = "file")
+visit_block :: proc(w: ^File_Walk, n: ^ast.Block_Stmt, parent: ^ast.Node, depth: int) -> int {
+    check_name_expr(w, n.label, .Label)
+    is_body := is_proc_or_foreign_block_body(parent)
+    check_block(w, n, is_body)
+    if is_body {
+        return depth
+    }
+    check_nesting_depth(w, n, depth + 1)
+    return depth + 1
+}
+
+@(private = "file")
+visit_proc_lit :: proc(
+    w: ^File_Walk,
+    n: ^ast.Proc_Lit,
+    parent: ^ast.Node,
+) -> (
+    depth: int,
+    opens_proc_frame: bool,
+) {
+    if n.body != nil {
+        open_proc(w, n, parent)
+        opens_proc_frame = true
+    }
+    return
+}
+
+@(private = "file")
+visit_proc_type :: proc(w: ^File_Walk, n: ^ast.Proc_Type) {
+    check_bounds_check(w, n.pos, .Bounds_Check in n.tags, .No_Bounds_Check in n.tags)
+    check_field_names(w, n.params, .Parameter)
+    check_field_names(w, n.results, .Result)
+}
+
+@(private = "file")
+visit_bit_field_type :: proc(w: ^File_Walk, n: ^ast.Bit_Field_Type) {
+    for field in n.fields {
+        check_name_expr(w, field.name, .Field)
+    }
+}
+
+@(private = "file")
+visit_unroll_range_stmt :: proc(w: ^File_Walk, n: ^ast.Unroll_Range_Stmt) {
+    check_name_expr(w, n.label, .Label)
+    vals := [2]^ast.Expr{n.val0, n.val1}
+    check_range_names(w, vals[:1 if n.val1 == nil else 2])
+}
+
+@(private = "file")
+record_layout :: proc(w: ^File_Walk, node: ^ast.Node) {
+    #partial switch n in node.derived {
+    case ^ast.Struct_Type:
+        record_struct_gaps(w.layout, w.src, n.fields)
+    case ^ast.Bit_Field_Type:
+        record_bit_field_gaps(w.layout, w.src, n.fields)
+    case ^ast.Enum_Type:
+        record_value_gaps(w.layout, w.src, n.fields)
+    case ^ast.Comp_Lit:
+        record_value_gaps(w.layout, w.src, n.elems)
+    case ^ast.Value_Decl:
         if in_foreign_block(w) && strings.has_suffix(w.src[n.pos.offset:n.end.offset], "---") {
             append(&w.layout.foreign_decl_lines, Line_Run{n.pos.line, n.end.line})
         }
     }
-    append(&w.ancestors, Ancestor{node, depth, opens_proc_frame})
-    return v
 }
 
 @(private = "file")
