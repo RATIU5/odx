@@ -67,6 +67,12 @@ handles :: proc(path: string, holder: Holder) {
     holder.go()
     defer f()
     defer os.remove(path)
+    defer {
+        g()
+    }
+    defer {
+        _ = os.remove(path)
+    }
     _ = os.remove(path)
     n := i64(len(path))
     _ = n

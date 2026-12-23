@@ -25,6 +25,7 @@ drops :: proc(sb: ^strings.Builder, list: ^[dynamic]i32) {
     if len(list) > 0 {
         append(list, 5)
     }
+    defer append(list, 6)
 }
 
 handles :: proc(list: ^[dynamic]i32) -> runtime.Allocator_Error {
@@ -42,4 +43,9 @@ releases :: proc(list: ^[dynamic]i32, words: []i32, one: ^i32) {
     delete(words, context.allocator)
     free(one, context.allocator)
     delete(list^)
+    defer reserve(list, 4)
+    defer delete(words, context.allocator)
+    defer {
+        _ = append(list, 1)
+    }
 }
