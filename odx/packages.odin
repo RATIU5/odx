@@ -34,6 +34,9 @@ Source_File :: struct {
     paths:        [dynamic]Path_Ref,
     findings:     [dynamic]Finding,
     ignores:      [dynamic]Ignore,
+    // Empty unless `parsed`. Its strings borrow the file's text, which lives as long as the walk's
+    // allocator.
+    ir:           IR_File,
 }
 
 // `odin check` runs for these targets.
@@ -342,7 +345,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
     {
         context.allocator = scratch
         parsed: ^ast.File
-        parsed, parse_error = parse_source(src, w.allocator)
+        parsed, parse_error = parse_source(strings.clone(src, w.allocator), w.allocator)
         layout := Layout {
             gaps               = make([dynamic]Alignment_Gap, scratch),
             foreign_decl_lines = make([dynamic]Line_Run, scratch),
@@ -350,6 +353,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
         if parse_error == nil {
             collect_path_refs(parsed, &file.paths)
             walk_file(parsed, file.path, &file.findings, &layout)
+            file.ir = lower_file(parsed, w.allocator)
         }
         check_line_length(&file.findings, file.path, src, layout)
         read_ignores(&file, src, parsed, header.package_offset, w.allocator, scratch)

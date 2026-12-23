@@ -191,3 +191,42 @@ listed_dir_set_agrees_with_cleaning_each_dir_per_lookup :: proc(t: ^testing.T) {
         testing.expectf(t, probe not_in empty, "%q is listed by no dirs", probe)
     }
 }
+
+@(test)
+discovery_lowers_each_parsed_file_into_ir_that_outlives_its_scratch :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+
+    root, err := os.make_directory_temp("", "odx-ir-*", context.allocator)
+    testing.expect_value(t, err, nil)
+    defer os.remove_all(root)
+    pkg_dir := fmt.aprintf("%s/pkg", root)
+    testing.expect_value(t, os.make_directory(pkg_dir), nil)
+    good := fmt.aprintf("%s/a.odin", pkg_dir)
+    testing.expect_value(
+        t,
+        os.write_entire_file(good, "package pkg\n\nanswer :: proc() {}\n"),
+        nil,
+    )
+    bad := fmt.aprintf("%s/b.odin", pkg_dir)
+    testing.expect_value(t, os.write_entire_file(bad, "package pkg\n\nbroken :: proc( {\n"), nil)
+
+    result: Result
+    packages := discover(root, {}, &result, context.allocator)
+
+    if !testing.expect_value(t, len(packages), 1) {
+        return
+    }
+    files := packages[0].files
+    if !testing.expect_value(t, len(files), 2) {
+        return
+    }
+    testing.expect_value(t, files[0].parsed, true)
+    if testing.expect_value(t, len(files[0].ir.decls), 1) {
+        testing.expect_value(t, files[0].ir.decls[0].name, "answer")
+        testing.expect_value(t, files[0].ir.decls[0].kind, IR_Decl_Kind.Proc)
+    }
+    testing.expect_value(t, files[0].ir.src, "package pkg\n\nanswer :: proc() {}\n")
+    testing.expect_value(t, files[1].parsed, false)
+    testing.expect_value(t, len(files[1].ir.decls), 0)
+    testing.expect_value(t, files[1].ir.src, "")
+}
