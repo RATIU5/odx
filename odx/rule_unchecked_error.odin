@@ -93,7 +93,11 @@ add_unchecked_errors :: proc(
                 continue
             }
             entity, resolved := resolve_item(sem, index, item)
-            if !resolved || !is_checked_proc(sem, entity) || !returns_error(sem, entity, sources) {
+            if !resolved || entity_kind(sem, entity) != .Procedure {
+                continue
+            }
+            rule, dropped := dropped_error_rule(sem, entity, sources)
+            if !dropped {
                 continue
             }
             pos := tokenizer.Pos {
@@ -101,14 +105,16 @@ add_unchecked_errors :: proc(
                 line   = int(item.line),
             }
             line, col := source_position(file.ir.src, pos)
+            kind := "an allocator error" if rule == .Unchecked_Allocator_Error else "an error"
             finding := Finding {
                 path    = file.path,
                 line    = line,
                 col     = col,
-                rule    = .Unchecked_Error,
+                rule    = rule,
                 message = fmt.aprintf(
-                    "`%s` returns an error that this call drops",
+                    "`%s` returns %s that this call drops",
                     item.name,
+                    kind,
                     allocator = context.allocator,
                 ),
             }
@@ -118,30 +124,34 @@ add_unchecked_errors :: proc(
 }
 
 @(private = "file", require_results)
-is_checked_proc :: proc(sem: Semantics, entity: u32) -> bool {
-    return entity_kind(sem, entity) == .Procedure && sem.entities[entity].pkg != "runtime"
-}
-
-@(private = "file", require_results)
-returns_error :: proc(sem: Semantics, entity: u32, sources: ^Source_Cache) -> bool {
-    optional, optional_known := false, false
+dropped_error_rule :: proc(
+    sem: Semantics,
+    entity: u32,
+    sources: ^Source_Cache,
+) -> (
+    rule: Rule,
+    dropped: bool,
+) {
+    required, optional := false, false
     for text in proc_results(sem, entity) {
         if !is_error_result(text) {
             continue
         }
         if !strings.has_suffix(text, "Allocator_Error") {
-            return true
+            required = true
+            continue
         }
-        if !optional_known {
-            e := sem.entities[entity]
-            optional = has_optional_allocator_error(source_text(sem, sources, e.file), e.offset)
-            optional_known = true
-        }
-        if !optional {
-            return true
+        e := sem.entities[entity]
+        if has_optional_allocator_error(source_text(sem, sources, e.file), e.offset) {
+            optional = true
+        } else {
+            required = true
         }
     }
-    return false
+    if required && sem.entities[entity].pkg != "runtime" {
+        return .Unchecked_Error, true
+    }
+    return .Unchecked_Allocator_Error, optional
 }
 
 SIGNATURE_CAP :: 600

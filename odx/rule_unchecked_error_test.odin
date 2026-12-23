@@ -123,6 +123,48 @@ main :: proc() {
 `
 
 @(private = "file")
+ALLOCATOR_SOURCE :: `package fx
+
+import "base:runtime"
+
+Error :: enum {
+    None,
+}
+
+alloc :: proc() -> (i32, runtime.Allocator_Error) #optional_allocator_error {
+    return 0, nil
+}
+
+both :: proc() -> (Error, runtime.Allocator_Error) #optional_allocator_error {
+    return nil, nil
+}
+
+run :: proc() -> runtime.Allocator_Error {
+    arr: [dynamic]i32
+    append(&arr, 1)
+    append(&arr, 1, 2)
+    inject_at(&arr, 0, 1)
+    alloc()
+    both()
+    _ = append(&arr, 1)
+    _, _ = append(&arr, 1)
+    _, err := append(&arr, 1)
+    n := alloc()
+    s := make([]i32, 1, context.allocator)
+    p := new(i32, context.allocator)
+    append(&arr, 1) or_return
+    reserve(&arr, 4)
+    resize(&arr, 4)
+    delete(s, context.allocator)
+    delete(arr)
+    free(p, context.allocator)
+    defer append(&arr, 1)
+    _, _ = err, n
+    return nil
+}
+`
+
+@(private = "file")
 shown :: proc(result: Result) -> []string {
     lines := make([dynamic]string, context.temp_allocator)
     for f in result.findings {
@@ -155,11 +197,13 @@ a_bare_call_that_returns_an_error_is_reported_once_for_both_targets :: proc(t: ^
         "main.odin:35:5 `os.remove` returns an error that this call drops",
         "main.odin:36:5 `o.remove` returns an error that this call drops",
         "main.odin:47:9 `g` returns an error that this call drops",
+        "main.odin:50:5 `append` returns an allocator error that this call drops",
     }
     got := shown(result)
     testing.expectf(t, slice.equal(got, want), "got %v", got)
     for f in result.findings {
-        testing.expect_value(t, f.rule, Rule.Unchecked_Error)
+        rule: Rule = .Unchecked_Allocator_Error if f.line == 50 else .Unchecked_Error
+        testing.expect_value(t, f.rule, rule)
     }
 }
 
@@ -215,13 +259,40 @@ only_error_and_names_ending_in_error_are_error_results :: proc(t: ^testing.T) {
 }
 
 @(test)
-a_dropped_allocator_error_is_exempt_when_the_callee_is_tagged_optional :: proc(t: ^testing.T) {
+a_dropped_optional_allocator_error_gets_its_own_rule :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     fx, _ := checked_fixture(t, {{path = "main.odin", text = OPTIONAL_SOURCE}})
     result := semantic_findings(&fx)
-    want := []string{"main.odin:17:5 `alloc_bad` returns an error that this call drops"}
+    want := []string {
+        "main.odin:16:5 `alloc_ok` returns an allocator error that this call drops",
+        "main.odin:17:5 `alloc_bad` returns an error that this call drops",
+        "main.odin:18:5 `strings.write_string` returns an allocator error that this call drops",
+        "main.odin:19:5 `strings.builder_init` returns an allocator error that this call drops",
+    }
     got := shown(result)
     testing.expectf(t, slice.equal(got, want), "got %v", got)
+    for f in result.findings {
+        rule: Rule = .Unchecked_Error if f.line == 17 else .Unchecked_Allocator_Error
+        testing.expect_value(t, f.rule, rule)
+    }
+}
+
+@(test)
+only_statement_calls_drop_an_optional_allocator_error :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = ALLOCATOR_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    want := []string {
+        "main.odin:19:5 `append` returns an allocator error that this call drops",
+        "main.odin:20:5 `append` returns an allocator error that this call drops",
+        "main.odin:21:5 `inject_at` returns an allocator error that this call drops",
+        "main.odin:22:5 `alloc` returns an allocator error that this call drops",
+    }
+    got := rule_lines(&fx, .Unchecked_Allocator_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+    both := []string{"main.odin:23:5 `both` returns an error that this call drops"}
+    got_both := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, slice.equal(got_both, both), "got %v", got_both)
 }
 
 @(test)
