@@ -55,8 +55,8 @@ main :: proc() {
 }
 
 run :: proc() -> i32 {
-    if len(os.args) != 3 {
-        fmt.eprintln("usage: runner <odx binary> <golden dir>")
+    if len(os.args) < 3 {
+        fmt.eprintln("usage: runner <odx binary> <golden dir> [case...]")
         return 2
     }
     odx_bin, abs_err := os.get_absolute_path(os.args[1], context.allocator)
@@ -88,9 +88,21 @@ run :: proc() -> i32 {
     defer os.file_info_slice_delete(entries, context.allocator)
     slice.sort_by(entries, proc(a, b: os.File_Info) -> bool {return a.name < b.name})
 
+    names := os.args[3:]
+    for name in names {
+        found := false
+        for entry in entries {
+            found ||= entry.type == .Directory && entry.name == name
+        }
+        if !found {
+            fmt.eprintfln("runner: no golden case named %q", name)
+            return 2
+        }
+    }
+
     passed, failed, rerun := 0, 0, 0
     for entry in entries {
-        if entry.type != .Directory {
+        if entry.type != .Directory || (len(names) > 0 && !slice.contains(names, entry.name)) {
             continue
         }
         dir := entry.fullpath
