@@ -213,10 +213,9 @@ main :: proc() {
 }
 `
 
-@(test)
-raw_int_width_allows_a_cast_into_a_foreign_or_core_parameter_of_that_type :: proc(t: ^testing.T) {
-    context.allocator = context.temp_allocator
-    fx, _ := checked_fixture(t, {{path = "main.odin", text = BOUNDARY_SOURCE}})
+@(private = "file")
+checked_raw_int_lines :: proc(t: ^testing.T, source: string) -> [dynamic]u32 {
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = source}})
     odin, _, version_error := read_odin_version()
     testing.expect_value(t, version_error, nil)
     odin_root := read_odin_root(odin, context.temp_allocator)
@@ -224,6 +223,9 @@ raw_int_width_allows_a_cast_into_a_foreign_or_core_parameter_of_that_type :: pro
     testing.expect(t, !pkg.muted, "the package is muted")
     result: Result
     add_semantic_findings(fx.packages[:], &result, fx.root, odin_root.path)
+    for file in pkg.files {
+        _, _ = append(&result.findings, ..file.findings[:])
+    }
     sort_and_dedupe_findings(&result.findings)
     lines := make([dynamic]u32, context.temp_allocator)
     for f in result.findings {
@@ -231,5 +233,57 @@ raw_int_width_allows_a_cast_into_a_foreign_or_core_parameter_of_that_type :: pro
             _, _ = append(&lines, f.line)
         }
     }
-    testing.expectf(t, slice.equal(lines[:], []u32{26, 28, 29, 30, 31}), "got %v", lines)
+    return lines
+}
+
+@(test)
+raw_int_width_allows_a_cast_into_a_foreign_or_core_parameter_of_that_type :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, BOUNDARY_SOURCE)
+    testing.expectf(t, slice.equal(lines[:], []u32{15, 26, 28, 29, 30, 31}), "got %v", lines)
+}
+
+@(private = "file")
+FIELD_SOURCE :: `package fx
+
+import "base:runtime"
+import "core:odin/tokenizer"
+import mu "vendor:microui"
+
+Own :: struct {
+    offset: int,
+}
+
+Alias :: tokenizer.Pos
+
+fill :: proc(n: i64, ctx: ^mu.Context) {
+    pos := tokenizer.Pos{offset = int(n)}
+    pos = tokenizer.Pos{"a", int(n), 1, (int(n))}
+    pos = {line = cast(int)n}
+    pos.column = int(n)
+    pos.offset, pos.line = int(n), int(n)
+    aliased := Alias{offset = int(n)}
+    nested := []tokenizer.Pos{{offset = int(n)}}
+    slice := runtime.Raw_Slice{nil, int(n)}
+    info := runtime.Type_Info_Union{tag_offset = uintptr(n)}
+    ctx.number_edit_len = int(n)
+    own := Own{offset = int(n)}
+    own = Own{int(n)}
+    own.offset = int(n)
+    pos.offset += int(n)
+    pos.offset = 1 + int(n)
+    pos = tokenizer.Pos{offset = 1 + int(n)}
+    _, _, _, _, _, _ = pos, aliased, nested, slice, info, own
+}
+
+main :: proc() {
+    fill(3, nil)
+}
+`
+
+@(test)
+raw_int_width_allows_a_cast_into_a_library_struct_field_of_that_type :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, FIELD_SOURCE)
+    testing.expectf(t, slice.equal(lines[:], []u32{8, 24, 25, 26, 27, 28, 29}), "got %v", lines)
 }

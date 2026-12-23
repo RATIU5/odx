@@ -4,12 +4,19 @@ import "core:fmt"
 import "core:odin/ast"
 import "core:strings"
 
+Cast_Target :: enum u8 {
+    Param,
+    Field,
+    Element,
+}
+
 Boundary_Cast :: struct {
     finding:       Finding,
     type:          string,
     label:         string,
-    callee_offset: u32,
+    target_offset: u32,
     arg:           u32,
+    into:          Cast_Target,
     allowed:       bool,
 }
 
@@ -21,11 +28,8 @@ check_raw_int_name :: proc(w: ^File_Walk, ident: ^ast.Ident, parent: ^ast.Node) 
     report(w, .Raw_Int_Width, ident.pos, message)
 }
 
-defer_boundary_casts :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
+defer_call_casts :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
     callee := named_ident_offset(call)
-    if w.casts == nil || callee == NO_OFFSET {
-        return
-    }
     for arg, i in call.args {
         value, label := arg, ""
         if pair, is_pair := arg.derived.(^ast.Field_Value); is_pair {
@@ -34,26 +38,70 @@ defer_boundary_casts :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
                 label = name.name
             }
         }
-        type := cast_type_name(value)
-        if type == nil {
-            continue
-        }
-        message, is_raw := raw_int_message(type.name)
-        if !is_raw {
-            continue
-        }
-        _, _ = append(
-            w.casts,
-            Boundary_Cast {
-                finding = walk_finding(w, .Raw_Int_Width, type.pos, message),
-                type = type.name,
-                label = label,
-                callee_offset = callee,
-                arg = u32(i),
-            },
-        )
-        w.boundary_casts[u32(type.pos.offset)] = {}
+        defer_cast(w, value, .Param, callee, u32(i), label)
     }
+}
+
+defer_literal_casts :: proc(w: ^File_Walk, lit: ^ast.Comp_Lit) {
+    type_offset := NO_OFFSET
+    if lit.type != nil {
+        ident, is_ident := lit.type.derived.(^ast.Ident)
+        type_offset = u32(ident.pos.offset) if is_ident else named_ident_offset(lit.type)
+    }
+    for elem, i in lit.elems {
+        if pair, is_pair := elem.derived.(^ast.Field_Value); is_pair {
+            if name, is_name := pair.field.derived.(^ast.Ident); is_name {
+                defer_cast(w, pair.value, .Field, u32(name.pos.offset), u32(i))
+            }
+        } else {
+            defer_cast(w, elem, .Element, type_offset, u32(i))
+        }
+    }
+}
+
+defer_assign_casts :: proc(w: ^File_Walk, stmt: ^ast.Assign_Stmt) {
+    if stmt.op.kind != .Eq || len(stmt.lhs) != len(stmt.rhs) {
+        return
+    }
+    for target, i in stmt.lhs {
+        selector, is_selector := ast.unparen_expr(target).derived.(^ast.Selector_Expr)
+        if is_selector && selector.field != nil {
+            defer_cast(w, stmt.rhs[i], .Field, u32(selector.field.pos.offset), u32(i))
+        }
+    }
+}
+
+@(private = "file")
+defer_cast :: proc(
+    w: ^File_Walk,
+    value: ^ast.Expr,
+    into: Cast_Target,
+    target_offset, arg: u32,
+    label := "",
+) {
+    if w.casts == nil || target_offset == NO_OFFSET {
+        return
+    }
+    type := cast_type_name(value)
+    if type == nil {
+        return
+    }
+    message, is_raw := raw_int_message(type.name)
+    if !is_raw {
+        return
+    }
+    _, _ = append(
+        w.casts,
+        Boundary_Cast {
+            finding = walk_finding(w, .Raw_Int_Width, type.pos, message),
+            type = type.name,
+            label = label,
+            target_offset = target_offset,
+            arg = arg,
+            into = into,
+        },
+    )
+    w.boundary_casts[u32(type.pos.offset)] = {}
 }
 
 mark_allowed_casts :: proc(
@@ -167,8 +215,14 @@ cast_is_allowed :: proc(
     odin_root: string,
     params: ^[dynamic]string,
 ) -> bool {
-    entity, resolved := resolve_at(sem, file, c.callee_offset)
-    if !resolved || entity_kind(sem, entity) != .Procedure {
+    entity, resolved := resolve_at(sem, file, c.target_offset)
+    if !resolved {
+        return false
+    }
+    if c.into != .Param {
+        return fills_library_field(sem, sources, entity, c, odin_root)
+    }
+    if entity_kind(sem, entity) != .Procedure {
         return false
     }
     type, typed := entity_type(sem, entity)
@@ -201,16 +255,112 @@ cast_is_allowed :: proc(
 }
 
 @(private = "file", require_results)
+fills_library_field :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    entity: u32,
+    c: Boundary_Cast,
+    odin_root: string,
+) -> bool {
+    if !is_odin_library(sem, entity, odin_root) &&
+       !declared_under(sem, entity, odin_root, "vendor") {
+        return false
+    }
+    target := sem.entities[entity]
+    tree := source_tree(sem, sources, target.file)
+    if tree == nil {
+        return false
+    }
+    if c.into == .Element {
+        return target.kind == .Type && element_declares(tree, target.offset, c.arg, c.type)
+    }
+    return target.kind == .Field && field_declares(tree, target.offset, c.type)
+}
+
+@(private = "file", require_results)
+element_declares :: proc(tree: ^ast.File, offset, element: u32, type: string) -> bool {
+    value := decl_value(tree, offset)
+    if value == nil {
+        return false
+    }
+    record, is_struct := value.derived.(^ast.Struct_Type)
+    if !is_struct || record.fields == nil {
+        return false
+    }
+    index := element
+    for field in record.fields.list {
+        count := u32(len(field.names))
+        if index < count {
+            return is_type_named(field.type, type)
+        }
+        index -= count
+    }
+    return false
+}
+
+@(private = "file")
+Field_Search :: struct {
+    offset: u32,
+    type:   string,
+    found:  bool,
+}
+
+@(private = "file", require_results)
+field_declares :: proc(tree: ^ast.File, offset: u32, type: string) -> bool {
+    search := Field_Search {
+        offset = offset,
+        type   = type,
+    }
+    visitor := ast.Visitor {
+        visit = find_field,
+        data  = &search,
+    }
+    for stmt in tree.decls {
+        ast.walk(&visitor, stmt)
+    }
+    return search.found
+}
+
+@(private = "file")
+find_field :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    search := (^Field_Search)(v.data)
+    field, is_field := node.derived.(^ast.Field)
+    if !is_field || !is_type_named(field.type, search.type) {
+        return v
+    }
+    for name in field.names {
+        search.found ||= u32(name.pos.offset) == search.offset
+    }
+    return v
+}
+
+@(private = "file", require_results)
+is_type_named :: proc(expr: ^ast.Expr, name: string) -> bool {
+    if expr == nil {
+        return false
+    }
+    ident, is_ident := expr.derived.(^ast.Ident)
+    return is_ident && ident.name == name
+}
+
+@(private = "file", require_results)
 is_odin_library :: proc(sem: Semantics, entity: u32, odin_root: string) -> bool {
+    return(
+        declared_under(sem, entity, odin_root, "core") ||
+        declared_under(sem, entity, odin_root, "base") \
+    )
+}
+
+@(private = "file", require_results)
+declared_under :: proc(sem: Semantics, entity: u32, odin_root, collection: string) -> bool {
     file := sem.entities[entity].file
     if odin_root == "" || file >= u32(len(sem.files)) {
         return false
     }
-    path := sem.files[file]
-    return(
-        strings.has_prefix(path, fmt.tprintf("%s/core/", odin_root)) ||
-        strings.has_prefix(path, fmt.tprintf("%s/base/", odin_root)) \
-    )
+    return strings.has_prefix(sem.files[file], fmt.tprintf("%s/%s/", odin_root, collection))
 }
 
 @(private = "file", require_results)

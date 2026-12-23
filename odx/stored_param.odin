@@ -45,9 +45,9 @@ Store_Search :: struct {
 }
 
 @(private = "file")
-Proc_Search :: struct {
+Decl_Search :: struct {
     offset: u32,
-    lit:    ^ast.Proc_Lit,
+    value:  ^ast.Expr,
 }
 
 @(require_results)
@@ -123,42 +123,58 @@ find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Cal
     if e.file == NO_SEMANTIC || e.offset == NO_SEMANTIC {
         return {}, false
     }
-    tree, cached := sources.trees[e.file]
-    if !cached {
-        context.allocator = sources.allocator
-        parsed, parse_error := parse_source(source_text(sem, sources, e.file), sources.allocator)
-        tree = parsed if parse_error == nil else nil
-        sources.trees[e.file] = tree
-    }
+    tree := source_tree(sem, sources, e.file)
     if tree == nil {
         return {}, false
     }
-    search := Proc_Search {
-        offset = e.offset,
+    value := decl_value(tree, e.offset)
+    if value == nil {
+        return {}, false
+    }
+    lit, is_proc := value.derived.(^ast.Proc_Lit)
+    return {e.file, tree, lit}, is_proc && lit.type != nil
+}
+
+@(require_results)
+decl_value :: proc(tree: ^ast.File, offset: u32) -> ^ast.Expr {
+    search := Decl_Search {
+        offset = offset,
     }
     visitor := ast.Visitor {
-        visit = find_proc,
+        visit = find_decl,
         data  = &search,
     }
     for stmt in tree.decls {
         ast.walk(&visitor, stmt)
     }
-    return {e.file, tree, search.lit}, search.lit != nil && search.lit.type != nil
+    return search.value
+}
+
+@(require_results)
+source_tree :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> ^ast.File {
+    tree, cached := sources.trees[file]
+    if !cached {
+        context.allocator = sources.allocator
+        parsed, parse_error := parse_source(source_text(sem, sources, file), sources.allocator)
+        tree = parsed if parse_error == nil else nil
+        sources.trees[file] = tree
+    }
+    return tree
 }
 
 @(private = "file")
-find_proc :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+find_decl :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     if node == nil {
         return nil
     }
-    search := (^Proc_Search)(v.data)
+    search := (^Decl_Search)(v.data)
     decl, is_decl := node.derived.(^ast.Value_Decl)
     if !is_decl {
         return v
     }
     for name, i in decl.names {
         if u32(name.pos.offset) == search.offset && i < len(decl.values) {
-            search.lit, _ = decl.values[i].derived.(^ast.Proc_Lit)
+            search.value = decl.values[i]
         }
     }
     return v

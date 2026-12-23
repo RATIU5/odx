@@ -101,7 +101,11 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         report(w, .Auto_Cast, n.pos, AUTO_CAST_MESSAGE)
     case ^ast.Call_Expr:
         check_assert_split(w, n)
-        defer_boundary_casts(w, n)
+        defer_call_casts(w, n)
+    case ^ast.Comp_Lit:
+        defer_literal_casts(w, n)
+    case ^ast.Assign_Stmt:
+        defer_assign_casts(w, n)
     case ^ast.Ident:
         if !in_foreign_block(w) {
             check_raw_int_name(w, n, parent)
