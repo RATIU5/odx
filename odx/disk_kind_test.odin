@@ -28,7 +28,7 @@ make_fifo_repo :: proc(t: ^testing.T, repo: ^Fifo_Repo, dirs, fifos: []string) {
         testing.expect_value(t, os.make_directory_all(at(repo, dir)), nil)
     }
     for fifo in fifos {
-        path := strings.clone_to_cstring(at(repo, fifo))
+        path := strings.clone_to_cstring(at(repo, fifo), context.allocator)
         testing.expect_value(t, posix.mkfifo(path, {.IRUSR, .IWUSR}), posix.result.OK)
     }
 }
@@ -41,7 +41,7 @@ destroy_fifo_repo :: proc(repo: ^Fifo_Repo) {
 
 @(private = "file")
 at :: proc(repo: ^Fifo_Repo, rel: string) -> string {
-    return fmt.aprintf("%s/%s", repo.root, rel)
+    return fmt.aprintf("%s/%s", repo.root, rel, allocator = context.allocator)
 }
 
 @(private = "file")
@@ -88,7 +88,7 @@ disk_kind_follows_links_and_never_opens :: proc(t: ^testing.T) {
         {"loop", .Missing},
         {"absent", .Missing},
         {"file/below", .Missing},
-        {strings.repeat("long/", 400), .Missing},
+        {strings.repeat("long/", 400, context.allocator), .Missing},
     }
     started := time.tick_now()
     for c in cases {
@@ -140,6 +140,7 @@ a_collection_path_that_is_a_fifo_is_not_a_directory :: proc(t: ^testing.T) {
         `{{"version": %d, "odin": "%s", "collections": ["lib=pipe"]}}`,
         RULE_SET,
         PIN,
+        allocator = context.allocator,
     )
     started := time.tick_now()
     config, errors := parse_config(text, repo.root, context.allocator)
@@ -218,7 +219,11 @@ find_on_path_passes_over_a_fifo :: proc(t: ^testing.T) {
         nil,
     )
 
-    dirs := strings.join({at(&repo, "first"), "", at(&repo, "third"), at(&repo, "second")}, ":")
+    dirs := strings.join(
+        {at(&repo, "first"), "", at(&repo, "third"), at(&repo, "second")},
+        ":",
+        context.allocator,
+    )
     started := time.tick_now()
     found_path, found := find_on_path(dirs, "odin")
     _, found_plain := find_on_path(dirs, "plain")
@@ -239,15 +244,15 @@ check_paths_never_opens_a_fifo_on_a_path_a_file_names :: proc(t: ^testing.T) {
 
     file := Source_File {
         path     = "app/a.odin",
-        paths    = make([dynamic]Path_Ref),
-        findings = make([dynamic]Finding),
+        paths    = make([dynamic]Path_Ref, context.allocator),
+        findings = make([dynamic]Finding, context.allocator),
     }
     append(
         &file.paths,
         Path_Ref{kind = .Import, written = "../pipe/sub", line = 3, col = 1},
         Path_Ref{kind = .Load, written = "../PIPE/data.txt", line = 5, col = 9},
     )
-    packages := []Package{{dir = "app", files = make([dynamic]Source_File)}}
+    packages := []Package{{dir = "app", files = make([dynamic]Source_File, context.allocator)}}
     append(&packages[0].files, file)
 
     started := time.tick_now()
@@ -268,7 +273,7 @@ a_link_name_clash_at_a_fifo_is_no_foreign_procedure :: proc(t: ^testing.T) {
     make_fifo_repo(t, &repo, {}, {"x.odin"})
     defer destroy_fifo_repo(&repo)
 
-    foreign_decls := make(map[string][]Position)
+    foreign_decls := make(map[string][]Position, context.allocator)
     entry := Compiler_Entry {
         kind = .Error,
         file = "/elsewhere/a.odin",
@@ -276,7 +281,7 @@ a_link_name_clash_at_a_fifo_is_no_foreign_procedure :: proc(t: ^testing.T) {
         col  = 1,
         msgs = {
             "Non-unique linking name for procedure 'x'",
-            fmt.aprintf("\tother at %s(6:2)", at(&repo, "x.odin")),
+            fmt.aprintf("\tother at %s(6:2)", at(&repo, "x.odin"), allocator = context.allocator),
         },
     }
     started := time.tick_now()

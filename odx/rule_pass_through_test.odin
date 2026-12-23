@@ -22,7 +22,10 @@ package_of_sources :: proc(dir: string, sources: []string) -> Package {
         files = make([dynamic]Source_File, context.allocator),
     }
     for src, i in sources {
-        path := strings.concatenate({dir, "/", string([]u8{u8('a' + i)}), ".odin"})
+        path := strings.concatenate(
+            {dir, "/", string([]u8{u8('a' + i)}), ".odin"},
+            context.allocator,
+        )
         append(&pkg.files, file_of_source(path, src))
     }
     return pkg
@@ -44,7 +47,7 @@ pass_through_findings :: proc(packages: []Package) -> [dynamic]Finding {
 
 @(private = "file")
 findings_of :: proc(decls: string) -> [dynamic]Finding {
-    src := strings.concatenate({"package a\n\n", decls, "\n"})
+    src := strings.concatenate({"package a\n\n", decls, "\n"}, context.allocator)
     return pass_through_findings({package_of_sources("a", {src})})
 }
 
@@ -92,6 +95,7 @@ pass_through_proc_reports_a_proc_that_only_forwards_its_parameters :: proc(t: ^t
         }
         message := strings.concatenate(
             {"`", c.forwarder, "` only forwards its parameters to `", c.callee, "`"},
+            context.temp_allocator,
         )
         testing.expectf(t, got[0].rule == .Pass_Through_Proc, "%s: rule %v", c.name, got[0].rule)
         testing.expectf(t, got[0].path == "a/a.odin", "%s: path %q", c.name, got[0].path)
@@ -197,7 +201,7 @@ pass_through_proc_skips_a_member_of_a_proc_group_in_any_file_of_the_package :: p
         names := make([dynamic]string, context.allocator)
         for f in got {
             name := f.message[1:strings.index_byte(f.message[1:], '`') + 1]
-            append(&names, strings.concatenate({f.path, ":", name}))
+            append(&names, strings.concatenate({f.path, ":", name}, context.temp_allocator))
         }
         testing.expectf(t, len(names) == len(c.want), "%s: got %v, want %v", c.name, names, c.want)
         if len(names) == len(c.want) {

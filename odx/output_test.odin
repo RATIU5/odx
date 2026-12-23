@@ -6,7 +6,7 @@ import "core:testing"
 
 @(test)
 sort_orders_by_path_line_col_rule_message_then_held_back :: proc(t: ^testing.T) {
-    findings := make([dynamic]Finding)
+    findings := make([dynamic]Finding, context.allocator)
     defer delete(findings)
     append(
         &findings,
@@ -43,7 +43,7 @@ sort_orders_by_path_line_col_rule_message_then_held_back :: proc(t: ^testing.T) 
 sort_prints_exact_duplicates_once_and_drops_held_back_copies_of_shown_findings :: proc(
     t: ^testing.T,
 ) {
-    findings := make([dynamic]Finding)
+    findings := make([dynamic]Finding, context.allocator)
     defer delete(findings)
     dup := Finding {
         path    = "a.odin",
@@ -148,8 +148,8 @@ Written :: struct {
 }
 
 write_to_builders :: proc(t: ^testing.T, w: ^Written, result: Result, cmd: Check_Command) {
-    strings.builder_init(&w.out)
-    strings.builder_init(&w.err)
+    strings.builder_init(&w.out, context.allocator)
+    strings.builder_init(&w.err, context.allocator)
     io_err := write_result(strings.to_writer(&w.out), strings.to_writer(&w.err), result, cmd)
     testing.expect_value(t, io_err, nil)
 }
@@ -278,7 +278,7 @@ json_summary_ends_with_every_target_in_table_order :: proc(t: ^testing.T) {
     defer destroy_written(&w)
     write_to_builders(t, &w, result, {json = true})
 
-    want := strings.builder_make()
+    want := strings.builder_make(context.allocator)
     defer strings.builder_destroy(&want)
     strings.write_string(&want, `,"odin":"dev-x","targets":[`)
     for info, target in TARGETS {
@@ -505,7 +505,7 @@ sarif_escapes_control_characters :: proc(t: ^testing.T) {
 
 @(test)
 sort_prints_a_finding_once_whichever_packages_it_counts_against :: proc(t: ^testing.T) {
-    findings := make([dynamic]Finding)
+    findings := make([dynamic]Finding, context.allocator)
     defer delete(findings)
     held := Finding {
         path      = "z/z.odin",
@@ -743,7 +743,7 @@ help_lists_every_error_code_in_enum_order :: proc(t: ^testing.T) {
 @(test)
 version_line_names_the_release_the_rule_set_and_the_compiler :: proc(t: ^testing.T) {
     line := version_line(context.allocator)
-    defer delete(line)
+    defer delete(line, context.allocator)
     testing.expect_value(t, line, "odx 0.5.0, rule set 3, odin dev-2026-12-nightly:709b1cf\n")
 }
 

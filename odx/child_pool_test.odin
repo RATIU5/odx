@@ -307,7 +307,7 @@ run_captured_reads_a_100_mb_stream_whole :: proc(t: ^testing.T) {
         nil,
         context.allocator,
     )
-    defer delete(end.captured[.Stdout])
+    defer delete(end.captured[.Stdout], context.allocator)
     text := end.captured[.Stdout]
     testing.expect_value(t, end.error, "")
     testing.expect_value(t, end.status, Exited{0})

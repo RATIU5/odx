@@ -171,7 +171,7 @@ parse_args_reports_usage :: proc(t: ^testing.T) {
             got,
         )
         testing.expect_value(t, err.message, c.message)
-        delete(err.message)
+        delete(err.message, context.allocator)
     }
 }
 
@@ -219,7 +219,7 @@ parse_args_reports_test_usage :: proc(t: ^testing.T) {
             got,
         )
         testing.expect_value(t, err.message, c.message)
-        delete(err.message)
+        delete(err.message, context.allocator)
     }
 }
 
@@ -261,7 +261,7 @@ parse_args_reports_sarif_conflicts :: proc(t: ^testing.T) {
             got,
         )
         testing.expect_value(t, err.message, c.message)
-        delete(err.message)
+        delete(err.message, context.allocator)
     }
 }
 
@@ -298,6 +298,6 @@ parse_args_reports_run_usage :: proc(t: ^testing.T) {
             got,
         )
         testing.expect_value(t, err.message, c.message)
-        delete(err.message)
+        delete(err.message, context.allocator)
     }
 }

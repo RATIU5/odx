@@ -510,7 +510,7 @@ a_vet_error_is_a_compile_error_and_not_a_run :: proc(t: ^testing.T) {
     testing.expect_value(t, len(report.events), 0)
 
     errors := parse_compile_errors(report.text, context.allocator)
-    defer delete(errors)
+    defer delete(errors, context.allocator)
     testing.expect_value(t, len(errors), 1)
     if len(errors) == 1 {
         testing.expect_value(
@@ -529,7 +529,7 @@ a_vet_error_is_a_compile_error_and_not_a_run :: proc(t: ^testing.T) {
 @(test)
 an_uninitialized_read_is_a_compile_error :: proc(t: ^testing.T) {
     errors := parse_compile_errors(UNINIT_ERROR, context.allocator)
-    defer delete(errors)
+    defer delete(errors, context.allocator)
 
     testing.expect_value(t, len(errors), 1)
     if len(errors) == 1 {
@@ -543,7 +543,7 @@ runner_output_holds_no_compile_errors :: proc(t: ^testing.T) {
     for text in ([]string{LEAK_RUN, EXPECT_RUN, TIMEOUT_RUN, ASAN_RUN}) {
         errors := parse_compile_errors(text, context.allocator)
         testing.expect_value(t, len(errors), 0)
-        delete(errors)
+        delete(errors, context.allocator)
     }
 }
 
@@ -562,7 +562,7 @@ ansi_escapes_are_stripped :: proc(t: ^testing.T) {
     for c in cases {
         got := strip_ansi(c[0], context.allocator)
         testing.expectf(t, got == c[1], "strip_ansi(%q) = %q, want %q", c[0], got, c[1])
-        delete(got)
+        delete(got, context.allocator)
     }
 }
 
@@ -590,7 +590,7 @@ empty_and_garbage_input_gives_an_empty_report :: proc(t: ^testing.T) {
 
         errors := parse_compile_errors(text, context.allocator)
         testing.expectf(t, len(errors) == 0, "%q: compile errors %v", text, errors)
-        delete(errors)
+        delete(errors, context.allocator)
     }
 }
 

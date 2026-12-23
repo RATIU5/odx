@@ -228,10 +228,10 @@ a_dropped_allocator_error_is_exempt_when_the_callee_is_tagged_optional :: proc(t
 the_optional_allocator_error_tag_is_read_from_the_signature_only :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     head := "f :: proc() -> (int, runtime.Allocator_Error) #optional_allocator_error"
-    tagged := strings.concatenate({head, " {\n    return 0, nil\n}"})
+    tagged := strings.concatenate({head, " {\n    return 0, nil\n}"}, context.temp_allocator)
     plain := "f :: proc() -> (int, runtime.Allocator_Error) {\n    return 0, nil\n}"
     in_body := "f :: proc() {\n    #optional_allocator_error\n}"
-    foreign_decl := strings.concatenate({head, " ---"})
+    foreign_decl := strings.concatenate({head, " ---"}, context.temp_allocator)
     testing.expect(t, has_optional_allocator_error(tagged, 0))
     testing.expect(t, !has_optional_allocator_error(plain, 0))
     testing.expect(t, !has_optional_allocator_error(in_body, 0))

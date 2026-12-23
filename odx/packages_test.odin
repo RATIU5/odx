@@ -17,17 +17,31 @@ discovery_never_opens_a_fifo :: proc(t: ^testing.T) {
     root, err := os.make_directory_temp("", "odx-special-*", context.allocator)
     testing.expect_value(t, err, nil)
     defer os.remove_all(root)
-    pkg_dir := fmt.aprintf("%s/pkg", root)
+    pkg_dir := fmt.aprintf("%s/pkg", root, allocator = context.temp_allocator)
     testing.expect_value(t, os.make_directory(pkg_dir), nil)
-    valid := fmt.aprintf("%s/a.odin", pkg_dir)
+    valid := fmt.aprintf("%s/a.odin", pkg_dir, allocator = context.temp_allocator)
     testing.expect_value(t, os.write_entire_file(valid, "package pkg\n\nVALUE :: 1\n"), nil)
     mode := posix.mode_t{.IRUSR, .IWUSR}
-    testing.expect_value(t, os.make_directory(fmt.aprintf("%s/only", root)), nil)
+    testing.expect_value(
+        t,
+        os.make_directory(fmt.aprintf("%s/only", root, allocator = context.temp_allocator)),
+        nil,
+    )
     for fifo in ([]string{"pkg/x.odin", "pkg/.hidden.odin", "pipe", "only/lone.odin"}) {
-        path := strings.clone_to_cstring(fmt.aprintf("%s/%s", root, fifo))
+        path := strings.clone_to_cstring(
+            fmt.aprintf("%s/%s", root, fifo, allocator = context.temp_allocator),
+            context.temp_allocator,
+        )
         testing.expect_value(t, posix.mkfifo(path, mode), posix.result.OK)
     }
-    testing.expect_value(t, os.symlink("../pipe", fmt.aprintf("%s/y.odin", pkg_dir)), nil)
+    testing.expect_value(
+        t,
+        os.symlink(
+            "../pipe",
+            fmt.aprintf("%s/y.odin", pkg_dir, allocator = context.temp_allocator),
+        ),
+        nil,
+    )
 
     result: Result
     started := time.tick_now()
@@ -50,7 +64,7 @@ discovery_never_opens_a_fifo :: proc(t: ^testing.T) {
     testing.expect_value(t, result.skipped, 0)
     testing.expect_value(t, len(result.notes), 0)
 
-    got := strings.builder_make()
+    got := strings.builder_make(context.temp_allocator)
     for file in pkg.files {
         for f in file.findings {
             fmt.sbprintf(
@@ -78,7 +92,7 @@ dir_entry_kind_follows_a_link_only_to_learn_its_kind :: proc(t: ^testing.T) {
     testing.expect_value(t, err, nil)
     defer os.remove_all(root)
     at :: proc(root, name: string) -> string {
-        return fmt.aprintf("%s/%s", root, name)
+        return fmt.aprintf("%s/%s", root, name, allocator = context.temp_allocator)
     }
     testing.expect_value(t, os.make_directory(at(root, "dir.odin")), nil)
     testing.expect_value(t, os.write_entire_file(at(root, "file.odin"), "package a\n"), nil)
@@ -199,15 +213,15 @@ discovery_lowers_each_parsed_file_into_ir_that_outlives_its_scratch :: proc(t: ^
     root, err := os.make_directory_temp("", "odx-ir-*", context.allocator)
     testing.expect_value(t, err, nil)
     defer os.remove_all(root)
-    pkg_dir := fmt.aprintf("%s/pkg", root)
+    pkg_dir := fmt.aprintf("%s/pkg", root, allocator = context.temp_allocator)
     testing.expect_value(t, os.make_directory(pkg_dir), nil)
-    good := fmt.aprintf("%s/a.odin", pkg_dir)
+    good := fmt.aprintf("%s/a.odin", pkg_dir, allocator = context.temp_allocator)
     testing.expect_value(
         t,
         os.write_entire_file(good, "package pkg\n\nanswer :: proc() {}\n"),
         nil,
     )
-    bad := fmt.aprintf("%s/b.odin", pkg_dir)
+    bad := fmt.aprintf("%s/b.odin", pkg_dir, allocator = context.temp_allocator)
     testing.expect_value(t, os.write_entire_file(bad, "package pkg\n\nbroken :: proc( {\n"), nil)
 
     result: Result

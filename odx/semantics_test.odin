@@ -66,7 +66,7 @@ SUB_SOURCE :: "package sub\n\nrun :: proc(a: int) -> (int, bool) {\n    return a
 remove_semantics_dir :: proc(data: rawptr) {
     dir := cstring(data)
     _ = os.remove_all(string(dir))
-    delete(dir)
+    delete(dir, context.allocator)
 }
 
 checked_fixture :: proc(t: ^testing.T, files: []Fixture_File) -> (fx: Fixture, ok: bool) {
@@ -490,7 +490,7 @@ proc_results_come_from_the_type_text :: proc(t: ^testing.T) {
         {"struct {a: int, b: bool}"},
         {"struct {a: int, b: bool}", "[2]int"},
     }
-    b := strings.builder_make()
+    b := strings.builder_make(context.temp_allocator)
     strings.write_string(&b, `{"version":1,"files":[],"entities":[`)
     for _, i in types {
         if i > 0 {

@@ -11,7 +11,7 @@ import "core:testing"
 
 @(private = "file")
 parse_unchecked :: proc(src: string) -> ^ast.File {
-    file := new(ast.File)
+    file := new(ast.File, context.allocator)
     file.src = src
     p := parser.default_parser()
     p.warn = nil
@@ -788,7 +788,9 @@ proc_decls_record_the_signature_and_attribute_facts_that_make_a_proc_more_than_a
         {"f :: proc(using a: Foo) {}", {param_flags = {.Flagged}}},
     }
     for c in cases {
-        ir := lower_source(strings.concatenate({"package a\n\n", c.src, "\n"}))
+        ir := lower_source(
+            strings.concatenate({"package a\n\n", c.src, "\n"}, context.temp_allocator),
+        )
         if !testing.expectf(t, len(ir.decls) == 1, "%q lowers to %d decls", c.src, len(ir.decls)) {
             continue
         }
@@ -900,13 +902,18 @@ f :: proc(x: int) {
     }
     testing.expect_value(t, calls[1].text, "g(x)")
     idents := items_of(ir, .Ident)
-    names := make([dynamic]string)
+    names := make([dynamic]string, context.allocator)
     for item in idents {
         testing.expect_value(t, item.in_assert, u32(assert_at))
         testing.expect(t, item.ident_offset != NO_OFFSET)
         append(&names, item.name)
     }
-    testing.expectf(t, strings.join(names[:], " ") == "assert g x", "got %v", names)
+    testing.expectf(
+        t,
+        strings.join(names[:], " ", context.allocator) == "assert g x",
+        "got %v",
+        names,
+    )
 }
 
 @(test)

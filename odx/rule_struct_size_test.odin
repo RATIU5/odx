@@ -22,8 +22,14 @@ package_of_sources :: proc(sources: []string) -> Package {
         files = make([dynamic]Source_File, context.allocator),
     }
     for src, i in sources {
-        path := strings.concatenate({"a/", string([]u8{u8('a' + i)}), ".odin"})
-        append(&pkg.files, file_of_source(path, strings.concatenate({"package a\n\n", src, "\n"})))
+        path := strings.concatenate({"a/", string([]u8{u8('a' + i)}), ".odin"}, context.allocator)
+        append(
+            &pkg.files,
+            file_of_source(
+                path,
+                strings.concatenate({"package a\n\n", src, "\n"}, context.allocator),
+            ),
+        )
     }
     return pkg
 }
@@ -109,6 +115,7 @@ struct_size_assert_reports_a_packed_struct_with_no_assert :: proc(t: ^testing.T)
                 c.type,
                 ") == N)` to pin its size",
             },
+            context.temp_allocator,
         )
         testing.expectf(t, got[0].rule == .Struct_Size_Assert, "%s: rule %v", c.name, got[0].rule)
         testing.expectf(t, got[0].path == "a/a.odin", "%s: path %q", c.name, got[0].path)

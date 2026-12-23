@@ -10,7 +10,11 @@ binding_covers_the_lines_each_fixture_expects :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
 
     for name in ([]string{"fx.odin", "fx2.odin", "fx3.odin"}) {
-        path := fmt.aprintf("tests/fixtures/ignore-binding/%s", name)
+        path := fmt.aprintf(
+            "tests/fixtures/ignore-binding/%s",
+            name,
+            allocator = context.temp_allocator,
+        )
         data, read_err := os.read_entire_file(path, context.allocator)
         if !testing.expectf(t, read_err == nil, "%s: %v", path, read_err) {
             continue
@@ -52,7 +56,7 @@ binding_covers_the_lines_each_fixture_expects :: proc(t: ^testing.T) {
 
 @(private = "file")
 format_runs :: proc(runs: []Line_Run) -> string {
-    b := strings.builder_make()
+    b := strings.builder_make(context.allocator)
     for run, i in runs {
         if i > 0 {
             strings.write_byte(&b, ',')

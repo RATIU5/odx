@@ -23,10 +23,16 @@ package_of_sources :: proc(dir: string, sources: []string) -> Package {
         files = make([dynamic]Source_File, context.allocator),
     }
     for src, i in sources {
-        path := strings.concatenate({dir, "/", string([]u8{u8('a' + i)}), ".odin"})
+        path := strings.concatenate(
+            {dir, "/", string([]u8{u8('a' + i)}), ".odin"},
+            context.allocator,
+        )
         append(
             &pkg.files,
-            file_of_source(path, strings.concatenate({"package ", dir, "\n\n", src, "\n"})),
+            file_of_source(
+                path,
+                strings.concatenate({"package ", dir, "\n\n", src, "\n"}, context.allocator),
+            ),
         )
     }
     return pkg
@@ -46,6 +52,7 @@ recursion_lines :: proc(packages: []Package) -> [dynamic]string {
                     finding.line,
                     finding.col,
                     finding.message,
+                    allocator = context.allocator,
                 )
                 append(&lines, text)
             }
@@ -66,7 +73,7 @@ expect_lines :: proc(t: ^testing.T, name: string, got: [dynamic]string, want: []
 
 @(private = "file")
 edge_to :: proc(to: int) -> []int {
-    edge := make([]int, 1)
+    edge := make([]int, 1, context.allocator)
     edge[0] = to
     return edge
 }
@@ -139,10 +146,10 @@ cycle_paths_names_one_cycle_through_each_proc_on_a_cycle :: proc(t: ^testing.T) 
 cycle_paths_caps_a_long_path_at_six_hops :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     for n in 6 ..= 8 {
-        names := make([]string, n)
-        edges := make([][]int, n)
+        names := make([]string, n, context.temp_allocator)
+        edges := make([][]int, n, context.temp_allocator)
         for i in 0 ..< n {
-            names[i] = fmt.aprintf("n%d", i)
+            names[i] = fmt.aprintf("n%d", i, allocator = context.temp_allocator)
             edges[i] = edge_to((i + 1) % n)
         }
         got := cycle_paths(names, edges, context.allocator)
@@ -158,10 +165,10 @@ cycle_paths_caps_a_long_path_at_six_hops :: proc(t: ^testing.T) {
 cycle_paths_survives_a_chain_ten_thousand_deep :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     N :: 10000
-    names := make([]string, N)
-    edges := make([][]int, N)
+    names := make([]string, N, context.temp_allocator)
+    edges := make([][]int, N, context.temp_allocator)
     for i in 0 ..< N {
-        names[i] = fmt.aprintf("p%05d", i)
+        names[i] = fmt.aprintf("p%05d", i, allocator = context.temp_allocator)
         edges[i] = edge_to(i + 1) if i + 1 < N else {}
     }
     got := cycle_paths(names, edges, context.allocator)

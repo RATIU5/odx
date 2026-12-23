@@ -103,7 +103,7 @@ print_result_line_round_trips :: proc(t: ^testing.T) {
         Unreadable{"file does not exist"},
     }
     for result in results {
-        b := strings.builder_make()
+        b := strings.builder_make(context.allocator)
         defer strings.builder_destroy(&b)
         write_print_result(&b, result)
         got := read_print_result(strings.to_string(b))

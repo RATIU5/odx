@@ -50,7 +50,7 @@ read_text :: proc(t: ^testing.T, dir, name: string) -> (text: string, exists: bo
 @(private = "file")
 destroy_errors :: proc(result: ^Result) {
     for e in result.errors {
-        delete(e.message)
+        delete(e.message, context.allocator)
     }
     delete(result.errors)
 }

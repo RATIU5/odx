@@ -54,11 +54,12 @@ the_work_stack_carries_the_parser_twice_as_deep_as_the_compiler_goes :: proc(t: 
                 {
                     "package a\n\n",
                     shape.head,
-                    strings.repeat(shape.open, depth),
+                    strings.repeat(shape.open, depth, context.allocator),
                     shape.middle,
-                    strings.repeat(shape.close, depth),
+                    strings.repeat(shape.close, depth, context.allocator),
                     shape.tail,
                 },
+                context.allocator,
             )
             if _, parse_error := parse_source(src, context.allocator); parse_error != nil {
                 failed |= 1 << uint(i)

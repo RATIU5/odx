@@ -48,6 +48,7 @@ assert_split_reports_a_top_level_and_in_assert_or_ensure :: proc(t: ^testing.T) 
     for c in cases {
         src := strings.concatenate(
             {"package a\n\nf :: proc(a, b, c: bool) {\n    ", c.body, "\n}\n"},
+            context.temp_allocator,
         )
         got := assert_split_positions(src)
         testing.expectf(t, len(got) == len(c.want), "%s: got %v, want %v", c.name, got, c.want)
@@ -226,7 +227,10 @@ time_in_test_findings :: proc(src: string) -> [dynamic]Finding {
 time_in_test_reports_one_finding_per_test_that_uses_the_real_clock :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     for c in TIME_IN_TEST_CASES {
-        src := strings.concatenate({"package a\n\n", c.imports, "\n\n", c.body})
+        src := strings.concatenate(
+            {"package a\n\n", c.imports, "\n\n", c.body},
+            context.temp_allocator,
+        )
         first_body_line := 5 + strings.count(c.imports, "\n")
         got := time_in_test_findings(src)
         testing.expectf(t, len(got) == len(c.want), "%s: got %v, want %v", c.name, got, c.want)
@@ -315,7 +319,10 @@ condition_complexity_reports_a_tree_of_more_than_four_operands_at_its_root :: pr
         },
     }
     for c in cases {
-        src := strings.concatenate({CONDITION_SRC_HEAD, c.body, "\n    return a\n}\n"})
+        src := strings.concatenate(
+            {CONDITION_SRC_HEAD, c.body, "\n    return a\n}\n"},
+            context.temp_allocator,
+        )
         got := condition_findings(src)
         testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
         if len(got) == len(c.wants) {
@@ -357,7 +364,7 @@ count_condition_operands_counts_the_leaves_of_an_and_or_tree :: proc(t: ^testing
     }
     for c in cases {
         file, parse_error := parse_source(
-            strings.concatenate({"package a\n\nx := ", c.expr, "\n"}),
+            strings.concatenate({"package a\n\nx := ", c.expr, "\n"}, context.temp_allocator),
             context.allocator,
         )
         assert(parse_error == nil)
@@ -424,7 +431,10 @@ loop_bound_reports_a_for_with_no_init_condition_or_post_statement :: proc(t: ^te
         {"a condition on a literal other than true", "    for false {\n    }\n", {}},
     }
     for c in cases {
-        got := loop_bound_positions(t, strings.concatenate({head, c.body, "}\n"}))
+        got := loop_bound_positions(
+            t,
+            strings.concatenate({head, c.body, "}\n"}, context.temp_allocator),
+        )
         testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
         if len(got) == len(c.wants) {
             for want, i in c.wants {
@@ -503,19 +513,25 @@ assert_density_counts_index_arithmetic_and_dereference_operations :: proc(t: ^te
         {
             {
                 "five operations",
-                strings.concatenate({head, "    x := a[0] + a[1] + a[2]\n    _ = x\n}\n"}),
+                strings.concatenate(
+                    {head, "    x := a[0] + a[1] + a[2]\n    _ = x\n}\n"},
+                    context.temp_allocator,
+                ),
                 "a.odin",
                 {},
             },
             {
                 "six operations",
-                strings.concatenate({head, SIX_OPERATIONS, "}\n"}),
+                strings.concatenate({head, SIX_OPERATIONS, "}\n"}, context.temp_allocator),
                 "a.odin",
                 {{3, 1, density_message(f, 6)}},
             },
             {
                 "constant operations",
-                strings.concatenate({head, "    x := 1 + 2 + 3 + 4 + 5 + 6 + 7\n    _ = x\n}\n"}),
+                strings.concatenate(
+                    {head, "    x := 1 + 2 + 3 + 4 + 5 + 6 + 7\n    _ = x\n}\n"},
+                    context.temp_allocator,
+                ),
                 "a.odin",
                 {{3, 1, density_message(f, 6)}},
             },
@@ -527,13 +543,17 @@ assert_density_counts_index_arithmetic_and_dereference_operations :: proc(t: ^te
                         "    x := i + 1 - 1 * 1 / 1 % 1 %% 1 << 1 >> 1\n",
                         "    y := i & 1 | 1 ~ 1 &~ 1\n    _, _ = x, y\n}\n",
                     },
+                    context.temp_allocator,
                 ),
                 "a.odin",
                 {{3, 1, density_message(f, 12)}},
             },
             {
                 "dereferences and indexes",
-                strings.concatenate({head, "    p^ = a[0]\n    p^ = a[1]\n    p^ = a[2]\n}\n"}),
+                strings.concatenate(
+                    {head, "    p^ = a[0]\n    p^ = a[1]\n    p^ = a[2]\n}\n"},
+                    context.temp_allocator,
+                ),
                 "a.odin",
                 {{3, 1, density_message(f, 6)}},
             },
@@ -547,6 +567,7 @@ assert_density_counts_index_arithmetic_and_dereference_operations :: proc(t: ^te
                         "    ok := i < 1 && i > 2 || i == 3 || i != 4 || i <= 5 || i >= 6\n",
                         "    _, _, _, _, _, _ = x, s, y, z, w, ok\n}\n",
                     },
+                    context.temp_allocator,
                 ),
                 "a.odin",
                 {},
@@ -566,13 +587,19 @@ assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testi
         {
             {
                 "an assert",
-                strings.concatenate({head, "    assert(i > 0)\n", SIX_OPERATIONS, "}\n"}),
+                strings.concatenate(
+                    {head, "    assert(i > 0)\n", SIX_OPERATIONS, "}\n"},
+                    context.temp_allocator,
+                ),
                 "a.odin",
                 {},
             },
             {
                 "an ensure",
-                strings.concatenate({head, SIX_OPERATIONS, "    ensure(i > 0)\n}\n"}),
+                strings.concatenate(
+                    {head, SIX_OPERATIONS, "    ensure(i > 0)\n}\n"},
+                    context.temp_allocator,
+                ),
                 "a.odin",
                 {},
             },
@@ -580,6 +607,7 @@ assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testi
                 "an #assert",
                 strings.concatenate(
                     {head, "    #assert(size_of(int) == 8)\n", SIX_OPERATIONS, "}\n"},
+                    context.temp_allocator,
                 ),
                 "a.odin",
                 {},
@@ -610,6 +638,7 @@ assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testi
                         SIX_OPERATIONS,
                         "    g := proc() {\n        assert(true)\n    }\n    g()\n}\n",
                     },
+                    context.temp_allocator,
                 ),
                 "a.odin",
                 {{3, 1, density_message(f, 6)}},
@@ -639,7 +668,10 @@ assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testi
 assert_density_skips_tests_test_files_and_procs_without_a_body :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     f := "`f`"
-    plain := strings.concatenate({"package a\n\nf :: proc(a: []int) {\n", SIX_OPERATIONS, "}\n"})
+    plain := strings.concatenate(
+        {"package a\n\nf :: proc(a: []int) {\n", SIX_OPERATIONS, "}\n"},
+        context.temp_allocator,
+    )
     expect_density(
         t,
         {
@@ -647,6 +679,7 @@ assert_density_skips_tests_test_files_and_procs_without_a_body :: proc(t: ^testi
                 "a test procedure",
                 strings.concatenate(
                     {"package a\n\n@(test)\nf :: proc(a: []int) {\n", SIX_OPERATIONS, "}\n"},
+                    context.temp_allocator,
                 ),
                 "a.odin",
                 {},
@@ -655,6 +688,7 @@ assert_density_skips_tests_test_files_and_procs_without_a_body :: proc(t: ^testi
                 "a procedure with another attribute",
                 strings.concatenate(
                     {"package a\n\n@(private)\nf :: proc(a: []int) {\n", SIX_OPERATIONS, "}\n"},
+                    context.temp_allocator,
                 ),
                 "a.odin",
                 {{4, 1, density_message(f, 6)}},

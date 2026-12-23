@@ -32,7 +32,7 @@ long_file_reports_more_than_the_limit_at_the_package_clause :: proc(t: ^testing.
         {"one over without a final newline", LONG_FILE_LIMIT + 1, false, true},
     }
     for c in cases {
-        src := strings.repeat("//\n", c.lines)
+        src := strings.repeat("//\n", c.lines, context.temp_allocator)
         if !c.final_newline {
             src = strings.trim_suffix(src, "\n")
         }
@@ -63,7 +63,7 @@ long_file_reports_more_than_the_limit_at_the_package_clause :: proc(t: ^testing.
 @(test)
 long_file_without_a_package_clause_reports_at_the_start :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    file := file_of_text(strings.repeat("//\n", LONG_FILE_LIMIT + 1), 0, 0)
+    file := file_of_text(strings.repeat("//\n", LONG_FILE_LIMIT + 1, context.temp_allocator), 0, 0)
     if testing.expect_value(t, len(file.findings), 1) {
         testing.expect_value(t, file.findings[0].line, 1)
         testing.expect_value(t, file.findings[0].col, 1)
