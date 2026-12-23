@@ -49,6 +49,7 @@ Rule :: enum u8 {
     Unchecked_Error,
     Assert_Pure,
     Assert_On_Error,
+    Assert_Density,
 }
 
 Ignore_Mode :: enum u8 {
@@ -473,6 +474,17 @@ RULES := [Rule]Rule_Info {
         why = "An assert can be compiled out, so it must not guard a failure that can happen " +
         "in production.",
         fix = "Use ensure, or handle the error; an ignore with a reason is the exception.",
+    },
+    .Assert_Density = {
+        id = "assert-density",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "Operations that index, calculate or dereference are where a wrong assumption " +
+        "turns into a wrong answer, so each proc doing many of them states what it assumes.",
+        fix = "Add an `assert` for an invariant of your own code, or an `ensure` for something " +
+        "that must hold in every build; an ignore with a reason is the exception.",
     },
 }
 

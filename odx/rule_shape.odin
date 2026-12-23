@@ -72,19 +72,29 @@ open_proc :: proc(w: ^File_Walk, lit: ^ast.Proc_Lit, parent: ^ast.Node) {
         open_line   = lit.body.pos.line,
         close_line  = lit.body.end.line,
     }
-    decl: ^ast.Value_Decl
-    if parent != nil {
-        decl, _ = parent.derived.(^ast.Value_Decl)
-    }
-    if decl != nil {
-        for value, i in decl.values {
-            if bound, is_proc := value.derived.(^ast.Proc_Lit);
-               is_proc && bound == lit && i < len(decl.names) {
-                frame.finding_pos = decl.names[i].pos
-            }
-        }
+    if name := bound_name(lit, parent); name != nil {
+        frame.finding_pos = name.pos
     }
     append(&w.procs, frame)
+}
+
+// The name `lit` is declared under when `parent` is its declaration, else nil.
+bound_name :: proc(lit: ^ast.Proc_Lit, parent: ^ast.Node) -> ^ast.Expr {
+    if parent == nil {
+        return nil
+    }
+    decl, is_decl := parent.derived.(^ast.Value_Decl)
+    if !is_decl {
+        return nil
+    }
+    name: ^ast.Expr
+    for value, i in decl.values {
+        if bound, is_proc := value.derived.(^ast.Proc_Lit);
+           is_proc && bound == lit && i < len(decl.names) {
+            name = decl.names[i]
+        }
+    }
+    return name
 }
 
 // The message is allocated with the findings' allocator.

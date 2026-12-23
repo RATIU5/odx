@@ -433,3 +433,240 @@ loop_bound_reports_a_for_with_no_init_condition_or_post_statement :: proc(t: ^te
         }
     }
 }
+
+@(private = "file")
+Density_Want :: struct {
+    line, col: int,
+    message:   string,
+}
+
+@(private = "file")
+density_findings :: proc(src, path: string) -> [dynamic]Density_Want {
+    file, parse_error := parse_source(src, context.allocator)
+    assert(parse_error == nil)
+    findings := make([dynamic]Finding, context.allocator)
+    layout := Layout {
+        gaps               = make([dynamic]Alignment_Gap, context.allocator),
+        foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
+    }
+    walk_file(file, path, &findings, &layout)
+    got := make([dynamic]Density_Want, context.allocator)
+    for f in findings {
+        if f.rule == .Assert_Density {
+            append(&got, Density_Want{f.line, f.col, f.message})
+        }
+    }
+    return got
+}
+
+@(private = "file")
+density_message :: proc(subject: string, ops: int) -> string {
+    return fmt.aprintf(
+        "%s has %d index, arithmetic and dereference operations and no `assert` or `ensure`",
+        subject,
+        ops,
+        allocator = context.allocator,
+    )
+}
+
+@(private = "file")
+Density_Case :: struct {
+    name:  string,
+    src:   string,
+    path:  string,
+    wants: []Density_Want,
+}
+
+@(private = "file")
+SIX_OPERATIONS :: "    x := a[0] + a[1] + a[2] + 1\n    _ = x\n"
+
+@(private = "file")
+expect_density :: proc(t: ^testing.T, cases: []Density_Case) {
+    for c in cases {
+        got := density_findings(c.src, c.path)
+        testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
+        if len(got) == len(c.wants) {
+            for want, i in c.wants {
+                testing.expectf(t, got[i] == want, "%s: got %v, want %v", c.name, got[i], want)
+            }
+        }
+    }
+}
+
+@(test)
+assert_density_counts_index_arithmetic_and_dereference_operations :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    head := "package a\n\nf :: proc(a: []int, p: ^int, i: int) {\n"
+    f := "`f`"
+    expect_density(
+        t,
+        {
+            {
+                "five operations",
+                strings.concatenate({head, "    x := a[0] + a[1] + a[2]\n    _ = x\n}\n"}),
+                "a.odin",
+                {},
+            },
+            {
+                "six operations",
+                strings.concatenate({head, SIX_OPERATIONS, "}\n"}),
+                "a.odin",
+                {{3, 1, density_message(f, 6)}},
+            },
+            {
+                "constant operations",
+                strings.concatenate({head, "    x := 1 + 2 + 3 + 4 + 5 + 6 + 7\n    _ = x\n}\n"}),
+                "a.odin",
+                {{3, 1, density_message(f, 6)}},
+            },
+            {
+                "every listed binary operator",
+                strings.concatenate(
+                    {
+                        head,
+                        "    x := i + 1 - 1 * 1 / 1 % 1 %% 1 << 1 >> 1\n",
+                        "    y := i & 1 | 1 ~ 1 &~ 1\n    _, _ = x, y\n}\n",
+                    },
+                ),
+                "a.odin",
+                {{3, 1, density_message(f, 12)}},
+            },
+            {
+                "dereferences and indexes",
+                strings.concatenate({head, "    p^ = a[0]\n    p^ = a[1]\n    p^ = a[2]\n}\n"}),
+                "a.odin",
+                {{3, 1, density_message(f, 6)}},
+            },
+            {
+                "comparisons, logic, compound assignment, unary, slices and casts",
+                strings.concatenate(
+                    {
+                        head,
+                        "    x := -i\n    x += 1\n    x -= 1\n    x *= 2\n    s := a[1:2]\n",
+                        "    y := int(i)\n    z := cast(int)i\n    w := ~i\n",
+                        "    ok := i < 1 && i > 2 || i == 3 || i != 4 || i <= 5 || i >= 6\n",
+                        "    _, _, _, _, _, _ = x, s, y, z, w, ok\n}\n",
+                    },
+                ),
+                "a.odin",
+                {},
+            },
+        },
+    )
+}
+
+@(test)
+assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    head := "package a\n\nf :: proc(a: []int, p: ^int, i: int) {\n"
+    f := "`f`"
+    literal := "this proc literal"
+    expect_density(
+        t,
+        {
+            {
+                "an assert",
+                strings.concatenate({head, "    assert(i > 0)\n", SIX_OPERATIONS, "}\n"}),
+                "a.odin",
+                {},
+            },
+            {
+                "an ensure",
+                strings.concatenate({head, SIX_OPERATIONS, "    ensure(i > 0)\n}\n"}),
+                "a.odin",
+                {},
+            },
+            {
+                "an #assert",
+                strings.concatenate(
+                    {head, "    #assert(size_of(int) == 8)\n", SIX_OPERATIONS, "}\n"},
+                ),
+                "a.odin",
+                {},
+            },
+            {
+                "a literal bound to a local is named by it",
+                "package a\n\nf :: proc(a: []int) {\n    g := proc(a: []int) {\n" +
+                "    " +
+                SIX_OPERATIONS +
+                "    }\n    g(a)\n}\n",
+                "a.odin",
+                {{4, 5, density_message("`g`", 6)}},
+            },
+            {
+                "an unnamed literal is reported at its proc keyword",
+                "package a\n\nf :: proc(a: []int) {\n    h(proc(a: []int) {\n" +
+                "    " +
+                SIX_OPERATIONS +
+                "    })\n}\n",
+                "a.odin",
+                {{4, 7, density_message(literal, 6)}},
+            },
+            {
+                "a nested literal's assert does not satisfy the parent",
+                strings.concatenate(
+                    {
+                        head,
+                        SIX_OPERATIONS,
+                        "    g := proc() {\n        assert(true)\n    }\n    g()\n}\n",
+                    },
+                ),
+                "a.odin",
+                {{3, 1, density_message(f, 6)}},
+            },
+            {
+                "a parent's assert does not satisfy a nested literal",
+                "package a\n\nf :: proc(a: []int) {\n    assert(len(a) > 3)\n" +
+                "    h(proc(a: []int) {\n    " +
+                SIX_OPERATIONS +
+                "    })\n}\n",
+                "a.odin",
+                {{5, 7, density_message(literal, 6)}},
+            },
+            {
+                "a nested literal's operations do not count toward the parent",
+                "package a\n\nf :: proc(a: []int) {\n    x := a[0] + a[1]\n" +
+                "    g := proc(a: []int) {\n        y := a[0] + a[1]\n        _ = y\n    }\n" +
+                "    g(a)\n    _ = x\n}\n",
+                "a.odin",
+                {},
+            },
+        },
+    )
+}
+
+@(test)
+assert_density_skips_tests_test_files_and_procs_without_a_body :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    f := "`f`"
+    plain := strings.concatenate({"package a\n\nf :: proc(a: []int) {\n", SIX_OPERATIONS, "}\n"})
+    expect_density(
+        t,
+        {
+            {
+                "a test procedure",
+                strings.concatenate(
+                    {"package a\n\n@(test)\nf :: proc(a: []int) {\n", SIX_OPERATIONS, "}\n"},
+                ),
+                "a.odin",
+                {},
+            },
+            {
+                "a procedure with another attribute",
+                strings.concatenate(
+                    {"package a\n\n@(private)\nf :: proc(a: []int) {\n", SIX_OPERATIONS, "}\n"},
+                ),
+                "a.odin",
+                {{4, 1, density_message(f, 6)}},
+            },
+            {"a file named for tests", plain, "a_test.odin", {}},
+            {
+                "a foreign procedure and a procedure type",
+                "package a\n\nforeign import lib \"system:c\"\n\nforeign lib {\n" +
+                "    f :: proc(a: ^int) -> int ---\n}\n\nT :: proc(a: ^int) -> int\n",
+                "a.odin",
+                {},
+            },
+        },
+    )
+}

@@ -16,6 +16,9 @@ BOUNDS_CHECK_MESSAGE :: "'#bounds_check' isn't allowed"
 NO_BOUNDS_CHECK_MESSAGE :: "'#no_bounds_check' isn't allowed"
 ASSERT_SPLIT_MESSAGE :: "split the && in this assert into one assert per condition"
 LOOP_BOUND_MESSAGE :: "this loop has no bound; bound it or say why it ends"
+ASSERT_DENSITY_OPS :: 6
+ASSERT_DENSITY_MESSAGE ::
+    "%s has %d index, arithmetic and dereference operations " + "and no `assert` or `ensure`"
 CONDITION_OPERAND_LIMIT :: 4
 CONDITION_COMPLEXITY_MESSAGE ::
     "this condition joins %d operands with && and ||, more than %d; " +
@@ -253,6 +256,78 @@ check_loop_bound :: proc(w: ^File_Walk, loop: ^ast.For_Stmt) {
     if unbounded {
         report(w, .Loop_Bound, loop.for_pos, LOOP_BOUND_MESSAGE)
     }
+}
+
+@(private = "file")
+Density_Count :: struct {
+    ops:       int,
+    satisfied: bool,
+}
+
+@(private = "file")
+count_density :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    count := (^Density_Count)(v.data)
+    #partial switch n in node.derived {
+    case ^ast.Proc_Lit:
+        return nil
+    case ^ast.Index_Expr, ^ast.Deref_Expr:
+        count.ops += 1
+    case ^ast.Binary_Expr:
+        #partial switch n.op.kind {
+        case .Add, .Sub, .Mul, .Quo, .Mod, .Mod_Mod, .Shl, .Shr, .And, .Or, .Xor, .And_Not:
+            count.ops += 1
+        }
+    case ^ast.Call_Expr:
+        #partial switch callee in n.expr.derived {
+        case ^ast.Ident:
+            count.satisfied ||= callee.name == "assert" || callee.name == "ensure"
+        case ^ast.Basic_Directive:
+            count.satisfied ||= callee.name == "assert"
+        }
+    }
+    return v
+}
+
+// Counts the operations in the body of `lit` outside its nested literals, which are checked on
+// their own. The message is allocated with the findings' allocator.
+check_assert_density :: proc(w: ^File_Walk, lit: ^ast.Proc_Lit, parent: ^ast.Node) {
+    if strings.has_suffix(w.path, "_test.odin") {
+        return
+    }
+    if parent != nil {
+        if decl, is_decl := parent.derived.(^ast.Value_Decl); is_decl && has_test_attribute(decl) {
+            return
+        }
+    }
+    count: Density_Count
+    visitor := ast.Visitor {
+        visit = count_density,
+        data  = &count,
+    }
+    ast.walk(&visitor, lit.body)
+    if count.satisfied || count.ops < ASSERT_DENSITY_OPS {
+        return
+    }
+    pos := lit.type.tok.pos
+    subject := "this proc literal"
+    if name := bound_name(lit, parent); name != nil {
+        pos = name.pos
+        subject = fmt.aprintf(
+            "`%s`",
+            w.src[name.pos.offset:name.end.offset],
+            allocator = w.findings.allocator,
+        )
+    }
+    message := fmt.aprintf(
+        ASSERT_DENSITY_MESSAGE,
+        subject,
+        count.ops,
+        allocator = w.findings.allocator,
+    )
+    report(w, .Assert_Density, pos, message)
 }
 
 check_block_comments :: proc(w: ^File_Walk, groups: []^ast.Comment_Group) {

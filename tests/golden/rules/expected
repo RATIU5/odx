@@ -40,5 +40,6 @@ loop-bound              ignorable      A loop with no visible bound can run fore
 unchecked-error         not ignorable  Odin compiles a dropped multi-result call, so a failure is silently lost.
 assert-pure             ignorable      Asserts can be compiled out, so a call in one that changes state makes the program behave differently with asserts off.
 assert-on-error         ignorable      An assert can be compiled out, so it must not guard a failure that can happen in production.
+assert-density          ignorable      Operations that index, calculate or dereference are where a wrong assumption turns into a wrong answer, so each proc doing many of them states what it assumes.
 --- stderr
 --- exit 0

@@ -82,6 +82,15 @@ keys_of_syntax_rules_ignore_order_blank_lines_comments_and_local_names :: proc(t
             "first :: proc(p, q: bool) {\n    assert(p && q)\n}\n",
         },
         {
+            "assert-density",
+            "package a\n\nfirst :: proc(a: []int) {\n    x := a[0] + a[1] + a[2] + 1\n" +
+            "    _ = x\n}\n\n" +
+            "second :: proc(a: []int) {\n    y := a[0] + a[1] + a[2] + 1\n    _ = y\n}\n",
+            "package a\n\n// a comment\n\n" +
+            "\nsecond :: proc(a: []int) {\n    k := a[0] + a[1] + a[2] + 1\n    _ = k\n}\n\n" +
+            "first :: proc(a: []int) {\n    j := a[0] + a[1] + a[2] + 1\n    _ = j\n}\n",
+        },
+        {
             "time-in-test",
             "package a\n\nimport \"core:time\"\n\n" +
             "@(test)\nfirst :: proc(t: ^int) {\n    a := time.now()\n    _ = a\n}\n\n" +

@@ -1,0 +1,7 @@
+--- stdout
+app/app.odin:5:1: assert-density: `sum` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`
+app/app.odin:30:11: assert-density: this proc literal has 8 index, arithmetic and dereference operations and no `assert` or `ensure`
+odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

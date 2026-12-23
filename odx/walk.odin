@@ -161,6 +161,7 @@ visit_proc_lit :: proc(
 ) {
     if n.body != nil {
         open_proc(w, n, parent)
+        check_assert_density(w, n, parent)
         opens_proc_frame = true
     }
     return
