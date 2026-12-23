@@ -1,50 +1,54 @@
 --- stdout
-odin                    not ignorable  Every package must compile under odx's strict flags, since odx's rules need valid Odin.
-parse-unsupported       ignorable      A file odx can't read or parse gets none of the rules that need its syntax tree.
-import-escape           ignorable      A result must depend only on the repo and the Odin root, not on code outside them.
-path-case               ignorable      A miscased path works on a case-insensitive disk and breaks on a case-sensitive one.
-line-length             ignorable      Lines stay within 100 columns, with a tab counted as 4, so code reads without wrapping.
-ignore-invalid          not ignorable  An ignore odx can't apply looks like an exception while it suppresses nothing.
-ignore-unused           not ignorable  An ignore that suppresses nothing is a stale exception that could hide a later finding.
-pending-stale           not ignorable  Pending is debt to fix, so an entry with nothing left to fix leaves the list.
-block-comment           ignorable      Line comments are the one comment form, so every comment reads the same way.
-one-line-block          ignorable      A short body has two forms only: do on one line, or braces on lines of their own.
-auto-cast               ignorable      auto_cast hides the target type, so a reader can't see what the conversion does.
-fallthrough             ignorable      Each switch case stands alone, so no case's code runs on into the next one.
-bounds-check-directive  ignorable      Bounds checking follows the build's flags, not a directive that changes it for one block.
-vet-disabled            ignorable      Every file gets the compiler's vet checks, so a #+vet tag can't turn one off for a file.
-feature-relaxed         ignorable      A #+feature tag turns off a compiler error that protects the file, such as using-stmt.
-transmute               ignorable      transmute reinterprets bits with no check that they make sense as the new type.
-format                  ignorable      All code has the formatter's layout, so a diff shows only real changes.
-proc-length             ignorable      A procedure body of over 100 counted lines is too long to read as one unit.
-nesting-depth           ignorable      Blocks nested more than 6 deep are hard to follow.
-name-case               ignorable      Each kind of name has one case, so a name shows if it is a type, procedure or constant.
-package-name            ignorable      A package is named for its directory, in snake_case, so an import path shows its name.
-file-name               ignorable      File names are snake_case like package names, so every path in the repo has one form.
-import-alias            ignorable      An alias equal to the import's own name is noise that looks like a rename.
-import-order            ignorable      Imports keep one order, so a reader finds each one where the order puts it.
-assert-split            ignorable      An assert with && hides which condition failed, so each condition gets its own assert.
-time-in-test            ignorable      A test that waits on or reads the real clock is slow or flaky, and sleeping is a common cure for flakiness that hides the race.
-long-file               ignorable      A file of over 2000 lines is too long to hold in mind and mixes concerns that belong in separate files.
-wide-directory          ignorable      A directory of over 15 files and directories is hard to scan, and its package likely does more than one job.
-pass-through-proc       ignorable      A proc that only forwards its parameters to another call adds a name and a hop without adding behavior.
-memory-leak             ignorable      A test that allocates through context.allocator and never frees it leaks, and every caller of that code leaks the same way.
-bad-free                ignorable      Freeing a pointer twice, or one the allocator never gave out, corrupts the heap.
-test-failed             ignorable      A failing test shows code that doesn't do what its test says it does.
-test-timeout            ignorable      The test runner has no time limit, so one test that never returns hangs the whole run.
-address-sanitizer       ignorable      AddressSanitizer found memory used after it was freed or past its end, and it ends the whole test run at the first one.
-struct-size-assert      ignorable      A packed struct's layout is a contract with disk, wire or hardware and changes silently when a field changes.
-condition-complexity    ignorable      A condition that joins many operands is hard to read and to test.
-no-recursion            ignorable      Recursion has no static bound on stack use or run time.
-loop-bound              ignorable      A loop with no visible bound can run forever, so its exit must be argued.
-unchecked-error         ignorable      Odin compiles a dropped multi-result call, so a failure is silently lost.
-assert-pure             ignorable      Asserts can be compiled out, so a call in one that changes state makes the program behave differently with asserts off.
-assert-on-error         ignorable      An assert can be compiled out, so it must not guard a failure that can happen in production.
-assert-density          ignorable      Operations that index, calculate or dereference are where a wrong assumption turns into a wrong answer, so each proc doing many of them states what it assumes.
-implicit-allocator      ignorable      A call that leaves out its allocator argument quietly uses context.allocator, so the code never says where its memory comes from.
-resource-defer          ignorable      A local that owns an allocation and never frees it leaks on every path out of the proc.
-shallow-module          ignorable      A package that shows as much as it hides gives its callers about as much to learn as it saves them.
-field-leak              ignorable      A field that other code writes can't keep the rules that the type's own procs keep.
-tangle                  ignorable      Declarations that know each other in a circle can't be read, tested or changed one at a time.
+odin                       not ignorable  Every package must compile under odx's strict flags, since odx's rules need valid Odin.
+parse-unsupported          ignorable      A file odx can't read or parse gets none of the rules that need its syntax tree.
+import-escape              ignorable      A result must depend only on the repo and the Odin root, not on code outside them.
+path-case                  ignorable      A miscased path works on a case-insensitive disk and breaks on a case-sensitive one.
+line-length                ignorable      Lines stay within 100 columns, with a tab counted as 4, so code reads without wrapping.
+ignore-invalid             not ignorable  An ignore odx can't apply looks like an exception while it suppresses nothing.
+ignore-unused              not ignorable  An ignore that suppresses nothing is a stale exception that could hide a later finding.
+pending-stale              not ignorable  Pending is debt to fix, so an entry with nothing left to fix leaves the list.
+block-comment              ignorable      Line comments are the one comment form, so every comment reads the same way.
+one-line-block             ignorable      A short body has two forms only: do on one line, or braces on lines of their own.
+auto-cast                  ignorable      auto_cast hides the target type, so a reader can't see what the conversion does.
+fallthrough                ignorable      Each switch case stands alone, so no case's code runs on into the next one.
+bounds-check-directive     ignorable      Bounds checking follows the build's flags, not a directive that changes it for one block.
+vet-disabled               ignorable      Every file gets the compiler's vet checks, so a #+vet tag can't turn one off for a file.
+feature-relaxed            ignorable      A #+feature tag turns off a compiler error that protects the file, such as using-stmt.
+transmute                  ignorable      transmute reinterprets bits with no check that they make sense as the new type.
+format                     ignorable      All code has the formatter's layout, so a diff shows only real changes.
+proc-length                ignorable      A procedure body of over 100 counted lines is too long to read as one unit.
+nesting-depth              ignorable      Blocks nested more than 6 deep are hard to follow.
+name-case                  ignorable      Each kind of name has one case, so a name shows if it is a type, procedure or constant.
+package-name               ignorable      A package is named for its directory, in snake_case, so an import path shows its name.
+file-name                  ignorable      File names are snake_case like package names, so every path in the repo has one form.
+import-alias               ignorable      An alias equal to the import's own name is noise that looks like a rename.
+import-order               ignorable      Imports keep one order, so a reader finds each one where the order puts it.
+assert-split               ignorable      An assert with && hides which condition failed, so each condition gets its own assert.
+time-in-test               ignorable      A test that waits on or reads the real clock is slow or flaky, and sleeping is a common cure for flakiness that hides the race.
+long-file                  ignorable      A file of over 2000 lines is too long to hold in mind and mixes concerns that belong in separate files.
+wide-directory             ignorable      A directory of over 15 files and directories is hard to scan, and its package likely does more than one job.
+pass-through-proc          ignorable      A proc that only forwards its parameters to another call adds a name and a hop without adding behavior.
+memory-leak                ignorable      A test that allocates through context.allocator and never frees it leaks, and every caller of that code leaks the same way.
+bad-free                   ignorable      Freeing a pointer twice, or one the allocator never gave out, corrupts the heap.
+test-failed                ignorable      A failing test shows code that doesn't do what its test says it does.
+test-timeout               ignorable      The test runner has no time limit, so one test that never returns hangs the whole run.
+address-sanitizer          ignorable      AddressSanitizer found memory used after it was freed or past its end, and it ends the whole test run at the first one.
+struct-size-assert         ignorable      A packed struct's layout is a contract with disk, wire or hardware and changes silently when a field changes.
+condition-complexity       ignorable      A condition that joins many operands is hard to read and to test.
+no-recursion               ignorable      Recursion has no static bound on stack use or run time.
+loop-bound                 ignorable      A loop with no visible bound can run forever, so its exit must be argued.
+unchecked-error            ignorable      Odin compiles a dropped multi-result call, so a failure is silently lost.
+assert-pure                ignorable      Asserts can be compiled out, so a call in one that changes state makes the program behave differently with asserts off.
+assert-on-error            ignorable      An assert can be compiled out, so it must not guard a failure that can happen in production.
+assert-density             ignorable      Operations that index, calculate or dereference are where a wrong assumption turns into a wrong answer, so each proc doing many of them states what it assumes.
+implicit-allocator         ignorable      A call that leaves out its allocator argument quietly uses context.allocator, so the code never says where its memory comes from.
+resource-defer             ignorable      A local that owns an allocation and never frees it leaks on every path out of the proc.
+shallow-module             ignorable      A package that shows as much as it hides gives its callers about as much to learn as it saves them.
+field-leak                 ignorable      A field that other code writes can't keep the rules that the type's own procs keep.
+tangle                     ignorable      Declarations that know each other in a circle can't be read, tested or changed one at a time.
+raw-int-width              ignorable      The width of int, uint and uintptr changes with the target, so a value that fits on one build can overflow on another.
+no-using                   ignorable      using brings a value's fields into scope, so a reader can't see where a name comes from.
+unchecked-allocator-error  ignorable      #optional_allocator_error lets a call drop its error, so a failed allocation goes unnoticed.
+static-limits              ignorable      A fixed limit that no assert mentions is an unchecked assumption, so changing it can silently break the code that relies on it.
 --- stderr
 --- exit 0
