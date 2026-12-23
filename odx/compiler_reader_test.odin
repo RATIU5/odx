@@ -427,7 +427,14 @@ normalize_deletes_internal_ids :: proc(t: ^testing.T) {
     testing.expect_value(t, messages[0], want)
     testing.expect_value(t, messages[1], want)
 
-    for kept in ([]string{"a /* note */ b", "a /* 34!85 */ b", "a /* s1:a.odin!x */ b", "a /* b"}) {
+    KEPT :: []string {
+        "a /* note */ b",
+        "a /* 34!85 */ b",
+        "a /* s1:a.odin!x */ b",
+        "a /* b",
+        "a /* */ b",
+    }
+    for kept in KEPT {
         entry := Compiler_Entry{.Error, "/repo/s1/a.odin", 7, 19, {kept}}
         placed := normalize(entry, test_code_map(packages), checked, context.temp_allocator)
         testing.expect_value(t, placed.message, kept)
@@ -686,6 +693,22 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     other := Compiler_Entry{.Error, "/repo/tools/a.odin", 3, 1, {"Cannot convert"}}
     _, ok = read_redeclaration(other, normalize(other, code, checked, allocator), code, allocator)
     testing.expect(t, !ok)
+}
+
+@(test)
+read_redeclaration_rejects_a_message_that_is_only_the_prefix_and_suffix :: proc(t: ^testing.T) {
+    allocator := context.temp_allocator
+    packages := make(map[string]Package_Status, context.temp_allocator)
+    packages["app"] = .Strict
+    code := test_code_map(packages)
+    checked := test_package("app", Source_File{path = "app/a.odin"})
+    ENTRY :: "Redeclaration of the entry point procedure '"
+    for first in ([]string{ENTRY, "Redeclaration of ' in this scope"}) {
+        entry := Compiler_Entry{.Error, "/repo/app/a.odin", 3, 1, {first}}
+        placed := normalize(entry, code, checked, allocator)
+        _, ok := read_redeclaration(entry, placed, code, allocator)
+        testing.expectf(t, !ok, "read as a redeclaration: %q", first)
+    }
 }
 
 @(test)

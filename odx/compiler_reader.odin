@@ -314,7 +314,7 @@ delete_ids :: proc(message: string) -> string {
 id_length :: proc(s: string) -> int {
     assert(len(s) >= len("/* "))
     end := strings.index(s, " */")
-    if end < 0 {
+    if end < len("/* ") {
         return 0
     }
     id := s[len("/* "):end]
@@ -489,9 +489,13 @@ read_redeclaration :: proc(
     assert(len(entry.msgs) > 0)
     first := entry.msgs[0]
     switch {
-    case strings.has_prefix(first, ENTRY_POINT) && strings.has_suffix(first, "'"):
+    case len(first) > len(ENTRY_POINT) &&
+         strings.has_prefix(first, ENTRY_POINT) &&
+         strings.has_suffix(first, "'"):
         r.name = first[len(ENTRY_POINT):len(first) - 1]
-    case strings.has_prefix(first, "Redeclaration of '") && strings.has_suffix(first, IN_SCOPE):
+    case len(first) >= len("Redeclaration of '") + len(IN_SCOPE) &&
+         strings.has_prefix(first, "Redeclaration of '") &&
+         strings.has_suffix(first, IN_SCOPE):
         r.name = first[len("Redeclaration of '"):len(first) - len(IN_SCOPE)]
     case:
         return
