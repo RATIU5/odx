@@ -14,12 +14,24 @@ BLOCK_COMMENT_MESSAGE :: "block comments aren't allowed"
 ONE_LINE_BLOCK_MESSAGE :: "this block opens and closes on one line"
 BOUNDS_CHECK_MESSAGE :: "'#bounds_check' isn't allowed"
 NO_BOUNDS_CHECK_MESSAGE :: "'#no_bounds_check' isn't allowed"
+ASSERT_SPLIT_MESSAGE :: "split the && in this assert into one assert per condition"
 
 // The `#+feature` items that turn off an error of the pinned compiler, per
 // `get_feature_flag_from_name` in build_settings.cpp and the places the checker reads each flag.
 // Reread them on a compiler bump.
 @(private = "file", rodata)
 RELAXING_FEATURES := [?]string{"using-stmt", "dynamic-literals", "global-context"}
+
+check_assert_split :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
+    callee, is_ident := call.expr.derived.(^ast.Ident)
+    if !is_ident || (callee.name != "assert" && callee.name != "ensure") || len(call.args) == 0 {
+        return
+    }
+    condition, is_binary := ast.unparen_expr(call.args[0]).derived.(^ast.Binary_Expr)
+    if is_binary && condition.op.kind == .Cmp_And {
+        report(w, .Assert_Split, call.pos, ASSERT_SPLIT_MESSAGE)
+    }
+}
 
 check_block_comments :: proc(w: ^File_Walk, groups: []^ast.Comment_Group) {
     for group in groups {

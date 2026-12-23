@@ -32,6 +32,7 @@ Rule :: enum u8 {
     File_Name,
     Import_Alias,
     Import_Order,
+    Assert_Split,
 }
 
 Ignore_Mode :: enum u8 {
@@ -285,6 +286,16 @@ RULES := [Rule]Rule_Info {
         why = "Imports keep one order, so a reader finds each one where the order puts it.",
         fix = "Order imports base and core, vendor, collections, relative, a blank line between " +
         "groups; an ignore with a reason is the exception.",
+    },
+    .Assert_Split = {
+        id = "assert-split",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "An assert with && hides which condition failed, so each condition gets its own " +
+        "assert.",
+        fix = "Write one assert per condition; an ignore with a reason is the exception.",
     },
 }
 

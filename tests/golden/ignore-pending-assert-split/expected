@@ -1,0 +1,6 @@
+--- stdout
+app/app.odin:6:5: assert-split: split the && in this assert into one assert per condition
+odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
+--- stderr
+odx: held-back findings:
+--- exit 0

@@ -23,5 +23,6 @@ package-name            not ignorable  A package is named for its directory, in 
 file-name               not ignorable  File names are snake_case like package names, so every path in the repo has one form.
 import-alias            not ignorable  An alias equal to the import's own name is noise that looks like a rename.
 import-order            ignorable      Imports keep one order, so a reader finds each one where the order puts it.
+assert-split            ignorable      An assert with && hides which condition failed, so each condition gets its own assert.
 --- stderr
 --- exit 0

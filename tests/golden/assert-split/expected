@@ -1,0 +1,9 @@
+--- stdout
+app/app.odin:12:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:13:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:14:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:15:5: assert-split: split the && in this assert into one assert per condition
+odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 2, the running compiler and every package strict
+--- exit 1

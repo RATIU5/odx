@@ -84,6 +84,8 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         visit_proc_type(w, n)
     case ^ast.Auto_Cast:
         report(w, .Auto_Cast, n.pos, AUTO_CAST_MESSAGE)
+    case ^ast.Call_Expr:
+        check_assert_split(w, n)
     case ^ast.Type_Cast:
         if n.tok.kind == .Transmute {
             report(w, .Transmute, n.tok.pos, TRANSMUTE_MESSAGE)
