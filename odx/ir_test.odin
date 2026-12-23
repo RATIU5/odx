@@ -456,6 +456,41 @@ f :: proc() {
 }
 
 @(test)
+a_call_item_records_whether_an_argument_is_named_allocator :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+f :: proc() {
+    a(1, allocator = x)
+    b(1, x)
+    c(allocator = y, loc = z)
+    d(alloc = x)
+    e(f(allocator = x))
+}
+`,
+    )
+    want := []struct {
+        callee: string,
+        named:  bool,
+    }{{"a", true}, {"b", false}, {"c", true}, {"d", false}, {"e", false}, {"f", true}}
+    calls := items_of(ir, .Call)
+    if !testing.expect_value(t, len(calls), len(want)) {
+        return
+    }
+    for w, i in want {
+        testing.expectf(t, calls[i].name == w.callee, "call %d is %q", i, calls[i].name)
+        testing.expectf(
+            t,
+            (.Allocator_Named in calls[i].flags) == w.named,
+            "%q has flags %v",
+            w.callee,
+            calls[i].flags,
+        )
+    }
+}
+
+@(test)
 a_call_or_selector_item_records_the_offset_of_the_identifier_it_names :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     cases := []struct {

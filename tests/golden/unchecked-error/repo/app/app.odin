@@ -54,7 +54,7 @@ optional_drops :: proc() {
     alloc_ok()
     alloc_bad()
     strings.write_string(&sb, "x")
-    strings.builder_init(&sb)
+    strings.builder_init(&sb, context.allocator)
 }
 
 handles :: proc(path: string, holder: Holder) {

@@ -1,0 +1,10 @@
+--- stdout
+app/app.odin:15:10: implicit-allocator: `strings.clone` takes an allocator that this call leaves out, so it uses context.allocator
+app/app.odin:16:10: implicit-allocator: `make` takes an allocator that this call leaves out, so it uses context.allocator
+app/app.odin:17:10: implicit-allocator: `new` takes an allocator that this call leaves out, so it uses context.allocator
+app/app.odin:18:13: implicit-allocator: `mem.alloc` takes an allocator that this call leaves out, so it uses context.allocator
+app/app.odin:19:12: implicit-allocator: `take` takes an allocator that this call leaves out, so it uses context.allocator
+odx: 5 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

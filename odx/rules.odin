@@ -50,6 +50,7 @@ Rule :: enum u8 {
     Assert_Pure,
     Assert_On_Error,
     Assert_Density,
+    Implicit_Allocator,
 }
 
 Ignore_Mode :: enum u8 {
@@ -485,6 +486,17 @@ RULES := [Rule]Rule_Info {
         "turns into a wrong answer, so each proc doing many of them states what it assumes.",
         fix = "Add an `assert` for an invariant of your own code, or an `ensure` for something " +
         "that must hold in every build; an ignore with a reason is the exception.",
+    },
+    .Implicit_Allocator = {
+        id = "implicit-allocator",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A call that leaves out its allocator argument quietly uses context.allocator, so " +
+        "the code never says where its memory comes from.",
+        fix = "Pass the allocator explicitly, as allocator = a or in its position; an ignore " +
+        "with a reason is the exception.",
     },
 }
 

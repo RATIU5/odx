@@ -227,11 +227,15 @@ parse_results :: proc(text: string, results: ^[dynamic]string) {
         return
     }
     assert(len(rest) >= 2)
-    rest = rest[1:len(rest) - 1]
+    split_top_level(rest[1:len(rest) - 1], results)
+}
+
+@(private = "file")
+split_top_level :: proc(text: string, parts: ^[dynamic]string) {
     depth, start := 0, 0
     quoted := false
-    for i in 0 ..< len(rest) {
-        switch rest[i] {
+    for i in 0 ..< len(text) {
+        switch text[i] {
         case '"':
             quoted = !quoted
         case '(', '[', '{':
@@ -240,12 +244,41 @@ parse_results :: proc(text: string, results: ^[dynamic]string) {
             depth -= int(!quoted)
         case ',':
             if depth == 0 && !quoted {
-                append(results, strings.trim_space(rest[start:i]))
+                append(parts, strings.trim_space(text[start:i]))
                 start = i + 1
             }
         }
     }
-    append(results, strings.trim_space(rest[start:]))
+    append(parts, strings.trim_space(text[start:]))
+}
+
+@(require_results)
+allocator_param :: proc(
+    text: string,
+    params: ^[dynamic]string,
+) -> (
+    index: int,
+    variadic_before: bool,
+    found: bool,
+) {
+    open := strings.index_byte(text, '(')
+    close := closing_index(text, open)
+    if !strings.has_prefix(text, "proc") || close < 0 {
+        return 0, false, false
+    }
+    clear(params)
+    split_top_level(text[open + 1:close], params)
+    for param, i in params {
+        type := param
+        if colon := strings.index_byte(param, ':'); colon >= 0 {
+            type = strings.trim_space(param[colon + 1:])
+        }
+        if type == "Allocator" || strings.has_suffix(type, ".Allocator") {
+            return i, variadic_before, true
+        }
+        variadic_before ||= strings.has_prefix(strings.trim_prefix(type, "#c_vararg "), "..")
+    }
+    return 0, false, false
 }
 
 @(private = "file")

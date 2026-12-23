@@ -45,6 +45,7 @@ IR_Item_Flag :: enum u8 {
     Flagged,
     Statement,
     Deferred,
+    Allocator_Named,
 }
 
 IR_Decl :: struct {
@@ -585,6 +586,9 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         if low.defers > 0 {
             flags += {.Deferred}
         }
+        if names_allocator_arg(n.args) {
+            flags += {.Allocator_Named}
+        }
         text := text_of(src, node) if low.assert_call != nil else ""
         add_item(low, .Call, node, text_of(src, n.expr), text, u32(len(n.args)), flags)
         if low.assert_call == nil && is_assert_callee(n.expr) {
@@ -599,6 +603,19 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         add_item(low, .Selector, node, name, text_of(src, n.expr))
     }
     return v
+}
+
+@(private = "file", require_results)
+names_allocator_arg :: proc(args: []^ast.Expr) -> bool {
+    for arg in args {
+        if value, named := arg.derived.(^ast.Field_Value); named {
+            ident := as_ident(value.field)
+            if ident != nil && ident.name == "allocator" {
+                return true
+            }
+        }
+    }
+    return false
 }
 
 @(private = "file")

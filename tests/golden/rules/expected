@@ -41,5 +41,6 @@ unchecked-error         not ignorable  Odin compiles a dropped multi-result call
 assert-pure             ignorable      Asserts can be compiled out, so a call in one that changes state makes the program behave differently with asserts off.
 assert-on-error         ignorable      An assert can be compiled out, so it must not guard a failure that can happen in production.
 assert-density          ignorable      Operations that index, calculate or dereference are where a wrong assumption turns into a wrong answer, so each proc doing many of them states what it assumes.
+implicit-allocator      ignorable      A call that leaves out its allocator argument quietly uses context.allocator, so the code never says where its memory comes from.
 --- stderr
 --- exit 0
