@@ -685,6 +685,7 @@ group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located,
     assert(len(at) == len(others))
     l: Links
     own := make([]int, len(at), context.allocator)
+    defer delete(own, context.allocator)
     for c, i in at {
         own[i] = node(&l, c)
         for o in others[i] {
@@ -693,7 +694,9 @@ group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located,
         }
     }
     group_of_root := make(map[int]int, context.allocator)
+    defer delete(group_of_root)
     members := make([dynamic][dynamic]Located, context.allocator)
+    defer delete(members)
     for c, i in l.positions {
         r := root(&l, i)
         if r not_in group_of_root {
