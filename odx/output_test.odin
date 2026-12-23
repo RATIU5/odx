@@ -914,7 +914,7 @@ rules_output_prints_each_rule_in_enum_order_with_whether_it_is_ignorable_and_why
             break
         }
         state := "ignorable" if info.ignore == .With_Reason else "not ignorable"
-        want := fmt.tprintf("%-22s  %-13s  %s", info.id, state, info.why)
+        want := fmt.tprintf("%-25s  %-13s  %s", info.id, state, info.why)
         testing.expect_value(t, lines[rule], want)
     }
 }

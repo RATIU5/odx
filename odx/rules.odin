@@ -55,6 +55,10 @@ Rule :: enum u8 {
     Shallow_Module,
     Field_Leak,
     Tangle,
+    Raw_Int_Width,
+    No_Using,
+    Unchecked_Allocator_Error,
+    Static_Limits,
 }
 
 Ignore_Mode :: enum u8 {
@@ -545,6 +549,50 @@ RULES := [Rule]Rule_Info {
         "one at a time.",
         fix = "Remove one reference so the circle breaks, such as by giving a proc another " +
         "first parameter; an ignore with a reason is the exception.",
+    },
+    .Raw_Int_Width = {
+        id = "raw-int-width",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "The width of int, uint and uintptr changes with the target, so a value that fits " +
+        "on one build can overflow on another.",
+        fix = "Write a type with an explicit width, such as i64 or u32; an ignore with a reason " +
+        "is the exception.",
+    },
+    .No_Using = {
+        id = "no-using",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "using brings a value's fields into scope, so a reader can't see where a name " +
+        "comes from.",
+        fix = "Remove using and name the field or parameter at each use; an ignore with a reason " +
+        "is the exception.",
+    },
+    .Unchecked_Allocator_Error = {
+        id = "unchecked-allocator-error",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "#optional_allocator_error lets a call drop its error, so a failed allocation goes " +
+        "unnoticed.",
+        fix = "Bind the error and handle it, return it with or_return, or discard it visibly " +
+        "with _ =; an ignore with a reason is the exception.",
+    },
+    .Static_Limits = {
+        id = "static-limits",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A fixed limit that no assert mentions is an unchecked assumption, so changing it " +
+        "can silently break the code that relies on it.",
+        fix = "Name the constant in an `assert` or `#assert` that states what it must satisfy; " +
+        "an ignore with a reason is the exception.",
     },
 }
 

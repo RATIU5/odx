@@ -434,6 +434,34 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = true,
     },
+    .Raw_Int_Width = {
+        id = "raw-int-width",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .No_Using = {
+        id = "no-using",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Unchecked_Allocator_Error = {
+        id = "unchecked-allocator-error",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
+    .Static_Limits = {
+        id = "static-limits",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
 }
 
 @(test)
