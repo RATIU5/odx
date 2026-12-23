@@ -6,8 +6,8 @@
 // `repo/`-relative directory per line whose permissions are cleared while the commands run, and
 // `expected` holds the output as `run_case` renders it. An `env` value expands `${NAME}` from the
 // inherited environment, and `${ODX_TESTS}` is the absolute `tests` dir, which the rendering shows
-// as `<tests>`. The rendering ends with `odx.json` and then `odinfmt.json`, each only when the
-// commands created or changed it.
+// as `<tests>`, and the case's temp dir is shown as `<temp>`. The rendering ends with `odx.json` and
+// then `odinfmt.json`, each only when the commands created or changed it.
 package runner
 
 import "core:fmt"
@@ -32,6 +32,7 @@ Snapshot :: struct {
 Placeholders :: struct {
 	odin_version: string,
 	tests_dir:    string,
+	temp_dir:     string,
 }
 
 Dir_Mode :: struct {
@@ -72,7 +73,10 @@ run :: proc() -> int {
 		return 2
 	}
 	tests_dir := os.dir(golden_abs)
-	placeholders := Placeholders{odin_version, tests_dir}
+	placeholders := Placeholders {
+		odin_version = odin_version,
+		tests_dir    = tests_dir,
+	}
 	entries, read_err := os.read_directory_by_path(golden, -1, context.allocator)
 	if read_err != nil {
 		fmt.eprintfln("runner: %s: %v", golden, read_err)
@@ -191,6 +195,10 @@ run_case :: proc(
 		return "", fmt.tprintf("temp dir: %v", tmp_err)
 	}
 	defer os.remove_all(tmp)
+	placeholders := placeholders
+	if real_tmp, err := os.get_absolute_path(tmp, ta); err == nil {
+		placeholders.temp_dir = real_tmp
+	}
 	repo := fmt.tprintf("%s/repo", tmp)
 	if err := copy_tree(repo, fmt.tprintf("%s/repo", dir)); err != nil {
 		return "", fmt.tprintf("copy repo: %v", err)
@@ -345,6 +353,9 @@ write_stream :: proc(b: ^strings.Builder, name, raw: string, placeholders: Place
 	text, _ := strings.replace_all(raw, placeholders.odin_version, "<odin>", ta)
 	text, _ = strings.replace_all(text, odx.RELEASE, "<release>", ta)
 	text, _ = strings.replace_all(text, placeholders.tests_dir, "<tests>", ta)
+	if placeholders.temp_dir != "" {
+		text, _ = strings.replace_all(text, placeholders.temp_dir, "<temp>", ta)
+	}
 	fmt.sbprintf(b, "--- %s\n%s", name, text)
 	if text != "" && !strings.has_suffix(text, "\n") {
 		strings.write_string(b, "\n\\ no newline at end\n")

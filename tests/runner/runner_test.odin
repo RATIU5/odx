@@ -1,5 +1,6 @@
 package runner
 
+import "core:strings"
 import "core:testing"
 
 @(test)
@@ -56,4 +57,22 @@ rerun_only_for_an_unexpected_compiler_signal :: proc(t: ^testing.T) {
 			c.rerun,
 		)
 	}
+}
+
+@(test)
+write_stream_names_each_placeholder :: proc(t: ^testing.T) {
+	b := strings.builder_make(context.temp_allocator)
+
+	write_stream(
+		&b,
+		"stdout",
+		"odin 1.2: /tmp/x/odx-golden-7/outside.txt under /tests/golden\n",
+		Placeholders{odin_version = "1.2", tests_dir = "/tests", temp_dir = "/tmp/x/odx-golden-7"},
+	)
+
+	testing.expect_value(
+		t,
+		strings.to_string(b),
+		"--- stdout\nodin <odin>: <temp>/outside.txt under <tests>/golden\n",
+	)
 }

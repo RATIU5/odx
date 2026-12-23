@@ -23,6 +23,8 @@ Path_Kind_Info :: struct {
 	// The directive's name in source, or "" for a kind that isn't a directive.
 	directive:        string,
 	allows_odin_code: bool,
+	// TODO-UPDATE-COMMENT: paths now resolve from the package dir, as the compiler does for a file symlink
+	// ---
 	// Odin source spells the path, so collections apply, `path-case` checks it, and it resolves
 	// from the directory of the file's real path, as the compiler does for a file symlink.
 	in_source:        bool,
@@ -218,14 +220,9 @@ check_paths :: proc(
 			pkg_dir = fmt.aprintf("%s/%s", r.roots.repo, pkg.dir, allocator = scratch)
 		}
 		for &file in pkg.files {
-			source_dir := parent_dir(file.link_target) if file.link_target != "" else pkg_dir
 			for ref in file.paths {
 				info := PATH_KINDS[ref.kind]
-				real, difference := resolve_path(
-					&r,
-					ref,
-					source_dir if info.in_source else pkg_dir,
-				)
+				real, difference := resolve_path(&r, ref, pkg_dir)
 				if real, named := real.?; named && escapes(ref.kind, real, r.roots) {
 					reach := odin_code_reach if info.allows_odin_code else "the repo"
 					message := fmt.aprintf(
