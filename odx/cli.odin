@@ -15,6 +15,14 @@ Check_Command :: struct {
 
 Test_Command :: distinct Check_Command
 
+Run_Command :: struct {
+    output:    Check_Command,
+    // "" when the command names no package directory.
+    dir:       string,
+    // How many of the last arguments are the program's, which follow `--`.
+    arg_count: int,
+}
+
 Init_Command :: struct {}
 
 Format_Child_Command :: struct {
@@ -47,6 +55,7 @@ SUMMARY_LINE_FLAG :: "--summary-line"
 Parsed_Args :: union {
     Check_Command,
     Test_Command,
+    Run_Command,
     Init_Command,
     Format_Child_Command,
     Group_Child_Command,
@@ -68,6 +77,8 @@ parse_args :: proc(args: []string, allocator: runtime.Allocator) -> Parsed_Args 
         return parse_check(name, rest, allocator)
     case "test":
         return parse_test(name, rest, allocator)
+    case "run":
+        return parse_run(name, rest, allocator)
     case "init":
         return parse_bare(name, rest, allocator, Init_Command{})
     case HELP_FLAG:
@@ -87,7 +98,12 @@ parse_args :: proc(args: []string, allocator: runtime.Allocator) -> Parsed_Args 
 }
 
 @(private = "file")
-parse_check :: proc(name: string, rest: []string, allocator: runtime.Allocator) -> Parsed_Args {
+parse_check :: proc(
+    name: string,
+    rest: []string,
+    allocator: runtime.Allocator,
+    dir: ^string = nil,
+) -> Parsed_Args {
     cmd: Check_Command
     for i := 0; i < len(rest); i += 1 {
         switch rest[i] {
@@ -119,7 +135,10 @@ parse_check :: proc(name: string, rest: []string, allocator: runtime.Allocator) 
             }
             cmd.max_findings = n
         case:
-            return bad_arg(allocator, name, rest[i])
+            if dir == nil || dir^ != "" || strings.has_prefix(rest[i], "-") {
+                return bad_arg(allocator, name, rest[i])
+            }
+            dir^ = rest[i]
         }
     }
     // A capped JSON document would leave out findings its schema promises.
@@ -148,6 +167,26 @@ parse_test :: proc(name: string, rest: []string, allocator: runtime.Allocator) -
         return Test_Command(cmd)
     }
     return parsed
+}
+
+@(private = "file")
+parse_run :: proc(name: string, rest: []string, allocator: runtime.Allocator) -> Parsed_Args {
+    split := len(rest)
+    for arg, i in rest {
+        if arg == "--" {
+            split = i
+            break
+        }
+    }
+    cmd: Run_Command
+    parsed := parse_check(name, rest[:split], allocator, &cmd.dir)
+    output, ok := parsed.(Check_Command)
+    if !ok {
+        return parsed
+    }
+    cmd.output = output
+    cmd.arg_count = max(len(rest) - split - 1, 0)
+    return cmd
 }
 
 @(private = "file")

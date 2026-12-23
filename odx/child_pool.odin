@@ -268,6 +268,9 @@ END_POLL :: 50 * time.Microsecond
 // is set when one is given. It kills the child in the last two cases and reaps it in all three.
 // `ended` is false only when `killed` ended the wait, and the child then has no `end` to read.
 //
+// TODO-UPDATE-COMMENT: A stream that is not captured goes to the file `desc` names, and to
+// /dev/null when it names none.
+// ---
 // The streams in `captured` come through pipes that this thread drains while it waits, so no disk
 // stands between the child and odx. The child's other stream is discarded. This is the one place
 // odx reads a child's stream, and `end.error` is the one answer to whether the stream can be
@@ -312,7 +315,12 @@ run_captured :: proc(
             return
         }
     }
-    desc.stdout, desc.stderr = writers[.Stdout], writers[.Stderr]
+    if .Stdout in captured {
+        desc.stdout = writers[.Stdout]
+    }
+    if .Stderr in captured {
+        desc.stderr = writers[.Stderr]
+    }
     process, start_err := os.process_start(desc)
     close_all(&writers)
     if start_err != nil {

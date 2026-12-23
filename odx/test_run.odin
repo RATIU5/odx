@@ -1,6 +1,7 @@
 package odx
 
 import "base:runtime"
+import "core:c/libc"
 import "core:fmt"
 import "core:mem/virtual"
 import "core:os"
@@ -119,7 +120,6 @@ has_sanitizer_event :: proc(report: Test_Run_Report) -> bool {
     return false
 }
 
-@(private = "file")
 write_output_head :: proc(b: ^strings.Builder, output: string) {
     text := strings.trim_right(output, "\r\n")
     if text == "" {
@@ -433,6 +433,7 @@ run_group :: proc() -> int {
         _, _ = os.write_string(os.stderr, "odx: can't start a process group for the tests\n")
         return 126
     }
+    foreground(posix.getpgrp())
     argv := make([]cstring, len(command) + 1, context.temp_allocator)
     for arg, i in command {
         argv[i] = strings.clone_to_cstring(arg, context.temp_allocator)
@@ -441,4 +442,14 @@ run_group :: proc() -> int {
     message := fmt.tprintf("odx: can't run '%s': %s\n", command[0], posix.strerror(posix.errno()))
     _, _ = os.write_string(os.stderr, message)
     return 127
+}
+
+foreground :: proc(group: posix.pid_t) {
+    if !posix.isatty(posix.STDIN_FILENO) {
+        return
+    }
+    ttou := i32(posix.Signal.SIGTTOU)
+    previous := libc.signal(ttou, cast(proc "c" (_: i32))libc.SIG_IGN)
+    _ = posix.tcsetpgrp(posix.STDIN_FILENO, group)
+    libc.signal(ttou, previous)
 }

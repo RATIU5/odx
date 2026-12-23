@@ -699,10 +699,11 @@ max_findings_note_follows_the_run_notes_and_hides_the_notes_of_cut_findings :: p
 }
 
 @(test)
-help_names_every_command_and_exit_code_in_under_45_lines :: proc(t: ^testing.T) {
+help_names_every_command_and_exit_code_in_under_49_lines :: proc(t: ^testing.T) {
     wanted := []string {
         "odx check",
         "odx test",
+        "odx run",
         "--json",
         "--sarif",
         "--pending",
@@ -719,11 +720,11 @@ help_names_every_command_and_exit_code_in_under_45_lines :: proc(t: ^testing.T) 
     for want in wanted {
         testing.expectf(t, strings.contains(HELP, want), "the help text lacks %q", want)
     }
-    for unwanted in ([]string{"__format", "__group", "odx run"}) {
+    for unwanted in ([]string{"__format", "__group"}) {
         testing.expectf(t, !strings.contains(HELP, unwanted), "the help text names %q", unwanted)
     }
     testing.expect(t, strings.has_suffix(HELP, "\n"), "the help text must end its last line")
-    testing.expect(t, strings.count(HELP, "\n") < 45, "the help text must stay under 45 lines")
+    testing.expect(t, strings.count(HELP, "\n") < 49, "the help text must stay under 49 lines")
 }
 
 @(test)

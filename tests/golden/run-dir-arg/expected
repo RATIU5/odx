@@ -1,0 +1,8 @@
+--- stdout
+leaky
+b/main.odin:7:16: memory-leak: 32 bytes leaked by `main` when the program ended
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: peak 32 bytes, 1 allocations
+--- exit 1

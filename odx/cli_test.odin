@@ -41,6 +41,17 @@ parse_args_accepts_each_command :: proc(t: ^testing.T) {
             {"test", "--summary-line", "--max-findings", "4"},
             Test_Command{summary_line = true, max_findings = 4},
         },
+        {{"run"}, Run_Command{}},
+        {{"run", "--json"}, Run_Command{output = {json = true}}},
+        {{"run", "app"}, Run_Command{dir = "app"}},
+        {{"run", "--", "a", "b"}, Run_Command{arg_count = 2}},
+        {{"run", "--"}, Run_Command{}},
+        {
+            {"run", "app", "--pending", "--max-findings", "3", "--", "--json", "x"},
+            Run_Command{output = {pending = true, max_findings = 3}, dir = "app", arg_count = 2},
+        },
+        {{"run", "--", "app", "--"}, Run_Command{arg_count = 2}},
+        {{"run", "--", "--nope"}, Run_Command{arg_count = 1}},
         {{"init"}, Init_Command{}},
         {{"--help"}, Help_Command{}},
         {{"--version"}, Version_Command{}},
@@ -236,6 +247,43 @@ parse_args_reports_sarif_conflicts :: proc(t: ^testing.T) {
         },
         {
             {"check", "--sarif", "--summary-line"},
+            "'--summary-line' can't be combined with '--sarif'; run 'odx --help'",
+        },
+    }
+    for c in cases {
+        got := parse_args(c.args, context.allocator)
+        err, is_err := got.(Error)
+        testing.expectf(
+            t,
+            is_err && err.code == .Usage,
+            "%v: got %v, want a usage error",
+            c.args,
+            got,
+        )
+        testing.expect_value(t, err.message, c.message)
+        delete(err.message)
+    }
+}
+
+@(test)
+parse_args_reports_run_usage :: proc(t: ^testing.T) {
+    cases := []struct {
+        args:    []string,
+        message: string,
+    } {
+        {{"run", "--nope"}, "unknown flag '--nope' for 'run'; run 'odx --help'"},
+        {{"run", "app", "lib"}, "unexpected argument 'lib' for 'run'; run 'odx --help'"},
+        {{"run", "--nope", "--", "a"}, "unknown flag '--nope' for 'run'; run 'odx --help'"},
+        {
+            {"run", "--json", "--sarif"},
+            "'--sarif' can't be combined with '--json'; run 'odx --help'",
+        },
+        {
+            {"run", "--max-findings", "--", "a"},
+            "'--max-findings' for 'run' needs a number; run 'odx --help'",
+        },
+        {
+            {"run", "--summary-line", "--sarif", "--", "a"},
             "'--summary-line' can't be combined with '--sarif'; run 'odx --help'",
         },
     }

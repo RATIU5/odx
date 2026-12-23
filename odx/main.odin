@@ -63,6 +63,11 @@ run :: proc() -> int {
         return run_format(parsed)
     case Group_Child_Command:
         return run_group()
+    case Run_Command:
+        cmd = parsed.output
+        if run_repo(parsed, &result) != nil {
+            return 2
+        }
     case Help_Command:
         return print(HELP)
     case Version_Command:
@@ -161,6 +166,42 @@ test_repo :: proc(result: ^Result) -> (note_err: os.Error) {
         return
     }
     run_tests(odin, repo.root, config, packages[:], result, context.allocator) or_return
+    if len(result.errors) > 0 {
+        return
+    }
+    sort_and_dedupe_findings(&result.findings)
+    assign_finding_keys(result.findings[:], context.allocator)
+    return
+}
+
+@(private = "file", require_results)
+run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
+    repo := locate_repo(result)
+    if len(result.errors) > 0 {
+        return
+    }
+    config, odin := load(repo, result)
+    if len(result.errors) > 0 {
+        return
+    }
+    if !repo.has_config {
+        note := fmt.tprintf(
+            "odx: no odx.json, so rule set %d, the running compiler and every package strict\n",
+            RULE_SET,
+        )
+        _ = os.write_string(os.stderr, note) or_return
+    }
+    packages := discover(repo.root, config, result, context.allocator)
+    if len(result.errors) > 0 {
+        return
+    }
+    index, message := select_run_target(repo.root, cmd.dir, packages[:], context.allocator)
+    if message != "" {
+        append(&result.errors, Error{.Usage, message})
+        return
+    }
+    args := os.args[len(os.args) - cmd.arg_count:]
+    run_program(odin, repo.root, config, &packages[index], args, result, context.allocator)
     if len(result.errors) > 0 {
         return
     }
