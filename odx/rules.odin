@@ -36,6 +36,7 @@ Rule :: enum u8 {
     Time_In_Test,
     Long_File,
     Wide_Directory,
+    Pass_Through_Proc,
 }
 
 Ignore_Mode :: enum u8 {
@@ -330,6 +331,17 @@ RULES := [Rule]Rule_Info {
         why = "A directory of over 15 files and directories is hard to scan, and its package " +
         "likely does more than one job.",
         fix = "Move files into subpackages; an ignore with a reason is the exception.",
+    },
+    .Pass_Through_Proc = {
+        id = "pass-through-proc",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A proc that only forwards its parameters to another call adds a name and a hop " +
+        "without adding behavior.",
+        fix = "Call the target directly, or give the proc work to do; an ignore with a reason is " +
+        "the exception.",
     },
 }
 

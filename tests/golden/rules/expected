@@ -27,5 +27,6 @@ assert-split            ignorable      An assert with && hides which condition f
 time-in-test            ignorable      A test that waits on or reads the real clock is slow or flaky, and sleeping is a common cure for flakiness that hides the race.
 long-file               ignorable      A file of over 2000 lines is too long to hold in mind and mixes concerns that belong in separate files.
 wide-directory          ignorable      A directory of over 15 files and directories is hard to scan, and its package likely does more than one job.
+pass-through-proc       ignorable      A proc that only forwards its parameters to another call adds a name and a hop without adding behavior.
 --- stderr
 --- exit 0

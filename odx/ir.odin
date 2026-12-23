@@ -17,6 +17,7 @@ IR_Decl_Kind :: enum u8 {
     Var,
     Type_Alias,
     Foreign_Block,
+    Proc_Group,
     Other,
 }
 
@@ -31,6 +32,14 @@ IR_Item_Kind :: enum u8 {
     Result,
     Call,
     Selector,
+    Body_Call,
+    Arg,
+}
+
+IR_Item_Flag :: enum u8 {
+    Default,
+    Variadic,
+    Flagged,
 }
 
 IR_Decl :: struct {
@@ -41,13 +50,21 @@ IR_Decl :: struct {
     last_line:           u32,
     attr_first_line:     u32,
     parent:              u32,
+    col:                 u32,
+    first_item:          u32,
+    item_count:          u32,
     param_count:         u32,
     result_count:        u32,
+    body_stmt_count:     u32,
     kind:                IR_Decl_Kind,
     privacy:             IR_Privacy,
     is_test:             bool,
     has_require_results: bool,
+    has_other_attribute: bool,
     has_body:            bool,
+    is_generic:          bool,
+    has_convention:      bool,
+    has_directive:       bool,
 }
 
 IR_Member :: struct {
@@ -69,6 +86,7 @@ IR_Item :: struct {
     proc_depth: u32,
     arg_count:  u32,
     kind:       IR_Item_Kind,
+    flags:      bit_set[IR_Item_Flag],
 }
 
 IR_Import :: struct {
@@ -142,6 +160,21 @@ Attribute_Facts :: struct {
     privacy:             IR_Privacy,
     is_test:             bool,
     has_require_results: bool,
+    has_other:           bool,
+}
+
+@(private = "file")
+FIELD_MODIFIERS :: ast.Field_Flags {
+    .Using,
+    .No_Alias,
+    .C_Vararg,
+    .Const,
+    .Any_Int,
+    .Subtype,
+    .Soa_Split,
+    .By_Ptr,
+    .No_Broadcast,
+    .No_Capture,
 }
 
 @(private = "file")
@@ -200,6 +233,9 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
         inner := unwrap_distinct(value)
         d := new_decl(n, text_of(src, name), attrs, parent)
         d.kind = classify_value(value, inner, n.is_mutable)
+        _, col := source_position(src, name.pos)
+        d.col = u32(col)
+        d.first_item = u32(len(low.ir.items))
         low.owner = add_decl(low.ir, d)
         low.depth = 0
         if lit := as_proc_lit(value); lit != nil {
@@ -215,6 +251,7 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
                 }
             }
         }
+        low.ir.decls[low.owner].item_count = u32(len(low.ir.items)) - d.first_item
     }
 }
 
@@ -222,11 +259,49 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
 lower_proc_decl :: proc(low: ^Lowering, lit: ^ast.Proc_Lit) {
     d := &low.ir.decls[low.owner]
     d.has_body = lit.body != nil
+    if signature := lit.type; signature != nil {
+        d.is_generic = signature.generic
+        d.has_convention = signature.calling_convention != nil
+        d.has_directive = signature.tags != {}
+    }
+    d.has_directive |= lit.inlining != .None || lit.tailing != .None || lit.tags != {}
+    block := as_block(lit.body)
+    if block != nil {
+        d.body_stmt_count = u32(len(block.stmts))
+    }
     d.param_count, d.result_count = add_signature(low, lit.type)
     walk_node(low, lit.type)
     walk_node(low, lit.body)
+    if block != nil && len(block.stmts) > 0 && block.stmts[0] != nil {
+        add_body_call(low, block.stmts[0])
+    }
     for clause in lit.where_clauses {
         walk_node(low, clause)
+    }
+}
+
+@(private = "file")
+add_body_call :: proc(low: ^Lowering, stmt: ^ast.Stmt) {
+    expr: ^ast.Expr
+    #partial switch s in stmt.derived {
+    case ^ast.Expr_Stmt:
+        expr = s.expr
+    case ^ast.Return_Stmt:
+        if len(s.results) == 1 {
+            expr = s.results[0]
+        }
+    }
+    if expr == nil {
+        return
+    }
+    call, is_call := expr.derived.(^ast.Call_Expr)
+    if !is_call || call.ellipsis.kind != .Invalid || call.inlining != .None {
+        return
+    }
+    src := low.ir.src
+    add_item(low, .Body_Call, call, text_of(src, call.expr), "", u32(len(call.args)))
+    for arg in call.args {
+        add_item(low, .Arg, arg, text_of(src, arg), "")
     }
 }
 
@@ -262,7 +337,7 @@ classify_value :: proc(value, inner: ^ast.Expr, is_mutable: bool) -> IR_Decl_Kin
     case ^ast.Bit_Field_Type:
         return .Bit_Field
     case ^ast.Proc_Group:
-        return .Other
+        return .Proc_Group
     case ^ast.Array_Type,
          ^ast.Dynamic_Array_Type,
          ^ast.Pointer_Type,
@@ -321,6 +396,8 @@ read_attribute_elem :: proc(facts: ^Attribute_Facts, elem: ^ast.Expr) {
         facts.is_test = true
     case "require_results":
         facts.has_require_results = true
+    case:
+        facts.has_other = true
     }
 }
 
@@ -338,6 +415,7 @@ new_decl :: proc(node: ^ast.Node, name: string, attrs: Attribute_Facts, parent: 
         privacy = attrs.privacy,
         is_test = attrs.is_test,
         has_require_results = attrs.has_require_results,
+        has_other_attribute = attrs.has_other,
     }
 }
 
@@ -366,6 +444,10 @@ lower_members :: proc(low: ^Lowering, expr: ^ast.Expr) {
     case ^ast.Enum_Type:
         for value in t.fields {
             add_enum_member(low, value)
+        }
+    case ^ast.Proc_Group:
+        for member in t.args {
+            add_member(low, member, text_of(low.ir.src, member), nil, false)
         }
     case ^ast.Bit_Field_Type:
         for field in t.fields {
@@ -480,16 +562,37 @@ add_fields :: proc(low: ^Lowering, kind: IR_Item_Kind, list: ^ast.Field_List) ->
             continue
         }
         type := text_of(src, field.type)
+        flags := field_flags(field)
         if len(field.names) == 0 {
-            add_item(low, kind, field, "", type)
+            add_item(low, kind, field, "", type, flags = flags)
             count += 1
         }
         for name in field.names {
-            add_item(low, kind, name, text_of(src, name), type)
+            label := text_of(src, name)
+            if name != nil && field.type != nil && name.pos.offset == field.type.pos.offset {
+                label = ""
+            }
+            add_item(low, kind, name, label, type, flags = flags)
             count += 1
         }
     }
     return count
+}
+
+@(private = "file")
+field_flags :: proc(field: ^ast.Field) -> (flags: bit_set[IR_Item_Flag]) {
+    if field.default_value != nil {
+        flags += {.Default}
+    }
+    if field.type != nil {
+        if _, is_variadic := field.type.derived.(^ast.Ellipsis); is_variadic {
+            flags += {.Variadic}
+        }
+    }
+    if field.flags & FIELD_MODIFIERS != {} {
+        flags += {.Flagged}
+    }
+    return flags
 }
 
 @(private = "file")
@@ -500,6 +603,7 @@ add_item :: proc(
     name: string,
     text: string,
     arg_count: u32 = 0,
+    flags: bit_set[IR_Item_Flag] = {},
 ) {
     if at == nil {
         return
@@ -515,6 +619,7 @@ add_item :: proc(
             proc_depth = low.depth,
             arg_count = arg_count,
             kind = kind,
+            flags = flags,
         },
     )
 }

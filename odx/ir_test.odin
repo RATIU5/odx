@@ -68,6 +68,21 @@ borrows :: proc(src, s: string) -> bool {
 }
 
 @(test)
+a_parameter_or_result_with_only_a_type_has_no_name :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source("package a\n\nf :: proc(int, bool) -> (int, bool) {}\n")
+    for kind in ([]IR_Item_Kind{.Param, .Result}) {
+        found := items_of(ir, kind)
+        if testing.expect_value(t, len(found), 2) {
+            testing.expect_value(t, found[0].name, "")
+            testing.expect_value(t, found[0].text, "int")
+            testing.expect_value(t, found[1].name, "")
+            testing.expect_value(t, found[1].text, "bool")
+        }
+    }
+}
+
+@(test)
 a_proc_with_attributes_lowers_to_one_decl_with_its_ranges_and_signature :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     ir := lower_source(
@@ -162,7 +177,7 @@ when true {
         {"D", .Type_Alias},
         {"M", .Type_Alias},
         {"P", .Type_Alias},
-        {"G", .Other},
+        {"G", .Proc_Group},
         {"S", .Struct},
         {"X", .Const},
         {"Y", .Const},
@@ -438,6 +453,223 @@ f :: proc() {}
             ir.decls[i].name,
             ir.decls[i].is_test,
         )
+    }
+}
+
+@(private = "file")
+decl_items :: proc(ir: IR_File, d: IR_Decl, kind: IR_Item_Kind) -> []IR_Item {
+    found := make([dynamic]IR_Item, context.temp_allocator)
+    for item in ir.items[d.first_item:d.first_item + d.item_count] {
+        if item.kind == kind {
+            append(&found, item)
+        }
+    }
+    return found[:]
+}
+
+@(test)
+proc_decls_record_their_name_column_and_body_statement_count :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+é, bb :: proc() {}, proc() { g() }
+h :: proc() {
+    a()
+    b()
+}
+n :: 1
+foreign lib {
+    c :: proc() ---
+}
+`,
+    )
+    want := []struct {
+        name:  string,
+        col:   u32,
+        count: u32,
+    }{{"é", 1, 0}, {"bb", 4, 1}, {"h", 1, 2}, {"n", 1, 0}, {"lib", 0, 0}, {"c", 5, 0}}
+    if !testing.expect_value(t, len(ir.decls), len(want)) {
+        return
+    }
+    for w, i in want {
+        d := ir.decls[i]
+        testing.expectf(t, d.name == w.name, "decl %d is %q", i, d.name)
+        testing.expectf(t, d.col == w.col, "%q is at column %d", w.name, d.col)
+        testing.expectf(
+            t,
+            d.body_stmt_count == w.count,
+            "%q has %d statements",
+            w.name,
+            d.body_stmt_count,
+        )
+    }
+    testing.expect(t, !ir.decls[5].has_body)
+}
+
+@(test)
+the_first_statement_that_is_a_plain_call_or_returns_one_records_its_callee_and_arguments :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+f :: proc(a: int, b: int) -> int {
+    return g(a, b)
+}
+h :: proc(x: ^T) {
+    pkg.destroy(x)
+}
+k :: proc(a: int) {
+    g(a, 1, c = d)
+    g(a)
+}
+m :: proc(a: int) {
+    x := g(a)
+}
+n :: proc(a: []int) {
+    g(..a)
+}
+o :: proc(a: int) {
+    #force_inline g(a)
+}
+p :: proc(a: int) -> (int, int) {
+    return a, g(a)
+}
+q :: proc() {
+    g()
+}
+r :: proc(a: int) {
+    inner := proc() {
+        g(a)
+    }
+}
+`,
+    )
+    want := []struct {
+        name:   string,
+        callee: string,
+        args:   []string,
+        count:  u32,
+    } {
+        {"f", "g", {"a", "b"}, 1},
+        {"h", "pkg.destroy", {"x"}, 1},
+        {"k", "g", {"a", "1", "c = d"}, 2},
+        {"m", "", {}, 1},
+        {"n", "", {}, 1},
+        {"o", "", {}, 1},
+        {"p", "", {}, 1},
+        {"q", "g", {}, 1},
+        {"r", "", {}, 1},
+    }
+    if !testing.expect_value(t, len(ir.decls), len(want)) {
+        return
+    }
+    for w, i in want {
+        d := ir.decls[i]
+        testing.expect_value(t, d.name, w.name)
+        testing.expectf(
+            t,
+            d.body_stmt_count == w.count,
+            "%q has %d statements",
+            w.name,
+            d.body_stmt_count,
+        )
+        calls := decl_items(ir, d, .Body_Call)
+        if w.callee == "" {
+            testing.expectf(t, len(calls) == 0, "%q has a body call %v", w.name, calls)
+            continue
+        }
+        if !testing.expectf(t, len(calls) == 1, "%q has %d body calls", w.name, len(calls)) {
+            continue
+        }
+        testing.expect_value(t, calls[0].name, w.callee)
+        testing.expect_value(t, calls[0].arg_count, u32(len(w.args)))
+        args := decl_items(ir, d, .Arg)
+        if testing.expectf(t, len(args) == len(w.args), "%q has args %v", w.name, args) {
+            for arg, j in w.args {
+                testing.expectf(t, args[j].name == arg, "%q arg %d is %q", w.name, j, args[j].name)
+                testing.expect_value(t, args[j].proc_depth, 0)
+            }
+        }
+    }
+}
+
+@(test)
+a_proc_group_is_a_decl_whose_members_are_the_names_it_lists :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source("package a\n\nG :: proc{f, pkg.g}\nH :: distinct proc{h}\n")
+    if !testing.expect_value(t, len(ir.decls), 2) {
+        return
+    }
+    testing.expect_value(t, ir.decls[0].kind, IR_Decl_Kind.Proc_Group)
+    testing.expect_value(t, ir.decls[1].kind, IR_Decl_Kind.Proc_Group)
+    members := members_of(ir, 0)
+    if testing.expect_value(t, len(members), 2) {
+        testing.expect_value(t, members[0].name, "f")
+        testing.expect_value(t, members[1].name, "pkg.g")
+    }
+    members = members_of(ir, 1)
+    if testing.expect_value(t, len(members), 1) {
+        testing.expect_value(t, members[0].name, "h")
+    }
+}
+
+@(test)
+proc_decls_record_the_signature_and_attribute_facts_that_make_a_proc_more_than_a_forward :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    Facts :: struct {
+        has_other_attribute: bool,
+        is_generic:          bool,
+        has_convention:      bool,
+        has_directive:       bool,
+        param_flags:         bit_set[IR_Item_Flag],
+    }
+    cases := []struct {
+        src:  string,
+        want: Facts,
+    } {
+        {"f :: proc(a: int) {}", {}},
+        {"@(private)\nf :: proc(a: int) {}", {}},
+        {"@(private = \"file\")\nf :: proc(a: int) {}", {}},
+        {"@(require_results)\nf :: proc(a: int) {}", {}},
+        {"@(test)\nf :: proc(a: int) {}", {}},
+        {"@(export)\nf :: proc(a: int) {}", {has_other_attribute = true}},
+        {"@(link_name = \"x\")\nf :: proc(a: int) {}", {has_other_attribute = true}},
+        {"@(private)\n@(deprecated = \"x\")\nf :: proc(a: int) {}", {has_other_attribute = true}},
+        {"f :: proc \"c\" (a: int) {}", {has_convention = true}},
+        {"f :: proc \"contextless\" (a: int) {}", {has_convention = true}},
+        {"f :: #force_inline proc(a: int) {}", {has_directive = true}},
+        {"f :: #force_no_inline proc(a: int) {}", {has_directive = true}},
+        {"f :: proc(a: $T) {}", {is_generic = true}},
+        {"f :: proc($N: int, a: [N]int) {}", {is_generic = true}},
+        {"f :: proc(a: int = 1) {}", {param_flags = {.Default}}},
+        {"f :: proc(a := 1) {}", {param_flags = {.Default}}},
+        {"f :: proc(a: ..int) {}", {param_flags = {.Variadic}}},
+        {"f :: proc(#by_ptr a: int) {}", {param_flags = {.Flagged}}},
+        {"f :: proc(#any_int a: int) {}", {param_flags = {.Flagged}}},
+        {"f :: proc(using a: Foo) {}", {param_flags = {.Flagged}}},
+    }
+    for c in cases {
+        ir := lower_source(strings.concatenate({"package a\n\n", c.src, "\n"}))
+        if !testing.expectf(t, len(ir.decls) == 1, "%q lowers to %d decls", c.src, len(ir.decls)) {
+            continue
+        }
+        d := ir.decls[0]
+        got := Facts {
+            has_other_attribute = d.has_other_attribute,
+            is_generic          = d.is_generic,
+            has_convention      = d.has_convention,
+            has_directive       = d.has_directive,
+        }
+        params := decl_items(ir, d, .Param)
+        if len(params) > 0 {
+            got.param_flags = params[0].flags
+        }
+        testing.expectf(t, got == c.want, "%q: got %v, want %v", c.src, got, c.want)
     }
 }
 

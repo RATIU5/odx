@@ -7,5 +7,5 @@ smallest :: proc(s: []$T) -> T {
 }
 
 smallest_int :: proc(s: []int) -> int {
-    return slice.min(s)
+    return slice.min(s[:])
 }
