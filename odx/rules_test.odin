@@ -376,6 +376,71 @@ add_rule_finding_counts_what_a_muted_package_hides :: proc(t: ^testing.T) {
 }
 
 @(test)
+add_rule_finding_consumes_a_finding_that_an_ignore_covers :: proc(t: ^testing.T) {
+    cases := []struct {
+        rule:      Rule,
+        status:    Package_Status,
+        muted:     bool,
+        held_back: bool,
+        line:      int,
+        consumed:  bool,
+        ignored:   int,
+    } {
+        {.Name_Case, .Strict, false, false, 3, true, 1},
+        {.Name_Case, .Strict, false, false, 9, false, 0},
+        {.Name_Case, .Pending, false, false, 3, true, 0},
+        {.Proc_Length, .Pending, false, false, 3, false, 0},
+        {.Name_Case, .Strict, false, true, 3, true, 0},
+        {.Name_Case, .Strict, true, false, 3, true, 0},
+        {.Name_Case, .Pending, true, false, 3, true, 0},
+        {.Ignore_Unused, .Strict, false, false, 3, false, 0},
+    }
+    for c in cases {
+        result: Result
+        defer delete(result.findings)
+        covers := [1]Line_Run{{3, 3}}
+        ignores := [1]Ignore {
+            {line = 2, col = 1, rules = {.Name_Case, .Ignore_Unused}, covers = covers[:]},
+        }
+        files := [1]Source_File{{path = "lib/a.odin"}}
+        pkg := Package {
+            dir    = "lib",
+            status = c.status,
+            muted  = c.muted,
+            files  = slice.into_dynamic(files[:]),
+        }
+        append(&pkg.files, files[0])
+        pkg.files[0].ignores = slice.into_dynamic(ignores[:])
+        append(&pkg.files[0].ignores, ignores[0])
+        finding := Finding {
+            path      = "lib/a.odin",
+            line      = c.line,
+            col       = 1,
+            rule      = c.rule,
+            held_back = c.held_back,
+        }
+        add_rule_finding(&result, &pkg, finding)
+        testing.expectf(
+            t,
+            (len(result.findings) == 0) == c.consumed &&
+            ignores[0].used == (c.consumed && c.rule == .Name_Case) &&
+            result.ignored == c.ignored &&
+            pkg.muted_count == 0,
+            "%v at line %d (%v, muted %v, held back %v): findings %d used %v ignored %d muted %d",
+            c.rule,
+            c.line,
+            c.status,
+            c.muted,
+            c.held_back,
+            len(result.findings),
+            ignores[0].used,
+            result.ignored,
+            pkg.muted_count,
+        )
+    }
+}
+
+@(test)
 note_muted_notes_each_package_with_a_dropped_finding_in_package_order :: proc(t: ^testing.T) {
     packages := []Package {
         {dir = ".", muted = true, muted_count = 1},

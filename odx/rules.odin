@@ -343,9 +343,17 @@ add_rule_finding :: proc(result: ^Result, pkg: ^Package, finding: Finding) {
         }
         return
     }
+    held_back := finding.held_back || (pkg.status == .Pending && info.held_back)
+    if ignore := ignore_covering(pkg, finding); ignore != nil {
+        ignore.used = true
+        if !held_back {
+            result.ignored += 1
+        }
+        return
+    }
     finding := finding
     finding.owner_dir = pkg.dir
-    finding.held_back ||= pkg.status == .Pending && info.held_back
+    finding.held_back = held_back
     append(&result.findings, finding)
 }
 
