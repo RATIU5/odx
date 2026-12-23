@@ -5,9 +5,9 @@ import "core:testing"
 
 @(private = "file")
 keys_of :: proc(src: string) -> []string {
-    file, parse_error := parse_source(src, context.allocator)
+    file, parse_error := parse_source(src, context.temp_allocator)
     assert(parse_error == nil)
-    findings := make([dynamic]Finding, context.allocator)
+    findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
         gaps               = make([dynamic]Alignment_Gap, context.allocator),
         foreign_decl_lines = make([dynamic]Line_Run, context.allocator),

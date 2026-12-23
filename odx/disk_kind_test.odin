@@ -29,6 +29,7 @@ make_fifo_repo :: proc(t: ^testing.T, repo: ^Fifo_Repo, dirs, fifos: []string) {
     }
     for fifo in fifos {
         path := strings.clone_to_cstring(at(repo, fifo), context.allocator)
+        defer delete(path, context.allocator)
         testing.expect_value(t, posix.mkfifo(path, {.IRUSR, .IWUSR}), posix.result.OK)
     }
 }

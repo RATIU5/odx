@@ -58,6 +58,7 @@ format_file :: proc(path: string) -> (ok: bool) {
         fmt.eprintfln("fixture-fmt: %s: %s", path, os.error_string(read_err))
         return false
     }
+    defer delete(data, context.allocator)
     out, printed := odx.print_source(string(data))
     if !printed {
         fmt.eprintfln("fixture-fmt: %s: the formatter can't read the file", path)

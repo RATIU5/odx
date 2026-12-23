@@ -15,6 +15,7 @@ main :: proc() {
         os.exit(2)
     }
     result: odx.Result
+    // odx:ignore resource-defer a one-shot tool that exits after the loop over these
     packages := odx.discover(os.args[1], {}, &result, context.allocator)
     for pkg in packages {
         for t in odx.Target {

@@ -7,9 +7,9 @@ import "core:testing"
 
 @(private = "file")
 assert_split_positions :: proc(src: string) -> [dynamic][2]int {
-    file, parse_error := parse_source(src, context.allocator)
+    file, parse_error := parse_source(src, context.temp_allocator)
     assert(parse_error == nil)
-    findings := make([dynamic]Finding, context.allocator)
+    findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
         gaps               = make([dynamic]Alignment_Gap, context.allocator),
         foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
@@ -206,9 +206,9 @@ TIME_IN_TEST_CASES := [?]Time_In_Test_Case {
 
 @(private = "file")
 time_in_test_findings :: proc(src: string) -> [dynamic]Finding {
-    file, parse_error := parse_source(src, context.allocator)
+    file, parse_error := parse_source(src, context.temp_allocator)
     assert(parse_error == nil)
-    findings := make([dynamic]Finding, context.allocator)
+    findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
         gaps               = make([dynamic]Alignment_Gap, context.allocator),
         foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
@@ -254,9 +254,9 @@ time_in_test_reports_one_finding_per_test_that_uses_the_real_clock :: proc(t: ^t
 
 @(private = "file")
 condition_findings :: proc(src: string) -> [dynamic]Finding {
-    file, parse_error := parse_source(src, context.allocator)
+    file, parse_error := parse_source(src, context.temp_allocator)
     assert(parse_error == nil)
-    findings := make([dynamic]Finding, context.allocator)
+    findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
         gaps               = make([dynamic]Alignment_Gap, context.allocator),
         foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
@@ -376,9 +376,9 @@ count_condition_operands_counts_the_leaves_of_an_and_or_tree :: proc(t: ^testing
 
 @(private = "file")
 loop_bound_positions :: proc(t: ^testing.T, src: string) -> [dynamic][2]int {
-    file, parse_error := parse_source(src, context.allocator)
+    file, parse_error := parse_source(src, context.temp_allocator)
     assert(parse_error == nil)
-    findings := make([dynamic]Finding, context.allocator)
+    findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
         gaps               = make([dynamic]Alignment_Gap, context.allocator),
         foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
@@ -452,9 +452,9 @@ Density_Want :: struct {
 
 @(private = "file")
 density_findings :: proc(src, path: string) -> [dynamic]Density_Want {
-    file, parse_error := parse_source(src, context.allocator)
+    file, parse_error := parse_source(src, context.temp_allocator)
     assert(parse_error == nil)
-    findings := make([dynamic]Finding, context.allocator)
+    findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
         gaps               = make([dynamic]Alignment_Gap, context.allocator),
         foreign_decl_lines = make([dynamic]Line_Run, context.allocator),

@@ -85,6 +85,7 @@ run :: proc() -> int {
         fmt.eprintfln("runner: %s: %v", golden, read_err)
         return 2
     }
+    defer os.file_info_slice_delete(entries, context.allocator)
     slice.sort_by(entries, proc(a, b: os.File_Info) -> bool {return a.name < b.name})
 
     passed, failed, rerun := 0, 0, 0
@@ -97,6 +98,7 @@ run :: proc() -> int {
             fmt.tprintf("%s/expected", dir),
             context.allocator,
         )
+        defer delete(expected, context.allocator)
         actual, run_err := run_case(odx_bin, dir, tests_dir, placeholders)
         if expected_err == nil && run_err == "" && should_rerun(string(expected), actual) {
             rerun += 1
