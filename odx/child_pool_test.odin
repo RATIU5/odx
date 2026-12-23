@@ -38,6 +38,7 @@ run_shell :: proc(script: string, limit := 10 * time.Second, captured := Streams
     return end
 }
 
+// odx:ignore time-in-test asserts a child ends within a time bound
 @(test)
 kill_pool_ends_the_running_children_at_once :: proc(t: ^testing.T) {
     budget: Child_Budget
@@ -63,6 +64,7 @@ kill_pool_ends_the_running_children_at_once :: proc(t: ^testing.T) {
     testing.expect_value(t, fmt.tprint(pool.runs), "[0, 0, 0, 0]")
 }
 
+// odx:ignore time-in-test asserts a child ends within a time bound
 @(test)
 a_stopped_worker_ends_without_a_slot :: proc(t: ^testing.T) {
     budget: Child_Budget
@@ -91,6 +93,7 @@ a_stopped_worker_ends_without_a_slot :: proc(t: ^testing.T) {
     testing.expect(t, ended_without_a_slot, "the stopped worker waited for a slot")
 }
 
+// odx:ignore time-in-test asserts a child ends within a time bound
 @(test)
 a_started_pool_holds_its_slots_before_a_later_pool_starts :: proc(t: ^testing.T) {
     budget: Child_Budget
@@ -312,6 +315,7 @@ run_captured_reads_a_100_mb_stream_whole :: proc(t: ^testing.T) {
     testing.expect_value(t, strings.count(text, "x"), SIZE)
 }
 
+// odx:ignore time-in-test asserts a child ends within a time bound
 @(test)
 run_captured_kills_a_child_that_writes_past_the_cap :: proc(t: ^testing.T) {
     CAP :: 1 << 20
@@ -373,6 +377,7 @@ status_text_tells_a_signal_from_an_exit_code :: proc(t: ^testing.T) {
     }
 }
 
+// odx:ignore time-in-test asserts a child ends within a time bound
 @(test)
 run_captured_kills_a_child_at_its_limit_and_keeps_what_it_wrote :: proc(t: ^testing.T) {
     started := time.tick_now()
@@ -393,6 +398,7 @@ run_captured_kills_a_child_at_its_limit_and_keeps_what_it_wrote :: proc(t: ^test
 
 // A killed wrapper script leaves such a process behind, and reading the pipe to its end would wait
 // for it.
+// odx:ignore time-in-test asserts a child ends within a time bound
 @(test)
 run_captured_doesnt_wait_for_a_process_the_child_left_holding_the_pipe :: proc(t: ^testing.T) {
     started := time.tick_now()

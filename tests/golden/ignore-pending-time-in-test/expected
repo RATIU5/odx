@@ -1,0 +1,6 @@
+--- stdout
+app/app.odin:6:1: time-in-test: `waits` uses the real clock: time.sleep
+odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
+--- stderr
+odx: held-back findings:
+--- exit 0

@@ -8,6 +8,7 @@ import "core:testing"
 import "core:time"
 
 // git can't hold a FIFO, so no golden case can. Opening one waits for a writer that never comes.
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 discovery_never_opens_a_fifo :: proc(t: ^testing.T) {
     testing.set_fail_timeout(t, 20 * time.Second)

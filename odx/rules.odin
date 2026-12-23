@@ -33,6 +33,7 @@ Rule :: enum u8 {
     Import_Alias,
     Import_Order,
     Assert_Split,
+    Time_In_Test,
 }
 
 Ignore_Mode :: enum u8 {
@@ -296,6 +297,17 @@ RULES := [Rule]Rule_Info {
         why = "An assert with && hides which condition failed, so each condition gets its own " +
         "assert.",
         fix = "Write one assert per condition; an ignore with a reason is the exception.",
+    },
+    .Time_In_Test = {
+        id = "time-in-test",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A test that waits on or reads the real clock is slow or flaky, and sleeping is a " +
+        "common cure for flakiness that hides the race.",
+        fix = "Inject a clock parameter or wait on a sync primitive; an ignore with a reason is " +
+        "the exception.",
     },
 }
 

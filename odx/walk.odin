@@ -19,6 +19,8 @@ File_Walk :: struct {
     ancestors:      [dynamic]Ancestor,
     procs:          [dynamic]Proc_Frame,
     code_line_sums: []int,
+    time_alias:     string,
+    sync_alias:     string,
 }
 
 // Runs every rule that reads the AST on `file`, and records in `layout` what `line-length` needs
@@ -35,6 +37,8 @@ walk_file :: proc(file: ^ast.File, path: string, findings: ^[dynamic]Finding, la
         ancestors      = make([dynamic]Ancestor, context.allocator),
         procs          = make([dynamic]Proc_Frame, context.allocator),
         code_line_sums = code_line_prefix_sums(file.src, file.comments[:]),
+        time_alias     = import_local_name(file.decls[:], "core:time"),
+        sync_alias     = import_local_name(file.decls[:], "core:sync"),
     }
     defer {
         delete(w.ancestors)
@@ -125,6 +129,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         visit_unroll_range_stmt(w, n)
     case ^ast.Value_Decl:
         check_value_decl_names(w, n)
+        check_time_in_test(w, n)
     }
     append(&w.ancestors, Ancestor{node, depth, opens_proc_frame})
     return v

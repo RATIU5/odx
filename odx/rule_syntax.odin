@@ -33,6 +33,161 @@ check_assert_split :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
     }
 }
 
+@(private = "file", rodata)
+TIME_CLOCK_PROCS := [?]string {
+    "now",
+    "sleep",
+    "accurate_sleep",
+    "since",
+    "tick_now",
+    "tick_since",
+    "tick_lap_time",
+    "stopwatch_start",
+    "stopwatch_stop",
+    "SCOPED_TICK_DURATION",
+}
+
+@(private = "file", rodata)
+SYNC_TIMED_WAIT_PROCS := [?]string {
+    "wait_with_timeout",
+    "cond_wait_with_timeout",
+    "sema_wait_with_timeout",
+    "futex_wait_with_timeout",
+    "atomic_cond_wait_with_timeout",
+    "atomic_sema_wait_with_timeout",
+    "wait_group_wait_with_timeout",
+    "park_with_timeout",
+    "wait_queue_wait_with_timeout",
+}
+
+@(private = "file")
+TIME_IN_TEST_LISTED :: 7
+
+@(private = "file")
+Clock_Calls :: struct {
+    time_alias: string,
+    sync_alias: string,
+    callees:    [dynamic]string,
+}
+
+// The name `path` is imported under in this file, or "" when it isn't imported.
+import_local_name :: proc(decls: []^ast.Stmt, path: string) -> string {
+    for decl in decls {
+        import_decl, is_import := decl.derived.(^ast.Import_Decl)
+        if is_import && strings.trim(import_decl.relpath.text, "\"`") == path {
+            if import_decl.name.kind == .Ident {
+                return import_decl.name.text
+            }
+            return unaliased_import_name(path)
+        }
+    }
+    return ""
+}
+
+// One finding per test, anchored on the test's name so an ignore above its attributes covers it.
+// The message is allocated with the findings' allocator.
+check_time_in_test :: proc(w: ^File_Walk, decl: ^ast.Value_Decl) {
+    if (w.time_alias == "" && w.sync_alias == "") || !has_test_attribute(decl) {
+        return
+    }
+    for value, i in decl.values {
+        lit, is_proc := ast.unparen_expr(value).derived.(^ast.Proc_Lit)
+        if !is_proc || lit.body == nil || i >= len(decl.names) {
+            continue
+        }
+        calls := Clock_Calls {
+            time_alias = w.time_alias,
+            sync_alias = w.sync_alias,
+            callees    = make([dynamic]string, context.allocator),
+        }
+        defer delete(calls.callees)
+        visitor := ast.Visitor {
+            visit = collect_clock_call,
+            data  = &calls,
+        }
+        ast.walk(&visitor, lit.body)
+        if len(calls.callees) == 0 {
+            continue
+        }
+        listed := min(len(calls.callees), TIME_IN_TEST_LISTED)
+        message := fmt.aprintf(
+            "`%s` uses the real clock: %s",
+            w.src[decl.names[i].pos.offset:decl.names[i].end.offset],
+            strings.join(calls.callees[:listed], ", ", context.allocator),
+            allocator = w.findings.allocator,
+        )
+        if len(calls.callees) > listed {
+            message = fmt.aprintf(
+                "%s, and %d more",
+                message,
+                len(calls.callees) - listed,
+                allocator = w.findings.allocator,
+            )
+        }
+        report(w, .Time_In_Test, decl.names[i].pos, message)
+    }
+}
+
+@(private = "file", require_results)
+has_test_attribute :: proc(decl: ^ast.Value_Decl) -> bool {
+    for attribute in decl.attributes {
+        for elem in attribute.elems {
+            if name, is_ident := elem.derived.(^ast.Ident); is_ident && name.name == "test" {
+                return true
+            }
+        }
+    }
+    return false
+}
+
+@(private = "file")
+collect_clock_call :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    call, is_call := node.derived.(^ast.Call_Expr)
+    if !is_call {
+        return v
+    }
+    selector, is_selector := call.expr.derived.(^ast.Selector_Expr)
+    if !is_selector {
+        return v
+    }
+    package_ident, is_ident := selector.expr.derived.(^ast.Ident)
+    name_ident, has_name := selector.field.derived.(^ast.Ident)
+    if !is_ident || !has_name {
+        return v
+    }
+    calls := (^Clock_Calls)(v.data)
+    is_clock :=
+        (package_ident.name == calls.time_alias &&
+            slice.contains(TIME_CLOCK_PROCS[:], name_ident.name)) ||
+        (package_ident.name == calls.sync_alias &&
+                slice.contains(SYNC_TIMED_WAIT_PROCS[:], name_ident.name))
+    if !is_clock || is_zero_sleep(call, name_ident.name) {
+        return v
+    }
+    callee := fmt.aprintf(
+        "%s.%s",
+        package_ident.name,
+        name_ident.name,
+        allocator = context.allocator,
+    )
+    if !slice.contains(calls.callees[:], callee) {
+        append(&calls.callees, callee)
+    }
+    return v
+}
+
+@(private = "file", require_results)
+is_zero_sleep :: proc(call: ^ast.Call_Expr, name: string) -> bool {
+    if (name != "sleep" && name != "accurate_sleep") || len(call.args) == 0 {
+        return false
+    }
+    last, is_literal := ast.unparen_expr(call.args[len(call.args) - 1]).derived.(^ast.Basic_Lit)
+    return is_literal && last.tok.text == "0"
+}
+
 check_block_comments :: proc(w: ^File_Walk, groups: []^ast.Comment_Group) {
     for group in groups {
         for comment in group.list {

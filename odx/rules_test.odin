@@ -280,6 +280,13 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = true,
     },
+    .Time_In_Test = {
+        id = "time-in-test",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
 }
 
 @(test)

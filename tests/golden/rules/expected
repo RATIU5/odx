@@ -24,5 +24,6 @@ file-name               not ignorable  File names are snake_case like package na
 import-alias            not ignorable  An alias equal to the import's own name is noise that looks like a rename.
 import-order            ignorable      Imports keep one order, so a reader finds each one where the order puts it.
 assert-split            ignorable      An assert with && hides which condition failed, so each condition gets its own assert.
+time-in-test            ignorable      A test that waits on or reads the real clock is slow or flaky, and sleeping is a common cure for flakiness that hides the race.
 --- stderr
 --- exit 0

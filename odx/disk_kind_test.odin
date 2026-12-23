@@ -50,6 +50,7 @@ expect_quick :: proc(t: ^testing.T, started: time.Tick, what: string) {
     testing.expectf(t, took < time.Second, "%s took %v", what, took)
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 disk_kind_follows_links_and_never_opens :: proc(t: ^testing.T) {
     repo: Fifo_Repo
@@ -104,6 +105,7 @@ disk_kind_follows_links_and_never_opens :: proc(t: ^testing.T) {
     expect_quick(t, started, "disk_kind")
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 load_config_never_opens_an_odx_json_that_is_not_a_regular_file :: proc(t: ^testing.T) {
     repo: Fifo_Repo
@@ -125,6 +127,7 @@ load_config_never_opens_an_odx_json_that_is_not_a_regular_file :: proc(t: ^testi
     }
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 a_collection_path_that_is_a_fifo_is_not_a_directory :: proc(t: ^testing.T) {
     repo: Fifo_Repo
@@ -152,6 +155,7 @@ a_collection_path_that_is_a_fifo_is_not_a_directory :: proc(t: ^testing.T) {
     }
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 a_pending_entry_that_names_a_fifo_is_a_file :: proc(t: ^testing.T) {
     repo: Fifo_Repo
@@ -171,6 +175,7 @@ a_pending_entry_that_names_a_fifo_is_a_file :: proc(t: ^testing.T) {
     }
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 needs_odinfmt_never_opens_an_odinfmt_json_that_is_not_a_regular_file :: proc(t: ^testing.T) {
     repo: Fifo_Repo
@@ -196,6 +201,7 @@ needs_odinfmt_never_opens_an_odinfmt_json_that_is_not_a_regular_file :: proc(t: 
     }
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 find_on_path_passes_over_a_fifo :: proc(t: ^testing.T) {
     repo: Fifo_Repo
@@ -222,6 +228,7 @@ find_on_path_passes_over_a_fifo :: proc(t: ^testing.T) {
     testing.expect(t, !found_plain, "a file nobody may execute was found")
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 check_paths_never_opens_a_fifo_on_a_path_a_file_names :: proc(t: ^testing.T) {
     repo: Fifo_Repo
@@ -252,6 +259,7 @@ check_paths_never_opens_a_fifo_on_a_path_a_file_names :: proc(t: ^testing.T) {
     }
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 a_link_name_clash_at_a_fifo_is_no_foreign_procedure :: proc(t: ^testing.T) {
     repo: Fifo_Repo
@@ -277,6 +285,7 @@ a_link_name_clash_at_a_fifo_is_no_foreign_procedure :: proc(t: ^testing.T) {
     testing.expect(t, !clashes, "a FIFO held a foreign procedure")
 }
 
+// odx:ignore time-in-test the clock bounds a wait that would hang on a fifo
 @(test)
 the_format_child_never_opens_a_fifo :: proc(t: ^testing.T) {
     repo: Fifo_Repo
