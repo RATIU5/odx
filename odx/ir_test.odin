@@ -560,6 +560,29 @@ f :: proc(s: string, h: ^H) -> int {
 }
 
 @(test)
+an_argument_of_a_bound_call_and_a_local_alias_are_recorded :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+f :: proc(h: ^H) {
+    ta := context.temp_allocator
+    h.a = wrap(s, allocator = u, all = xs[:], n = len(m))
+    g(v)
+    take(rawptr(p))
+}
+`,
+    )
+    aliases := items_of(ir, .Alias)
+    if testing.expect_value(t, len(aliases), 1) {
+        testing.expect_value(t, aliases[0].name, "ta")
+        testing.expect_value(t, aliases[0].text, "context.temp_allocator")
+    }
+    testing.expect_value(t, joined_names(items_of(ir, .Passed_Ident)), "xs u s")
+    testing.expect_value(t, joined_names(items_of(ir, .Handoff_Ident)), "p")
+}
+
+@(test)
 a_call_or_selector_item_records_the_offset_of_the_identifier_it_names :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     cases := []struct {

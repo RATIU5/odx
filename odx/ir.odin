@@ -28,6 +28,9 @@ IR_Privacy :: enum u8 {
     File,
 }
 
+@(private = "file", rodata)
+COPYING_PREFIXES := [?]string{"clone", "aprint", "tprint", "concatenate", "join"}
+
 IR_Item_Kind :: enum u8 {
     Param,
     Result,
@@ -42,6 +45,8 @@ IR_Item_Kind :: enum u8 {
     Return_Ident,
     Handoff_Ident,
     Context_Allocator,
+    Passed_Ident,
+    Alias,
 }
 
 IR_Item_Flag :: enum u8 {
@@ -625,9 +630,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         }
         text := text_of(src, node) if low.assert_call != nil else ""
         add_item(low, .Call, node, text_of(src, n.expr), text, u32(len(n.args)), flags)
-        if hands_off_args(n) {
-            add_handoffs(low, n.args[1:len(n.args) - int(n.ellipsis.kind != .Invalid)])
-        }
+        add_call_handoffs(low, n)
         if low.assert_call == nil && is_assert_callee(n.expr) {
             low.assert_call = node
         }
@@ -667,8 +670,13 @@ is_measured :: proc(low: ^Lowering, ident: ^ast.Ident) -> bool {
         return false
     }
     call, is_call := low.open[len(low.open) - 2].derived.(^ast.Call_Expr)
-    callee := as_ident(call.expr) if is_call else nil
-    return callee != nil && callee != ident && (callee.name == "len" || callee.name == "cap")
+    return is_call && as_ident(call.expr) != ident && measures(call)
+}
+
+@(private = "file", require_results)
+measures :: proc(call: ^ast.Call_Expr) -> bool {
+    callee := as_ident(call.expr)
+    return callee != nil && (callee.name == "len" || callee.name == "cap")
 }
 
 @(private = "file", require_results)
@@ -704,6 +712,37 @@ hands_off_args :: proc(call: ^ast.Call_Expr) -> bool {
     return callee.name == "append" || callee.name == "inject_at" || callee.name == "assign_at"
 }
 
+@(private = "file")
+add_call_handoffs :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
+    if hands_off_args(call) {
+        add_handoffs(low, call.args[1:len(call.args) - int(call.ellipsis.kind != .Invalid)])
+    }
+    callee := as_ident(call.expr)
+    if callee != nil && callee.name == "rawptr" {
+        add_handoffs(low, call.args)
+    }
+}
+
+@(private = "file", require_results)
+copies :: proc(call: ^ast.Call_Expr) -> bool {
+    name := callee_name(call.expr)
+    for prefix in COPYING_PREFIXES {
+        if strings.has_prefix(name, prefix) {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+callee_name :: proc(callee: ^ast.Expr) -> string {
+    if selector, is_selector := callee.derived.(^ast.Selector_Expr); is_selector {
+        return selector.field.name if selector.field != nil else ""
+    }
+    ident := as_ident(callee)
+    return ident.name if ident != nil else ""
+}
+
 @(private = "file", require_results)
 unwrap_call :: proc(expr: ^ast.Expr) -> ^ast.Call_Expr {
     for e := expr; e != nil; {
@@ -732,11 +771,14 @@ add_locals :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
         if len(n.values) != len(n.names) && i > 0 {
             continue
         }
+        src := low.ir.src
         call := unwrap_call(n.values[i])
         if call == nil {
+            if is_name(n.values[i]) {
+                add_item(low, .Alias, n.values[i], ident.name, text_of(src, n.values[i]))
+            }
             continue
         }
-        src := low.ir.src
         add_item(low, .Local, call, ident.name, text_of(src, call.expr), u32(len(call.args)))
         for arg in call.args {
             if pair, named := arg.derived.(^ast.Field_Value); named {
@@ -748,6 +790,12 @@ add_locals :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
     }
 }
 
+@(private = "file", require_results)
+is_name :: proc(expr: ^ast.Expr) -> bool {
+    _, is_selector := expr.derived.(^ast.Selector_Expr)
+    return is_selector || as_ident(expr) != nil
+}
+
 @(private = "file")
 add_handoffs :: proc(low: ^Lowering, exprs: []^ast.Expr) {
     clear(&low.stack)
@@ -757,17 +805,50 @@ add_handoffs :: proc(low: ^Lowering, exprs: []^ast.Expr) {
         if e == nil {
             continue
         }
-        #partial switch v in e.derived {
-        case ^ast.Ident:
-            add_item(low, .Handoff_Ident, v, v.name, "")
-        case ^ast.Paren_Expr:
-            append(&low.stack, v.expr)
-        case ^ast.Field_Value:
-            append(&low.stack, v.value)
-        case ^ast.Comp_Lit:
-            append(&low.stack, ..v.elems)
+        if call, is_call := e.derived.(^ast.Call_Expr); is_call {
+            add_passed(low, call)
+        } else if ident := push_parts(low, e); ident != nil {
+            add_item(low, .Handoff_Ident, ident, ident.name, "")
         }
     }
+}
+
+@(private = "file")
+add_passed :: proc(low: ^Lowering, keeper: ^ast.Call_Expr) {
+    base := len(low.stack)
+    append(&low.stack, keeper)
+    for len(low.stack) > base {
+        e := pop(&low.stack)
+        if e == nil {
+            continue
+        }
+        if call, is_call := e.derived.(^ast.Call_Expr); is_call {
+            if !measures(call) && !copies(call) {
+                append(&low.stack, ..call.args)
+            }
+        } else if ident := push_parts(low, e); ident != nil {
+            add_item(low, .Passed_Ident, keeper, ident.name, "")
+        }
+    }
+}
+
+@(private = "file", require_results)
+push_parts :: proc(low: ^Lowering, expr: ^ast.Expr) -> ^ast.Ident {
+    #partial switch v in expr.derived {
+    case ^ast.Ident:
+        return v
+    case ^ast.Paren_Expr:
+        append(&low.stack, v.expr)
+    case ^ast.Field_Value:
+        append(&low.stack, v.value)
+    case ^ast.Comp_Lit:
+        append(&low.stack, ..v.elems)
+    case ^ast.Slice_Expr:
+        append(&low.stack, v.expr)
+    case ^ast.Or_Return_Expr:
+        append(&low.stack, v.expr)
+    }
+    return nil
 }
 
 @(private = "file", require_results)
