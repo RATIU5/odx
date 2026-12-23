@@ -735,7 +735,7 @@ rules_output_prints_each_rule_in_enum_order_with_whether_it_is_ignorable_and_why
         if int(rule) >= len(lines) {
             break
         }
-        state := "ignorable" if info.ignorable else "not ignorable"
+        state := "ignorable" if info.ignore == .With_Reason else "not ignorable"
         want := fmt.tprintf("%-22s  %-13s  %s", info.id, state, info.why)
         testing.expect_value(t, lines[rule], want)
     }
@@ -785,7 +785,7 @@ rules_output_prints_every_rule_as_json_in_enum_order :: proc(t: ^testing.T) {
         object := fmt.tprintf(
             `{{"id":"%s","ignorable":%v,"why":"%s","fix":"%s"}`,
             info.id,
-            info.ignorable,
+            info.ignore == .With_Reason,
             info.why,
             info.fix,
         )

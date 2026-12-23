@@ -102,13 +102,13 @@ has out "odx: 0 findings, 0 ignored, 1 pending, 0 skipped"
 
 edit geometry/geometry.odin $'/*\n    Shapes used by the app. Areas are in square units.\n*/' \
 	'// Shapes used by the app. Areas are in square units.'
-edit geometry/geometry.odin 'if factor <= 0 {return}' $'if factor <= 0 {\n        return\n    }'
-edit geometry/geometry.odin 'kind_names := ' $'// odx:ignore name-case\nkind_names := '
+perl -pi -e 's/\bkind_names\b/KIND_NAMES/g' geometry/*.odin
+edit geometry/geometry.odin 'if factor <= 0 {return}' $'// odx:ignore one-line-block\n    if factor <= 0 {return}'
 step "an ignore with no reason is a held-back finding" 0 odx check --pending
 has err "odx: held-back findings:"
 has out ": ignore-invalid: "
-has out "name-case: package-level literal variable 'kind_names'"
-edit geometry/geometry.odin $'ignore name-case\n' $'ignore name-case filled at startup on some targets\n'
+has out "one-line-block: "
+edit geometry/geometry.odin $'ignore one-line-block\n' $'ignore one-line-block a guard kept short on purpose\n'
 step "the library has nothing left, so its pending entry is stale" 1 odx check
 has out "odx.json:"
 has out ": pending-stale: 'geometry'"

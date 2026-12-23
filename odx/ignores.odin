@@ -174,7 +174,7 @@ parse_rules :: proc(
     for id in strings.split_iterator(&ids, ",") {
         if id == "all" {
             for info, rule in RULES {
-                if info.ignorable {
+                if info.ignore == .With_Reason {
                     rules += {rule}
                 }
             }
@@ -184,7 +184,7 @@ parse_rules :: proc(
         if !known {
             return {}, fmt.aprintf("unknown rule '%s'", id, allocator = allocator)
         }
-        if !RULES[rule].ignorable {
+        if RULES[rule].ignore == .Never {
             return {}, fmt.aprintf("rule '%s' can't be ignored", id, allocator = allocator)
         }
         rules += {rule}
@@ -464,7 +464,7 @@ apply_ignores :: proc(packages: []Package, result: ^Result) {
     }
     kept := 0
     for f in result.findings {
-        if file, has := files[f.path]; has && RULES[f.rule].ignorable {
+        if file, has := files[f.path]; has && RULES[f.rule].ignore == .With_Reason {
             if ignore := last_covering(file.ignores[:], f); ignore != nil {
                 ignore.used = true
                 if !f.held_back {
@@ -502,7 +502,7 @@ apply_ignores :: proc(packages: []Package, result: ^Result) {
 
 // The ignore in `pkg` that would suppress `f`, or nil.
 ignore_covering :: proc(pkg: ^Package, f: Finding) -> ^Ignore {
-    if !RULES[f.rule].ignorable {
+    if RULES[f.rule].ignore == .Never {
         return nil
     }
     for &file in pkg.files {

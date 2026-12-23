@@ -125,7 +125,7 @@ rules_output :: proc(json: bool, allocator: runtime.Allocator) -> string {
         width = max(width, len(info.id))
     }
     for info in RULES {
-        state := "ignorable" if info.ignorable else "not ignorable"
+        state := "ignorable" if info.ignore == .With_Reason else "not ignorable"
         fmt.sbprintf(&b, "%-*s  %-13s  %s\n", width, info.id, state, info.why)
     }
     return strings.to_string(b)
@@ -140,7 +140,7 @@ explain_output :: proc(rule: Rule, json: bool, allocator: runtime.Allocator) -> 
     }
     info := RULES[rule]
     fmt.sbprintf(&b, "rule:       %s\n", info.id)
-    fmt.sbprintf(&b, "ignorable:  %s\n", "yes" if info.ignorable else "no")
+    fmt.sbprintf(&b, "ignorable:  %s\n", "yes" if info.ignore == .With_Reason else "no")
     fmt.sbprintf(&b, "why:        %s\n", info.why)
     fmt.sbprintf(&b, "fix:        %s\n", info.fix)
     return strings.to_string(b)
@@ -156,7 +156,7 @@ render_rules_json :: proc(out: ^strings.Builder, rules: bit_set[Rule]) {
         info := RULES[rule]
         strings.write_string(out, `{"id":`)
         render_json_string(out, info.id)
-        fmt.sbprintf(out, `,"ignorable":%v,"why":`, info.ignorable)
+        fmt.sbprintf(out, `,"ignorable":%v,"why":`, info.ignore == .With_Reason)
         render_json_string(out, info.why)
         strings.write_string(out, `,"fix":`)
         render_json_string(out, info.fix)

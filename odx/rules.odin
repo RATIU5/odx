@@ -34,9 +34,14 @@ Rule :: enum u8 {
     Import_Order,
 }
 
+Ignore_Mode :: enum u8 {
+    Never,
+    With_Reason,
+}
+
 Rule_Info :: struct {
     id:              string,
-    ignorable:       bool,
+    ignore:          Ignore_Mode,
     runs_when_muted: bool,
     // False for `odin`, whose warnings `finish_compile` holds back itself.
     held_back:       bool,
@@ -51,7 +56,7 @@ Rule_Info :: struct {
 RULES := [Rule]Rule_Info {
     .Odin = {
         id = "odin",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = false,
@@ -61,7 +66,7 @@ RULES := [Rule]Rule_Info {
     },
     .Parse_Unsupported = {
         id = "parse-unsupported",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = false,
@@ -70,7 +75,7 @@ RULES := [Rule]Rule_Info {
     },
     .Import_Escape = {
         id = "import-escape",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = true,
@@ -80,7 +85,7 @@ RULES := [Rule]Rule_Info {
     },
     .Path_Case = {
         id = "path-case",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = true,
@@ -90,7 +95,7 @@ RULES := [Rule]Rule_Info {
     },
     .Line_Length = {
         id = "line-length",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -100,7 +105,7 @@ RULES := [Rule]Rule_Info {
     },
     .Ignore_Invalid = {
         id = "ignore-invalid",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = true,
         needs_parse = false,
@@ -109,7 +114,7 @@ RULES := [Rule]Rule_Info {
     },
     .Ignore_Unused = {
         id = "ignore-unused",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -119,7 +124,7 @@ RULES := [Rule]Rule_Info {
     },
     .Pending_Stale = {
         id = "pending-stale",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = false,
@@ -129,34 +134,35 @@ RULES := [Rule]Rule_Info {
     },
     .Block_Comment = {
         id = "block-comment",
-        ignorable = false,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
         why = "Line comments are the one comment form, so every comment reads the same way.",
-        fix = "Rewrite the comment as // line comments.",
+        fix = "Rewrite the comment as // line comments; an ignore with a reason is the exception.",
     },
     .One_Line_Block = {
         id = "one-line-block",
-        ignorable = false,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
         why = "A short body has two forms only: do on one line, or braces on lines of their own.",
-        fix = "Write the body with do on one line, or put each brace on its own line.",
+        fix = "Write the body with do on one line, or put each brace on its own line; an ignore " +
+        "with a reason is the exception.",
     },
     .Auto_Cast = {
         id = "auto-cast",
-        ignorable = false,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
         why = "auto_cast hides the target type, so a reader can't see what the conversion does.",
-        fix = "Name the type, as cast(T)x or T(x).",
+        fix = "Name the type, as cast(T)x or T(x); an ignore with a reason is the exception.",
     },
     .Fallthrough = {
         id = "fallthrough",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -166,7 +172,7 @@ RULES := [Rule]Rule_Info {
     },
     .Bounds_Check_Directive = {
         id = "bounds-check-directive",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -176,7 +182,7 @@ RULES := [Rule]Rule_Info {
     },
     .Vet_Disabled = {
         id = "vet-disabled",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -186,18 +192,17 @@ RULES := [Rule]Rule_Info {
     },
     .Feature_Relaxed = {
         id = "feature-relaxed",
-        ignorable = true,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
         why = "A #+feature tag turns off a compiler error that protects the file, such as " +
         "using-stmt.",
-        fix = "Remove the tag and fix what it hid; the exception is a whole-file ignore with a " +
-        "reason.",
+        fix = "Remove the tag and fix what it hid.",
     },
     .Transmute = {
         id = "transmute",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -206,7 +211,7 @@ RULES := [Rule]Rule_Info {
     },
     .Format = {
         id = "format",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -215,7 +220,7 @@ RULES := [Rule]Rule_Info {
     },
     .Proc_Length = {
         id = "proc-length",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -224,7 +229,7 @@ RULES := [Rule]Rule_Info {
     },
     .Nesting_Depth = {
         id = "nesting-depth",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -233,7 +238,7 @@ RULES := [Rule]Rule_Info {
     },
     .Name_Case = {
         id = "name-case",
-        ignorable = true,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -243,7 +248,7 @@ RULES := [Rule]Rule_Info {
     },
     .Package_Name = {
         id = "package-name",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -254,7 +259,7 @@ RULES := [Rule]Rule_Info {
     },
     .File_Name = {
         id = "file-name",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -264,7 +269,7 @@ RULES := [Rule]Rule_Info {
     },
     .Import_Alias = {
         id = "import-alias",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -273,13 +278,13 @@ RULES := [Rule]Rule_Info {
     },
     .Import_Order = {
         id = "import-order",
-        ignorable = false,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
         why = "Imports keep one order, so a reader finds each one where the order puts it.",
         fix = "Order imports base and core, vendor, collections, relative, a blank line between " +
-        "groups.",
+        "groups; an ignore with a reason is the exception.",
     },
 }
 

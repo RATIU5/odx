@@ -99,7 +99,7 @@ add_rule_finding_keeps_a_held_back_finding_held_back_in_a_strict_package :: proc
 
 Rule_Flags :: struct {
     id:              string,
-    ignorable:       bool,
+    ignore:          Ignore_Mode,
     runs_when_muted: bool,
     held_back:       bool,
     needs_parse:     bool,
@@ -107,168 +107,168 @@ Rule_Flags :: struct {
 RULE_FLAGS_WANT := [Rule]Rule_Flags {
     .Odin = {
         id = "odin",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = false,
     },
     .Parse_Unsupported = {
         id = "parse-unsupported",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = false,
     },
     .Import_Escape = {
         id = "import-escape",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = true,
     },
     .Path_Case = {
         id = "path-case",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = true,
     },
     .Line_Length = {
         id = "line-length",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
     },
     .Ignore_Invalid = {
         id = "ignore-invalid",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = true,
         needs_parse = false,
     },
     .Ignore_Unused = {
         id = "ignore-unused",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
     },
     .Pending_Stale = {
         id = "pending-stale",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = true,
         held_back = false,
         needs_parse = false,
     },
     .Block_Comment = {
         id = "block-comment",
-        ignorable = false,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .One_Line_Block = {
         id = "one-line-block",
-        ignorable = false,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Auto_Cast = {
         id = "auto-cast",
-        ignorable = false,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Fallthrough = {
         id = "fallthrough",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Bounds_Check_Directive = {
         id = "bounds-check-directive",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Vet_Disabled = {
         id = "vet-disabled",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
     },
     .Feature_Relaxed = {
         id = "feature-relaxed",
-        ignorable = true,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
     },
     .Transmute = {
         id = "transmute",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Format = {
         id = "format",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Proc_Length = {
         id = "proc-length",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Nesting_Depth = {
         id = "nesting-depth",
-        ignorable = true,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Name_Case = {
         id = "name-case",
-        ignorable = true,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Package_Name = {
         id = "package-name",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
     },
     .File_Name = {
         id = "file-name",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
     },
     .Import_Alias = {
         id = "import-alias",
-        ignorable = false,
+        ignore = .Never,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Import_Order = {
         id = "import-order",
-        ignorable = false,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -282,11 +282,11 @@ rules_table_matches_the_contract_flag_by_flag :: proc(t: ^testing.T) {
         testing.expectf(t, got.id == w.id, "%v: id %q, want %q", rule, got.id, w.id)
         testing.expectf(
             t,
-            got.ignorable == w.ignorable,
-            "%s: ignorable %v, want %v",
+            got.ignore == w.ignore,
+            "%s: ignore %v, want %v",
             w.id,
-            got.ignorable,
-            w.ignorable,
+            got.ignore,
+            w.ignore,
         )
         testing.expectf(
             t,
@@ -323,21 +323,23 @@ add_rule_finding_counts_what_a_muted_package_hides :: proc(t: ^testing.T) {
         line:        int,
         muted_count: int,
     } {
-        {.Name_Case, true, 9, 1},
+        {.Transmute, true, 9, 1},
         {.Format, true, 9, 1},
         {.Ignore_Unused, true, 9, 1},
-        {.Name_Case, false, 9, 0},
+        {.Transmute, false, 9, 0},
         {.Odin, true, 9, 0},
         {.Ignore_Invalid, true, 9, 0},
+        // TODO-UPDATE-COMMENT: The ignore now names `transmute`, not `name-case`.
+        // ---
         // Line 3 is under an ignore for `name-case` alone.
-        {.Name_Case, true, 3, 0},
+        {.Transmute, true, 3, 0},
         {.Proc_Length, true, 3, 1},
     }
     for c in cases {
         result: Result
         defer delete(result.findings)
         covers := [1]Line_Run{{3, 3}}
-        ignores := [1]Ignore{{line = 2, col = 1, rules = {.Name_Case}, covers = covers[:]}}
+        ignores := [1]Ignore{{line = 2, col = 1, rules = {.Transmute}, covers = covers[:]}}
         files := [1]Source_File{{path = "lib/a.odin"}}
         pkg := Package {
             dir   = "lib",
@@ -362,7 +364,7 @@ add_rule_finding_counts_what_a_muted_package_hides :: proc(t: ^testing.T) {
             pkg.muted_count,
             c.muted_count,
         )
-        covered := c.muted && c.rule == .Name_Case && c.line == 3
+        covered := c.muted && c.rule == .Transmute && c.line == 3
         testing.expectf(
             t,
             pkg.files[0].ignores[0].used == covered,
@@ -386,13 +388,13 @@ add_rule_finding_consumes_a_finding_that_an_ignore_covers :: proc(t: ^testing.T)
         consumed:  bool,
         ignored:   int,
     } {
-        {.Name_Case, .Strict, false, false, 3, true, 1},
-        {.Name_Case, .Strict, false, false, 9, false, 0},
-        {.Name_Case, .Pending, false, false, 3, true, 0},
+        {.Transmute, .Strict, false, false, 3, true, 1},
+        {.Transmute, .Strict, false, false, 9, false, 0},
+        {.Transmute, .Pending, false, false, 3, true, 0},
         {.Proc_Length, .Pending, false, false, 3, false, 0},
-        {.Name_Case, .Strict, false, true, 3, true, 0},
-        {.Name_Case, .Strict, true, false, 3, true, 0},
-        {.Name_Case, .Pending, true, false, 3, true, 0},
+        {.Transmute, .Strict, false, true, 3, true, 0},
+        {.Transmute, .Strict, true, false, 3, true, 0},
+        {.Transmute, .Pending, true, false, 3, true, 0},
         {.Ignore_Unused, .Strict, false, false, 3, false, 0},
     }
     for c in cases {
@@ -400,7 +402,7 @@ add_rule_finding_consumes_a_finding_that_an_ignore_covers :: proc(t: ^testing.T)
         defer delete(result.findings)
         covers := [1]Line_Run{{3, 3}}
         ignores := [1]Ignore {
-            {line = 2, col = 1, rules = {.Name_Case, .Ignore_Unused}, covers = covers[:]},
+            {line = 2, col = 1, rules = {.Transmute, .Ignore_Unused}, covers = covers[:]},
         }
         files := [1]Source_File{{path = "lib/a.odin"}}
         pkg := Package {
@@ -423,7 +425,7 @@ add_rule_finding_consumes_a_finding_that_an_ignore_covers :: proc(t: ^testing.T)
         testing.expectf(
             t,
             (len(result.findings) == 0) == c.consumed &&
-            ignores[0].used == (c.consumed && c.rule == .Name_Case) &&
+            ignores[0].used == (c.consumed && c.rule == .Transmute) &&
             result.ignored == c.ignored &&
             pkg.muted_count == 0,
             "%v at line %d (%v, muted %v, held back %v): findings %d used %v ignored %d muted %d",
@@ -437,6 +439,49 @@ add_rule_finding_consumes_a_finding_that_an_ignore_covers :: proc(t: ^testing.T)
             result.ignored,
             pkg.muted_count,
         )
+    }
+}
+
+@(test)
+add_rule_finding_consumes_a_finding_under_an_ignore_for_every_rule_that_allows_one :: proc(
+    t: ^testing.T,
+) {
+    for info, rule in RULES {
+        if info.ignore != .With_Reason {
+            continue
+        }
+        for status in Package_Status {
+            result: Result
+            defer delete(result.findings)
+            covers := [1]Line_Run{{3, 3}}
+            ignores := [1]Ignore{{line = 2, col = 1, rules = {rule}, covers = covers[:]}}
+            files := [1]Source_File{{path = "lib/a.odin"}}
+            pkg := Package {
+                dir    = "lib",
+                status = status,
+                files  = slice.into_dynamic(files[:]),
+            }
+            append(&pkg.files, files[0])
+            pkg.files[0].ignores = slice.into_dynamic(ignores[:])
+            append(&pkg.files[0].ignores, ignores[0])
+            add_rule_finding(
+                &result,
+                &pkg,
+                Finding{path = "lib/a.odin", line = 3, col = 1, rule = rule},
+            )
+            testing.expectf(
+                t,
+                len(result.findings) == 0 &&
+                pkg.files[0].ignores[0].used &&
+                result.ignored == (1 if status == .Strict else 0),
+                "%s on %v: findings %d used %v ignored %d",
+                info.id,
+                status,
+                len(result.findings),
+                pkg.files[0].ignores[0].used,
+                result.ignored,
+            )
+        }
     }
 }
 
@@ -499,7 +544,7 @@ every_rule_says_in_one_sentence_why_it_exists_and_how_to_fix_a_finding :: proc(t
                 info.id,
                 sentence,
             )
-            if !info.ignorable && rule not_in about_ignores {
+            if info.ignore == .Never && rule not_in about_ignores {
                 testing.expectf(
                     t,
                     !strings.contains(sentence, "ignore"),
