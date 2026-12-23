@@ -11,6 +11,16 @@ SCRATCH_NAMES := [?]string{"temp", "arena", "scratch"}
 OWNING_PREFIXES := [?]string{"$", "^", "[]", "[^]", "[dynamic]", "map["}
 
 @(private = "file", rodata)
+VIEW_PACKAGES := [?]string{"strings", "bytes"}
+
+@(private = "file")
+Release :: enum u8 {
+    Missing,
+    Done,
+    Not_Deferred,
+}
+
+@(private = "file", rodata)
 SCALAR_RESULTS := [?]string {
     "bool",
     "b8",
@@ -43,6 +53,7 @@ add_resource_findings :: proc(
     pkg: ^Package,
     sem: Semantics,
     root: string,
+    sources: ^Source_Cache,
 ) {
     params := make([dynamic]string, context.temp_allocator)
     for &file in pkg.files {
@@ -58,8 +69,8 @@ add_resource_findings :: proc(
             if item.kind != .Local {
                 continue
             }
-            at, variadic_before, owns := allocating_call(sem, index, item, &params)
-            if !owns {
+            at, variadic_before, result := allocating_call(sem, index, item, &params)
+            if result == "" {
                 continue
             }
             allocator, supplied := allocator_arg(
@@ -71,21 +82,41 @@ add_resource_findings :: proc(
                 continue
             }
             if names_scratch(items[:i], item, allocator) ||
-               installs_scratch_context(items[:i], item) ||
-               is_released(sem, index, items[i + 1:], item) {
+               installs_scratch_context(items[:i], item) {
                 continue
             }
-            message := fmt.aprintf(
-                "`%s` holds memory from `%s` that nothing frees: " +
-                "add `defer delete(%s)` or hand it off",
-                item.name,
-                item.text,
-                item.name,
-                allocator = context.allocator,
-            )
-            append(found, item_finding(file, item, .Resource_Defer, message))
+            release := find_release(sem, sources, index, items[i + 1:], item)
+            if release != .Done {
+                message := release_message(item, result, release)
+                append(found, item_finding(file, item, .Resource_Defer, message))
+            }
         }
     }
+}
+
+@(private = "file", require_results)
+release_message :: proc(local: IR_Item, result: string, release: Release) -> string {
+    pointer := strings.has_prefix(result, "^") || strings.has_prefix(result, "[^]")
+    made := local.text == "new" || local.text == "new_clone"
+    verb := "free" if made || pointer || result == "rawptr" else "delete"
+    if release == .Not_Deferred {
+        return fmt.aprintf(
+            "`%s` holds memory from `%s` that is freed without `defer`: use `defer %s(%s)`",
+            local.name,
+            local.text,
+            verb,
+            local.name,
+            allocator = context.allocator,
+        )
+    }
+    return fmt.aprintf(
+        "`%s` holds memory from `%s` that nothing frees: add `defer %s(%s)` or hand it off",
+        local.name,
+        local.text,
+        verb,
+        local.name,
+        allocator = context.allocator,
+    )
 }
 
 @(private = "file", require_results)
@@ -97,18 +128,20 @@ allocating_call :: proc(
 ) -> (
     at: int,
     variadic_before: bool,
-    owns: bool,
+    result: string,
 ) {
     entity, resolved := resolve_item(sem, file, item)
     if !resolved || entity_kind(sem, entity) != .Procedure {
-        return 0, false, false
+        return 0, false, ""
     }
     type, typed := entity_type(sem, entity)
     results := proc_results(sem, entity)
     if !typed || len(results) == 0 || !owns_memory(results[0]) {
-        return 0, false, false
+        return 0, false, ""
     }
-    return allocator_param(sem.types[type].text, params)
+    found: bool
+    at, variadic_before, found = allocator_param(sem.types[type].text, params)
+    return at, variadic_before, results[0] if found else ""
 }
 
 @(private = "file", require_results)
@@ -184,8 +217,10 @@ is_caller_owned :: proc(allocator: string) -> bool {
 
 @(private = "file", require_results)
 installs_scratch_context :: proc(before: []IR_Item, local: IR_Item) -> bool {
+    assert(local.kind == .Local)
     for i := len(before) - 1; i >= 0 && before[i].owner == local.owner; i -= 1 {
         if before[i].kind == .Context_Allocator &&
+           local.offset < before[i].scope_end &&
            names_scratch(before[:i], before[i], before[i].text) {
             return true
         }
@@ -194,24 +229,82 @@ installs_scratch_context :: proc(before: []IR_Item, local: IR_Item) -> bool {
 }
 
 @(private = "file", require_results)
-is_released :: proc(sem: Semantics, file: u32, after: []IR_Item, local: IR_Item) -> bool {
+find_release :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    file: u32,
+    after: []IR_Item,
+    local: IR_Item,
+) -> Release {
+    release := Release.Missing
+    names := make([dynamic]string, context.temp_allocator)
+    append(&names, local.name)
     for item in after {
         if item.offset >= local.scope_end {
             break
         }
-        if item.name != local.name || item.offset <= local.offset {
+        if item.offset <= local.offset || !slice.contains(names[:], item.name) {
             continue
         }
         #partial switch item.kind {
         case .Defer_Ident, .Return_Ident, .Handoff_Ident:
-            return true
+            return .Done
         case .Passed_Ident:
-            if keeps_argument(sem, file, item) {
-                return true
+            if !keeps_argument(sem, file, item) {
+                continue
+            }
+            view, bound := view_local(sem, file, after, item)
+            if !bound {
+                return .Done
+            }
+            append(&names, view)
+        case .Sent_Ident:
+            entity, resolved := resolve_item(sem, file, item)
+            if !resolved || entity_kind(sem, entity) != .Procedure {
+                continue
+            }
+            if item.arg_count == 0 && frees(sem.entities[entity]) {
+                release = .Not_Deferred
+            } else if param_is_stored(sem, sources, entity, int(item.arg_count), item.text) {
+                return .Done
             }
         }
     }
-    return false
+    return release
+}
+
+@(private = "file", require_results)
+frees :: proc(e: Sem_Entity) -> bool {
+    if e.pkg != "runtime" && e.pkg != "mem" {
+        return false
+    }
+    return strings.has_prefix(e.name, "delete") || e.name == "free" || e.name == "mem_free"
+}
+
+@(private = "file", require_results)
+view_local :: proc(
+    sem: Semantics,
+    file: u32,
+    after: []IR_Item,
+    passed: IR_Item,
+) -> (
+    name: string,
+    bound: bool,
+) {
+    entity, resolved := resolve_item(sem, file, passed)
+    if !resolved {
+        return "", false
+    }
+    e := sem.entities[entity]
+    if !slice.contains(VIEW_PACKAGES[:], e.pkg) || !strings.has_prefix(e.name, "trim") {
+        return "", false
+    }
+    for item in after {
+        if item.kind == .Local && item.offset == passed.offset {
+            return item.name, true
+        }
+    }
+    return "", false
 }
 
 @(private = "file", require_results)
@@ -221,5 +314,9 @@ keeps_argument :: proc(sem: Semantics, file: u32, passed: IR_Item) -> bool {
         return true
     }
     results := proc_results(sem, entity)
-    return len(results) > 0 && !slice.contains(SCALAR_RESULTS[:], results[0])
+    return(
+        len(results) > 0 &&
+        !slice.contains(SCALAR_RESULTS[:], results[0]) &&
+        !is_error_result(results[0]) \
+    )
 }

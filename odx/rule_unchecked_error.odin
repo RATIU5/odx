@@ -3,8 +3,8 @@ package odx
 import "base:runtime"
 import "core:fmt"
 import "core:mem/virtual"
+import "core:odin/ast"
 import "core:odin/tokenizer"
-import "core:os"
 import "core:strings"
 
 add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: string) {
@@ -29,12 +29,13 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
             if loaded {
                 sources := Source_Cache {
                     texts     = make(map[u32]string, virtual.arena_allocator(&arena)),
+                    trees     = make(map[u32]^ast.File, virtual.arena_allocator(&arena)),
                     allocator = virtual.arena_allocator(&arena),
                 }
                 add_unchecked_errors(&found, &pkg, sem, root, &sources)
                 add_assert_findings(&found, &pkg, sem, root)
-                add_allocator_findings(&found, &pkg, sem, root)
-                add_resource_findings(&found, &pkg, sem, root)
+                add_allocator_findings(&found, &pkg, sem, root, &sources)
+                add_resource_findings(&found, &pkg, sem, root, &sources)
                 add_shown_procs(&shown, owners, packages, i, sem, root, keep)
             }
             virtual.arena_free_all(&arena)
@@ -136,28 +137,6 @@ returns_error :: proc(sem: Semantics, entity: u32, sources: ^Source_Cache) -> bo
     return false
 }
 
-@(private = "file")
-Source_Cache :: struct {
-    texts:     map[u32]string,
-    allocator: runtime.Allocator,
-}
-
-@(private = "file", require_results)
-source_text :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> string {
-    if text, cached := sources.texts[file]; cached {
-        return text
-    }
-    text := ""
-    if int(file) < len(sem.files) {
-        data, err := os.read_entire_file(sem.files[file], sources.allocator)
-        if err == nil {
-            text = string(data)
-        }
-    }
-    sources.texts[file] = text
-    return text
-}
-
 SIGNATURE_CAP :: 600
 
 @(require_results)
@@ -167,17 +146,43 @@ has_optional_allocator_error :: proc(src: string, offset: u32) -> bool {
     }
     head := src[offset:]
     head = head[:min(len(head), SIGNATURE_CAP)]
-    end := len(head)
-    if brace := strings.index_byte(head, '{'); brace >= 0 {
-        end = brace
-    }
+    end := body_brace(head)
     if dashes := strings.index(head[:end], "---"); dashes >= 0 {
         end = dashes
     }
     return strings.contains(head[:end], "#optional_allocator_error")
 }
 
+@(private = "file", require_results)
+body_brace :: proc(head: string) -> int {
+    depth := 0
+    quoted := false
+    for i in 0 ..< len(head) {
+        switch head[i] {
+        case '"':
+            quoted = !quoted
+        case '(':
+            depth += int(!quoted)
+        case ')':
+            depth -= int(!quoted)
+        case '{':
+            if depth == 0 && !quoted {
+                return i
+            }
+        }
+    }
+    return len(head)
+}
+
+@(private = "file", rodata)
+CONTAINER_PREFIXES := [?]string{"[", "^[", "map[", "bit_set[", "proc"}
+
 @(require_results)
 is_error_result :: proc(text: string) -> bool {
+    for prefix in CONTAINER_PREFIXES {
+        if strings.has_prefix(text, prefix) {
+            return false
+        }
+    }
     return text == "Error" || strings.has_suffix(text, "_Error")
 }

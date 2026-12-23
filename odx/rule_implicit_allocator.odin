@@ -7,6 +7,7 @@ add_allocator_findings :: proc(
     pkg: ^Package,
     sem: Semantics,
     root: string,
+    sources: ^Source_Cache,
 ) {
     params := make([dynamic]string, context.temp_allocator)
     for &file in pkg.files {
@@ -33,9 +34,11 @@ add_allocator_findings :: proc(
             if !takes || !variadic_before && at < int(item.arg_count) {
                 continue
             }
+            fallback := param_default(sem, sources, entity, at)
             message := fmt.aprintf(
-                "`%s` takes an allocator that this call leaves out, so it uses context.allocator",
+                "`%s` takes an allocator that this call leaves out, so it uses %s",
                 item.name,
+                fallback if fallback != "" else "context.allocator",
                 allocator = context.allocator,
             )
             append(found, item_finding(file, item, .Implicit_Allocator, message))

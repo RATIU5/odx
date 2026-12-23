@@ -111,3 +111,58 @@ a_pending_package_holds_assert_on_error_back :: proc(t: ^testing.T) {
     got := rule_lines(&fx, .Assert_On_Error)
     testing.expectf(t, len(got) == 5 && got[0] == error_line(24, true), "got %v", got)
 }
+
+@(private = "file")
+CONTAINER_SOURCE :: `package fx
+
+Parse_Error :: enum {
+    None,
+    Bad,
+}
+
+errors_fit :: proc(errors: ^[dynamic]Parse_Error, seen: []Parse_Error) {
+    assert(len(errors) <= cap(errors))
+    assert(len(seen) > 0)
+}
+
+counted :: proc(seen: map[string]Parse_Error, flags: bit_set[Parse_Error]) {
+    assert(len(seen) > 0)
+    assert(flags != {})
+}
+
+report :: proc(err: Parse_Error, last: ^Parse_Error) {
+    assert(err != .None)
+    assert(last != nil)
+}
+
+collect :: proc() -> []Parse_Error {
+    return nil
+}
+
+parse :: proc() -> Parse_Error {
+    return .None
+}
+
+caller :: proc() {
+    collect()
+    parse()
+}
+`
+
+@(test)
+a_container_of_errors_is_no_error_result :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = CONTAINER_SOURCE}})
+    got := rule_lines(&fx, .Assert_On_Error)
+    want := []string{error_line(19), error_line(20)}
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+    dropped := rule_lines(&fx, .Unchecked_Error)
+    testing.expect_value(t, len(dropped), 1)
+    testing.expectf(
+        t,
+        len(dropped) == 1 &&
+        dropped[0] == "main.odin:33:5 `parse` returns an error that this call drops",
+        "got %v",
+        dropped,
+    )
+}

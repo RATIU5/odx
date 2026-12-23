@@ -1,0 +1,6 @@
+--- stdout
+app/app.odin:26:5: unchecked-error: `shrink` returns an error that this call drops
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

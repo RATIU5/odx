@@ -1,0 +1,6 @@
+--- stdout
+app/app.odin:41:10: resource-defer: `c` holds memory from `strings.clone` that nothing frees: add `defer delete(c)` or hand it off
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

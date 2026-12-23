@@ -237,4 +237,9 @@ the_optional_allocator_error_tag_is_read_from_the_signature_only :: proc(t: ^tes
     testing.expect(t, !has_optional_allocator_error(in_body, 0))
     testing.expect(t, has_optional_allocator_error(foreign_decl, 0))
     testing.expect(t, !has_optional_allocator_error(tagged, u32(len(tagged))))
+
+    braces := "f :: proc(o := Options{}, s := \"){\") -> (int, E) #optional_allocator_error {"
+    literal_only := "f :: proc(o := Options{}) -> (int, E) {\n    #optional_allocator_error\n}"
+    testing.expect(t, has_optional_allocator_error(braces, 0))
+    testing.expect(t, !has_optional_allocator_error(literal_only, 0))
 }

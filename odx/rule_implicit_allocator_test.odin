@@ -144,3 +144,42 @@ allocator_parameter_is_found_by_position_in_the_type_text :: proc(t: ^testing.T)
     _, _, found = allocator_param("int", &params)
     testing.expect_value(t, found, false)
 }
+
+@(private = "file")
+DEFAULT_SOURCE :: `package fx
+
+import "core:mem"
+
+default_temp :: proc(n: int, allocator := context.temp_allocator) -> []int {
+    return make([]int, n, allocator)
+}
+
+typed_default :: proc(n: int, scratch: mem.Allocator = context.temp_allocator) -> []int {
+    return make([]int, n, scratch)
+}
+
+default_heap :: proc(n: int, allocator := context.allocator) -> []int {
+    return make([]int, n, allocator)
+}
+
+uses :: proc(n: int) {
+    a := default_temp(n)
+    b := typed_default(n)
+    c := default_heap(n)
+    _, _, _ = len(a), len(b), len(c)
+}
+`
+
+@(test)
+the_message_names_the_default_the_call_falls_back_to :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = DEFAULT_SOURCE}})
+    got := rule_lines(&fx, .Implicit_Allocator)
+    head := "takes an allocator that this call leaves out, so it uses context."
+    want := []string {
+        fmt.tprintf("main.odin:18:10 `default_temp` %stemp_allocator", head),
+        fmt.tprintf("main.odin:19:10 `typed_default` %stemp_allocator", head),
+        fmt.tprintf("main.odin:20:10 `default_heap` %sallocator", head),
+    }
+    testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
+}

@@ -1,0 +1,408 @@
+package odx
+
+import "base:runtime"
+import "core:odin/ast"
+import "core:os"
+import "core:slice"
+import "core:strings"
+
+@(private = "file")
+MAX_CALLEES :: 8
+
+@(private = "file", rodata)
+APPENDERS := [?]string{"append", "append_elem", "inject_at", "assign_at", "map_insert"}
+
+@(private = "file", rodata)
+CONVERSIONS := [?]string{"rawptr", "string", "cstring", "raw_data"}
+
+Source_Cache :: struct {
+    texts:     map[u32]string,
+    trees:     map[u32]^ast.File,
+    allocator: runtime.Allocator,
+}
+
+@(private = "file")
+Callee :: struct {
+    file: u32,
+    tree: ^ast.File,
+    lit:  ^ast.Proc_Lit,
+}
+
+@(private = "file")
+Kept_Param :: struct {
+    callee: Callee,
+    name:   string,
+}
+
+@(private = "file")
+Store_Search :: struct {
+    sem:     Semantics,
+    sources: ^Source_Cache,
+    callee:  Callee,
+    names:   [dynamic]string,
+    work:    ^[dynamic]Kept_Param,
+    stored:  bool,
+}
+
+@(private = "file")
+Proc_Search :: struct {
+    offset: int,
+    lit:    ^ast.Proc_Lit,
+}
+
+@(require_results)
+source_text :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> string {
+    if text, cached := sources.texts[file]; cached {
+        return text
+    }
+    text := ""
+    if int(file) < len(sem.files) {
+        data, err := os.read_entire_file(sem.files[file], sources.allocator)
+        if err == nil {
+            text = string(data)
+        }
+    }
+    sources.texts[file] = text
+    return text
+}
+
+@(require_results)
+param_is_stored :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    entity: u32,
+    index: int,
+    label: string,
+) -> bool {
+    first, found := find_callee(sem, sources, entity)
+    if !found {
+        return false
+    }
+    name := param_name(first, index, label)
+    if name == "" {
+        return false
+    }
+    work := make([dynamic]Kept_Param, context.temp_allocator)
+    append(&work, Kept_Param{first, name})
+    for i := 0; i < len(work) && i < MAX_CALLEES; i += 1 {
+        if body_stores(sem, sources, work[i], &work) {
+            return true
+        }
+    }
+    return false
+}
+
+@(require_results)
+param_default :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, at: int) -> string {
+    callee, found := find_callee(sem, sources, entity)
+    if !found || callee.lit.type.params == nil {
+        return ""
+    }
+    index := 0
+    for field in callee.lit.type.params.list {
+        count := max(len(field.names), 1)
+        if at < index + count {
+            return node_text(callee.tree, field.default_value)
+        }
+        index += count
+    }
+    return ""
+}
+
+@(private = "file", require_results)
+node_text :: proc(tree: ^ast.File, node: ^ast.Node) -> string {
+    if node == nil || node.pos.offset < 0 || node.end.offset > len(tree.src) {
+        return ""
+    }
+    return tree.src[node.pos.offset:node.end.offset]
+}
+
+@(private = "file", require_results)
+find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Callee, bool) {
+    e := sem.entities[entity]
+    if e.file == NO_SEMANTIC || e.offset == NO_SEMANTIC {
+        return {}, false
+    }
+    tree, cached := sources.trees[e.file]
+    if !cached {
+        context.allocator = sources.allocator
+        parsed, parse_error := parse_source(source_text(sem, sources, e.file), sources.allocator)
+        tree = parsed if parse_error == nil else nil
+        sources.trees[e.file] = tree
+    }
+    if tree == nil {
+        return {}, false
+    }
+    search := Proc_Search {
+        offset = int(e.offset),
+    }
+    visitor := ast.Visitor {
+        visit = find_proc,
+        data  = &search,
+    }
+    for stmt in tree.decls {
+        ast.walk(&visitor, stmt)
+    }
+    return {e.file, tree, search.lit}, search.lit != nil && search.lit.type != nil
+}
+
+@(private = "file")
+find_proc :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    search := (^Proc_Search)(v.data)
+    decl, is_decl := node.derived.(^ast.Value_Decl)
+    if !is_decl {
+        return v
+    }
+    for name, i in decl.names {
+        if name.pos.offset == search.offset && i < len(decl.values) {
+            search.lit, _ = decl.values[i].derived.(^ast.Proc_Lit)
+        }
+    }
+    return v
+}
+
+@(private = "file", require_results)
+callee_named :: proc(from: Callee, name: string) -> (Callee, bool) {
+    for stmt in from.tree.decls {
+        decl, is_decl := stmt.derived.(^ast.Value_Decl)
+        if !is_decl {
+            continue
+        }
+        for target, i in decl.names {
+            if node_text(from.tree, target) != name || i >= len(decl.values) {
+                continue
+            }
+            lit, is_proc := decl.values[i].derived.(^ast.Proc_Lit)
+            if is_proc && lit.type != nil {
+                return {from.file, from.tree, lit}, true
+            }
+        }
+    }
+    return {}, false
+}
+
+@(private = "file", require_results)
+param_name :: proc(callee: Callee, index: int, label: string) -> string {
+    if callee.lit.type.params == nil {
+        return ""
+    }
+    at := 0
+    for field in callee.lit.type.params.list {
+        variadic := false
+        if field.type != nil {
+            _, variadic = field.type.derived.(^ast.Ellipsis)
+        }
+        for name in field.names {
+            text := node_text(callee.tree, name)
+            positional := at == index || variadic && at < index
+            if label == text || label == "" && positional {
+                return text
+            }
+            at += 1
+        }
+    }
+    return ""
+}
+
+@(private = "file", require_results)
+body_stores :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    kept: Kept_Param,
+    work: ^[dynamic]Kept_Param,
+) -> bool {
+    search := Store_Search {
+        sem     = sem,
+        sources = sources,
+        callee  = kept.callee,
+        names   = make([dynamic]string, context.temp_allocator),
+        work    = work,
+    }
+    append(&search.names, kept.name)
+    visitor := ast.Visitor {
+        visit = find_store,
+        data  = &search,
+    }
+    ast.walk(&visitor, kept.callee.lit.body)
+    return search.stored
+}
+
+@(private = "file")
+find_store :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    search := (^Store_Search)(v.data)
+    #partial switch n in node.derived {
+    case ^ast.Proc_Lit:
+        return nil
+    case ^ast.Value_Decl:
+        for value in n.values {
+            if !holds(value, search.names[:]) {
+                continue
+            }
+            for name in n.names {
+                append(&search.names, node_text(search.callee.tree, name))
+            }
+            break
+        }
+    case ^ast.Assign_Stmt:
+        if n.op.kind == .Eq {
+            find_assigned(search, n)
+        }
+    case ^ast.Call_Expr:
+        find_passed(search, n)
+    }
+    return v
+}
+
+@(private = "file")
+find_assigned :: proc(search: ^Store_Search, n: ^ast.Assign_Stmt) {
+    for target, i in n.lhs {
+        value := n.rhs[min(i, len(n.rhs) - 1)]
+        if index, is_index := target.derived.(^ast.Index_Expr); is_index {
+            search.stored ||= holds(index.index, search.names[:])
+        }
+        if !holds(value, search.names[:]) {
+            continue
+        }
+        if ident, is_ident := target.derived.(^ast.Ident); !is_ident {
+            search.stored = true
+        } else if ident.name != "_" {
+            append(&search.names, ident.name)
+        }
+    }
+}
+
+@(private = "file")
+find_passed :: proc(search: ^Store_Search, call: ^ast.Call_Expr) {
+    ident, plain := call.expr.derived.(^ast.Ident)
+    if plain && slice.contains(APPENDERS[:], ident.name) {
+        spread := int(call.ellipsis.kind != .Invalid)
+        if len(call.args) < 2 || is_byte_buffer(search.callee, call.args[0]) {
+            return
+        }
+        for arg in call.args[1:len(call.args) - spread] {
+            search.stored ||= holds(arg, search.names[:])
+        }
+        return
+    }
+    for arg, i in call.args {
+        value, label := arg, ""
+        if pair, named := arg.derived.(^ast.Field_Value); named {
+            value, label = pair.value, node_text(search.callee.tree, pair.field)
+        }
+        if !holds(value, search.names[:]) {
+            continue
+        }
+        next, found := resolve_callee(search, call)
+        if !found {
+            continue
+        }
+        if name := param_name(next, i, label); name != "" {
+            append(search.work, Kept_Param{next, name})
+        }
+    }
+}
+
+@(private = "file", require_results)
+resolve_callee :: proc(search: ^Store_Search, call: ^ast.Call_Expr) -> (Callee, bool) {
+    offset := named_ident_offset(call)
+    if offset == NO_OFFSET {
+        return {}, false
+    }
+    if entity, found := resolve_at(search.sem, search.callee.file, offset); found {
+        if entity_kind(search.sem, entity) != .Procedure {
+            return {}, false
+        }
+        return find_callee(search.sem, search.sources, entity)
+    }
+    ident, plain := call.expr.derived.(^ast.Ident)
+    if !plain {
+        return {}, false
+    }
+    return callee_named(search.callee, ident.name)
+}
+
+@(private = "file", require_results)
+holds :: proc(expr: ^ast.Expr, names: []string) -> bool {
+    stack := make([dynamic]^ast.Expr, context.temp_allocator)
+    append(&stack, expr)
+    for len(stack) > 0 {
+        e := pop(&stack)
+        if e == nil {
+            continue
+        }
+        if ident := push_parts(&stack, e); ident != nil {
+            if slice.contains(names, ident.name) {
+                return true
+            }
+            continue
+        }
+        call, is_call := e.derived.(^ast.Call_Expr)
+        if !is_call {
+            continue
+        }
+        callee, plain := call.expr.derived.(^ast.Ident)
+        if plain && slice.contains(CONVERSIONS[:], callee.name) {
+            append(&stack, ..call.args)
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+is_byte_buffer :: proc(callee: Callee, target: ^ast.Expr) -> bool {
+    expr := target
+    if unary, is_unary := expr.derived.(^ast.Unary_Expr); is_unary {
+        expr = unary.expr
+    }
+    selector, is_selector := expr.derived.(^ast.Selector_Expr)
+    base := selector.expr if is_selector else expr
+    ident, is_ident := base.derived.(^ast.Ident)
+    if !is_ident || callee.lit.type.params == nil {
+        return false
+    }
+    type := ""
+    for field in callee.lit.type.params.list {
+        for name in field.names {
+            if node_text(callee.tree, name) == ident.name {
+                type = strings.trim_prefix(node_text(callee.tree, field.type), "^")
+            }
+        }
+    }
+    if is_selector && selector.field != nil {
+        type = field_type(callee.tree, type, selector.field.name)
+    }
+    return type == "[dynamic]byte" || type == "[dynamic]u8"
+}
+
+@(private = "file", require_results)
+field_type :: proc(tree: ^ast.File, struct_name, field_name: string) -> string {
+    for stmt in tree.decls {
+        decl, is_decl := stmt.derived.(^ast.Value_Decl)
+        if !is_decl {
+            continue
+        }
+        for target, i in decl.names {
+            if node_text(tree, target) != struct_name || i >= len(decl.values) {
+                continue
+            }
+            type, is_struct := decl.values[i].derived.(^ast.Struct_Type)
+            if !is_struct || type.fields == nil {
+                continue
+            }
+            for field in type.fields.list {
+                for name in field.names {
+                    if node_text(tree, name) == field_name {
+                        return node_text(tree, field.type)
+                    }
+                }
+            }
+        }
+    }
+    return ""
+}
