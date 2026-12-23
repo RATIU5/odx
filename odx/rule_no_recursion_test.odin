@@ -320,3 +320,45 @@ no_recursion_skips_a_file_odx_could_not_read_whole :: proc(t: ^testing.T) {
         expect_lines(t, "degraded", recursion_lines({degraded}), {})
     }
 }
+
+@(test)
+a_call_through_a_local_named_like_a_proc_is_no_recursion :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        name:   string,
+        source: string,
+        want:   []string,
+    } {
+        {
+            "a local bound to a field",
+            "close :: proc(h: ^H) {\n    close := h.close\n    close(h)\n}",
+            {},
+        },
+        {"a local bound to an element", "f :: proc(h: ^H) {\n    f := h.all[0]\n    f(h)\n}", {}},
+        {
+            "a local declared without a value",
+            "f :: proc(h: ^H) {\n    f: proc(h: ^H)\n    f(h)\n}",
+            {},
+        },
+        {
+            "a range variable",
+            "f :: proc(h: ^H) {\n    for f in h.all {\n        f(h)\n    }\n}",
+            {},
+        },
+        {
+            "a call before the local exists",
+            "f :: proc(h: ^H) {\n    f(h)\n    f := h.close\n    _ = f\n}",
+            {"a/a.odin:3:1 `f` is recursive: f -> f"},
+        },
+        {
+            "a call after the local's block ends",
+            "f :: proc(h: ^H) {\n    if h != nil {\n        f := h.close\n        _ = f\n" +
+            "    }\n    f(h)\n}",
+            {"a/a.odin:3:1 `f` is recursive: f -> f"},
+        },
+    }
+    for c in cases {
+        pkg := package_of_sources("a", {c.source})
+        expect_lines(t, c.name, recursion_lines({pkg}), c.want)
+    }
+}

@@ -81,7 +81,7 @@ callees :: proc(
     found := make([dynamic]int, allocator)
     for item in items {
         target, is_proc := by_name[item.name]
-        if item.kind == .Call && is_proc && !is_parameter(items, item.name) {
+        if item.kind == .Call && is_proc && !is_shadowed(items, item) {
             append(&found, target)
         }
     }
@@ -89,9 +89,13 @@ callees :: proc(
 }
 
 @(private = "file", require_results)
-is_parameter :: proc(items: []IR_Item, name: string) -> bool {
+is_shadowed :: proc(items: []IR_Item, call: IR_Item) -> bool {
     for item in items {
-        if item.kind == .Param && item.name == name {
+        if item.name != call.name {
+            continue
+        }
+        if item.kind == .Param ||
+           item.kind == .Declared && item.offset < call.offset && call.offset < item.scope_end {
             return true
         }
     }
