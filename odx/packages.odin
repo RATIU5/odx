@@ -17,6 +17,8 @@ Package_Status :: enum u8 {
 Source_File :: struct {
     // Repo-relative with `/`. A symlink's own path, never its target's.
     path:         string,
+    // TODO-UPDATE-COMMENT: the semantics output does not follow this rule
+    // ---
     // The target's real path when `path` is a symlink, which is the path the compiler reports.
     link_target:  string,
     // The identifier after the file's first `package` token, or "" when it has none.
