@@ -1,0 +1,13 @@
+--- stdout
+app/app.odin:3:8: name-abbreviation: import alias 'str' abbreviates with 'str'
+app/app.odin:5:1: name-abbreviation: type 'Msg_Kind' abbreviates with 'Msg'
+app/app.odin:6:5: name-abbreviation: enum member 'Dst_Path' abbreviates with 'Dst'
+app/app.odin:10:5: name-abbreviation: field 'cfg_name' abbreviates with 'cfg'
+app/app.odin:14:1: name-abbreviation: constant 'READ_BUFS2' abbreviates with 'BUFS'
+app/app.odin:16:16: name-abbreviation: parameter 'src_str' abbreviates with 'src'
+app/app.odin:16:55: name-abbreviation: result 'ret' abbreviates with 'ret'
+app/app.odin:17:5: name-abbreviation: variable 'tmp' abbreviates with 'tmp'
+odx: 8 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

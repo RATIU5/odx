@@ -1,10 +1,10 @@
 package app
 
-max_size :: 5
+size_max :: 5
 
-MAX_SIZE :: 5
+SIZE_MAX :: 5
 
-MAX_4K :: 4096
+CAP_4K :: 4096
 
 Pi: f64 : 3.14
 
@@ -22,4 +22,4 @@ origin :: [2]i64{0, 0}
 
 NEGATIVE :: -1
 
-double :: MAX_SIZE * 2
+double :: SIZE_MAX * 2

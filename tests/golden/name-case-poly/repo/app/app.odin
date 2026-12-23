@@ -23,7 +23,7 @@ total :: proc(items: [$N]$E) -> (sum: E) {
     return
 }
 
-total_bad :: proc(items: [$n]$Elem_Type) -> (sum: Elem_Type) {
+tally_bad :: proc(items: [$n]$Elem_Type) -> (sum: Elem_Type) {
     for item in items {
         sum += item
     }

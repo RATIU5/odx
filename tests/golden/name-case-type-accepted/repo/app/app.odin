@@ -6,7 +6,7 @@ Handler :: proc(x: i64)
 
 Callback :: #type proc()
 
-Byte_Ptr :: ^u8
+Byte_Ref :: ^u8
 
 Bytes :: [^]u8
 

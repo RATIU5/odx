@@ -10,9 +10,9 @@ foreign libc {
 }
 
 stop :: proc(fd: posix.FD, n: i64) {
-    buf: [8]u8
+    mem: [8]u8
     _ = labs(int(n))
-    _ = posix.read(fd, raw_data(buf[:]), uint(n))
+    _ = posix.read(fd, raw_data(mem[:]), uint(n))
     spare := make([]u8, int(n), context.allocator)
     defer delete(spare, context.allocator)
     own(int(n))

@@ -1,0 +1,9 @@
+--- stdout
+app/app.odin:3:1: name-qualifier-order: constant 'MAX_LINKS' should end in 'MAX'
+app/app.odin:8:5: name-qualifier-order: field 'timeout_max_ms' should end in 'max'
+app/app.odin:12:1: name-qualifier-order: procedure 'total_length' should end in 'total'
+app/app.odin:12:22: name-qualifier-order: parameter 'min_length' should end in 'min'
+odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

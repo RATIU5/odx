@@ -1,7 +1,7 @@
 package app
 
 import Fmt "core:fmt"
-import str "core:strings"
+import txt "core:strings"
 
 import "vendor:OpenGL"
 
@@ -19,5 +19,5 @@ foreign libm {
 }
 
 show :: proc(s: string) {
-    Fmt.println(str.to_upper(s, context.temp_allocator))
+    Fmt.println(txt.to_upper(s, context.temp_allocator))
 }

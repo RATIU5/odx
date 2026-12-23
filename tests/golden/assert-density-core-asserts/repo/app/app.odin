@@ -21,9 +21,9 @@ logged :: proc(xs: []i64, i, j: i64) -> i64 {
 
 constants_only :: proc() {
     flags := os.O_RDWR | os.O_CREATE | os.O_TRUNC
-    buf: [4 * 1024]u8
+    mem: [4 * 1024]u8
     size := (1 << 20) + (1 << 10)
-    _, _, _ = flags, len(buf), size
+    _, _, _ = flags, len(mem), size
 }
 
 unchecked :: proc(xs: []i64, i, j: i64) -> i64 {

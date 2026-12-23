@@ -11,7 +11,7 @@ Error :: enum {
 }
 
 Holder :: struct {
-    cb: proc() -> Error,
+    go: proc() -> Error,
 }
 
 f :: proc() -> Error {
@@ -64,7 +64,7 @@ handles :: proc(path: string, holder: Holder) {
     _, _ = g()
     _ = forwarded()
     h()
-    holder.cb()
+    holder.go()
     defer f()
     defer os.remove(path)
     _ = os.remove(path)

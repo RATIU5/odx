@@ -30,8 +30,8 @@ supplied :: proc(s: string, a: mem.Allocator) -> i64 {
     return take(1, a) + take(1, allocator = a) + i64(len(c) + len(m) + len(k)) + size_of(n)
 }
 
-growing :: proc(arr: ^[dynamic]i64) {
-    append(arr, 1)
-    reserve(arr, 8)
-    clear(arr)
+growing :: proc(vec: ^[dynamic]i64) {
+    append(vec, 1)
+    reserve(vec, 8)
+    clear(vec)
 }

@@ -4,7 +4,7 @@ HttpClient :: struct {}
 
 handler_proc :: proc(x: i64)
 
-byte_ptr :: ^u8
+byte_ref :: ^u8
 
 four_ints :: [4]i64
 
