@@ -1,0 +1,6 @@
+--- stdout
+shop/order.odin:11:1: tangle: 8 declarations know each other in a circle: `Address`, `Customer`, `Depot`, `Item`, `Ledger`, `Order`, `Region`, `Shelf`
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

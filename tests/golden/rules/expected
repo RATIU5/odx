@@ -45,5 +45,6 @@ implicit-allocator      ignorable      A call that leaves out its allocator argu
 resource-defer          ignorable      A local that owns an allocation and never frees it leaks on every path out of the proc.
 shallow-module          ignorable      A package that shows as much as it hides gives its callers about as much to learn as it saves them.
 field-leak              ignorable      A field that other code writes can't keep the rules that the type's own procs keep.
+tangle                  ignorable      Declarations that know each other in a circle can't be read, tested or changed one at a time.
 --- stderr
 --- exit 0
