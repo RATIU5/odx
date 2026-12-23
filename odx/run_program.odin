@@ -151,22 +151,22 @@ run_build_command :: proc(
     allocator: runtime.Allocator,
 ) -> []string {
     context.allocator = allocator
-    args := make([dynamic]string)
+    args := make([dynamic]string, allocator)
     append(
         &args,
         odin,
         "build",
         wrapper_dir,
-        fmt.aprintf("-out:%s", out),
+        fmt.aprintf("-out:%s", out, allocator = allocator),
         "-debug",
         "-ignore-unused-defineables",
-        fmt.aprintf("-collection:%s=%s", USER_COLLECTION, collection_dir),
+        fmt.aprintf("-collection:%s=%s", USER_COLLECTION, collection_dir, allocator = allocator),
     )
     for c in config.collections {
-        append(&args, fmt.aprintf("-collection:%s=%s", c.name, c.path))
+        append(&args, fmt.aprintf("-collection:%s=%s", c.name, c.path, allocator = allocator))
     }
     for d in config.defines {
-        append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value))
+        append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value, allocator = allocator))
     }
     return args[:]
 }

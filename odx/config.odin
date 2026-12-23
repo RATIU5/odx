@@ -110,7 +110,7 @@ load_config :: proc(
 ) {
     context.allocator = allocator
     path := fmt.tprintf("%s/%s", root, CONFIG_FILE)
-    errors = make([dynamic]Error)
+    errors = make([dynamic]Error, allocator)
     if kind := disk_kind(path); kind == .Dir || kind == .Special {
         append(&errors, invalid("%s isn't a regular file", CONFIG_FILE))
         return
@@ -135,7 +135,7 @@ parse_config :: proc(
     errors: [dynamic]Error,
 ) {
     context.allocator = allocator
-    errors = make([dynamic]Error)
+    errors = make([dynamic]Error, allocator)
 
     value, syntax := read_json(text)
     if e, bad := syntax.?; bad {
@@ -365,7 +365,7 @@ is_within :: proc(path, dir: string) -> bool {
 // Allocates the message with `context.allocator`.
 @(private = "file")
 invalid :: proc(format: string, args: ..any) -> Error {
-    return Error{.Config_Invalid, fmt.aprintf(format, ..args)}
+    return Error{.Config_Invalid, fmt.aprintf(format, ..args, allocator = context.allocator)}
 }
 
 // Lines and columns count from 1, and columns count code points.
@@ -500,7 +500,7 @@ read_value :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Err
     case .Float:
         value, _ = strconv.parse_f64(token.text)
     case .String:
-        value, _ = json.unquote_string(token, .JSON)
+        value, _ = json.unquote_string(token, .JSON, context.allocator)
     case:
         return nil, expected(r, "expected a value")
     }
@@ -511,7 +511,7 @@ read_value :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Err
 // odx:ignore no-recursion JSON values nest; depth is bounded by the file
 @(private = "file", require_results)
 read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
-    object := make(Json_Object)
+    object := make(Json_Object, context.allocator)
     advance(r) or_return
     if r.token.kind == .Close_Brace {
         advance(r) or_return
@@ -523,10 +523,13 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
         if key_token.kind != .String {
             return nil, expected(r, "expected a quoted key")
         }
-        key, _ := json.unquote_string(key_token, .JSON)
+        key, _ := json.unquote_string(key_token, .JSON, context.allocator)
         for member in object {
             if member.key == key {
-                return nil, Syntax_Error{key_token.offset, fmt.aprintf("duplicate key '%s'", key)}
+                return nil, Syntax_Error {
+                    key_token.offset,
+                    fmt.aprintf("duplicate key '%s'", key, allocator = context.allocator),
+                }
             }
         }
         advance(r) or_return
@@ -557,7 +560,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
 // odx:ignore no-recursion JSON values nest; depth is bounded by the file
 @(private = "file", require_results)
 read_array :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
-    array := make(Json_Array)
+    array := make(Json_Array, context.allocator)
     advance(r) or_return
     if r.token.kind == .Close_Bracket {
         advance(r) or_return

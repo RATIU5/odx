@@ -57,11 +57,11 @@ run_init :: proc() -> int {
         return 2
     }
 
-    notes := strings.builder_make()
+    notes := strings.builder_make(context.allocator)
     for note in result.notes {
         fmt.sbprintf(&notes, "%s\n", note.text)
     }
-    out := strings.builder_make()
+    out := strings.builder_make(context.allocator)
     for dir in report.not_compiling {
         fmt.sbprintf(&out, "init: '%s' does not compile\n", dir)
     }
@@ -96,7 +96,13 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
         return
     }
     if repo.has_config {
-        append(&result.errors, Error{.Init_Exists, fmt.aprintf(INIT_EXISTS, CONFIG_FILE)})
+        append(
+            &result.errors,
+            Error {
+                .Init_Exists,
+                fmt.aprintf(INIT_EXISTS, CONFIG_FILE, allocator = context.allocator),
+            },
+        )
         return
     }
     // Both files are looked at before anything is written, so a refused init changes nothing.
@@ -124,7 +130,7 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
     if len(result.errors) > 0 {
         return
     }
-    facts := make(map[string]bit_set[Dir_Fact])
+    facts := make(map[string]bit_set[Dir_Fact], context.allocator)
     defer delete(facts)
     for p in packages {
         facts[p.dir] += {.Is_Package}
@@ -134,7 +140,7 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
     }
     candidates := Config {
         vendored = config.vendored,
-        pending  = make([dynamic]Pending_Entry),
+        pending  = make([dynamic]Pending_Entry, context.allocator),
     }
     defer delete(candidates.pending)
     for p in packages {
@@ -155,7 +161,7 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
     }
     sort_and_dedupe_findings(findings)
 
-    shown := make([dynamic]Finding)
+    shown := make([dynamic]Finding, context.allocator)
     for f in findings^ {
         dir := package_dir(f.path)
         switch {
@@ -167,7 +173,8 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
             append(&shown, f)
         }
     }
-    pending, not_compiling := make([dynamic]string), make([dynamic]string)
+    pending, not_compiling :=
+        make([dynamic]string, context.allocator), make([dynamic]string, context.allocator)
     for p in packages {
         switch {
         case .Held_Back in facts[p.dir]:
@@ -278,7 +285,11 @@ start_json_item :: proc(b: ^strings.Builder, index: int) {
 needs_odinfmt :: proc(root: string, result: ^Result) -> bool {
     path := fmt.tprintf("%s/%s", root, ODINFMT_FILE)
     if disk_kind(path) in (bit_set[Disk_Kind]{.Dir, .Special}) {
-        message := fmt.aprintf(INIT_ODINFMT_UNREADABLE, NOT_REGULAR_REASON)
+        message := fmt.aprintf(
+            INIT_ODINFMT_UNREADABLE,
+            NOT_REGULAR_REASON,
+            allocator = context.allocator,
+        )
         append(&result.errors, Error{.Init_Exists, message})
         return false
     }
@@ -287,10 +298,17 @@ needs_odinfmt :: proc(root: string, result: ^Result) -> bool {
     case err == os.General_Error.Not_Exist:
         return true
     case err != nil:
-        message := fmt.aprintf(INIT_ODINFMT_UNREADABLE, os.error_string(err))
+        message := fmt.aprintf(
+            INIT_ODINFMT_UNREADABLE,
+            os.error_string(err),
+            allocator = context.allocator,
+        )
         append(&result.errors, Error{.Init_Exists, message})
     case string(data) != ODINFMT_JSON:
-        append(&result.errors, Error{.Init_Exists, strings.clone(INIT_ODINFMT_DIFFERS)})
+        append(
+            &result.errors,
+            Error{.Init_Exists, strings.clone(INIT_ODINFMT_DIFFERS, context.allocator)},
+        )
     }
     return false
 }
@@ -311,6 +329,7 @@ write_init_files :: proc(root, config: string, with_odinfmt: bool, result: ^Resu
             CONFIG_FILE,
             ODINFMT_FILE,
             os.error_string(err),
+            allocator = context.allocator,
         )
         append(&result.errors, Error{.Init_Write, message})
     }
@@ -336,17 +355,26 @@ write_new_file :: proc(root, name, text: string, result: ^Result) -> (written: b
     case err == nil:
         return true
     case err == os.General_Error.Exist:
-        append(&result.errors, Error{.Init_Exists, fmt.aprintf(INIT_EXISTS, name)})
+        append(
+            &result.errors,
+            Error{.Init_Exists, fmt.aprintf(INIT_EXISTS, name, allocator = context.allocator)},
+        )
     case remove_err != nil:
         message := fmt.aprintf(
             "could not write %s: %s, and could not remove the partly written file: %s",
             name,
             os.error_string(err),
             os.error_string(remove_err),
+            allocator = context.allocator,
         )
         append(&result.errors, Error{.Init_Write, message})
     case:
-        message := fmt.aprintf("could not write %s: %s", name, os.error_string(err))
+        message := fmt.aprintf(
+            "could not write %s: %s",
+            name,
+            os.error_string(err),
+            allocator = context.allocator,
+        )
         append(&result.errors, Error{.Init_Write, message})
     }
     return false

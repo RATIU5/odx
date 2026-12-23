@@ -268,26 +268,26 @@ check_command :: proc(
     allocator: runtime.Allocator,
 ) -> []string {
     context.allocator = allocator
-    args := make([dynamic]string)
+    args := make([dynamic]string, allocator)
     append(
         &args,
         odin,
         "check",
         dir,
         "-json-errors",
-        fmt.aprintf("-max-error-count:%d", MAX_ERROR_COUNT),
+        fmt.aprintf("-max-error-count:%d", MAX_ERROR_COUNT, allocator = allocator),
         "-thread-count:1",
         "-ignore-unused-defineables",
-        fmt.aprintf("-target:%s", TARGETS[target].name),
+        fmt.aprintf("-target:%s", TARGETS[target].name, allocator = allocator),
     )
     if pkg.name != "main" {
         append(&args, "-no-entry-point")
     }
     for c in config.collections {
-        append(&args, fmt.aprintf("-collection:%s=%s", c.name, c.path))
+        append(&args, fmt.aprintf("-collection:%s=%s", c.name, c.path, allocator = allocator))
     }
     for d in config.defines {
-        append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value))
+        append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value, allocator = allocator))
     }
     if strict {
         append(&args, "-vet", "-vet-cast", "-strict-style")
@@ -295,15 +295,15 @@ check_command :: proc(
         if pkg.name != "" {
             append(
                 &args,
-                fmt.aprintf("-vet-packages:%s", pkg.name),
-                fmt.aprintf("-strict-style-packages:%s", pkg.name),
+                fmt.aprintf("-vet-packages:%s", pkg.name, allocator = allocator),
+                fmt.aprintf("-strict-style-packages:%s", pkg.name, allocator = allocator),
             )
         }
         if semantics_path != "" {
             append(
                 &args,
                 "-export-semantics:json",
-                fmt.aprintf("-export-semantics-file:%s", semantics_path),
+                fmt.aprintf("-export-semantics-file:%s", semantics_path, allocator = allocator),
             )
         }
     } else {
@@ -448,7 +448,7 @@ foreign_procedure_names :: proc(path: string, allocator: runtime.Allocator) -> [
     p.warn = nil
     parser.parse_file(&p, &file)
 
-    names := make([dynamic]Position)
+    names := make([dynamic]Position, allocator)
     for decl in file.decls {
         collect_foreign_procedures(decl, file.src, false, &names)
     }

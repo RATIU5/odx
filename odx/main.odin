@@ -273,7 +273,14 @@ locate_repo :: proc(result: ^Result) -> Repo {
     if cwd_err != nil {
         append(
             &result.errors,
-            Error{.Config_Invalid, fmt.aprintf("could not find the repo root: %v", cwd_err)},
+            Error {
+                .Config_Invalid,
+                fmt.aprintf(
+                    "could not find the repo root: %v",
+                    cwd_err,
+                    allocator = context.allocator,
+                ),
+            },
         )
         return {}
     }
@@ -324,13 +331,23 @@ read_odin_version :: proc() -> (odin: string, version: string, error: Maybe(Erro
     text := strings.trim_right_space(probe.stdout)
     switch status in probe.status {
     case Signaled:
-        message := fmt.aprintf("'%s version' died by signal %d", odin, status.signal)
+        message := fmt.aprintf(
+            "'%s version' died by signal %d",
+            odin,
+            status.signal,
+            allocator = context.allocator,
+        )
         return "", "", Error{.Compiler_Output, message}
     case Exited:
         if status.code != 0 || !strings.has_prefix(text, prefix) {
             return "", "", Error {
                 .Compiler_Output,
-                fmt.aprintf("'%s version' exited %d with unexpected output", odin, status.code),
+                fmt.aprintf(
+                    "'%s version' exited %d with unexpected output",
+                    odin,
+                    status.code,
+                    allocator = context.allocator,
+                ),
             }
         }
     }
@@ -345,13 +362,13 @@ find_on_path :: proc(dirs, name: string) -> (path: string, found: bool) {
         if dir == "" {
             continue
         }
-        candidate := strings.concatenate({dir, "/", name})
+        candidate := strings.concatenate({dir, "/", name}, context.allocator)
         // `access` asks whether this user may execute it, as a shell does, and opens nothing.
         c_candidate := strings.clone_to_cstring(candidate, context.temp_allocator)
         if disk_kind(candidate) == .File && posix.access(c_candidate, {.X_OK}) == .OK {
             return candidate, true
         }
-        delete(candidate)
+        delete(candidate, context.allocator)
     }
     return "", false
 }
