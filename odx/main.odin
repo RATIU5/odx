@@ -139,6 +139,7 @@ check_repo :: proc(result: ^Result) -> (note_err: os.Error) {
         result.findings[:],
         context.allocator,
     )
+    defer delete(stale, context.allocator)
     append(&result.findings, ..stale)
     sort_and_dedupe_findings(&result.findings)
     assign_finding_keys(result.findings[:], context.allocator)
@@ -162,6 +163,7 @@ test_repo :: proc(result: ^Result) -> (note_err: os.Error) {
         )
         _ = os.write_string(os.stderr, note) or_return
     }
+    // odx:ignore resource-defer the test findings borrow these strings until the process exits
     packages := discover(repo.root, config, result, context.allocator)
     if len(result.errors) > 0 {
         return
@@ -192,6 +194,7 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
         )
         _ = os.write_string(os.stderr, note) or_return
     }
+    // odx:ignore resource-defer the run target and its messages borrow these until odx exits
     packages := discover(repo.root, config, result, context.allocator)
     if len(result.errors) > 0 {
         return
@@ -250,7 +253,9 @@ check :: proc(
             semantics_dir,
             context.allocator,
         )
+        defer free(checks, context.allocator)
         format := start_format(root, packages, &budget, context.allocator)
+        defer free(format, context.allocator)
         finish_compile(checks, packages, result, context.allocator)
         if len(result.errors) > 0 {
             abandon_format(format)

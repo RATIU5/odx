@@ -49,6 +49,7 @@ run_init :: proc() -> int {
     root, report := plan_init(&result)
     if len(result.errors) == 0 {
         text := render_config(report, context.allocator)
+        defer delete(text, context.allocator)
         write_init_files(root, text, report.writes_odinfmt, &result)
     }
     if len(result.errors) > 0 {
@@ -58,10 +59,12 @@ run_init :: proc() -> int {
     }
 
     notes := strings.builder_make(context.allocator)
+    defer strings.builder_destroy(&notes)
     for note in result.notes {
         fmt.sbprintf(&notes, "%s\n", note.text)
     }
     out := strings.builder_make(context.allocator)
+    defer strings.builder_destroy(&out)
     for dir in report.not_compiling {
         fmt.sbprintf(&out, "init: '%s' does not compile\n", dir)
     }
@@ -122,6 +125,7 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
     report.vendored = config.vendored[:]
 
     odin_root := read_odin_root(odin, context.allocator)
+    // odx:ignore resource-defer the report's findings borrow these strings until the process exits
     packages := discover(root, config, result, context.allocator)
     if len(result.errors) > 0 {
         return
@@ -151,6 +155,7 @@ plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
     findings := &result.findings
     recheck: Result
     if len(candidates.pending) > 0 {
+        // odx:ignore resource-defer the report's findings borrow these strings until odx exits
         rediscovered := discover(root, candidates, &recheck, context.allocator)
         check(odin, odin_root, root, candidates, rediscovered[:], &recheck)
         if len(recheck.errors) > 0 {

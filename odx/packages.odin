@@ -213,6 +213,7 @@ dir_entry_kind :: proc(entry: os.File_Info) -> Dir_Entry_Kind {
 // odx:ignore no-recursion directory tree walk, depth bounded by the tree
 @(private = "file")
 walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
+    // odx:ignore resource-defer lives in the walk's listings arena, which discover destroys
     entries, err := list_dir(abs, w.listings)
     if err != nil {
         message := fmt.aprintf(
