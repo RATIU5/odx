@@ -18,6 +18,7 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
     keep := virtual.arena_allocator(&kept)
     owners := file_owners(packages, root, keep)
     shown := make(map[Proc_Ref]struct{}, 0, keep)
+    fields := field_facts(packages, keep)
     for &pkg, i in packages {
         found: [dynamic]Finding
         defer delete(found)
@@ -37,6 +38,7 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
                 add_allocator_findings(&found, &pkg, sem, root, &sources)
                 add_resource_findings(&found, &pkg, sem, root, &sources)
                 add_shown_procs(&shown, owners, packages, i, sem, root, keep)
+                add_field_facts(&fields, owners, packages, i, sem, root)
             }
             virtual.arena_free_all(&arena)
         }
@@ -46,6 +48,7 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
         }
     }
     add_shallow_findings(packages, result, shown, keep)
+    add_field_leak_findings(packages, result, fields, keep)
 }
 
 @(private = "file")

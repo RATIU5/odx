@@ -146,7 +146,7 @@ count_shown :: proc(
     return
 }
 
-@(private = "file", require_results)
+@(require_results)
 is_source_to_judge :: proc(file: Source_File) -> bool {
     test_file := file.is_test || strings.has_suffix(file.path, "_test.odin")
     return file.parsed && !file.ir.degraded && !test_file

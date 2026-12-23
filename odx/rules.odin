@@ -53,6 +53,7 @@ Rule :: enum u8 {
     Implicit_Allocator,
     Resource_Defer,
     Shallow_Module,
+    Field_Leak,
 }
 
 Ignore_Mode :: enum u8 {
@@ -521,6 +522,17 @@ RULES := [Rule]Rule_Info {
         "learn as it saves them.",
         fix = "Show fewer procs by joining the steps callers make into one; an ignore with a " +
         "reason is the exception.",
+    },
+    .Field_Leak = {
+        id = "field-leak",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A field that other code writes can't keep the rules that the type's own procs " +
+        "keep.",
+        fix = "Add a proc on the type that makes the change; an ignore with a reason is the " +
+        "exception.",
     },
 }
 
