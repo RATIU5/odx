@@ -53,8 +53,8 @@ struct_size_assert_reports_a_packed_struct_with_no_assert :: proc(t: ^testing.T)
     cases := []struct {
         name:  string,
         decls: string,
-        line:  int,
-        col:   int,
+        line:  u32,
+        col:   u32,
         type:  string,
     } {
         {"a packed struct", "Header :: struct #packed {x: u8}", 3, 1, "Header"},
@@ -121,7 +121,7 @@ struct_size_assert_reports_a_packed_struct_with_no_assert :: proc(t: ^testing.T)
         testing.expectf(t, got[0].path == "a/a.odin", "%s: path %q", c.name, got[0].path)
         testing.expectf(
             t,
-            got[0].line == c.line && got[0].col == c.col,
+            u32(got[0].line) == c.line && u32(got[0].col) == c.col,
             "%s: at %d:%d",
             c.name,
             got[0].line,

@@ -31,7 +31,7 @@ add_allocator_findings :: proc(
                 continue
             }
             at, variadic_before, takes := allocator_param(sem.types[type].text, &params)
-            if !takes || !variadic_before && at < int(item.arg_count) {
+            if !takes || !variadic_before && at < item.arg_count {
                 continue
             }
             fallback := param_default(sem, sources, entity, at)

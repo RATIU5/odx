@@ -28,13 +28,13 @@ select_run_package :: proc(
     dir: string,
     allocator: runtime.Allocator,
 ) -> (
-    index: int,
+    index: u32,
     message: string,
 ) {
-    candidates := make([dynamic]int, context.temp_allocator)
+    candidates := make([dynamic]u32, context.temp_allocator)
     for pkg, i in packages {
         if main_anchor(pkg).path != "" {
-            append(&candidates, i)
+            append(&candidates, u32(i))
         }
     }
     if dir != "" {
@@ -88,7 +88,7 @@ select_run_target :: proc(
     packages: []Package,
     allocator: runtime.Allocator,
 ) -> (
-    index: int,
+    index: u32,
     message: string,
 ) {
     if dir == "" {
@@ -322,9 +322,9 @@ settle_program :: proc(
     }
     if end.timed_out {
         limit := program_timeout()
-        text := fmt.tprintf("%d s", int(limit / time.Second))
+        text := fmt.tprintf("%d s", i64(limit / time.Second))
         if limit % time.Second != 0 {
-            text = fmt.tprintf("%d ms", int(limit / time.Millisecond))
+            text = fmt.tprintf("%d ms", i64(limit / time.Millisecond))
         }
         run_error(result, allocator, "the program was killed after %s; no memory report", text)
         return

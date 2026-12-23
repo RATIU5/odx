@@ -9,15 +9,15 @@ NESTING_LIMIT :: 6
 
 Proc_Frame :: struct {
     finding_pos:          tokenizer.Pos,
-    open_line:            int,
-    close_line:           int,
-    nested_literal_lines: int,
+    open_line:            u32,
+    close_line:           u32,
+    nested_literal_lines: u32,
 }
 
 // The caller owns the slice, allocated with `context.allocator`.
-code_line_prefix_sums :: proc(src: string, comments: []^ast.Comment_Group) -> []int {
+code_line_prefix_sums :: proc(src: string, comments: []^ast.Comment_Group) -> []u32 {
     counter := Line_Counter {
-        counts = make([dynamic]int, 1, context.allocator),
+        counts = make([dynamic]u32, 1, context.allocator),
     }
     offset := 0
     for group in comments {
@@ -34,7 +34,7 @@ code_line_prefix_sums :: proc(src: string, comments: []^ast.Comment_Group) -> []
 
 @(private = "file")
 Line_Counter :: struct {
-    counts:        [dynamic]int,
+    counts:        [dynamic]u32,
     line_has_code: bool,
 }
 
@@ -54,12 +54,12 @@ count_span :: proc(counter: ^Line_Counter, text: string, is_code: bool) {
 @(private = "file")
 end_line :: proc(counter: ^Line_Counter) {
     last := counter.counts[len(counter.counts) - 1]
-    append(&counter.counts, last + int(counter.line_has_code))
+    append(&counter.counts, last + u32(counter.line_has_code))
     counter.line_has_code = false
 }
 
 @(private = "file")
-counted_between :: proc(sums: []int, open_line, close_line: int) -> int {
+counted_between :: proc(sums: []u32, open_line, close_line: u32) -> u32 {
     if close_line <= open_line {
         return 0
     }
@@ -69,8 +69,8 @@ counted_between :: proc(sums: []int, open_line, close_line: int) -> int {
 open_proc :: proc(w: ^File_Walk, lit: ^ast.Proc_Lit, parent: ^ast.Node) {
     frame := Proc_Frame {
         finding_pos = lit.type.tok.pos,
-        open_line   = lit.body.pos.line,
-        close_line  = lit.body.end.line,
+        open_line   = u32(lit.body.pos.line),
+        close_line  = u32(lit.body.end.line),
     }
     if name := bound_name(lit, parent); name != nil {
         frame.finding_pos = name.pos
@@ -104,7 +104,7 @@ close_proc :: proc(w: ^File_Walk) {
     if len(w.procs) > 0 {
         w.procs[len(w.procs) - 1].nested_literal_lines += between_braces
     }
-    counted := between_braces - frame.nested_literal_lines
+    counted := i32(between_braces) - i32(frame.nested_literal_lines)
     if counted <= PROC_LINE_LIMIT {
         return
     }
@@ -119,7 +119,7 @@ close_proc :: proc(w: ^File_Walk) {
 
 // Reports each block that first crosses the limit and none of the blocks inside it, so one ignore
 // covers one block. The message is allocated with the findings' allocator.
-check_nesting_depth :: proc(w: ^File_Walk, block: ^ast.Block_Stmt, block_depth: int) {
+check_nesting_depth :: proc(w: ^File_Walk, block: ^ast.Block_Stmt, block_depth: u32) {
     // A block outside any procedure, such as a file-scope `when`, is exempt.
     if block_depth != NESTING_LIMIT + 1 || len(w.procs) == 0 {
         return

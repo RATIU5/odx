@@ -18,7 +18,7 @@ File_Walk :: struct {
     layout:         ^Layout,
     ancestors:      [dynamic]Ancestor,
     procs:          [dynamic]Proc_Frame,
-    code_line_sums: []int,
+    code_line_sums: []u32,
     time_alias:     string,
     sync_alias:     string,
 }
@@ -146,7 +146,7 @@ visit_block :: proc(w: ^File_Walk, n: ^ast.Block_Stmt, parent: ^ast.Node, depth:
     if is_body {
         return depth
     }
-    check_nesting_depth(w, n, depth + 1)
+    check_nesting_depth(w, n, u32(depth + 1))
     return depth + 1
 }
 

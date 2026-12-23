@@ -148,37 +148,37 @@ SIGNATURE_CAP :: 600
 
 @(require_results)
 has_optional_allocator_error :: proc(src: string, offset: u32) -> bool {
-    if int(offset) >= len(src) {
+    if u64(offset) >= u64(len(src)) {
         return false
     }
     head := src[offset:]
     head = head[:min(len(head), SIGNATURE_CAP)]
     end := body_brace(head)
     if dashes := strings.index(head[:end], "---"); dashes >= 0 {
-        end = dashes
+        end = u32(dashes)
     }
     return strings.contains(head[:end], "#optional_allocator_error")
 }
 
 @(private = "file", require_results)
-body_brace :: proc(head: string) -> int {
-    depth := 0
+body_brace :: proc(head: string) -> u32 {
+    depth := i32(0)
     quoted := false
     for i in 0 ..< len(head) {
         switch head[i] {
         case '"':
             quoted = !quoted
         case '(':
-            depth += int(!quoted)
+            depth += i32(!quoted)
         case ')':
-            depth -= int(!quoted)
+            depth -= i32(!quoted)
         case '{':
             if depth == 0 && !quoted {
-                return i
+                return u32(i)
             }
         }
     }
-    return len(head)
+    return u32(len(head))
 }
 
 @(private = "file", rodata)

@@ -557,7 +557,7 @@ most_calls_in_the_odx_package_resolve :: proc(t: ^testing.T) {
     root := real_root(repo, allocator)
     entries, list_err := os.read_all_directory_by_path(dir, allocator)
     testing.expect_value(t, list_err, nil)
-    calls, hits := 0, 0
+    calls, hits := u32(0), u32(0)
     for entry in entries {
         if !strings.has_suffix(entry.name, ".odin") {
             continue
@@ -580,7 +580,7 @@ most_calls_in_the_odx_package_resolve :: proc(t: ^testing.T) {
             if item.kind == .Call {
                 calls += 1
                 _, found := resolve_item(sem, index, item)
-                hits += int(found)
+                hits += u32(found)
             }
         }
     }

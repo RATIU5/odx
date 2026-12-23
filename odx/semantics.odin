@@ -67,7 +67,7 @@ Semantics :: struct {
 @(private = "file")
 Raw_Field :: struct {
     name:   string,
-    offset: int,
+    offset: i64,
 }
 
 @(private = "file")
@@ -75,22 +75,22 @@ Raw_Entity :: struct {
     name:   string,
     kind:   string,
     pkg:    string,
-    file:   int,
-    offset: int,
-    type:   int,
+    file:   i64,
+    offset: i64,
+    type:   i64,
     fields: []Raw_Field,
 }
 
 @(private = "file")
 Raw_Exported :: struct {
-    file:        int,
-    uses:        []int,
-    definitions: []int,
+    file:        i64,
+    uses:        []i64,
+    definitions: []i64,
 }
 
 @(private = "file")
 Raw_Semantics :: struct {
-    version:  int,
+    version:  i64,
     files:    []string,
     types:    []string,
     entities: []Raw_Entity,
@@ -142,9 +142,9 @@ flatten_entities :: proc(
     sem.entities = make([]Sem_Entity, len(entities), allocator)
     fields := make([dynamic]Sem_Field, allocator)
     for e, i in entities {
-        file, file_ok := optional_index(e.file, len(sem.files))
-        type, type_ok := optional_index(e.type, len(sem.types))
-        offset, offset_ok := optional_index(e.offset, int(NO_SEMANTIC))
+        file, file_ok := optional_index(e.file, i64(len(sem.files)))
+        type, type_ok := optional_index(e.type, i64(len(sem.types)))
+        offset, offset_ok := optional_index(e.offset, i64(NO_SEMANTIC))
         if !file_ok || !type_ok || !offset_ok {
             return false
         }
@@ -167,18 +167,18 @@ flatten_refs :: proc(
 ) -> bool {
     refs := make([dynamic]Sem_Ref, allocator)
     for e in exported {
-        file, file_ok := optional_index(e.file, len(sem.files))
+        file, file_ok := optional_index(e.file, i64(len(sem.files)))
         if !file_ok || file == NO_SEMANTIC {
             return false
         }
-        for list in ([2][]int{e.uses, e.definitions}) {
+        for list in ([2][]i64{e.uses, e.definitions}) {
             if len(list) % 2 != 0 {
                 return false
             }
             for i := 0; i < len(list); i += 2 {
                 assert(i + 1 < len(list))
-                offset, offset_ok := optional_index(list[i], int(NO_SEMANTIC))
-                entity, entity_ok := optional_index(list[i + 1], len(sem.entities))
+                offset, offset_ok := optional_index(list[i], i64(NO_SEMANTIC))
+                entity, entity_ok := optional_index(list[i + 1], i64(len(sem.entities)))
                 if !offset_ok || !entity_ok || offset == NO_SEMANTIC || entity == NO_SEMANTIC {
                     return false
                 }
@@ -194,7 +194,7 @@ flatten_refs :: proc(
 }
 
 @(private = "file")
-optional_index :: proc(value, limit: int) -> (index: u32, ok: bool) {
+optional_index :: proc(value, limit: i64) -> (index: u32, ok: bool) {
     if value == -1 {
         return NO_SEMANTIC, true
     }
@@ -213,7 +213,7 @@ parse_results :: proc(text: string, results: ^[dynamic]string) {
     if after_proc[0] != '(' && after_proc[0] != ' ' {
         return
     }
-    close := closing_index(text, strings.index_byte(text, '('))
+    close := closing_index(text, i64(strings.index_byte(text, '(')))
     if close < 0 {
         return
     }
@@ -222,7 +222,7 @@ parse_results :: proc(text: string, results: ^[dynamic]string) {
         return
     }
     rest = strings.trim_space(rest[2:])
-    if !strings.has_prefix(rest, "(") || closing_index(rest, 0) != len(rest) - 1 {
+    if !strings.has_prefix(rest, "(") || closing_index(rest, 0) != i64(len(rest) - 1) {
         append(results, rest)
         return
     }
@@ -232,16 +232,16 @@ parse_results :: proc(text: string, results: ^[dynamic]string) {
 
 @(private = "file")
 split_top_level :: proc(text: string, parts: ^[dynamic]string) {
-    depth, start := 0, 0
+    depth, start := i32(0), 0
     quoted := false
     for i in 0 ..< len(text) {
         switch text[i] {
         case '"':
             quoted = !quoted
         case '(', '[', '{':
-            depth += int(!quoted)
+            depth += i32(!quoted)
         case ')', ']', '}':
-            depth -= int(!quoted)
+            depth -= i32(!quoted)
         case ',':
             if depth == 0 && !quoted {
                 append(parts, strings.trim_space(text[start:i]))
@@ -257,12 +257,12 @@ allocator_param :: proc(
     text: string,
     params: ^[dynamic]string,
 ) -> (
-    index: int,
+    index: u32,
     variadic_before: bool,
     found: bool,
 ) {
     open := strings.index_byte(text, '(')
-    close := closing_index(text, open)
+    close := closing_index(text, i64(open))
     if !strings.has_prefix(text, "proc") || close < 0 {
         return 0, false, false
     }
@@ -274,7 +274,7 @@ allocator_param :: proc(
             type = strings.trim_space(param[colon + 1:])
         }
         if type == "Allocator" || strings.has_suffix(type, ".Allocator") {
-            return i, variadic_before, true
+            return u32(i), variadic_before, true
         }
         variadic_before ||= strings.has_prefix(strings.trim_prefix(type, "#c_vararg "), "..")
     }
@@ -282,18 +282,18 @@ allocator_param :: proc(
 }
 
 @(private = "file")
-closing_index :: proc(text: string, open: int) -> int {
-    if open < 0 || open >= len(text) {
+closing_index :: proc(text: string, open: i64) -> i64 {
+    if open < 0 || open >= i64(len(text)) {
         return -1
     }
-    depth := 0
+    depth := i32(0)
     quoted := false
-    for i in open ..< len(text) {
+    for i in open ..< i64(len(text)) {
         switch text[i] {
         case '"':
             quoted = !quoted
         case '(', '[', '{':
-            depth += int(!quoted)
+            depth += i32(!quoted)
         case ')', ']', '}':
             if !quoted {
                 depth -= 1
@@ -316,18 +316,18 @@ sem_file_index :: proc(sem: Semantics, repo_root: string, file: Source_File) -> 
 
 resolve_at :: proc(sem: Semantics, file, offset: u32) -> (entity: u32, found: bool) {
     lo := ref_index(sem, file, offset)
-    if lo < len(sem.refs) && sem.refs[lo].file == file && sem.refs[lo].offset == offset {
+    if lo < u32(len(sem.refs)) && sem.refs[lo].file == file && sem.refs[lo].offset == offset {
         return sem.refs[lo].entity, true
     }
     return NO_SEMANTIC, false
 }
 
 @(require_results)
-ref_index :: proc(sem: Semantics, file, offset: u32) -> int {
-    lo, hi := 0, len(sem.refs)
+ref_index :: proc(sem: Semantics, file, offset: u32) -> u32 {
+    lo, hi := u32(0), u32(len(sem.refs))
     for lo < hi {
         mid := lo + (hi - lo) / 2
-        assert(mid < len(sem.refs))
+        assert(mid < u32(len(sem.refs)))
         ref := sem.refs[mid]
         if ref.file < file || ref.file == file && ref.offset < offset {
             lo = mid + 1

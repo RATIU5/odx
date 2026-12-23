@@ -49,21 +49,21 @@ is_unpinned_packed_struct :: proc(pkg: Package, d: IR_Decl) -> bool {
 
 @(private = "file", require_results)
 mentions_size_of :: proc(text, name: string) -> bool {
-    for i in 0 ..< len(text) {
+    for i in 0 ..< u32(len(text)) {
         if !has_prefix_at(text, i, "size_of") || (i > 0 && is_name_byte(text[i - 1])) {
             continue
         }
-        assert(i + len("size_of") <= len(text))
+        assert(i + len("size_of") <= u32(len(text)))
         at := skip_spaces(text, i + len("size_of"))
-        if at >= len(text) || text[at] != '(' {
+        if at >= u32(len(text)) || text[at] != '(' {
             continue
         }
         at = skip_spaces(text, at + 1)
         if !has_prefix_at(text, at, name) {
             continue
         }
-        at = skip_spaces(text, at + len(name))
-        if at < len(text) && text[at] == ')' {
+        at = skip_spaces(text, at + u32(len(name)))
+        if at < u32(len(text)) && text[at] == ')' {
             return true
         }
     }
@@ -71,14 +71,14 @@ mentions_size_of :: proc(text, name: string) -> bool {
 }
 
 @(private = "file", require_results)
-has_prefix_at :: proc(text: string, at: int, prefix: string) -> bool {
-    return at + len(prefix) <= len(text) && text[at:at + len(prefix)] == prefix
+has_prefix_at :: proc(text: string, at: u32, prefix: string) -> bool {
+    return u64(at) + u64(len(prefix)) <= u64(len(text)) && text[at:][:len(prefix)] == prefix
 }
 
 @(private = "file", require_results)
-skip_spaces :: proc(text: string, from: int) -> int {
+skip_spaces :: proc(text: string, from: u32) -> u32 {
     at := from
-    for at < len(text) && (text[at] == ' ' || text[at] == '\t') {
+    for at < u32(len(text)) && (text[at] == ' ' || text[at] == '\t') {
         at += 1
     }
     return at

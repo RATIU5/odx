@@ -58,8 +58,8 @@ pass_through_proc_reports_a_proc_that_only_forwards_its_parameters :: proc(t: ^t
     cases := []struct {
         name:      string,
         decls:     string,
-        line:      int,
-        col:       int,
+        line:      u32,
+        col:       u32,
         forwarder: string,
         callee:    string,
     } {
@@ -101,7 +101,7 @@ pass_through_proc_reports_a_proc_that_only_forwards_its_parameters :: proc(t: ^t
         testing.expectf(t, got[0].path == "a/a.odin", "%s: path %q", c.name, got[0].path)
         testing.expectf(
             t,
-            got[0].line == c.line && got[0].col == c.col,
+            u32(got[0].line) == c.line && u32(got[0].col) == c.col,
             "%s: at %d:%d",
             c.name,
             got[0].line,

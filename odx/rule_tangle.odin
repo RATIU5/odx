@@ -100,7 +100,7 @@ add_tangle_edges :: proc(
             if !known {
                 continue
             }
-            for i := ref_index(sem, sem_id, name.offset); i < len(sem.refs); i += 1 {
+            for i := ref_index(sem, sem_id, name.offset); i < u32(len(sem.refs)); i += 1 {
                 ref := sem.refs[i]
                 if ref.file != sem_id || ref.offset != name.offset {
                     break

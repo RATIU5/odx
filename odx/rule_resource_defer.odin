@@ -126,7 +126,7 @@ allocating_call :: proc(
     item: IR_Item,
     params: ^[dynamic]string,
 ) -> (
-    at: int,
+    at: u32,
     variadic_before: bool,
     result: string,
 ) {
@@ -162,7 +162,7 @@ owns_memory :: proc(result: string) -> bool {
 @(private = "file", require_results)
 allocator_arg :: proc(
     args: []IR_Item,
-    at: int,
+    at: u32,
     variadic_before: bool,
 ) -> (
     text: string,
@@ -173,7 +173,7 @@ allocator_arg :: proc(
             return arg.text, true
         }
     }
-    if variadic_before || at >= len(args) {
+    if variadic_before || at >= u32(len(args)) {
         return "", false
     }
     return args[at].text, true

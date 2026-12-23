@@ -93,14 +93,14 @@ param_is_stored :: proc(
 }
 
 @(require_results)
-param_default :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, at: int) -> string {
+param_default :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, at: u32) -> string {
     callee, found := find_callee(sem, sources, entity)
     if !found || callee.lit.type.params == nil {
         return ""
     }
-    index := 0
+    index := u32(0)
     for field in callee.lit.type.params.list {
-        count := max(len(field.names), 1)
+        count := u32(max(len(field.names), 1))
         if at < index + count {
             return node_text(callee.tree, field.default_value)
         }
