@@ -1,0 +1,6 @@
+--- stdout
+app/app.odin:18:12: assert-pure: `assert` calls `queue.pop_front`, which may change state, so turning asserts off changes the program
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

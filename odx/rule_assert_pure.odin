@@ -18,6 +18,11 @@ PURE_BUILTINS := [?]string {
     "clamp",
     "raw_data",
     "offset_of",
+    "real",
+    "imag",
+    "jmag",
+    "kmag",
+    "conj",
 }
 
 @(private = "file", rodata)
@@ -33,6 +38,10 @@ PURE_QUALIFIED := [?]string {
     "strings.equal_fold",
     "math.is_nan",
     "math.is_inf",
+    "container_queue.len",
+    "container_queue.cap",
+    "container_queue.space",
+    "runtime.card",
 }
 
 add_assert_findings :: proc(

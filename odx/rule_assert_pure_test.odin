@@ -135,3 +135,41 @@ a_pending_package_holds_assert_pure_back :: proc(t: ^testing.T) {
     got := rule_lines(&fx, .Assert_Pure)
     testing.expectf(t, slice.equal(got, want), "got %v", got)
 }
+
+@(private = "file")
+READ_ONLY_SOURCE :: `package fx
+
+import "core:container/queue"
+
+Flag :: enum {
+    A,
+    B,
+}
+
+reads :: proc(q: ^queue.Queue(int), flags: bit_set[Flag], z: complex64) {
+    assert(queue.len(q^) > 0)
+    assert(queue.cap(q^) > 0)
+    assert(queue.space(q^) > 0)
+    assert(card(flags) > 0)
+    assert(real(z) == 0)
+    assert(imag(z) == 0)
+}
+
+writes :: proc(q: ^queue.Queue(int)) {
+    assert(queue.pop_front(q) > 0)
+}
+
+with_a_named_message :: proc(q: ^queue.Queue(int), ok: bool, message: string) {
+    assert(ok, message)
+    assert(queue.pop_front(q) > 0, message)
+}
+`
+
+@(test)
+an_assert_that_only_reads_is_not_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = READ_ONLY_SOURCE}})
+    want := []string{pure_line(20, "queue.pop_front"), pure_line(25, "queue.pop_front")}
+    got := rule_lines(&fx, .Assert_Pure)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}
