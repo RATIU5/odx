@@ -6,6 +6,7 @@ import "core:strings"
 import "core:unicode/utf8"
 
 NO_DECL :: max(u32)
+NO_OFFSET :: max(u32)
 
 IR_Decl_Kind :: enum u8 {
     Proc,
@@ -78,15 +79,16 @@ IR_Member :: struct {
 }
 
 IR_Item :: struct {
-    name:       string,
-    text:       string,
-    owner:      u32,
-    offset:     u32,
-    line:       u32,
-    proc_depth: u32,
-    arg_count:  u32,
-    kind:       IR_Item_Kind,
-    flags:      bit_set[IR_Item_Flag],
+    name:         string,
+    text:         string,
+    owner:        u32,
+    offset:       u32,
+    ident_offset: u32,
+    line:         u32,
+    proc_depth:   u32,
+    arg_count:    u32,
+    kind:         IR_Item_Kind,
+    flags:        bit_set[IR_Item_Flag],
 }
 
 IR_Import :: struct {
@@ -615,6 +617,7 @@ add_item :: proc(
             text = text,
             owner = low.owner,
             offset = u32(at.pos.offset),
+            ident_offset = named_ident_offset(at),
             line = u32(at.pos.line),
             proc_depth = low.depth,
             arg_count = arg_count,
@@ -707,6 +710,32 @@ lower_comments :: proc(ir: ^IR_File, file: ^ast.File) {
             )
         }
     }
+}
+
+@(private = "file")
+named_ident_offset :: proc(node: ^ast.Node) -> u32 {
+    expr: ^ast.Expr
+    #partial switch n in node.derived {
+    case ^ast.Call_Expr:
+        expr = n.expr
+    case ^ast.Selector_Expr:
+        expr = n.field
+    }
+    for expr != nil {
+        #partial switch e in expr.derived {
+        case ^ast.Paren_Expr:
+            expr = e.expr
+            continue
+        case ^ast.Ident:
+            return u32(e.pos.offset)
+        case ^ast.Selector_Expr:
+            if e.field != nil {
+                return u32(e.field.pos.offset)
+            }
+        }
+        break
+    }
+    return NO_OFFSET
 }
 
 @(private = "file")

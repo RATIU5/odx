@@ -1,5 +1,6 @@
 package odx
 
+import "core:fmt"
 import "core:mem/virtual"
 import "core:odin/ast"
 import "core:odin/parser"
@@ -397,6 +398,50 @@ f :: proc() {
     if testing.expect_value(t, len(params), 1) {
         testing.expect_value(t, params[0].name, "p")
         testing.expect_value(t, params[0].proc_depth, 1)
+    }
+}
+
+@(test)
+a_call_or_selector_item_records_the_offset_of_the_identifier_it_names :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        stmt:  string,
+        kind:  IR_Item_Kind,
+        ident: string,
+    } {
+        {"a(1)", .Call, "a"},
+        {"a(1)", .Body_Call, "a"},
+        {"c.d()", .Call, "d"},
+        {"c.d()", .Body_Call, "d"},
+        {"c.d()", .Selector, "d"},
+        {"(e)()", .Call, "e"},
+        {"g(1)(2)", .Call, ""},
+        {"h[0]()", .Call, ""},
+        {"x := i.j.k", .Selector, "k"},
+    }
+    for c in cases {
+        ir := lower_source(fmt.tprintf("package a\n\nf :: proc() {{\n    %s\n}}\n", c.stmt))
+        found := items_of(ir, c.kind)
+        if !testing.expectf(t, len(found) > 0, "%s has no %v item", c.stmt, c.kind) {
+            continue
+        }
+        got := found[0].ident_offset
+        if c.ident == "" {
+            testing.expectf(t, got == NO_OFFSET, "%s: got offset %d", c.stmt, got)
+        } else if testing.expectf(t, got != NO_OFFSET, "%s: no offset", c.stmt) {
+            testing.expectf(
+                t,
+                strings.has_prefix(ir.src[got:], c.ident),
+                "%s: offset %d starts %q",
+                c.stmt,
+                got,
+                ir.src[got:][:min(4, len(ir.src) - int(got))],
+            )
+        }
+    }
+    ir := lower_source("package a\n\nf :: proc(p: int) -> int {}\n")
+    for item in ir.items {
+        testing.expect_value(t, item.ident_offset, NO_OFFSET)
     }
 }
 
