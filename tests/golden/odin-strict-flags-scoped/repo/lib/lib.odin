@@ -1,6 +1,6 @@
 package lib
 
-count :: proc() -> int {
+count :: proc() -> i64 {
     spare := 2
     return 1
 }

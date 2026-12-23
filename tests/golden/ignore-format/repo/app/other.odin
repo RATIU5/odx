@@ -2,6 +2,6 @@
 package app
 
 Other :: struct {
-    a: int,
-    long_name: int,
+    a: i64,
+    long_name: i64,
 }

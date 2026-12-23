@@ -1,5 +1,5 @@
 package main
 
-run :: proc() -> int {
+run :: proc() -> i64 {
     return 0
 }

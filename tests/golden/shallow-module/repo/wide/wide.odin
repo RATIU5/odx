@@ -16,8 +16,8 @@ size :: proc() {}
 
 sync :: proc() {}
 
-helper :: proc(n: int) {}
+helper :: proc(n: i64) {}
 
-forward :: proc(n: int) {
+forward :: proc(n: i64) {
     helper(n)
 }

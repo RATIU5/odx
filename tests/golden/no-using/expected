@@ -1,0 +1,10 @@
+--- stdout
+app/app.odin:8:11: no-using: 'using' isn't allowed
+app/app.odin:10:15: no-using: 'using' isn't allowed
+app/params.odin:1:1: feature-relaxed: this tag relaxes compiler checks: using-stmt
+app/params.odin:4:23: no-using: 'using' isn't allowed
+app/params.odin:6:21: no-using: 'using' isn't allowed
+odx: 5 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

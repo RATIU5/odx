@@ -6,6 +6,6 @@ smallest :: proc(s: []$T) -> T {
     return slice.min(s)
 }
 
-smallest_int :: proc(s: []int) -> int {
+smallest_int :: proc(s: []i64) -> i64 {
     return slice.min(s[:])
 }

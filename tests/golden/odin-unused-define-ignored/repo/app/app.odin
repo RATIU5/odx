@@ -1,5 +1,5 @@
 package app
 
-total :: proc() -> int {
+total :: proc() -> i64 {
     return 1
 }

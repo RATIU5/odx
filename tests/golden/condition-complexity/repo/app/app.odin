@@ -4,7 +4,7 @@ g :: proc(ok: bool) -> bool {
     return ok
 }
 
-f :: proc(a, b, c, d, e: bool, n: int) -> bool {
+f :: proc(a, b, c, d, e: bool, n: i64) -> bool {
     if a && b && c && d && e {
         return true
     }

@@ -6,29 +6,29 @@ import "core:slice"
 import "core:strings"
 
 Stack :: struct {
-    n: int,
+    n: i64,
 }
 
-pop_item :: proc(s: ^Stack) -> int {
+pop_item :: proc(s: ^Stack) -> i64 {
     return s.n
 }
 
-is_ok :: proc(x: int) -> bool {
+is_ok :: proc(x: i64) -> bool {
     return x > 0
 }
 
-in_range :: proc(x: int, a: runtime.Allocator) -> bool {
+in_range :: proc(x: i64, a: runtime.Allocator) -> bool {
     return x > 0
 }
 
-bump :: proc(x: ^int) -> bool {
+bump :: proc(x: ^i64) -> bool {
     x^ += 1
     return true
 }
 
-#assert(size_of(int) == 8)
+#assert(size_of(i64) == 8)
 
-pure :: proc(xs: []int, text: string, x: int) {
+pure :: proc(xs: []i64, text: string, x: i64) {
     assert(len(xs) > 0)
     assert(is_ok(x))
     assert(x < 5)
@@ -40,7 +40,7 @@ pure :: proc(xs: []int, text: string, x: int) {
     assert(math.is_nan(f64(x)))
 }
 
-impure :: proc(s: ^Stack, x: ^int) {
+impure :: proc(s: ^Stack, x: ^i64) {
     ensure(pop_item(s) > 0)
     assert(pop_item(s) > 0)
     assert(bump(x), "message")

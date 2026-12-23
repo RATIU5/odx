@@ -1,13 +1,13 @@
 package app
 
-area :: proc(r: int) -> int {
+area :: proc(r: i64) -> i64 {
     scale :: 3
     SCALE :: 3
     point :: struct {
-        x: int,
+        x: i64,
     }
     Point :: struct {
-        x: int,
+        x: i64,
     }
     a := point{r}
     b := Point{r}

@@ -3,7 +3,7 @@
 package app
 
 /* note */
-f :: proc(s: []int, y: i64, f: f32, ok: bool) -> i32 {
+f :: proc(s: []i64, y: i64, f: f32, ok: bool) -> i32 {
     if ok {return 0}
     if ok do return 1
     x: i32 = auto_cast y

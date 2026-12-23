@@ -8,7 +8,7 @@ rename :: proc(s: ^bank.Settings, a: ^bank.Account) {
     a.owner = s.name
 }
 
-forget :: proc(n: int, a: ^bank.Account) {
+forget :: proc(n: i64, a: ^bank.Account) {
     clear(&a.history)
     a.balance = n
 }

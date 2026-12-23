@@ -2,6 +2,6 @@ package app
 
 import "../lo"
 
-who :: proc() -> int {
+who :: proc() -> i64 {
     return lo.pid()
 }

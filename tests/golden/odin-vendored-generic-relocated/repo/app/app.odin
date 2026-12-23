@@ -3,7 +3,7 @@ package app
 import "../third_party/dep"
 
 Point :: struct {
-    x: int,
+    x: i64,
 }
 
 lower :: proc() -> Point {

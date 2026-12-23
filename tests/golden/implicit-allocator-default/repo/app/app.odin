@@ -1,14 +1,14 @@
 package app
 
-temporary :: proc(n: int, allocator := context.temp_allocator) -> []int {
-    return make([]int, n, allocator)
+temporary :: proc(n: i64, allocator := context.temp_allocator) -> []i64 {
+    return make([]i64, n, allocator)
 }
 
-heaped :: proc(n: int, allocator := context.allocator) -> []int {
-    return make([]int, n, allocator)
+heaped :: proc(n: i64, allocator := context.allocator) -> []i64 {
+    return make([]i64, n, allocator)
 }
 
-uses :: proc(n: int) {
+uses :: proc(n: i64) {
     a := temporary(n)
     b := heaped(n)
     _, _ = len(a), len(b)

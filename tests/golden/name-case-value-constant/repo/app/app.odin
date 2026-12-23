@@ -18,7 +18,7 @@ debug_level :: #config(DEBUG_LEVEL, 0)
 
 NAMES :: [?]string{"a", "b"}
 
-origin :: [2]int{0, 0}
+origin :: [2]i64{0, 0}
 
 NEGATIVE :: -1
 

@@ -2,6 +2,6 @@ package app
 
 import "../third_party/dep"
 
-hello :: proc() -> int {
+hello :: proc() -> i64 {
     return dep.greet()
 }

@@ -7,4 +7,4 @@ Foo :: struct(
     x: T, // aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 }
 
-_ :: Foo(int)
+_ :: Foo(i64)

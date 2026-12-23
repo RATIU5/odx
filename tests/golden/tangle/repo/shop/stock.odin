@@ -13,7 +13,7 @@ Item :: struct {
 }
 
 Ledger :: struct {
-    posted: int,
+    posted: i64,
 }
 
 post :: proc(l: ^Ledger, o: ^Order) {

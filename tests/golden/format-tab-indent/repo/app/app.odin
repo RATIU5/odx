@@ -1,5 +1,5 @@
 package app
 
-f :: proc() -> int {
+f :: proc() -> i64 {
 	return 1
 }

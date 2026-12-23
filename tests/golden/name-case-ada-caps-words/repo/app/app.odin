@@ -4,7 +4,7 @@ JSON_Value :: struct {}
 
 HTTP_Client :: struct {}
 
-ID :: distinct int
+ID :: distinct i64
 
 T :: struct {}
 

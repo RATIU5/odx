@@ -8,4 +8,4 @@ Bar :: union($T: typeid)
     T, // aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 }
 
-_ :: Bar(int)
+_ :: Bar(i64)

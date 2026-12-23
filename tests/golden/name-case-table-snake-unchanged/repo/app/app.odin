@@ -1,14 +1,14 @@
 package app
 
-lookup := [?]int{1, 2}
+lookup := [?]i64{1, 2}
 
 Pair :: struct {
-    a, b: int,
+    a, b: i64,
 }
 
 origin := Pair{0, 0}
 
-first :: proc() -> int {
+first :: proc() -> i64 {
     return lookup[0] + origin.a
 }
 

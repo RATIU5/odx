@@ -1,7 +1,7 @@
 package app
 
-f :: proc() -> (int, string) {
-    total := 0
+f :: proc() -> (i64, string) {
+    total: i64
     total += 1
     total += 1
     total += 1

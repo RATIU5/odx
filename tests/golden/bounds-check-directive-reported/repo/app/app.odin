@@ -1,7 +1,7 @@
 package app
 
-f :: proc(s: []int) -> int {
-    total := 0
+f :: proc(s: []i64) -> i64 {
+    total: i64
     #no_bounds_check for i in 0 ..< len(s) {
         total += s[i]
     }

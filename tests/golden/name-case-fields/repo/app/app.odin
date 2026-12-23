@@ -1,17 +1,17 @@
 package app
 
 Base :: struct {
-    id: int,
+    id: i64,
 }
 
 Point :: struct {
-    x, Y:       int,
+    x, Y:       i64,
     userName:   string,
     user_name:  string,
-    MAX:        int,
+    MAX:        i64,
     using base: Base,
     using _:    struct {
-        innerValue: int,
+        innerValue: i64,
     },
 }
 

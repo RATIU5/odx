@@ -1,6 +1,6 @@
 package main
 
-getOrDefault :: proc(value: int) -> int {
+getOrDefault :: proc(value: i64) -> i64 {
     unused := 1
     return value
 }

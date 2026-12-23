@@ -1,5 +1,5 @@
 --- stdout
-lib/a_linux.odin:4:12: odin: Cannot convert '"linux"' to 'int' from 'untyped string', got "linux"
+lib/a_linux.odin:4:12: odin: Cannot convert '"linux"' to 'i64' from 'untyped string', got "linux"
 odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict

@@ -2,7 +2,7 @@
 package main
 
 broken :: proc() {
-    x: int = "nope"
+    x: i64 = "nope"
     _ = x
     undefined_call()
 }

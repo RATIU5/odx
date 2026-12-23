@@ -7,17 +7,17 @@ Options :: struct {
 }
 
 grow :: proc(
-    n: int,
+    n: i64,
     options := Options{},
     allocator := context.allocator,
 ) -> (
-    res: []int,
+    res: []i64,
     err: mem.Allocator_Error,
 ) #optional_allocator_error {
-    return make([]int, n, allocator)
+    return make([]i64, n, allocator)
 }
 
-shrink :: proc(n: int, options := Options{}) -> (res: int, err: mem.Allocator_Error) {
+shrink :: proc(n: i64, options := Options{}) -> (res: i64, err: mem.Allocator_Error) {
     return n, nil
 }
 

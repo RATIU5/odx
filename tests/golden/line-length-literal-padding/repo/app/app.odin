@@ -3,8 +3,8 @@ package app
 VAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA :: 1
 
 Item :: struct {
-    a:     int,
-    abcde: int,
+    a:     i64,
+    abcde: i64,
 }
 
 ITEM := Item {

@@ -1,6 +1,6 @@
 package app
 
-f :: proc(cond: bool, n: int, xs: []int) {
+f :: proc(cond: bool, n: i64, xs: []i64) {
     for {
         break
     }
@@ -19,7 +19,7 @@ f :: proc(cond: bool, n: int, xs: []int) {
     for cond {
         break
     }
-    for i := 0; i < n; i += 1 {
+    for i := i64(0); i < n; i += 1 {
     }
     for _ in xs {
     }

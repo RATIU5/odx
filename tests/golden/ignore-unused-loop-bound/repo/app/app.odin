@@ -1,7 +1,7 @@
 package app
 
-f :: proc(n: int) {
+f :: proc(n: i64) {
     // odx:ignore loop-bound the loop ends when the queue empties
-    for i := 0; i < n; i += 1 {
+    for i := i64(0); i < n; i += 1 {
     }
 }

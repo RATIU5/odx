@@ -1,10 +1,10 @@
 package bank
 
 Account :: struct {
-    balance: int,
-    history: [dynamic]int,
+    balance: i64,
+    history: [dynamic]i64,
     owner:   string,
-    id:      int,
+    id:      i64,
 }
 
 Teller :: struct {
@@ -13,15 +13,15 @@ Teller :: struct {
 
 Settings :: struct {
     name:  string,
-    limit: int,
+    limit: i64,
 }
 
-open :: proc(id: int) -> (a: Account) {
+open :: proc(id: i64) -> (a: Account) {
     a.id = id
     return
 }
 
-label :: proc(a: ^Account) -> int {
+label :: proc(a: ^Account) -> i64 {
     return a.id
 }
 
@@ -29,11 +29,11 @@ settle :: proc(t: ^Teller) {
     t.accounts[0].owner = ""
 }
 
-deposit :: proc(amount: int, a: ^Account) {
+deposit :: proc(amount: i64, a: ^Account) {
     a.balance += amount
     append(&a.history, amount)
 }
 
-limit_of :: proc(s: Settings) -> int {
+limit_of :: proc(s: Settings) -> i64 {
     return s.limit
 }

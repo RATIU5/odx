@@ -35,6 +35,6 @@ scratch :: proc(s: string) {
 }
 
 pointer :: proc() {
-    n := new(int, context.allocator)
+    n := new(i64, context.allocator)
     n^ = 1
 }

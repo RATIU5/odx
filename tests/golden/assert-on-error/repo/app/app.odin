@@ -9,7 +9,7 @@ Error :: enum {
 
 Outcome :: struct {
     err: Error,
-    n:   int,
+    n:   i64,
 }
 
 f :: proc() -> Error {
@@ -24,7 +24,7 @@ locals :: proc() {
     err := f()
     e2: os.Error
     r: Outcome
-    n: int
+    n: i64
     assert(err == nil)
     assert(e2 != nil, "message")
     assert(f() == nil)

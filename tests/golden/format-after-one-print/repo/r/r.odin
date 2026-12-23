@@ -1,5 +1,5 @@
 package r
 
 T :: struct {
-    x: int,
+    x: i64,
 } 	// c

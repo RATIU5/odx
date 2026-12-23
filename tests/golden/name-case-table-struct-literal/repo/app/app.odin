@@ -1,7 +1,7 @@
 package app
 
 State :: struct {
-    count: int,
+    count: i64,
 }
 
 STATE := State{}

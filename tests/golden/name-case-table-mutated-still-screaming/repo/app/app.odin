@@ -2,7 +2,7 @@ package app
 
 NAMES := [?]string{"a", "b"}
 
-ORDER := []int{3, 1, 2}
+ORDER := []i64{3, 1, 2}
 
 first :: proc() -> ^string {
     return &NAMES[0]
@@ -18,6 +18,6 @@ clear :: proc() {
     }
 }
 
-order :: proc() -> []int {
+order :: proc() -> []i64 {
     return ORDER
 }

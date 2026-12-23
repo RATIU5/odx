@@ -1,5 +1,5 @@
 package lo
 
-pid :: proc() -> int {
+pid :: proc() -> i64 {
     return 1
 }

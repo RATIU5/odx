@@ -3,7 +3,7 @@ package app
 import "../wrap"
 
 Point :: struct {
-    x: int,
+    x: i64,
 }
 
 lowest :: proc() -> Point {

@@ -1,6 +1,6 @@
 package app
 
-f :: proc(n: int) {
+f :: proc(n: i64) {
     if n > 0 {
         x := "short"
         _ = x

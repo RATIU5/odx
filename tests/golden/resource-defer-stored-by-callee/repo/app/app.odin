@@ -33,7 +33,7 @@ backed :: proc(arena: ^mem.Arena) {
 }
 
 threaded :: proc() {
-    data := new(int, context.allocator)
+    data := new(i64, context.allocator)
     thread.run_with_data(data, release)
 }
 

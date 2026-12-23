@@ -18,7 +18,7 @@ f :: proc() -> Error {
     return nil
 }
 
-g :: proc() -> (int, Error) {
+g :: proc() -> (i64, Error) {
     return 0, nil
 }
 
@@ -41,11 +41,11 @@ drops :: proc(path: string) {
     }
 }
 
-alloc_ok :: proc() -> (int, runtime.Allocator_Error) #optional_allocator_error {
+alloc_ok :: proc() -> (i64, runtime.Allocator_Error) #optional_allocator_error {
     return 0, nil
 }
 
-alloc_bad :: proc() -> (int, runtime.Allocator_Error) {
+alloc_bad :: proc() -> (i64, runtime.Allocator_Error) {
     return 0, nil
 }
 
@@ -70,7 +70,7 @@ handles :: proc(path: string, holder: Holder) {
     _ = os.remove(path)
     n := i64(len(path))
     _ = n
-    items: [dynamic]int
+    items: [dynamic]i64
     append(&items, 1)
     delete(items)
 }

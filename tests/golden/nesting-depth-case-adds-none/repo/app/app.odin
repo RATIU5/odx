@@ -1,7 +1,7 @@
 package app
 
-f :: proc(n: int) -> int {
-    total := 0
+f :: proc(n: i64) -> i64 {
+    total: i64
     if n > 1 {
         if n > 2 {
             if n > 3 {

@@ -1,5 +1,5 @@
 package pkg
 
-two :: proc() -> int {
+two :: proc() -> i64 {
     return "two"
 }

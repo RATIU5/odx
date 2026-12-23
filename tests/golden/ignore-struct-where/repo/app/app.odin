@@ -8,4 +8,4 @@ Foo :: struct($T: typeid)
     x: T, // aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 }
 
-_ :: Foo(int)
+_ :: Foo(i64)

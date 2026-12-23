@@ -1,7 +1,7 @@
 package app
 
-f :: proc() -> int {
-    total := 0
+f :: proc() -> i64 {
+    total: i64
     total += 1
     total += 1
     total += 1
@@ -99,8 +99,8 @@ f :: proc() -> int {
     total += 1
     total += 1
     total += 1
-    middle := proc() -> int {
-        b := 0
+    middle := proc() -> i64 {
+        b: i64
         b += 1
         b += 1
         b += 1
@@ -198,8 +198,8 @@ f :: proc() -> int {
         b += 1
         b += 1
         b += 1
-        inner := proc() -> int {
-            c := 0
+        inner := proc() -> i64 {
+            c: i64
             c += 1
             c += 1
             c += 1

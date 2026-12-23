@@ -1,5 +1,5 @@
 package lib
 
-greet :: proc() -> int {
+greet :: proc() -> i64 {
     return "s"
 }
