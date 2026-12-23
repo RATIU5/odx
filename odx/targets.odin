@@ -252,9 +252,9 @@ parse_build_tag :: proc(tag: string, target: Target) -> bool {
             os, subtarget, subtarget_str := os_from_string(p)
             arch := arch_from_string(p)
             num_tokens += 1
-            if num_tokens > 2 ||
-               (this_kind_os_seen && os != .Invalid) ||
-               (this_kind_arch_seen && arch != .Invalid) {
+            os_repeated := this_kind_os_seen && os != .Invalid
+            arch_repeated := this_kind_arch_seen && arch != .Invalid
+            if num_tokens > 2 || os_repeated || arch_repeated {
                 break
             }
             is_ios_subtarget := false

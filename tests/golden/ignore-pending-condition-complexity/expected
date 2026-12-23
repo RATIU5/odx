@@ -1,0 +1,6 @@
+--- stdout
+app/app.odin:6:12: condition-complexity: this condition joins 5 operands with && and ||, more than 4; name the parts or split it
+odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: held-back findings:
+--- exit 0

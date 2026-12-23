@@ -43,6 +43,7 @@ Rule :: enum u8 {
     Test_Timeout,
     Address_Sanitizer,
     Struct_Size_Assert,
+    Condition_Complexity,
 }
 
 Ignore_Mode :: enum u8 {
@@ -408,6 +409,15 @@ RULES := [Rule]Rule_Info {
         why = "A packed struct's layout is a contract with disk, wire or hardware and changes " +
         "silently when a field changes.",
         fix = "Add `#assert(size_of(NAME) == N)` in the package.",
+    },
+    .Condition_Complexity = {
+        id = "condition-complexity",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A condition that joins many operands is hard to read and to test.",
+        fix = "Name the parts or split the condition; an ignore with a reason is the exception.",
     },
 }
 

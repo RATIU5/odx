@@ -90,6 +90,8 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         report(w, .Auto_Cast, n.pos, AUTO_CAST_MESSAGE)
     case ^ast.Call_Expr:
         check_assert_split(w, n)
+    case ^ast.Binary_Expr:
+        check_condition_complexity(w, n)
     case ^ast.Type_Cast:
         if n.tok.kind == .Transmute {
             report(w, .Transmute, n.tok.pos, TRANSMUTE_MESSAGE)

@@ -15,6 +15,10 @@ ONE_LINE_BLOCK_MESSAGE :: "this block opens and closes on one line"
 BOUNDS_CHECK_MESSAGE :: "'#bounds_check' isn't allowed"
 NO_BOUNDS_CHECK_MESSAGE :: "'#no_bounds_check' isn't allowed"
 ASSERT_SPLIT_MESSAGE :: "split the && in this assert into one assert per condition"
+CONDITION_OPERAND_LIMIT :: 4
+CONDITION_COMPLEXITY_MESSAGE ::
+    "this condition joins %d operands with && and ||, more than %d; " +
+    "name the parts or split it"
 
 // The `#+feature` items that turn off an error of the pinned compiler, per
 // `get_feature_flag_from_name` in build_settings.cpp and the places the checker reads each flag.
@@ -186,6 +190,52 @@ is_zero_sleep :: proc(call: ^ast.Call_Expr, name: string) -> bool {
     }
     last, is_literal := ast.unparen_expr(call.args[len(call.args) - 1]).derived.(^ast.Basic_Lit)
     return is_literal && last.tok.text == "0"
+}
+
+@(private = "file", require_results)
+is_and_or :: proc(binary: ^ast.Binary_Expr) -> bool {
+    return binary.op.kind == .Cmp_And || binary.op.kind == .Cmp_Or
+}
+
+@(private = "file", require_results)
+unparen_and_or :: proc(expr: ^ast.Expr) -> (binary: ^ast.Binary_Expr, ok: bool) {
+    binary, ok = ast.unparen_expr(expr).derived.(^ast.Binary_Expr)
+    return binary, ok && is_and_or(binary)
+}
+
+@(require_results)
+count_condition_operands :: proc(expr: ^ast.Expr) -> int {
+    binary, ok := unparen_and_or(expr)
+    if !ok {
+        return 1
+    }
+    return count_condition_operands(binary.left) + count_condition_operands(binary.right)
+}
+
+check_condition_complexity :: proc(w: ^File_Walk, binary: ^ast.Binary_Expr) {
+    if !is_and_or(binary) {
+        return
+    }
+    #reverse for ancestor in w.ancestors {
+        if _, is_paren := ancestor.node.derived.(^ast.Paren_Expr); is_paren {
+            continue
+        }
+        if parent, joined := ancestor.node.derived.(^ast.Binary_Expr);
+           joined && is_and_or(parent) {
+            return
+        }
+        break
+    }
+    operands := count_condition_operands(binary)
+    if operands > CONDITION_OPERAND_LIMIT {
+        message := fmt.aprintf(
+            CONDITION_COMPLEXITY_MESSAGE,
+            operands,
+            CONDITION_OPERAND_LIMIT,
+            allocator = w.findings.allocator,
+        )
+        report(w, .Condition_Complexity, binary.pos, message)
+    }
 }
 
 check_block_comments :: proc(w: ^File_Walk, groups: []^ast.Comment_Group) {

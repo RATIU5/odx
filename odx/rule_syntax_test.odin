@@ -1,5 +1,7 @@
 package odx
 
+import "core:fmt"
+import "core:odin/ast"
 import "core:strings"
 import "core:testing"
 
@@ -243,5 +245,124 @@ time_in_test_reports_one_finding_per_test_that_uses_the_real_clock :: proc(t: ^t
                 )
             }
         }
+    }
+}
+
+@(private = "file")
+condition_findings :: proc(src: string) -> [dynamic]Finding {
+    file, parse_error := parse_source(src, context.allocator)
+    assert(parse_error == nil)
+    findings := make([dynamic]Finding, context.allocator)
+    layout := Layout {
+        gaps               = make([dynamic]Alignment_Gap, context.allocator),
+        foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
+    }
+    walk_file(file, "a.odin", &findings, &layout)
+    found := make([dynamic]Finding, context.allocator)
+    for f in findings {
+        if f.rule == .Condition_Complexity {
+            append(&found, f)
+        }
+    }
+    return found
+}
+
+@(private = "file")
+CONDITION_SRC_HEAD ::
+    "package a\n\ng :: proc(a: bool) -> bool {\n    return a\n}\n\n" +
+    "f :: proc(a, b, c, d, e: bool, n: int) -> bool {\n    "
+
+@(private = "file")
+CONDITION_WANT_MESSAGE ::
+    "this condition joins %d operands with && and ||, more than 4; " + "name the parts or split it"
+
+@(test)
+condition_complexity_reports_a_tree_of_more_than_four_operands_at_its_root :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        name:  string,
+        body:  string,
+        wants: []struct {
+            line, col, operands: int,
+        },
+    } {
+        {"a chain of five", "return a && b && c && d && e", {{1, 12, 5}}},
+        {"a chain of six fires once", "return a && b && c && d && e && a", {{1, 12, 6}}},
+        {"parentheses and mixed operators", "x := (a || b) && (c || d) && e", {{1, 10, 5}}},
+        {"mixed precedence", "return a || b && c || d && e", {{1, 12, 5}}},
+        {"an if condition", "if a && b && c && d && e {\n    }", {{1, 8, 5}}},
+        {"unary operands", "return !a && !b && !c && !d && !e", {{1, 12, 5}}},
+        {
+            "two trees in one statement",
+            "return (a && b && c && d && e) == (a || b || c || d || e)",
+            {{1, 13, 5}, {1, 40, 5}},
+        },
+        {"exactly four", "return a && b && c && d", {}},
+        {"an or chain of four", "return a || b || c || d", {}},
+        {"four through parentheses", "return (a || b) && (c || d)", {}},
+        {"a negated group is one operand", "return !(a && b) && !(c && d) && e", {}},
+        {
+            "call arguments count on their own",
+            "return g(a && b && c) && g(a && b && c) && g(a && b)",
+            {},
+        },
+        {"call arguments over the limit", "return g(a && b && c && d && e) && a", {{1, 14, 5}}},
+        {"two statements of three", "x := a && b && c\n    y := d && e && a", {}},
+        {
+            "comparisons across two statements",
+            "x := n > 1 && n < 9 && n != 5\n    y := n != 6 && n != 7",
+            {},
+        },
+    }
+    for c in cases {
+        src := strings.concatenate({CONDITION_SRC_HEAD, c.body, "\n    return a\n}\n"})
+        got := condition_findings(src)
+        testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
+        if len(got) == len(c.wants) {
+            for want, i in c.wants {
+                message := fmt.tprintf(CONDITION_WANT_MESSAGE, want.operands)
+                testing.expectf(
+                    t,
+                    got[i].line == want.line + 7 &&
+                    got[i].col == want.col &&
+                    got[i].message == message,
+                    "%s: got %d:%d %q, want %v",
+                    c.name,
+                    got[i].line,
+                    got[i].col,
+                    got[i].message,
+                    want,
+                )
+            }
+        }
+    }
+}
+
+@(test)
+count_condition_operands_counts_the_leaves_of_an_and_or_tree :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        expr: string,
+        want: int,
+    } {
+        {"a", 1},
+        {"((a))", 1},
+        {"a == b", 1},
+        {"a && b", 2},
+        {"!a && !b", 2},
+        {"(a || b) && (c || d)", 4},
+        {"a && (b && (c && d))", 4},
+        {"f(a && b) && c", 2},
+        {"!(a && b)", 1},
+    }
+    for c in cases {
+        file, parse_error := parse_source(
+            strings.concatenate({"package a\n\nx := ", c.expr, "\n"}),
+            context.allocator,
+        )
+        assert(parse_error == nil)
+        decl := file.decls[0].derived.(^ast.Value_Decl)
+        got := count_condition_operands(decl.values[0])
+        testing.expectf(t, got == c.want, "%s: got %d, want %d", c.expr, got, c.want)
     }
 }

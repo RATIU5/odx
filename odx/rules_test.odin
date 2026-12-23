@@ -350,6 +350,13 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = true,
     },
+    .Condition_Complexity = {
+        id = "condition-complexity",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
 }
 
 @(test)

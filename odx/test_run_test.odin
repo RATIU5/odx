@@ -169,13 +169,10 @@ expect_findings :: proc(t: ^testing.T, got: []Finding, want: []Expected_Finding)
     }
     for w, i in want {
         f := got[i]
+        same_place := f.path == w.path && f.line == w.line && f.col == 1
         testing.expectf(
             t,
-            f.rule == w.rule &&
-            f.path == w.path &&
-            f.line == w.line &&
-            f.col == 1 &&
-            f.message == w.message,
+            f.rule == w.rule && same_place && f.message == w.message,
             "finding %d: got %v, want %v",
             i,
             f,

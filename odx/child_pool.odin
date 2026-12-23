@@ -350,7 +350,8 @@ run_captured :: proc(
         ended = killed == nil || !sync.atomic_load(killed)
         end.timed_out = left <= 0
         _, over_cap := pipes.over.?
-        if !ended || end.timed_out || over_cap || read_errno != nil || wait_errno != nil {
+        errored := read_errno != nil || wait_errno != nil
+        if !ended || end.timed_out || over_cap || errored {
             kill_child(pid, group)
             end.status, _, wait_errno = child_ending(pid, true)
             break
