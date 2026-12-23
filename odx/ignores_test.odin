@@ -69,3 +69,92 @@ format_runs :: proc(runs: []Line_Run) -> string {
     }
     return strings.to_string(b)
 }
+
+@(private = "file")
+read_source :: proc(t: ^testing.T, src: string) -> Source_File {
+    file := Source_File {
+        path   = "p.odin",
+        parsed = true,
+    }
+    tree, parse_error := parse_source(src, context.allocator)
+    defer free(tree, context.allocator)
+    testing.expectf(t, parse_error == nil, "%q doesn't parse: %v", src, parse_error)
+    package_offset := i64(strings.index(src, "package p"))
+    read_ignores(&file, src, tree, package_offset, context.allocator, context.allocator)
+    return file
+}
+
+@(test)
+file_ignore_covers_every_line_and_the_rules_of_all :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+
+    file := read_source(t, "package p\n\nA :: 1\n// odx:ignore-file a generated table\nB :: 2\n")
+    above := read_source(t, "// odx:ignore all r\npackage p\n")
+
+    testing.expect_value(t, len(file.findings), 0)
+    if !testing.expect_value(t, len(file.ignores), 1) || len(above.ignores) != 1 {
+        return
+    }
+    testing.expect_value(t, file.ignores[0].reason, "a generated table")
+    testing.expect_value(t, file.ignores[0].line, 4)
+    testing.expect_value(t, format_runs(file.ignores[0].covers), "1-4294967295")
+    testing.expect_value(t, file.ignores[0].rules, above.ignores[0].rules)
+    testing.expect(t, .Test_Failed not_in file.ignores[0].rules)
+}
+
+@(test)
+file_ignore_needs_a_reason_and_its_own_line :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+
+    sources := [?]string {
+        "package p\n// odx:ignore-file\n",
+        "package p\n// odx:ignore-file   \n",
+        "package p\nA :: 1 // odx:ignore-file r\n",
+    }
+    for src in sources {
+        file := read_source(t, src)
+        testing.expectf(t, len(file.ignores) == 0, "%q: ignores %v", src, file.ignores)
+        if testing.expectf(t, len(file.findings) == 1, "%q: %v", src, file.findings) {
+            testing.expect_value(t, file.findings[0].rule, Rule.Ignore_Invalid)
+        }
+    }
+}
+
+@(test)
+line_ignore_wins_over_a_file_ignore :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+
+    Case :: struct {
+        lines:       []u32,
+        file_unused: bool,
+    }
+    for c in ([]Case{{{4}, true}, {{4, 1}, false}, {{4, 6}, false}}) {
+        src :=
+            "package p\n\n// odx:ignore line-length a URL\nA :: 1\n" +
+            "// odx:ignore-file r\nB :: 2\n"
+        pkg := Package {
+            files = make([dynamic]Source_File, context.allocator),
+        }
+        _, _ = append(&pkg.files, read_source(t, src))
+        result: Result
+        for line in c.lines {
+            _, _ = append(
+                &result.findings,
+                Finding{path = "p.odin", line = line, col = 1, rule = .Line_Length},
+            )
+        }
+        packages := [1]Package{pkg}
+
+        apply_ignores(packages[:], &result)
+
+        testing.expect_value(t, result.ignored, u32(len(c.lines)))
+        if c.file_unused {
+            if testing.expectf(t, len(result.findings) == 1, "%v: %v", c, result.findings) {
+                testing.expect_value(t, result.findings[0].rule, Rule.Ignore_Unused)
+                testing.expect_value(t, result.findings[0].line, 5)
+            }
+        } else {
+            testing.expectf(t, len(result.findings) == 0, "%v: %v", c, result.findings)
+        }
+    }
+}

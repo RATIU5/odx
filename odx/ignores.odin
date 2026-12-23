@@ -15,6 +15,7 @@ Ignore :: struct {
     reason: string,
     covers: []Line_Run,
     used:   bool,
+    whole:  bool,
 }
 
 Line_Run :: struct {
@@ -30,7 +31,9 @@ RUN_ONLY :: bit_set[Rule]{.Memory_Leak, .Bad_Free, .Test_Failed, .Test_Timeout, 
 @(private = "file")
 NOT_OWN_LINE :: "an ignore must be on its own line, above the code it covers"
 @(private = "file")
-NO_SPACE :: "write an ignore as '// odx:ignore <rules> <reason>', with one space after '//'"
+NO_SPACE ::
+    "write an ignore as '// odx:ignore <rules> <reason>' or '// odx:ignore-file <reason>', " +
+    "with one space after '//'"
 @(private = "file")
 ONE_SPACE :: "put exactly one space between 'odx:ignore' and its rules"
 @(private = "file")
@@ -41,6 +44,8 @@ SPACE_IN_LIST :: "the rule list has a space in it; write rules as 'a,b' with no 
 EMPTY_ITEM :: "the rule list has an empty item; separate rules with single commas"
 @(private = "file")
 NO_REASON :: "this ignore has no reason after its rules"
+@(private = "file")
+NO_FILE_REASON :: "this ignore has no reason after 'odx:ignore-file'"
 @(private = "file")
 UNPARSABLE :: "only whole-file ignores apply in a file odx can't parse"
 @(private = "file")
@@ -73,7 +78,7 @@ read_ignores :: proc(
         case problem != "":
         case strings.trim_left(before, " \t") != "":
             problem = NOT_OWN_LINE
-        case i64(offset) < package_offset:
+        case ignore.whole, i64(offset) < package_offset:
             ignore.covers = WHOLE_FILE[:]
         case tree == nil:
             problem = UNPARSABLE
@@ -100,7 +105,11 @@ read_ignores :: proc(
             )
             continue
         }
-        _, _ = append(&file.ignores, ignore)
+        if ignore.whole {
+            _, _ = inject_at(&file.ignores, 0, ignore)
+        } else {
+            _, _ = append(&file.ignores, ignore)
+        }
     }
 }
 
@@ -130,12 +139,23 @@ parse_ignore :: proc(
     if name_end < 0 {
         name_end = len(directive)
     }
-    if name := directive[:name_end]; name != "odx:ignore" {
-        message := "unknown directive '%s'; the only one is odx:ignore"
-        return {}, fmt.aprintf(message, name, allocator = allocator)
-    }
     assert(name_end <= len(directive))
     rest := directive[name_end:]
+    switch name := directive[:name_end]; name {
+    case "odx:ignore":
+    case "odx:ignore-file":
+        reason := strings.trim_space(rest)
+        if reason == "" {
+            return {}, strings.clone(NO_FILE_REASON, allocator)
+        }
+        ignore.rules, problem = parse_rules("all", allocator)
+        ignore.reason = strings.clone(reason, allocator)
+        ignore.whole = true
+        return
+    case:
+        message := "unknown directive '%s'; the only ones are odx:ignore and odx:ignore-file"
+        return {}, fmt.aprintf(message, name, allocator = allocator)
+    }
     switch {
     case strings.trim_space(rest) == "":
         return {}, strings.clone(NO_RULE, allocator)
