@@ -577,6 +577,7 @@ empty_and_garbage_input_gives_an_empty_report :: proc(t: ^testing.T) {
         "Finished 9 tests in 1s. Nobody knows.\nSUMMARY: AddressSanitizer: \n - \n - x\n",
         "[FATAL] --- Caught signal to stop test #\n[ERROR] --- <\n[ERROR] --- <1> ::\n",
         "The random seed sent to every test is: \nNo tests\n",
+        "[ERROR] --- Caught signal to stop test #5 for: x\n",
     }
     for text in garbage {
         report := parsed(text)

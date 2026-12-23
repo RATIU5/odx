@@ -249,7 +249,7 @@ parse_signal :: proc(report: ^Test_Run_Report, rest: string, fatal: bool) {
         return
     }
     sep := strings.index(after, " for: ")
-    if sep < 0 {
+    if sep < 1 {
         return
     }
     test := after[1:sep]
