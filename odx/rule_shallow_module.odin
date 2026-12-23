@@ -5,6 +5,7 @@ import "core:fmt"
 import "core:strings"
 
 SHALLOW_LIMIT :: 7
+#assert(SHALLOW_LIMIT < max(u32))
 
 Proc_Ref :: struct {
     path: string,

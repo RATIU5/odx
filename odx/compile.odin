@@ -17,6 +17,7 @@ MAX_ERROR_COUNT :: 10000
 // A message that quotes a child's stderr shows at most this much of its end, where a crash leaves
 // its assertion.
 STDERR_LINES_SHOWN :: 40
+#assert(STDERR_LINES_SHOWN > 0)
 
 @(private = "file")
 Check_Job :: struct {
@@ -132,7 +133,7 @@ finish_compile :: proc(
                 job.target,
                 u,
                 run.timed_out,
-                pool.timeout,
+                pool.config.timeout,
                 allocator,
             )
             append(&result.errors, Error{.Compiler_Output, message})
@@ -178,7 +179,7 @@ finish_compile :: proc(
                 append(&redeclarations, r)
                 continue
             }
-            owner, kept := owner_of(entry.kind, placed.path, code)
+            owner, kept := owner_of(entry.kind, placed.located.path, code)
             if !kept {
                 continue
             }
@@ -193,12 +194,12 @@ finish_compile :: proc(
         }
     }
     for placed in settle_redeclarations(redeclarations[:], scratch) {
-        owner, _ := owner_of(.Error, placed.path, code)
+        owner, _ := owner_of(.Error, placed.located.path, code)
         add_rule_finding(result, owner, odin_finding(placed, allocator))
     }
     settled, settled_of := settle_duplicate_packages(duplicates[:], scratch)
     for placed in settled {
-        owner, _ := owner_of(.Error, placed.path, code)
+        owner, _ := owner_of(.Error, placed.located.path, code)
         add_rule_finding(result, owner, odin_finding(placed, allocator))
     }
     // A check mutes its package by the site odx reports, not the one the compiler happened to.
@@ -213,9 +214,9 @@ finish_compile :: proc(
 @(private = "file")
 odin_finding :: proc(placed: Placed, allocator: runtime.Allocator) -> Finding {
     return Finding {
-        path = strings.clone(placed.path, allocator),
-        line = placed.line,
-        col = placed.col,
+        path = strings.clone(placed.located.path, allocator),
+        line = placed.located.line,
+        col = placed.located.col,
         rule = .Odin,
         message = strings.clone(placed.message, allocator),
     }
@@ -228,7 +229,7 @@ reports_name_conflict :: proc(entry: Compiler_Entry, placed: Placed, packages: [
     if !strings.has_prefix(entry.msgs[0], "Syntax Error: Different package name") {
         return false
     }
-    dir := package_dir(placed.path)
+    dir := package_dir(placed.located.path)
     for p in packages {
         if _, conflict := p.compile.(Name_Conflict); conflict && p.dir == dir {
             return true

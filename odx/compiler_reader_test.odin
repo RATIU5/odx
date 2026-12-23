@@ -321,10 +321,8 @@ normalize_joins_msgs_and_relocates_an_odin_root_location_to_the_repo_caller :: p
         "core1/a.odin(10:6) at caller location " +
         "(reported at $ODIN_ROOT/core/slice/slice.odin:727:68)"
     want := Placed {
-        path      = "core1/a.odin",
-        line      = 10,
-        col       = 6,
-        message   = MESSAGE,
+        located = {path = "core1/a.odin", line = 10, col = 6},
+        message = MESSAGE,
         relocated = true,
     }
     testing.expectf(t, got == want, "got %#v\nwant %#v", got, want)
@@ -346,7 +344,7 @@ normalize_keeps_a_location_with_no_caller_in_a_strict_or_pending_package :: proc
         msgs = {"Cannot convert '\"s\"' to 'int'"},
     }
     got := normalize(in_vendored, code, checked, allocator)
-    testing.expect_value(t, got.path, "third_party/dep/dep.odin")
+    testing.expect_value(t, got.located.path, "third_party/dep/dep.odin")
     testing.expect_value(t, got.relocated, false)
 
     caller_outside := Compiler_Entry {
@@ -360,8 +358,8 @@ normalize_keeps_a_location_with_no_caller_in_a_strict_or_pending_package :: proc
         },
     }
     got = normalize(caller_outside, code, checked, allocator)
-    testing.expect_value(t, got.path, "$ODIN_ROOT/core/slice/slice.odin")
-    testing.expect_value(t, got.line, 727)
+    testing.expect_value(t, got.located.path, "$ODIN_ROOT/core/slice/slice.odin")
+    testing.expect_value(t, got.located.line, 727)
     testing.expect_value(
         t,
         got.message,
@@ -391,9 +389,9 @@ normalize_relocates_to_the_last_caller_in_a_strict_or_pending_package :: proc(t:
 
     got := normalize(entry, test_code_map(packages), checked, context.temp_allocator)
 
-    testing.expect_value(t, got.path, "wrap/wrap.odin")
-    testing.expect_value(t, got.line, 6)
-    testing.expect_value(t, got.col, 9)
+    testing.expect_value(t, got.located.path, "wrap/wrap.odin")
+    testing.expect_value(t, got.located.line, 6)
+    testing.expect_value(t, got.located.col, 9)
     testing.expect_value(t, got.relocated, true)
 }
 
@@ -459,7 +457,11 @@ normalize_places_line_0_and_column_0_and_a_null_pos :: proc(t: ^testing.T) {
         checked,
         allocator,
     )
-    testing.expect_value(t, line_0, Placed{path = "app/b.odin", line = 1, col = 1, message = "m"})
+    testing.expect_value(
+        t,
+        line_0,
+        Placed{located = {path = "app/b.odin", line = 1, col = 1}, message = "m"},
+    )
 
     col_0 := normalize(
         Compiler_Entry{.Error, "/repo/app/b.odin", 6, 0, {"Syntax Error: x"}},
@@ -470,7 +472,7 @@ normalize_places_line_0_and_column_0_and_a_null_pos :: proc(t: ^testing.T) {
     testing.expect_value(
         t,
         col_0,
-        Placed{path = "app/b.odin", line = 6, col = 1, message = "Syntax Error: x"},
+        Placed{located = {path = "app/b.odin", line = 6, col = 1}, message = "Syntax Error: x"},
     )
 
     null_pos := normalize(
@@ -483,9 +485,7 @@ normalize_places_line_0_and_column_0_and_a_null_pos :: proc(t: ^testing.T) {
         t,
         null_pos,
         Placed {
-            path = "app/a.odin",
-            line = 1,
-            col = 1,
+            located = {path = "app/a.odin", line = 1, col = 1},
             message = "Undefined entry point procedure 'main'",
         },
     )
@@ -507,7 +507,7 @@ normalize_maps_a_real_path_back_to_the_checked_packages_link :: proc(t: ^testing
     testing.expect_value(
         t,
         got,
-        Placed{path = "pkg/link.odin", line = 4, col = 2, message = "bad"},
+        Placed{located = {path = "pkg/link.odin", line = 4, col = 2}, message = "bad"},
     )
 }
 
@@ -532,7 +532,7 @@ code_map_realpaths_a_symlinked_repo_root :: proc(t: ^testing.T) {
 
     got := normalize(entry, code, checked, allocator)
 
-    testing.expect_value(t, got.path, "app/a.odin")
+    testing.expect_value(t, got.located.path, "app/a.odin")
 }
 
 @(test)
@@ -579,14 +579,12 @@ owner_of_keeps_errors_everywhere_and_warnings_where_the_team_owns_code :: proc(t
 mutes_only_on_an_unrelocated_error_in_the_checked_packages_own_files :: proc(t: ^testing.T) {
     checked := test_package("app", Source_File{path = "app/a.odin"})
     own := Placed {
-        path = "app/a.odin",
-        line = 1,
-        col  = 1,
+        located = {path = "app/a.odin", line = 1, col = 1},
     }
     relocated := own
     relocated.relocated = true
     elsewhere := own
-    elsewhere.path = "lib/a.odin"
+    elsewhere.located.path = "lib/a.odin"
 
     testing.expect(t, mutes(.Error, own, checked))
     testing.expect(t, !mutes(.Warning, own, checked))
@@ -639,15 +637,11 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     }
     want := []Placed {
         {
-            path = "tools/b.odin",
-            line = 64,
-            col = 1,
+            located = {path = "tools/b.odin", line = 64, col = 1},
             message = "Redeclaration of 'main' in this scope at tools/a.odin(24:1)",
         },
         {
-            path = "tools/c.odin",
-            line = 64,
-            col = 1,
+            located = {path = "tools/c.odin", line = 64, col = 1},
             message = "Redeclaration of 'main' in this scope at tools/a.odin(24:1)",
         },
     }
@@ -668,8 +662,8 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     got := settle_redeclarations({r}, allocator)
     testing.expect_value(t, len(got), 1)
     if len(got) == 1 {
-        testing.expect_value(t, got[0].path, "tools/a.odin")
-        testing.expect_value(t, got[0].line, 9)
+        testing.expect_value(t, got[0].located.path, "tools/a.odin")
+        testing.expect_value(t, got[0].located.line, 9)
         testing.expect_value(
             t,
             got[0].message,
@@ -744,39 +738,39 @@ settle_duplicate_packages_gives_one_finding_at_the_first_site_whatever_the_order
         {
             "a pair, reported at the second in path order",
             {duplicate("b", "a")},
-            {{path = "a/util/f0.odin", line = 1, col = 1, message = PAIR}},
+            {{located = {path = "a/util/f0.odin", line = 1, col = 1}, message = PAIR}},
         },
         {
             "a pair, reported at the first in path order",
             {duplicate("a", "b")},
-            {{path = "a/util/f0.odin", line = 1, col = 1, message = PAIR}},
+            {{located = {path = "a/util/f0.odin", line = 1, col = 1}, message = PAIR}},
         },
         {
             "a pair that two checks reported in both orders",
             {duplicate("a", "b"), duplicate("b", "a"), duplicate("b", "a")},
-            {{path = "a/util/f0.odin", line = 1, col = 1, message = PAIR}},
+            {{located = {path = "a/util/f0.odin", line = 1, col = 1}, message = PAIR}},
         },
         {
             "a triple, each later one naming the first",
             {duplicate("b", "a"), duplicate("c", "a")},
-            {{path = "a/util/f0.odin", line = 1, col = 1, message = TRIPLE}},
+            {{located = {path = "a/util/f0.odin", line = 1, col = 1}, message = TRIPLE}},
         },
         {
             "a triple the compiler read last to first",
             {duplicate("b", "c"), duplicate("a", "c")},
-            {{path = "a/util/f0.odin", line = 1, col = 1, message = TRIPLE}},
+            {{located = {path = "a/util/f0.odin", line = 1, col = 1}, message = TRIPLE}},
         },
         {
             "a triple, each naming the one before it",
             {duplicate("c", "b"), duplicate("b", "a")},
-            {{path = "a/util/f0.odin", line = 1, col = 1, message = TRIPLE}},
+            {{located = {path = "a/util/f0.odin", line = 1, col = 1}, message = TRIPLE}},
         },
         {
             "two pairs that share no site",
             {duplicate("y", "x"), duplicate("a", "b")},
             {
-                {path = "x/util/f0.odin", line = 1, col = 1, message = OTHER_PAIR},
-                {path = "a/util/f0.odin", line = 1, col = 1, message = PAIR},
+                {located = {path = "x/util/f0.odin", line = 1, col = 1}, message = OTHER_PAIR},
+                {located = {path = "a/util/f0.odin", line = 1, col = 1}, message = PAIR},
             },
         },
         {"no entry", {}, {}},
@@ -804,8 +798,8 @@ settle_duplicate_packages_gives_one_finding_at_the_first_site_whatever_the_order
             of,
         )
         for g, i in of {
-            site := records[i].placed.path
-            linked := site == got[g].path || strings.contains(got[g].message, site)
+            site := records[i].placed.located.path
+            linked := site == got[g].located.path || strings.contains(got[g].message, site)
             testing.expectf(t, linked, "%s: record %d at %s is in finding %d", c.name, i, site, g)
         }
     }
@@ -873,11 +867,11 @@ settle_duplicate_packages_reports_in_the_repo_then_the_odin_root :: proc(t: ^tes
             }
             testing.expectf(
                 t,
-                got[0].path == c.sites[0],
+                got[0].located.path == c.sites[0],
                 "%s, forward %v: reported at %s",
                 c.name,
                 forward,
-                got[0].path,
+                got[0].located.path,
             )
             testing.expectf(
                 t,

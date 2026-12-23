@@ -195,6 +195,7 @@ flatten_refs :: proc(
 
 @(private = "file")
 optional_index :: proc(value, limit: i64) -> (index: u32, ok: bool) {
+    assert(limit <= i64(NO_SEMANTIC))
     if value == -1 {
         return NO_SEMANTIC, true
     }

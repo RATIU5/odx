@@ -206,6 +206,7 @@ destroy_ir_file :: proc(ir: ^IR_File) {
 }
 
 lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_File) {
+    assert(u64(len(file.src)) < u64(NO_OFFSET))
     ir.src = file.src
     ir.degraded = file.syntax_error_count > 0
     ir.decls = make([dynamic]IR_Decl, allocator)
@@ -547,6 +548,7 @@ new_decl :: proc(node: ^ast.Node, name: string, attrs: Attribute_Facts, parent: 
 
 @(private = "file")
 add_decl :: proc(ir: ^IR_File, d: IR_Decl) -> u32 {
+    assert(u64(len(ir.decls)) < u64(NO_DECL))
     append(&ir.decls, d)
     return u32(len(ir.decls) - 1)
 }

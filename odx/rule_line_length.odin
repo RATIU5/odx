@@ -7,6 +7,7 @@ import "core:strings"
 
 LINE_LIMIT :: 100
 TAB_WIDTH :: 4
+#assert(LINE_LIMIT > TAB_WIDTH)
 BOM :: "\ufeff"
 
 Alignment_Gap :: struct {

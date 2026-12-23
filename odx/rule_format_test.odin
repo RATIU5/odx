@@ -286,7 +286,7 @@ finish_format_reports_the_first_error_in_path_order :: proc(t: ^testing.T) {
             error   = c.error,
         }
         jobs.pool.runs = c.runs
-        jobs.pool.timeout = FORMAT_TIMEOUT
+        jobs.pool.config.timeout = FORMAT_TIMEOUT
         result: Result
         finish_format(&jobs, packages, &result, context.allocator)
         testing.expectf(t, len(result.errors) == 1, "%s: %d errors", c.name, len(result.errors))

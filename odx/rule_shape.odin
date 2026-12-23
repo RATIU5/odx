@@ -5,7 +5,9 @@ import "core:odin/ast"
 import "core:odin/tokenizer"
 
 PROC_LINE_LIMIT :: 100
+#assert(PROC_LINE_LIMIT < LONG_FILE_LIMIT)
 NESTING_LIMIT :: 6
+#assert(NESTING_LIMIT < max(u32))
 
 Proc_Frame :: struct {
     finding_pos:          tokenizer.Pos,

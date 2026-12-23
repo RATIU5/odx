@@ -8,6 +8,7 @@ import "core:os"
 import "core:slice"
 import "core:strconv"
 import "core:strings"
+import "core:sys/posix"
 
 Path_Kind :: enum u8 {
     Import,
@@ -279,6 +280,7 @@ check_paths :: proc(
 
 @(private = "file")
 MAX_LINKS :: 40
+#assert(MAX_LINKS >= posix._POSIX_SYMLOOP_MAX)
 
 // Returns the path with every symlink followed, or nil for a `system:` library or a collection odx
 // doesn't know, which name no path, and the first spelled component whose case differs from the

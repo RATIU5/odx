@@ -393,7 +393,7 @@ finish_format :: proc(
         case Timed_Out:
             b := strings.builder_make(allocator)
             fmt.sbprintf(&b, "formatting '%s' ", job.path)
-            write_timeout(&b, jobs.pool.timeout)
+            write_timeout(&b, jobs.pool.config.timeout)
             append(&result.errors, Error{.Format_Timeout, strings.to_string(b)})
             return
         case Unreadable:

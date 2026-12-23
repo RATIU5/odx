@@ -6,6 +6,7 @@ import "core:strings"
 
 LONG_FILE_LIMIT :: 2000
 WIDE_DIRECTORY_LIMIT :: 15
+#assert(WIDE_DIRECTORY_LIMIT < max(u32))
 
 // The finding sits on the file's `package` clause, or at 1:1 when it has none. Its message is
 // allocated with the findings' allocator.

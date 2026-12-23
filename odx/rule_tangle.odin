@@ -6,6 +6,7 @@ import "core:slice"
 import "core:strings"
 
 TANGLE_LIMIT :: 7
+#assert(TANGLE_LIMIT >= 1)
 
 Tangle_Decl :: struct {
     name:          string,

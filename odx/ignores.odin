@@ -369,6 +369,7 @@ own_body :: proc(target: ^ast.Node) -> ^ast.Node {
 @(private = "file", require_results)
 first_child_after :: proc(b: Binder, parent: i32, offset: u32) -> (child: i32, found: bool) {
     first, last: i32 = 0, i32(len(b.preorder)) - 1
+    assert(parent >= FILE_SCOPE)
     if parent != FILE_SCOPE {
         first, last = parent + 1, i32(b.preorder[parent].last_descendant)
     }

@@ -8,6 +8,7 @@ import "core:strings"
 
 @(private = "file")
 MAX_CALLEES :: 8
+#assert(MAX_CALLEES > 1)
 
 @(private = "file", rodata)
 APPENDERS := [?]string{"append", "append_elem", "inject_at", "assign_at", "map_insert"}

@@ -17,9 +17,11 @@ NO_BOUNDS_CHECK_MESSAGE :: "'#no_bounds_check' isn't allowed"
 ASSERT_SPLIT_MESSAGE :: "split the && in this assert into one assert per condition"
 LOOP_BOUND_MESSAGE :: "this loop has no bound; bound it or say why it ends"
 ASSERT_DENSITY_OPS :: 6
+#assert(ASSERT_DENSITY_OPS > 0)
 ASSERT_DENSITY_MESSAGE ::
     "%s has %d index, arithmetic and dereference operations " + "and no `assert` or `ensure`"
 CONDITION_OPERAND_LIMIT :: 4
+#assert(CONDITION_OPERAND_LIMIT >= 2)
 CONDITION_COMPLEXITY_MESSAGE ::
     "this condition joins %d operands with && and ||, more than %d; " +
     "name the parts or split it"

@@ -99,15 +99,15 @@ Pool_Config :: struct($Run: typeid) {
 // `stop`, `killed` and the budget are the only shared state. A pool must not move between
 // `start_pool` and `join_pool`.
 Pool :: struct($Run: typeid) {
-    using config: Pool_Config(Run),
+    config:  Pool_Config(Run),
     // Indexed by command. A job that never started, or that `kill_pool` ended, keeps the zero
     // value.
-    runs:         []Run,
-    arenas:       []virtual.Arena,
-    threads:      []^thread.Thread,
-    next:         u32,
-    stop:         bool,
-    killed:       bool,
+    runs:    []Run,
+    arenas:  []virtual.Arena,
+    threads: []^thread.Thread,
+    next:    u32,
+    stop:    bool,
+    killed:  bool,
 }
 
 arena_init_or_die :: proc(arena: ^virtual.Arena) {
@@ -117,17 +117,21 @@ arena_init_or_die :: proc(arena: ^virtual.Arena) {
 // Allocates the pool's lists with `allocator`.
 start_pool :: proc(pool: ^Pool($Run), config: Pool_Config(Run), allocator: runtime.Allocator) {
     pool.config = config
-    pool.runs = make([]Run, len(pool.commands), allocator)
-    if len(pool.commands) == 0 {
+    pool.runs = make([]Run, len(pool.config.commands), allocator)
+    if len(pool.config.commands) == 0 {
         return
     }
-    pool.arenas = make([]virtual.Arena, min(pool.budget.limit, u32(len(pool.commands))), allocator)
+    pool.arenas = make(
+        []virtual.Arena,
+        min(pool.config.budget.limit, u32(len(pool.config.commands))),
+        allocator,
+    )
     pool.threads = make([]^thread.Thread, len(pool.arenas), allocator)
     for &arena, i in pool.arenas {
         arena_init_or_die(&arena)
         // A slot that is free now goes to this worker, so a pool that starts later can't take it
         // first. A zero wait never takes a slot.
-        has_slot := sync.sema_wait_with_timeout(&pool.budget.slots, time.Nanosecond)
+        has_slot := sync.sema_wait_with_timeout(&pool.config.budget.slots, time.Nanosecond)
         pool.threads[i] = thread.create_and_start_with_poly_data3(
             pool,
             u32(i),
@@ -171,25 +175,25 @@ pool_worker :: proc($Run: typeid) -> proc(pool: ^Pool(Run), worker: u32, has_slo
             has_slot := has_slot
             // odx:ignore loop-bound ends when the pool stops or the slots run out
             for {
-                if !take_slot(pool.budget, &pool.stop, has_slot) {
+                if !take_slot(pool.config.budget, &pool.stop, has_slot) {
                     break
                 }
                 has_slot = false
                 job := sync.atomic_add(&pool.next, 1)
                 end: Child_End
                 ended := false
-                if job < u32(len(pool.commands)) {
+                if job < u32(len(pool.config.commands)) {
                     end, ended = run_child(pool, job, allocator)
-                    if ended && pool.retry_signaled && died_on_its_own(end) {
+                    if ended && pool.config.retry_signaled && died_on_its_own(end) {
                         end, ended = run_child(pool, job, allocator)
                         end.retried = true
                     }
                 }
-                sync.sema_post(&pool.budget.slots)
+                sync.sema_post(&pool.config.budget.slots)
                 if !ended {
                     break
                 }
-                run, stop := pool.read(end, allocator)
+                run, stop := pool.config.read(end, allocator)
                 pool.runs[job] = run
                 if stop {
                     sync.atomic_store(&pool.stop, true)
@@ -257,6 +261,7 @@ STREAM_CAP :: 512 << 20
 // process the child left behind may hold the pipe and write on, and odx doesn't wait for it.
 @(private = "file")
 PIPE_CAPACITY :: 1 << 20
+#assert(PIPE_CAPACITY < STREAM_CAP)
 
 // How long odx first sleeps for a child that closed its streams and hasn't ended. The sleep doubles
 // up to `KILL_POLL`.
@@ -538,16 +543,16 @@ run_child :: proc(
     ended: bool,
 ) {
     desc := os.Process_Desc {
-        working_dir = pool.working_dir,
-        command     = pool.commands[job],
+        working_dir = pool.config.working_dir,
+        command     = pool.config.commands[job],
     }
     return run_captured(
         desc,
-        pool.captured,
-        pool.timeout,
+        pool.config.captured,
+        pool.config.timeout,
         &pool.killed,
         allocator,
-        group = pool.group,
+        group = pool.config.group,
     )
 }
 

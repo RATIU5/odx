@@ -7,6 +7,7 @@ import "core:strings"
 
 @(private = "file")
 MAX_PATH_HOPS :: 6
+#assert(MAX_PATH_HOPS >= 2)
 
 @(private = "file")
 Call_Frame :: struct {

@@ -220,9 +220,9 @@ real_root :: proc(path: string, allocator: runtime.Allocator) -> string {
 }
 
 Placed :: struct {
-    using located: Located,
-    message:       string,
-    relocated:     bool,
+    located:   Located,
+    message:   string,
+    relocated: bool,
 }
 
 // Normalizes one entry of `checked`'s check. Allocates
@@ -241,24 +241,24 @@ normalize :: proc(
     message = rewrite_roots(message, code)
 
     if entry.file == "" {
-        placed.path = checked.files[0].path
-        placed.line, placed.col = 1, 1
+        placed.located.path = checked.files[0].path
+        placed.located.line, placed.located.col = 1, 1
     } else {
-        placed.path = rewrite_roots(entry.file, code)
-        placed.line, placed.col = entry.line, max(entry.col, 1)
+        placed.located.path = rewrite_roots(entry.file, code)
+        placed.located.line, placed.located.col = entry.line, max(entry.col, 1)
         if entry.line == 0 {
-            placed.line, placed.col = 1, 1
+            placed.located.line, placed.located.col = 1, 1
         }
     }
 
-    if in_odin_root_or_vendored(placed.path, code) {
+    if in_odin_root_or_vendored(placed.located.path, code) {
         if caller, found := last_owned_caller(entry.msgs, code); found {
             message = fmt.aprintf(
                 "%s (reported at %s:%d:%d)",
                 message,
-                placed.path,
-                placed.line,
-                placed.col,
+                placed.located.path,
+                placed.located.line,
+                placed.located.col,
                 allocator = allocator,
             )
             placed.located = caller
@@ -267,8 +267,8 @@ normalize :: proc(
     }
 
     for file in checked.files {
-        if file.link_target != "" && rewrite_roots(file.link_target, code) == placed.path {
-            placed.path = file.path
+        if file.link_target != "" && rewrite_roots(file.link_target, code) == placed.located.path {
+            placed.located.path = file.path
             break
         }
     }
@@ -470,7 +470,7 @@ mutes :: proc(kind: Entry_Kind, placed: Placed, checked: Package) -> bool {
         return false
     }
     for file in checked.files {
-        if file.path == placed.path {
+        if file.path == placed.located.path {
             return true
         }
     }

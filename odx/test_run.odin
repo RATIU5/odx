@@ -425,7 +425,7 @@ run_tests :: proc(
     join_pool(&pool)
     defer destroy_pool(&pool)
     assert(len(pool.runs) == len(selected))
-    settle_test_runs(packages, selected, pool.runs, root, pool.timeout, result, allocator)
+    settle_test_runs(packages, selected, pool.runs, root, pool.config.timeout, result, allocator)
     return
 }
 
