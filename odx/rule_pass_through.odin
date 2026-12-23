@@ -37,7 +37,7 @@ check_pass_through_procs :: proc(packages: []Package, scratch: runtime.Allocator
                     rule    = .Pass_Through_Proc,
                     message = message,
                 }
-                append(&file.findings, finding)
+                add_file_finding(&file, finding)
             }
         }
     }

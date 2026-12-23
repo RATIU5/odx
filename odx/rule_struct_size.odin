@@ -25,7 +25,7 @@ check_struct_size_asserts :: proc(packages: []Package) {
                     rule    = .Struct_Size_Assert,
                     message = message,
                 }
-                append(&file.findings, finding)
+                add_file_finding(&file, finding)
             }
         }
     }

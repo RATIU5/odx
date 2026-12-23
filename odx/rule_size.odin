@@ -23,7 +23,7 @@ check_long_file :: proc(file: ^Source_File, src: string) {
         LONG_FILE_LIMIT,
         allocator = file.findings.allocator,
     )
-    append(&file.findings, package_finding(file, .Long_File, message))
+    add_file_finding(file, package_finding(file, .Long_File, message))
 }
 
 // A member is a file odx reads or a subdirectory with such a file anywhere beneath it. The finding
@@ -54,7 +54,7 @@ check_wide_directories :: proc(packages: []Package, scratch: runtime.Allocator) 
             WIDE_DIRECTORY_LIMIT,
             allocator = first.findings.allocator,
         )
-        append(&first.findings, package_finding(first, .Wide_Directory, message))
+        add_file_finding(first, package_finding(first, .Wide_Directory, message))
     }
 }
 

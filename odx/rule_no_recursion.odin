@@ -64,7 +64,7 @@ check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
                 rule    = .No_Recursion,
                 message = message,
             }
-            append(&file.findings, finding)
+            add_file_finding(file, finding)
         }
     }
 }

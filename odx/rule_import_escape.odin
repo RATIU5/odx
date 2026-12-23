@@ -235,8 +235,8 @@ check_paths :: proc(
                         reach,
                         allocator = allocator,
                     )
-                    append(
-                        &file.findings,
+                    add_file_finding(
+                        &file,
                         Finding {
                             path = file.path,
                             line = ref.line,
@@ -255,8 +255,8 @@ check_paths :: proc(
                         d.on_disk,
                         allocator = allocator,
                     )
-                    append(
-                        &file.findings,
+                    add_file_finding(
+                        &file,
                         Finding {
                             path = file.path,
                             line = ref.path_line,

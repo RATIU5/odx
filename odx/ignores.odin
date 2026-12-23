@@ -85,8 +85,8 @@ read_ignores :: proc(
             }
         }
         if problem != "" {
-            append(
-                &file.findings,
+            add_file_finding(
+                file,
                 Finding {
                     path = file.path,
                     line = ignore.line,

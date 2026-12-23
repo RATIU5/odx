@@ -80,6 +80,14 @@ Package :: struct {
     semantics:   [Target]string,
 }
 
+add_file_finding :: proc(file: ^Source_File, finding: Finding) {
+    append(&file.findings, finding)
+}
+
+count_muted :: proc(pkg: ^Package) {
+    pkg.muted_count += 1
+}
+
 @(private = "file")
 Walker :: struct {
     config:    Config,

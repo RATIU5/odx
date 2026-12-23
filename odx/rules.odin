@@ -580,7 +580,7 @@ add_rule_finding :: proc(result: ^Result, pkg: ^Package, finding: Finding) {
         if ignore := ignore_covering(pkg, finding); ignore != nil {
             ignore.used = true
         } else {
-            pkg.muted_count += 1
+            count_muted(pkg)
         }
         return
     }

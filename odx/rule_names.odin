@@ -264,5 +264,5 @@ check_package_name :: proc(file: ^Source_File, dir: string) {
         rule    = .Package_Name,
         message = message,
     }
-    append(&file.findings, finding)
+    add_file_finding(file, finding)
 }
