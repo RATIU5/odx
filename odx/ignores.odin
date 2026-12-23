@@ -131,6 +131,7 @@ parse_ignore :: proc(
         message := "unknown directive '%s'; the only one is odx:ignore"
         return {}, fmt.aprintf(message, name, allocator = allocator)
     }
+    assert(name_end <= len(directive))
     rest := directive[name_end:]
     switch {
     case strings.trim_space(rest) == "":
@@ -292,6 +293,7 @@ bind :: proc(
         return nil, false
     }
 
+    assert(target < len(b.preorder))
     span := b.preorder[target]
     own := own_body(span.node)
     holes := make([dynamic]Line_Run, scratch)
@@ -367,6 +369,7 @@ first_child_after :: proc(b: Binder, parent, offset: int) -> (child: int, found:
     if parent != FILE_SCOPE {
         first, last = parent + 1, b.preorder[parent].last_descendant
     }
+    assert(last < len(b.preorder))
     for i in first ..= last {
         n := b.preorder[i].node
         if b.preorder[i].parent == parent &&
@@ -473,6 +476,7 @@ apply_ignores :: proc(packages: []Package, result: ^Result) {
                 continue
             }
         }
+        assert(kept < len(result.findings))
         result.findings[kept] = f
         kept += 1
     }

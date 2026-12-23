@@ -176,6 +176,7 @@ flatten_refs :: proc(
                 return false
             }
             for i := 0; i < len(list); i += 2 {
+                assert(i + 1 < len(list))
                 offset, offset_ok := optional_index(list[i], int(NO_SEMANTIC))
                 entity, entity_ok := optional_index(list[i + 1], len(sem.entities))
                 if !offset_ok || !entity_ok || offset == NO_SEMANTIC || entity == NO_SEMANTIC {
@@ -225,6 +226,7 @@ parse_results :: proc(text: string, results: ^[dynamic]string) {
         append(results, rest)
         return
     }
+    assert(len(rest) >= 2)
     rest = rest[1:len(rest) - 1]
     depth, start := 0, 0
     quoted := false
@@ -283,6 +285,7 @@ resolve_at :: proc(sem: Semantics, file, offset: u32) -> (entity: u32, found: bo
     lo, hi := 0, len(sem.refs)
     for lo < hi {
         mid := lo + (hi - lo) / 2
+        assert(mid < len(sem.refs))
         ref := sem.refs[mid]
         if ref.file < file || ref.file == file && ref.offset < offset {
             lo = mid + 1

@@ -142,6 +142,7 @@ read_entry :: proc(item: json.Value) -> (entry: Compiler_Entry, ok: bool) {
         return
     }
     msgs := make([]string, len(list))
+    assert(len(msgs) > 0)
     for m, i in list {
         msgs[i] = m.(json.String) or_return
     }
@@ -294,6 +295,7 @@ delete_ids :: proc(message: string) -> string {
             break
         }
         n := id_length(rest[i:])
+        assert(n <= len(rest) - i)
         if n == 0 {
             strings.write_string(&b, rest[:i + len("/* ")])
             rest = rest[i + len("/* "):]
@@ -310,6 +312,7 @@ delete_ids :: proc(message: string) -> string {
 // read from the right, because a file name may hold spaces, `:` and `!`.
 @(private = "file")
 id_length :: proc(s: string) -> int {
+    assert(len(s) >= len("/* "))
     end := strings.index(s, " */")
     if end < 0 {
         return 0
@@ -360,6 +363,7 @@ replace_root :: proc(text, root, with: string) -> string {
             break
         }
         offset := len(text) - len(rest) + i
+        assert(offset < len(text))
         path_starts := offset == 0 || strings.index_byte(" \t'\"`(", text[offset - 1]) >= 0
         strings.write_string(&b, rest[:i])
         strings.write_string(&b, with if path_starts else needle)
@@ -426,6 +430,7 @@ split_located :: proc(text: string) -> (located: Located, ok: bool) {
     if open < 0 || colon < open {
         return
     }
+    assert(open < colon)
     line := strconv.parse_int(text[open + 1:colon], 10) or_return
     col := strconv.parse_int(text[colon + 1:len(text) - 1], 10) or_return
     return {text[:open], max(line, 1), max(col, 1)}, true
@@ -481,6 +486,7 @@ read_redeclaration :: proc(
     IN_SCOPE :: "' in this scope"
     ENTRY_POINT :: "Redeclaration of the entry point procedure '"
     context.allocator = allocator
+    assert(len(entry.msgs) > 0)
     first := entry.msgs[0]
     switch {
     case strings.has_prefix(first, ENTRY_POINT) && strings.has_suffix(first, "'"):
@@ -520,6 +526,7 @@ settle_redeclarations :: proc(records: []Redeclaration, allocator: runtime.Alloc
         at[i], others[i] = r.placed.located, r.others
     }
     groups, of := group_sites(at, others)
+    assert(len(of) == len(records))
 
     settled := make([dynamic]Placed)
     for r, i in records {
@@ -609,6 +616,7 @@ settle_duplicate_packages :: proc(
     }
     groups: [][]Located
     groups, of = group_sites(at, others)
+    assert(len(of) == len(records))
 
     settled = make([]Placed, len(groups))
     for group, g in groups {
@@ -661,6 +669,7 @@ group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located,
         return r
     }
 
+    assert(len(at) == len(others))
     l: Links
     own := make([]int, len(at))
     for c, i in at {
