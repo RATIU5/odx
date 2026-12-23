@@ -65,6 +65,13 @@ main :: proc() {
 SUB_SOURCE :: "package sub\n\nrun :: proc(a: int) -> (int, bool) {\n    return a, true\n}\n"
 
 @(private = "file")
+remove_semantics_dir :: proc(data: rawptr) {
+    dir := cstring(data)
+    _ = os.remove_all(string(dir))
+    delete(dir)
+}
+
+@(private = "file")
 checked_fixture :: proc(t: ^testing.T, files: []Fixture_File) -> (fx: Fixture, ok: bool) {
     allocator := context.temp_allocator
     odin, _, version_error := read_odin_version()
@@ -76,6 +83,9 @@ checked_fixture :: proc(t: ^testing.T, files: []Fixture_File) -> (fx: Fixture, o
     testing.expect_value(t, err, nil)
     semantics_dir, semantics_err := os.make_directory_temp("", "odx-sem-out-*", allocator)
     testing.expect_value(t, semantics_err, nil)
+    kept_dir, clone_err := strings.clone_to_cstring(semantics_dir, context.allocator)
+    testing.expect_value(t, clone_err, nil)
+    testing.cleanup(t, remove_semantics_dir, rawptr(kept_dir))
     fx.root = real_root(root, allocator)
     for f in files {
         path := fmt.aprintf("%s/%s", root, f.path, allocator = allocator)
