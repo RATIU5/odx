@@ -21,9 +21,12 @@ omitted :: proc(s: string) -> int {
 
 supplied :: proc(s: string, a: mem.Allocator) -> int {
     c := strings.clone(s, context.allocator)
+    defer delete(c, context.allocator)
     m := make([]int, 3, a)
+    defer delete(m, a)
     n := new(int, a)
     k := make([]int, 3, allocator = a)
+    defer delete(k, a)
     return take(1, a) + take(1, allocator = a) + len(c) + len(m) + len(k) + int(uintptr(n))
 }
 

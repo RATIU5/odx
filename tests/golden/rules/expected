@@ -42,5 +42,6 @@ assert-pure             ignorable      Asserts can be compiled out, so a call in
 assert-on-error         ignorable      An assert can be compiled out, so it must not guard a failure that can happen in production.
 assert-density          ignorable      Operations that index, calculate or dereference are where a wrong assumption turns into a wrong answer, so each proc doing many of them states what it assumes.
 implicit-allocator      ignorable      A call that leaves out its allocator argument quietly uses context.allocator, so the code never says where its memory comes from.
+resource-defer          ignorable      A local that owns an allocation and never frees it leaks on every path out of the proc.
 --- stderr
 --- exit 0
