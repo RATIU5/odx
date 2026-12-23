@@ -23,3 +23,8 @@ count :: proc(table: ^Table) -> (total: int) {
 i64_of :: proc(n: uint) -> int {
     return int(n)
 }
+
+holds_int :: proc(value: any) -> bool {
+    _, ok := value.(int)
+    return ok
+}

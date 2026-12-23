@@ -73,7 +73,7 @@ raw_int_width_reports_every_written_position_once :: proc(t: ^testing.T) {
                 "f :: proc(v: any) {\n    switch _ in v {\n    case int:\n    }\n}",
                 {{5, 10}},
             },
-            {"type assertion", "f :: proc(v: any) {\n    _ = v.(int)\n}", {{4, 12}}},
+            {"type assertion of a pointer", "f :: proc(v: any) {\n    _ = v.(^int)\n}", {{4, 13}}},
             {"size_of", "n :: size_of(int)", {{3, 14}}},
             {"max", "n :: max(uint)", {{3, 10}}},
             {"cast", "f :: proc(x: i64) {\n    _ = int(x)\n}", {{4, 9}}},
@@ -103,6 +103,12 @@ raw_int_width_skips_names_other_types_strings_and_comments :: proc(t: ^testing.T
             {"literal field", "x := S{int = 1}", {}},
             {"named argument", "f :: proc() {\n    g(uint = 1)\n}", {}},
             {"bit field name", "B :: bit_field u8 {\n    int: u8 | 1,\n}", {}},
+            {"type assertion", "f :: proc(v: any) {\n    _ = v.(int)\n}", {}},
+            {
+                "checked type assertion",
+                "f :: proc(v: any) {\n    _, _ = v.(uint)\n    _, _ = v.(uintptr)\n}",
+                {},
+            },
         },
     )
 }

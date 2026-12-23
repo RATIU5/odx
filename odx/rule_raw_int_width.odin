@@ -122,6 +122,8 @@ names_something :: proc(parent: ^ast.Node, node: ^ast.Node) -> bool {
         return p.name == node
     case ^ast.Poly_Type:
         return p.type == node
+    case ^ast.Type_Assertion:
+        return p.type == node
     }
     return false
 }
