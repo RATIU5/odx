@@ -64,7 +64,7 @@ parent_dir :: proc(dir: string) -> string {
     return dir[:slash] if slash >= 0 else "."
 }
 
-@(private = "file", require_results)
+@(require_results)
 package_finding :: proc(file: ^Source_File, rule: Rule, message: string) -> Finding {
     return Finding {
         path = file.path,

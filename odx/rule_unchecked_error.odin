@@ -12,7 +12,13 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
     arena_init_or_die(&arena)
     defer virtual.arena_destroy(&arena)
     root := real_root(repo_root, context.temp_allocator)
-    for &pkg in packages {
+    kept: virtual.Arena
+    arena_init_or_die(&kept)
+    defer virtual.arena_destroy(&kept)
+    keep := virtual.arena_allocator(&kept)
+    owners := file_owners(packages, root, keep)
+    shown := make(map[Proc_Ref]struct{}, 0, keep)
+    for &pkg, i in packages {
         found: [dynamic]Finding
         defer delete(found)
         for path in pkg.semantics {
@@ -29,10 +35,29 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
                 add_assert_findings(&found, &pkg, sem, root)
                 add_allocator_findings(&found, &pkg, sem, root)
                 add_resource_findings(&found, &pkg, sem, root)
+                add_shown_procs(&shown, owners, packages, i, sem, root, keep)
             }
             virtual.arena_free_all(&arena)
         }
         sort_and_dedupe_findings(&found)
+        for finding in found {
+            add_rule_finding(result, &pkg, finding)
+        }
+    }
+    add_shallow_findings(packages, result, shown, keep)
+}
+
+@(private = "file")
+add_shallow_findings :: proc(
+    packages: []Package,
+    result: ^Result,
+    shown: map[Proc_Ref]struct{},
+    scratch: runtime.Allocator,
+) {
+    found := make([dynamic]Finding, scratch)
+    for &pkg in packages {
+        clear(&found)
+        check_shallow_module(&found, &pkg, shown, scratch)
         for finding in found {
             add_rule_finding(result, &pkg, finding)
         }

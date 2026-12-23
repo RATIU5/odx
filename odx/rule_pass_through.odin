@@ -43,7 +43,7 @@ check_pass_through_procs :: proc(packages: []Package, scratch: runtime.Allocator
     }
 }
 
-@(private = "file", require_results)
+@(require_results)
 forwarded_callee :: proc(ir: IR_File, d: IR_Decl) -> (callee: string, forwards: bool) {
     plain := d.kind == .Proc && d.has_body && d.parent == NO_DECL
     plain &&= !d.is_test && !d.has_require_results && !d.has_other_attribute

@@ -52,6 +52,7 @@ Rule :: enum u8 {
     Assert_Density,
     Implicit_Allocator,
     Resource_Defer,
+    Shallow_Module,
 }
 
 Ignore_Mode :: enum u8 {
@@ -509,6 +510,17 @@ RULES := [Rule]Rule_Info {
         "the proc.",
         fix = "Free it with a defer next to the allocation, return it, or store it where its " +
         "owner frees it; an ignore with a reason is the exception.",
+    },
+    .Shallow_Module = {
+        id = "shallow-module",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A package that shows as much as it hides gives its callers about as much to " +
+        "learn as it saves them.",
+        fix = "Show fewer procs by joining the steps callers make into one; an ignore with a " +
+        "reason is the exception.",
     },
 }
 
