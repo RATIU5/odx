@@ -262,6 +262,7 @@ build_program :: proc(
     start_pool(&pool, pool_config, scratch)
     join_pool(&pool)
     defer destroy_pool(&pool)
+    assert(len(pool.runs) > 0)
     return strings.clone(pool.runs[0].error, allocator)
 }
 

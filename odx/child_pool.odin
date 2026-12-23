@@ -299,6 +299,7 @@ run_captured :: proc(
             }
         }
     }
+    assert(stream_cap > 0)
     ended = true
     desc := desc
     readers, writers: [Stream]^os.File

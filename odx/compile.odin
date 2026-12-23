@@ -87,6 +87,7 @@ start_compile :: proc(
         budget         = budget,
     }
     for &job, i in jobs {
+        assert(job.pkg < len(packages))
         if job.strict && semantics_dir != "" {
             job.semantics_path = fresh_semantics_path(semantics_dir, job.pkg, job.target, scratch)
         }
@@ -125,6 +126,7 @@ finish_compile :: proc(
     }
     jobs, code, pool := checks.jobs, checks.code, &checks.pool
     scratch := virtual.arena_allocator(&checks.work)
+    assert(len(pool.runs) == len(jobs))
 
     // An untrusted check ends the run, and the runs before it still count.
     for run in pool.runs {
@@ -208,6 +210,7 @@ finish_compile :: proc(
         add_rule_finding(result, owner, odin_finding(placed, allocator))
     }
     // A check mutes its package by the site odx reports, not the one the compiler happened to.
+    assert(len(settled_of) == len(duplicate_checks))
     for pkg, i in duplicate_checks {
         if mutes(.Error, settled[settled_of[i]], packages[pkg]) {
             packages[pkg].muted = true

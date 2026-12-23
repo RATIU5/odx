@@ -409,6 +409,7 @@ run_tests :: proc(
         budget      = &budget,
     }
     for index, i in selected {
+        assert(index < len(packages))
         dir := root
         if packages[index].dir != "." {
             dir = fmt.aprintf("%s/%s", root, packages[index].dir, allocator = scratch)
@@ -423,6 +424,7 @@ run_tests :: proc(
     start_pool(&pool, pool_config, scratch)
     join_pool(&pool)
     defer destroy_pool(&pool)
+    assert(len(pool.runs) == len(selected))
     settle_test_runs(packages, selected, pool.runs, root, pool.timeout, result, allocator)
     return
 }

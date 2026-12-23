@@ -123,6 +123,7 @@ parse_check :: proc(
                 return usage(allocator, "'%s' for '%s' needs a number", MAX_FINDINGS_FLAG, name)
             }
             i += 1
+            assert(i < len(rest))
             n, ok := parse_positive(rest[i])
             if !ok {
                 return usage(
@@ -276,6 +277,7 @@ parse_positive :: proc(s: string) -> (n: int, ok: bool) {
             return
         }
         digit := int(c - '0')
+        assert(digit < 10)
         if n > (max(int) - digit) / 10 {
             return
         }

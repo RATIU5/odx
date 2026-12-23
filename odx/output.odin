@@ -509,6 +509,7 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
     }
     strings.write_string(out, `]}},"results":[`)
     count := failed ? 0 : count_shown_findings(result.findings[:])
+    assert(count <= len(result.findings))
     written := 0
     for f in result.findings {
         if failed || (f.held_back && !cmd.pending) {

@@ -79,6 +79,7 @@ parse_run_report :: proc(
 
 @(private = "file")
 read_run_line :: proc(report: ^Run_Report, fields: []string, singles: ^[3]int) -> bool {
+    assert(len(fields) > 0)
     switch fields[0] {
     case "exit":
         singles[0] += 1

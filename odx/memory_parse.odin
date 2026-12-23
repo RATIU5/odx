@@ -131,6 +131,7 @@ strip_ansi :: proc(text: string, allocator: runtime.Allocator) -> string {
             }
         }
     }
+    assert(len(out) <= len(text))
     return string(out[:])
 }
 
@@ -339,6 +340,7 @@ parse_size :: proc(text: string) -> (bytes: int, ok: bool) {
     for n < len(text) && (text[n] == '.' || (text[n] >= '0' && text[n] <= '9')) {
         n += 1
     }
+    assert(n <= len(text))
     value, parsed := strconv.parse_f64(text[:n])
     if !parsed {
         return
@@ -364,6 +366,7 @@ parse_size :: proc(text: string) -> (bytes: int, ok: bool) {
 
 @(private = "file")
 parse_sanitizer_header :: proc(p: ^Test_Parser, line: string) {
+    assert(len(line) >= len("=="))
     rest := line[len("=="):]
     rest = rest[len(leading_digits(rest)):]
     if !strings.has_prefix(rest, "==" + SANITIZER_PREFIX) {
@@ -382,6 +385,7 @@ parse_sanitizer_summary :: proc(p: ^Test_Parser, rest: string) {
     if p.pending < 0 {
         return
     }
+    assert(p.pending < len(p.report.events))
     kind, _, after := strings.partition(rest, " ")
     loc, _, tail := strings.partition(after, " ")
     colon := strings.last_index_byte(loc, ':')
@@ -416,6 +420,7 @@ parse_finished :: proc(report: ^Test_Run_Report, rest: string) {
     if dot <= 0 {
         return
     }
+    assert(dot + 2 <= len(after))
     failed, known := failed_count(
         strings.trim_suffix(strings.trim_space(after[dot + 2:]), "."),
         run,
@@ -524,6 +529,7 @@ parse_compile_error_line :: proc(line: string) -> (err: Compile_Error, ok: bool)
     if open <= 0 {
         return
     }
+    assert(open < mark)
     row_text, _, col_text := strings.partition(line[open + 1:mark], ":")
     row, row_ok := strconv.parse_int(row_text)
     col, col_ok := strconv.parse_int(col_text)
