@@ -1,0 +1,656 @@
+package odx
+
+import "base:runtime"
+import "core:odin/ast"
+import "core:strings"
+import "core:unicode/utf8"
+
+NO_DECL :: max(u32)
+
+IR_Decl_Kind :: enum u8 {
+    Proc,
+    Struct,
+    Union,
+    Enum,
+    Bit_Field,
+    Const,
+    Var,
+    Type_Alias,
+    Foreign_Block,
+    Other,
+}
+
+IR_Privacy :: enum u8 {
+    Public,
+    Package,
+    File,
+}
+
+IR_Item_Kind :: enum u8 {
+    Param,
+    Result,
+    Call,
+    Selector,
+}
+
+IR_Decl :: struct {
+    name:                string,
+    start:               u32,
+    end:                 u32,
+    first_line:          u32,
+    last_line:           u32,
+    attr_first_line:     u32,
+    parent:              u32,
+    param_count:         u32,
+    result_count:        u32,
+    kind:                IR_Decl_Kind,
+    privacy:             IR_Privacy,
+    is_test:             bool,
+    has_require_results: bool,
+    has_body:            bool,
+}
+
+IR_Member :: struct {
+    name:       string,
+    owner:      u32,
+    offset:     u32,
+    line:       u32,
+    type_start: u32,
+    type_end:   u32,
+    is_using:   bool,
+}
+
+IR_Item :: struct {
+    name:       string,
+    text:       string,
+    owner:      u32,
+    offset:     u32,
+    line:       u32,
+    proc_depth: u32,
+    arg_count:  u32,
+    kind:       IR_Item_Kind,
+}
+
+IR_Import :: struct {
+    name:       string,
+    path:       string,
+    offset:     u32,
+    line:       u32,
+    is_foreign: bool,
+    aliased:    bool,
+}
+
+IR_Comment :: struct {
+    line:   u32,
+    col:    u32,
+    offset: u32,
+    end:    u32,
+}
+
+IR_File :: struct {
+    src:      string,
+    decls:    [dynamic]IR_Decl,
+    members:  [dynamic]IR_Member,
+    items:    [dynamic]IR_Item,
+    imports:  [dynamic]IR_Import,
+    comments: [dynamic]IR_Comment,
+    degraded: bool,
+}
+
+destroy_ir_file :: proc(ir: ^IR_File) {
+    delete(ir.decls)
+    delete(ir.members)
+    delete(ir.items)
+    delete(ir.imports)
+    delete(ir.comments)
+    ir^ = {}
+}
+
+lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_File) {
+    ir.src = file.src
+    ir.degraded = file.syntax_error_count > 0
+    ir.decls = make([dynamic]IR_Decl, allocator)
+    ir.members = make([dynamic]IR_Member, allocator)
+    ir.items = make([dynamic]IR_Item, allocator)
+    ir.imports = make([dynamic]IR_Import, allocator)
+    ir.comments = make([dynamic]IR_Comment, allocator)
+    low := Lowering {
+        ir   = &ir,
+        open = make([dynamic]^ast.Node, allocator),
+    }
+    defer delete(low.open)
+    for stmt in file.decls {
+        if stmt != nil {
+            lower_stmt(&low, stmt, NO_DECL)
+        }
+    }
+    lower_comments(&ir, file)
+    return ir
+}
+
+@(private = "file")
+Lowering :: struct {
+    ir:    ^IR_File,
+    owner: u32,
+    depth: u32,
+    open:  [dynamic]^ast.Node,
+}
+
+@(private = "file")
+Attribute_Facts :: struct {
+    first_line:          u32,
+    privacy:             IR_Privacy,
+    is_test:             bool,
+    has_require_results: bool,
+}
+
+@(private = "file")
+lower_stmt :: proc(low: ^Lowering, stmt: ^ast.Stmt, parent: u32) {
+    #partial switch n in stmt.derived {
+    case ^ast.Package_Decl:
+    case ^ast.Value_Decl:
+        lower_value_decl(low, n, parent)
+    case ^ast.Import_Decl:
+        lower_import(low, n)
+    case ^ast.Foreign_Import_Decl:
+        lower_foreign_import(low, n)
+    case ^ast.Foreign_Block_Decl:
+        lower_foreign_block(low, n)
+    case:
+        lower_other(low, stmt, parent)
+    }
+}
+
+@(private = "file")
+lower_other :: proc(low: ^Lowering, stmt: ^ast.Stmt, parent: u32) {
+    d := new_decl(stmt, "", {}, parent)
+    d.kind = .Other
+    low.owner = add_decl(low.ir, d)
+    low.depth = 0
+    walk_node(low, stmt)
+}
+
+@(private = "file")
+lower_foreign_block :: proc(low: ^Lowering, n: ^ast.Foreign_Block_Decl) {
+    src := low.ir.src
+    d := new_decl(n, text_of(src, n.foreign_library), read_attributes(n.attributes[:]), NO_DECL)
+    d.kind = .Foreign_Block
+    index := add_decl(low.ir, d)
+    block := as_block(n.body)
+    if block == nil {
+        return
+    }
+    for stmt in block.stmts {
+        if stmt != nil {
+            lower_stmt(low, stmt, index)
+        }
+    }
+}
+
+@(private = "file")
+lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
+    src := low.ir.src
+    attrs := read_attributes(n.attributes[:])
+    paired := len(n.values) == len(n.names)
+    for name, i in n.names {
+        value: ^ast.Expr
+        if paired {
+            value = n.values[i]
+        }
+        inner := unwrap_distinct(value)
+        d := new_decl(n, text_of(src, name), attrs, parent)
+        d.kind = classify_value(value, inner, n.is_mutable)
+        low.owner = add_decl(low.ir, d)
+        low.depth = 0
+        if lit := as_proc_lit(value); lit != nil {
+            lower_proc_decl(low, lit)
+        } else {
+            walk_node(low, n.type)
+            lower_members(low, inner)
+            if paired {
+                walk_node(low, value)
+            } else if i == 0 {
+                for v in n.values {
+                    walk_node(low, v)
+                }
+            }
+        }
+    }
+}
+
+@(private = "file")
+lower_proc_decl :: proc(low: ^Lowering, lit: ^ast.Proc_Lit) {
+    d := &low.ir.decls[low.owner]
+    d.has_body = lit.body != nil
+    d.param_count, d.result_count = add_signature(low, lit.type)
+    walk_node(low, lit.type)
+    walk_node(low, lit.body)
+    for clause in lit.where_clauses {
+        walk_node(low, clause)
+    }
+}
+
+@(private = "file")
+unwrap_distinct :: proc(value: ^ast.Expr) -> ^ast.Expr {
+    if value == nil {
+        return nil
+    }
+    if wrapper, is_distinct := value.derived.(^ast.Distinct_Type);
+       is_distinct && wrapper.type != nil {
+        return wrapper.type
+    }
+    return value
+}
+
+@(private = "file")
+classify_value :: proc(value, inner: ^ast.Expr, is_mutable: bool) -> IR_Decl_Kind {
+    if is_mutable {
+        return .Var
+    }
+    if value == nil {
+        return .Const
+    }
+    #partial switch _ in inner.derived {
+    case ^ast.Proc_Lit:
+        return .Proc
+    case ^ast.Struct_Type:
+        return .Struct
+    case ^ast.Union_Type:
+        return .Union
+    case ^ast.Enum_Type:
+        return .Enum
+    case ^ast.Bit_Field_Type:
+        return .Bit_Field
+    case ^ast.Proc_Group:
+        return .Other
+    case ^ast.Array_Type,
+         ^ast.Dynamic_Array_Type,
+         ^ast.Pointer_Type,
+         ^ast.Multi_Pointer_Type,
+         ^ast.Map_Type,
+         ^ast.Bit_Set_Type,
+         ^ast.Matrix_Type,
+         ^ast.Proc_Type,
+         ^ast.Helper_Type,
+         ^ast.Typeid_Type,
+         ^ast.Relative_Type:
+        return .Type_Alias
+    }
+    return .Type_Alias if inner != value else .Const
+}
+
+@(private = "file")
+read_attributes :: proc(attributes: []^ast.Attribute) -> (facts: Attribute_Facts) {
+    facts.first_line = max(u32)
+    for attribute in attributes {
+        if attribute == nil {
+            continue
+        }
+        facts.first_line = min(facts.first_line, u32(attribute.pos.line))
+        for elem in attribute.elems {
+            read_attribute_elem(&facts, elem)
+        }
+    }
+    if facts.first_line == max(u32) {
+        facts.first_line = 0
+    }
+    return facts
+}
+
+@(private = "file")
+read_attribute_elem :: proc(facts: ^Attribute_Facts, elem: ^ast.Expr) {
+    if elem == nil {
+        return
+    }
+    name, value: string
+    #partial switch e in elem.derived {
+    case ^ast.Ident:
+        name = e.name
+    case ^ast.Field_Value:
+        if ident := as_ident(e.field); ident != nil {
+            name = ident.name
+        }
+        if literal := as_basic_lit(e.value); literal != nil {
+            value = literal.tok.text
+        }
+    }
+    switch name {
+    case "private":
+        facts.privacy = .File if value == `"file"` else .Package
+    case "test":
+        facts.is_test = true
+    case "require_results":
+        facts.has_require_results = true
+    }
+}
+
+@(private = "file")
+new_decl :: proc(node: ^ast.Node, name: string, attrs: Attribute_Facts, parent: u32) -> IR_Decl {
+    first_line := u32(node.pos.line)
+    return IR_Decl {
+        name = name,
+        start = u32(node.pos.offset),
+        end = u32(node.end.offset),
+        first_line = first_line,
+        last_line = u32(node.end.line),
+        attr_first_line = attrs.first_line if attrs.first_line != 0 else first_line,
+        parent = parent,
+        privacy = attrs.privacy,
+        is_test = attrs.is_test,
+        has_require_results = attrs.has_require_results,
+    }
+}
+
+@(private = "file")
+add_decl :: proc(ir: ^IR_File, d: IR_Decl) -> u32 {
+    append(&ir.decls, d)
+    return u32(len(ir.decls) - 1)
+}
+
+@(private = "file")
+lower_members :: proc(low: ^Lowering, expr: ^ast.Expr) {
+    if expr == nil {
+        return
+    }
+    #partial switch t in expr.derived {
+    case ^ast.Struct_Type:
+        if t.fields != nil {
+            for field in t.fields.list {
+                add_field_members(low, field)
+            }
+        }
+    case ^ast.Union_Type:
+        for variant in t.variants {
+            add_member(low, variant, "", variant, false)
+        }
+    case ^ast.Enum_Type:
+        for value in t.fields {
+            add_enum_member(low, value)
+        }
+    case ^ast.Bit_Field_Type:
+        for field in t.fields {
+            if field != nil {
+                add_member(low, field, text_of(low.ir.src, field.name), field.type, false)
+            }
+        }
+    }
+}
+
+@(private = "file")
+add_field_members :: proc(low: ^Lowering, field: ^ast.Field) {
+    if field == nil {
+        return
+    }
+    is_using := .Using in field.flags
+    if len(field.names) == 0 {
+        add_member(low, field, "", field.type, is_using)
+    }
+    for name in field.names {
+        add_member(low, name, text_of(low.ir.src, name), field.type, is_using)
+    }
+}
+
+@(private = "file")
+add_enum_member :: proc(low: ^Lowering, value: ^ast.Expr) {
+    if value == nil {
+        return
+    }
+    target := value
+    if pair, is_pair := value.derived.(^ast.Field_Value); is_pair && pair.field != nil {
+        target = pair.field
+    }
+    add_member(low, value, text_of(low.ir.src, target), nil, false)
+}
+
+@(private = "file")
+add_member :: proc(low: ^Lowering, at: ^ast.Node, name: string, type: ^ast.Expr, is_using: bool) {
+    if at == nil {
+        return
+    }
+    start, end := at.pos.offset, at.pos.offset
+    if type != nil {
+        start, end = clamp_range(low.ir.src, type.pos.offset, type.end.offset)
+    }
+    append(
+        &low.ir.members,
+        IR_Member {
+            name = name,
+            owner = low.owner,
+            offset = u32(at.pos.offset),
+            line = u32(at.pos.line),
+            type_start = u32(start),
+            type_end = u32(end),
+            is_using = is_using,
+        },
+    )
+}
+
+@(private = "file")
+walk_node :: proc(low: ^Lowering, node: ^ast.Node) {
+    visitor := ast.Visitor {
+        visit = visit_item,
+        data  = low,
+    }
+    ast.walk(&visitor, node)
+}
+
+@(private = "file")
+visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    low := (^Lowering)(v.data)
+    if node == nil {
+        closed := pop(&low.open)
+        if _, is_proc := closed.derived.(^ast.Proc_Lit); is_proc {
+            low.depth -= 1
+        }
+        return nil
+    }
+    append(&low.open, node)
+    src := low.ir.src
+    #partial switch n in node.derived {
+    case ^ast.Proc_Lit:
+        low.depth += 1
+        add_signature(low, n.type)
+    case ^ast.Call_Expr:
+        add_item(low, .Call, node, text_of(src, n.expr), "", u32(len(n.args)))
+    case ^ast.Selector_Expr:
+        name := n.field.name if n.field != nil else ""
+        add_item(low, .Selector, node, name, text_of(src, n.expr))
+    }
+    return v
+}
+
+@(private = "file")
+add_signature :: proc(low: ^Lowering, signature: ^ast.Proc_Type) -> (params, results: u32) {
+    if signature == nil {
+        return 0, 0
+    }
+    params = add_fields(low, .Param, signature.params)
+    results = add_fields(low, .Result, signature.results)
+    return params, results
+}
+
+@(private = "file")
+add_fields :: proc(low: ^Lowering, kind: IR_Item_Kind, list: ^ast.Field_List) -> (count: u32) {
+    if list == nil {
+        return 0
+    }
+    src := low.ir.src
+    for field in list.list {
+        if field == nil {
+            continue
+        }
+        type := text_of(src, field.type)
+        if len(field.names) == 0 {
+            add_item(low, kind, field, "", type)
+            count += 1
+        }
+        for name in field.names {
+            add_item(low, kind, name, text_of(src, name), type)
+            count += 1
+        }
+    }
+    return count
+}
+
+@(private = "file")
+add_item :: proc(
+    low: ^Lowering,
+    kind: IR_Item_Kind,
+    at: ^ast.Node,
+    name: string,
+    text: string,
+    arg_count: u32 = 0,
+) {
+    if at == nil {
+        return
+    }
+    append(
+        &low.ir.items,
+        IR_Item {
+            name = name,
+            text = text,
+            owner = low.owner,
+            offset = u32(at.pos.offset),
+            line = u32(at.pos.line),
+            proc_depth = low.depth,
+            arg_count = arg_count,
+            kind = kind,
+        },
+    )
+}
+
+@(private = "file")
+lower_import :: proc(low: ^Lowering, n: ^ast.Import_Decl) {
+    path := unquote(n.relpath.text)
+    name := n.name.text
+    aliased := name != ""
+    if !aliased {
+        name = default_import_name(path)
+    }
+    append(
+        &low.ir.imports,
+        IR_Import {
+            name = name,
+            path = path,
+            offset = u32(n.pos.offset),
+            line = u32(n.pos.line),
+            aliased = aliased,
+        },
+    )
+}
+
+@(private = "file")
+lower_foreign_import :: proc(low: ^Lowering, n: ^ast.Foreign_Import_Decl) {
+    alias := n.name.name if n.name != nil else ""
+    for path_expr in n.fullpaths {
+        if path_expr == nil {
+            continue
+        }
+        path := unquote(text_of(low.ir.src, path_expr))
+        append(
+            &low.ir.imports,
+            IR_Import {
+                name = alias if alias != "" else default_import_name(path),
+                path = path,
+                offset = u32(n.pos.offset),
+                line = u32(n.pos.line),
+                is_foreign = true,
+                aliased = alias != "",
+            },
+        )
+    }
+}
+
+@(private = "file")
+unquote :: proc(literal: string) -> string {
+    if len(literal) >= 2 && (literal[0] == '"' || literal[0] == '`') {
+        return literal[1:len(literal) - 1]
+    }
+    return literal
+}
+
+@(private = "file")
+default_import_name :: proc(path: string) -> string {
+    name := path
+    if slash := strings.last_index_byte(name, '/'); slash >= 0 {
+        name = name[slash + 1:]
+    }
+    if colon := strings.last_index_byte(name, ':'); colon >= 0 {
+        name = name[colon + 1:]
+    }
+    return name
+}
+
+@(private = "file")
+lower_comments :: proc(ir: ^IR_File, file: ^ast.File) {
+    for group in file.comments {
+        if group == nil {
+            continue
+        }
+        for token in group.list {
+            offset := token.pos.offset
+            line_start, _ := clamp_range(ir.src, offset - (token.pos.column - 1), offset)
+            before := strings.trim_prefix(ir.src[line_start:min(offset, len(ir.src))], BOM)
+            append(
+                &ir.comments,
+                IR_Comment {
+                    line = u32(token.pos.line),
+                    col = u32(1 + utf8.rune_count_in_string(before)),
+                    offset = u32(offset),
+                    end = u32(offset + len(token.text)),
+                },
+            )
+        }
+    }
+}
+
+@(private = "file")
+text_of :: proc(src: string, node: ^ast.Node) -> string {
+    if node == nil {
+        return ""
+    }
+    start, end := clamp_range(src, node.pos.offset, node.end.offset)
+    return src[start:end]
+}
+
+@(private = "file")
+clamp_range :: proc(src: string, start, end: int) -> (int, int) {
+    lo := clamp(start, 0, len(src))
+    return lo, clamp(end, lo, len(src))
+}
+
+@(private = "file")
+as_block :: proc(stmt: ^ast.Stmt) -> ^ast.Block_Stmt {
+    if stmt == nil {
+        return nil
+    }
+    block, _ := stmt.derived.(^ast.Block_Stmt)
+    return block
+}
+
+@(private = "file")
+as_proc_lit :: proc(expr: ^ast.Expr) -> ^ast.Proc_Lit {
+    if expr == nil {
+        return nil
+    }
+    lit, _ := expr.derived.(^ast.Proc_Lit)
+    return lit
+}
+
+@(private = "file")
+as_ident :: proc(expr: ^ast.Expr) -> ^ast.Ident {
+    if expr == nil {
+        return nil
+    }
+    ident, _ := expr.derived.(^ast.Ident)
+    return ident
+}
+
+@(private = "file")
+as_basic_lit :: proc(expr: ^ast.Expr) -> ^ast.Basic_Lit {
+    if expr == nil {
+        return nil
+    }
+    literal, _ := expr.derived.(^ast.Basic_Lit)
+    return literal
+}

@@ -1,0 +1,591 @@
+package odx
+
+import "core:mem/virtual"
+import "core:odin/ast"
+import "core:odin/parser"
+import "core:odin/tokenizer"
+import "core:os"
+import "core:strings"
+import "core:testing"
+
+@(private = "file")
+parse_unchecked :: proc(src: string) -> ^ast.File {
+    file := new(ast.File)
+    file.src = src
+    p := parser.default_parser()
+    p.warn = nil
+    p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {}
+    parser.parse_file(&p, file)
+    return file
+}
+
+@(private = "file")
+parse_in :: proc(arena: ^virtual.Arena, src: string) -> ^ast.File {
+    context.allocator = virtual.arena_allocator(arena)
+    return parse_unchecked(src)
+}
+
+@(private = "file")
+lower_source :: proc(src: string) -> IR_File {
+    return lower_file(parse_unchecked(src), context.allocator)
+}
+
+@(private = "file")
+items_of :: proc(ir: IR_File, kind: IR_Item_Kind) -> []IR_Item {
+    found := make([dynamic]IR_Item, context.temp_allocator)
+    for item in ir.items {
+        if item.kind == kind {
+            append(&found, item)
+        }
+    }
+    return found[:]
+}
+
+@(private = "file")
+members_of :: proc(ir: IR_File, owner: int) -> []IR_Member {
+    found := make([dynamic]IR_Member, context.temp_allocator)
+    for member in ir.members {
+        if int(member.owner) == owner {
+            append(&found, member)
+        }
+    }
+    return found[:]
+}
+
+@(private = "file")
+decl_text :: proc(ir: IR_File, d: IR_Decl) -> string {
+    return ir.src[d.start:d.end]
+}
+
+@(private = "file")
+borrows :: proc(src, s: string) -> bool {
+    if len(s) == 0 {
+        return true
+    }
+    first := uintptr(raw_data(s))
+    base := uintptr(raw_data(src))
+    return first >= base && first + uintptr(len(s)) <= base + uintptr(len(src))
+}
+
+@(test)
+a_proc_with_attributes_lowers_to_one_decl_with_its_ranges_and_signature :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+@(private)
+@(require_results)
+f :: proc(x: int, y, z: ^int) -> (n: int, ok: bool) {
+    return 0, true
+}
+`,
+    )
+    if !testing.expect_value(t, len(ir.decls), 1) {
+        return
+    }
+    d := ir.decls[0]
+    testing.expect_value(t, d.name, "f")
+    testing.expect_value(t, d.kind, IR_Decl_Kind.Proc)
+    testing.expect_value(t, d.privacy, IR_Privacy.Package)
+    testing.expect(t, d.has_require_results)
+    testing.expect(t, !d.is_test)
+    testing.expect(t, d.has_body)
+    testing.expect_value(t, d.param_count, 3)
+    testing.expect_value(t, d.result_count, 2)
+    testing.expect_value(t, d.first_line, 5)
+    testing.expect_value(t, d.last_line, 7)
+    testing.expect_value(t, d.attr_first_line, 3)
+    testing.expect_value(t, d.parent, NO_DECL)
+    text := decl_text(ir, d)
+    testing.expect(t, strings.has_prefix(text, "f ::"))
+    testing.expect(t, strings.has_suffix(text, "}"))
+
+    params := items_of(ir, .Param)
+    testing.expect_value(t, len(params), 3)
+    if len(params) == 3 {
+        testing.expect_value(t, params[0].name, "x")
+        testing.expect_value(t, params[0].text, "int")
+        testing.expect_value(t, params[1].name, "y")
+        testing.expect_value(t, params[1].text, "^int")
+        testing.expect_value(t, params[2].name, "z")
+        testing.expect_value(t, params[2].text, "^int")
+        testing.expect_value(t, params[2].proc_depth, 0)
+    }
+    results := items_of(ir, .Result)
+    testing.expect_value(t, len(results), 2)
+    if len(results) == 2 {
+        testing.expect_value(t, results[0].name, "n")
+        testing.expect_value(t, results[1].text, "bool")
+    }
+}
+
+@(test)
+a_proc_without_attributes_has_its_attribute_line_on_its_own_line :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source("package a\n\nf :: proc() {}\n")
+    if !testing.expect_value(t, len(ir.decls), 1) {
+        return
+    }
+    testing.expect_value(t, ir.decls[0].attr_first_line, 3)
+    testing.expect_value(t, ir.decls[0].first_line, 3)
+    testing.expect_value(t, ir.decls[0].privacy, IR_Privacy.Public)
+}
+
+@(test)
+decl_kinds_follow_the_syntax_of_the_value :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+N :: 4
+v: int
+w := 1
+A :: [4]int
+D :: distinct int
+M :: map[string]int
+P :: proc(x: int)
+G :: proc{f, g}
+S :: distinct struct {}
+X, Y :: 1, 2
+when true {
+}
+`,
+    )
+    want := []struct {
+        name: string,
+        kind: IR_Decl_Kind,
+    } {
+        {"N", .Const},
+        {"v", .Var},
+        {"w", .Var},
+        {"A", .Type_Alias},
+        {"D", .Type_Alias},
+        {"M", .Type_Alias},
+        {"P", .Type_Alias},
+        {"G", .Other},
+        {"S", .Struct},
+        {"X", .Const},
+        {"Y", .Const},
+        {"", .Other},
+    }
+    if !testing.expect_value(t, len(ir.decls), len(want)) {
+        return
+    }
+    for w, i in want {
+        testing.expectf(t, ir.decls[i].name == w.name, "decl %d is named %q", i, ir.decls[i].name)
+        testing.expectf(t, ir.decls[i].kind == w.kind, "%q is %v", w.name, ir.decls[i].kind)
+    }
+}
+
+@(test)
+struct_fields_union_variants_enum_values_and_bit_fields_become_members :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+Point :: struct {
+    x, y: f32,
+    using base: Base,
+    name: string,
+}
+
+U :: union {
+    int,
+    ^Foo,
+}
+
+E :: enum u8 {
+    A,
+    B = 2,
+}
+
+B :: bit_field u8 {
+    lo: u8 | 3,
+    on: bool | 1,
+}
+`,
+    )
+    if !testing.expect_value(t, len(ir.decls), 4) {
+        return
+    }
+    type_of :: proc(ir: IR_File, m: IR_Member) -> string {
+        return ir.src[m.type_start:m.type_end]
+    }
+
+    fields := members_of(ir, 0)
+    if testing.expect_value(t, len(fields), 4) {
+        testing.expect_value(t, fields[0].name, "x")
+        testing.expect_value(t, type_of(ir, fields[0]), "f32")
+        testing.expect_value(t, fields[1].name, "y")
+        testing.expect_value(t, type_of(ir, fields[1]), "f32")
+        testing.expect_value(t, fields[2].name, "base")
+        testing.expect_value(t, type_of(ir, fields[2]), "Base")
+        testing.expect(t, fields[2].is_using)
+        testing.expect(t, !fields[0].is_using)
+        testing.expect_value(t, fields[3].name, "name")
+        testing.expect_value(t, fields[3].line, 6)
+    }
+    variants := members_of(ir, 1)
+    testing.expect_value(t, ir.decls[1].kind, IR_Decl_Kind.Union)
+    if testing.expect_value(t, len(variants), 2) {
+        testing.expect_value(t, variants[0].name, "")
+        testing.expect_value(t, type_of(ir, variants[0]), "int")
+        testing.expect_value(t, type_of(ir, variants[1]), "^Foo")
+    }
+    values := members_of(ir, 2)
+    testing.expect_value(t, ir.decls[2].kind, IR_Decl_Kind.Enum)
+    if testing.expect_value(t, len(values), 2) {
+        testing.expect_value(t, values[0].name, "A")
+        testing.expect_value(t, values[1].name, "B")
+        testing.expect_value(t, values[1].type_start, values[1].type_end)
+    }
+    bits := members_of(ir, 3)
+    testing.expect_value(t, ir.decls[3].kind, IR_Decl_Kind.Bit_Field)
+    if testing.expect_value(t, len(bits), 2) {
+        testing.expect_value(t, bits[0].name, "lo")
+        testing.expect_value(t, type_of(ir, bits[0]), "u8")
+        testing.expect_value(t, bits[1].name, "on")
+        testing.expect_value(t, type_of(ir, bits[1]), "bool")
+    }
+}
+
+@(test)
+imports_record_alias_or_default_name_path_and_foreign :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+import "core:fmt"
+import str "core:strings"
+import "core:path/filepath"
+foreign import lib "system:c"
+foreign import "system:m"
+`,
+    )
+    want := []IR_Import {
+        {name = "fmt", path = "core:fmt", line = 3},
+        {name = "str", path = "core:strings", line = 4, aliased = true},
+        {name = "filepath", path = "core:path/filepath", line = 5},
+        {name = "lib", path = "system:c", line = 6, is_foreign = true, aliased = true},
+        {name = "m", path = "system:m", line = 7, is_foreign = true},
+    }
+    if !testing.expect_value(t, len(ir.imports), len(want)) {
+        return
+    }
+    for w, i in want {
+        got := ir.imports[i]
+        testing.expectf(t, got.name == w.name, "import %d is named %q", i, got.name)
+        testing.expectf(t, got.path == w.path, "import %d has path %q", i, got.path)
+        testing.expectf(t, got.line == w.line, "import %d is on line %d", i, got.line)
+        testing.expectf(
+            t,
+            got.is_foreign == w.is_foreign,
+            "import %d foreign is %v",
+            i,
+            got.is_foreign,
+        )
+        testing.expectf(t, got.aliased == w.aliased, "import %d aliased is %v", i, got.aliased)
+        testing.expectf(
+            t,
+            ir.src[got.offset:got.offset + 6] == "import" ||
+            ir.src[got.offset:got.offset + 7] == "foreign",
+            "import %d starts at %d",
+            i,
+            got.offset,
+        )
+    }
+}
+
+@(test)
+a_foreign_block_is_a_decl_that_owns_its_procedures :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+foreign lib {
+    @(link_name = "c_call")
+    call :: proc(x: i32) -> i32 ---
+    value: i32
+}
+`,
+    )
+    if !testing.expect_value(t, len(ir.decls), 3) {
+        return
+    }
+    testing.expect_value(t, ir.decls[0].kind, IR_Decl_Kind.Foreign_Block)
+    testing.expect_value(t, ir.decls[0].name, "lib")
+    testing.expect_value(t, ir.decls[1].name, "call")
+    testing.expect_value(t, ir.decls[1].kind, IR_Decl_Kind.Proc)
+    testing.expect_value(t, ir.decls[1].parent, 0)
+    testing.expect(t, !ir.decls[1].has_body)
+    testing.expect_value(t, ir.decls[1].param_count, 1)
+    testing.expect_value(t, ir.decls[1].result_count, 1)
+    testing.expect_value(t, ir.decls[1].attr_first_line, 4)
+    testing.expect_value(t, ir.decls[1].first_line, 5)
+    testing.expect_value(t, ir.decls[2].name, "value")
+    testing.expect_value(t, ir.decls[2].kind, IR_Decl_Kind.Var)
+    testing.expect_value(t, ir.decls[2].parent, 0)
+}
+
+@(test)
+a_nested_proc_literal_is_not_a_decl_and_its_calls_carry_proc_depth :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+f :: proc() {
+    a()
+    g := proc(p: int) {
+        b(1, 2)
+        c.d()
+    }
+    g(0)
+}
+`,
+    )
+    testing.expect_value(t, len(ir.decls), 1)
+    calls := items_of(ir, .Call)
+    want := []struct {
+        callee: string,
+        args:   u32,
+        depth:  u32,
+    }{{"a", 0, 0}, {"b", 2, 1}, {"c.d", 0, 1}, {"g", 1, 0}}
+    if !testing.expect_value(t, len(calls), len(want)) {
+        return
+    }
+    for w, i in want {
+        testing.expectf(t, calls[i].name == w.callee, "call %d is %q", i, calls[i].name)
+        testing.expectf(
+            t,
+            calls[i].arg_count == w.args,
+            "%q has %d args",
+            w.callee,
+            calls[i].arg_count,
+        )
+        testing.expectf(
+            t,
+            calls[i].proc_depth == w.depth,
+            "%q is at depth %d",
+            w.callee,
+            calls[i].proc_depth,
+        )
+        testing.expect_value(t, calls[i].owner, 0)
+    }
+    selectors := items_of(ir, .Selector)
+    if testing.expect_value(t, len(selectors), 1) {
+        testing.expect_value(t, selectors[0].text, "c")
+        testing.expect_value(t, selectors[0].name, "d")
+        testing.expect_value(t, selectors[0].proc_depth, 1)
+        testing.expect_value(t, selectors[0].line, 7)
+    }
+    params := items_of(ir, .Param)
+    if testing.expect_value(t, len(params), 1) {
+        testing.expect_value(t, params[0].name, "p")
+        testing.expect_value(t, params[0].proc_depth, 1)
+    }
+}
+
+@(test)
+privacy_and_test_attributes_set_their_flags :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+@(private)
+a :: proc() {}
+
+@(private = "file")
+b :: proc() {}
+
+@(private = "package")
+c :: proc() {}
+
+@(test)
+d :: proc() {}
+
+@private
+e :: 1
+
+f :: proc() {}
+`,
+    )
+    want := []struct {
+        privacy: IR_Privacy,
+        is_test: bool,
+    } {
+        {.Package, false},
+        {.File, false},
+        {.Package, false},
+        {.Public, true},
+        {.Package, false},
+        {.Public, false},
+    }
+    if !testing.expect_value(t, len(ir.decls), len(want)) {
+        return
+    }
+    for w, i in want {
+        testing.expectf(
+            t,
+            ir.decls[i].privacy == w.privacy,
+            "%q is %v",
+            ir.decls[i].name,
+            ir.decls[i].privacy,
+        )
+        testing.expectf(
+            t,
+            ir.decls[i].is_test == w.is_test,
+            "%q is_test is %v",
+            ir.decls[i].name,
+            ir.decls[i].is_test,
+        )
+    }
+}
+
+@(test)
+a_syntax_error_degrades_the_file_and_valid_code_does_not :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    sound := lower_source("package a\n\nf :: proc() {}\n")
+    testing.expect(t, !sound.degraded)
+
+    broken := lower_source("package a\n\nf :: proc( {\n\ng :: 1\nh := ]\n")
+    testing.expect(t, broken.degraded)
+}
+
+@(test)
+comments_are_a_flat_list_of_lines_columns_and_offsets :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    src := "package a\n// one\nA :: 1 // two\n\t/* three */\n"
+    ir := lower_source(src)
+    want := []struct {
+        line, col: u32,
+        text:      string,
+    }{{2, 1, "// one"}, {3, 8, "// two"}, {4, 2, "/* three */"}}
+    if !testing.expect_value(t, len(ir.comments), len(want)) {
+        return
+    }
+    for w, i in want {
+        c := ir.comments[i]
+        testing.expectf(t, c.line == w.line, "comment %d is on line %d", i, c.line)
+        testing.expectf(t, c.col == w.col, "comment %d is at column %d", i, c.col)
+        testing.expectf(
+            t,
+            src[c.offset:c.end] == w.text,
+            "comment %d is %q",
+            i,
+            src[c.offset:c.end],
+        )
+    }
+}
+
+@(test)
+strings_borrow_the_source_without_copying :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    src := `package a
+
+import str "core:strings"
+
+Point :: struct {
+    x: [4]f32,
+}
+
+f :: proc(p: Point) -> int {
+    return len(str.to_lower(p.name))
+}
+`
+    ir := lower_source(src)
+    at := strings.index(src, "Point")
+    testing.expect_value(t, ir.decls[0].name, "Point")
+    testing.expect(t, raw_data(ir.decls[0].name) == raw_data(src[at:]))
+
+    for imp in ir.imports {
+        testing.expect(t, borrows(src, imp.name) && borrows(src, imp.path))
+    }
+    for d in ir.decls {
+        testing.expect(t, borrows(src, d.name))
+    }
+    for m in ir.members {
+        testing.expect(t, borrows(src, m.name))
+    }
+    testing.expect(t, len(ir.items) > 0)
+    for item in ir.items {
+        testing.expectf(
+            t,
+            borrows(src, item.name) && borrows(src, item.text),
+            "item %q",
+            item.name,
+        )
+    }
+}
+
+@(test)
+the_ir_stays_valid_after_the_ast_is_freed :: proc(t: ^testing.T) {
+    src := "package a\n\nP :: struct {\n    x: int,\n}\n\nf :: proc(p: P) {\n    g(p.x)\n}\n"
+    arena: virtual.Arena
+    if !testing.expect(t, virtual.arena_init_growing(&arena) == nil) {
+        return
+    }
+    file := parse_in(&arena, src)
+    ir := lower_file(file, context.allocator)
+    defer destroy_ir_file(&ir)
+    virtual.arena_destroy(&arena)
+
+    testing.expect_value(t, len(ir.decls), 2)
+    testing.expect_value(t, ir.decls[0].name, "P")
+    testing.expect_value(t, ir.decls[1].name, "f")
+    testing.expect_value(t, len(members_of(ir, 0)), 1)
+    calls := items_of(ir, .Call)
+    if testing.expect_value(t, len(calls), 1) {
+        testing.expect_value(t, calls[0].name, "g")
+    }
+}
+
+@(test)
+every_odx_source_lowers_without_a_panic_and_is_not_degraded :: proc(t: ^testing.T) {
+    dir := #directory
+    entries, err := os.read_directory_by_path(dir, -1, context.temp_allocator)
+    if err != nil {
+        return
+    }
+    lowered := 0
+    for entry in entries {
+        if entry.type != .Regular || !strings.has_suffix(entry.name, ".odin") {
+            continue
+        }
+        data, read_err := os.read_entire_file(entry.fullpath, context.temp_allocator)
+        if read_err != nil {
+            continue
+        }
+        arena: virtual.Arena
+        if !testing.expect(t, virtual.arena_init_growing(&arena) == nil) {
+            return
+        }
+        file := parse_in(&arena, string(data))
+        ir := lower_file(file, context.allocator)
+        testing.expectf(t, len(ir.decls) > 0, "%s lowers to no decls", entry.name)
+        testing.expectf(t, !ir.degraded, "%s is degraded", entry.name)
+        destroy_ir_file(&ir)
+        virtual.arena_destroy(&arena)
+        lowered += 1
+    }
+    testing.expect(t, lowered > 10)
+}
+
+@(test)
+truncated_sources_lower_without_a_panic :: proc(t: ^testing.T) {
+    path := #directory + "/ir.odin"
+    data, err := os.read_entire_file(path, context.temp_allocator)
+    if err != nil {
+        return
+    }
+    src := string(data)
+    step := max(len(src) / 150, 1)
+    for cut := 0; cut <= len(src); cut += step {
+        arena: virtual.Arena
+        if !testing.expect(t, virtual.arena_init_growing(&arena) == nil) {
+            return
+        }
+        ir := lower_file(parse_in(&arena, src[:cut]), virtual.arena_allocator(&arena))
+        testing.expect(t, ir.src == src[:cut])
+        virtual.arena_destroy(&arena)
+    }
+}
