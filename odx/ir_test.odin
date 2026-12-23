@@ -719,6 +719,66 @@ proc_decls_record_the_signature_and_attribute_facts_that_make_a_proc_more_than_a
 }
 
 @(test)
+struct_decls_record_whether_they_are_packed :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+Plain :: struct {x: u8}
+Packed :: struct #packed {x: u8}
+Distinct :: distinct struct #packed {x: u8}
+Union :: struct #raw_union {x: u8}
+Poly :: struct($T: typeid) #packed {x: T}
+`,
+    )
+    want := []struct {
+        name:   string,
+        packed: bool,
+    }{{"Plain", false}, {"Packed", true}, {"Distinct", true}, {"Union", false}, {"Poly", true}}
+    if !testing.expect_value(t, len(ir.decls), len(want)) {
+        return
+    }
+    for w, i in want {
+        testing.expectf(t, ir.decls[i].name == w.name, "decl %d is %q", i, ir.decls[i].name)
+        testing.expectf(
+            t,
+            ir.decls[i].is_packed == w.packed,
+            "%q packed is %v",
+            w.name,
+            ir.decls[i].is_packed,
+        )
+    }
+    testing.expect(t, ir.decls[4].is_generic)
+    testing.expect(t, !ir.decls[1].is_generic)
+}
+
+@(test)
+an_assert_directive_statement_lowers_to_an_item_with_its_expression :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    src := `package a
+
+#assert(size_of(T) == 8)
+#assert(size_of( U )  == 2 * 4, "message")
+f :: proc() {
+    #assert(size_of(V) == 1)
+}
+`
+    ir := lower_source(src)
+    found := items_of(ir, .Assert)
+    if !testing.expect_value(t, len(found), 2) {
+        return
+    }
+    testing.expect_value(t, found[0].text, "size_of(T) == 8")
+    testing.expect_value(t, found[0].line, 3)
+    testing.expect_value(t, found[1].text, "size_of( U )  == 2 * 4")
+    testing.expect_value(t, found[1].line, 4)
+    for item in found {
+        testing.expect(t, borrows(src, item.text))
+        testing.expect(t, ir.decls[item.owner].parent == NO_DECL)
+    }
+}
+
+@(test)
 a_syntax_error_degrades_the_file_and_valid_code_does_not :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     sound := lower_source("package a\n\nf :: proc() {}\n")

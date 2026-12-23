@@ -42,6 +42,7 @@ Rule :: enum u8 {
     Test_Failed,
     Test_Timeout,
     Address_Sanitizer,
+    Struct_Size_Assert,
 }
 
 Ignore_Mode :: enum u8 {
@@ -397,6 +398,16 @@ RULES := [Rule]Rule_Info {
         why = "AddressSanitizer found memory used after it was freed or past its end, and it " +
         "ends the whole test run at the first one.",
         fix = "Fix the access at the reported line, and rerun to see the next finding.",
+    },
+    .Struct_Size_Assert = {
+        id = "struct-size-assert",
+        ignore = .Never,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A packed struct's layout is a contract with disk, wire or hardware and changes " +
+        "silently when a field changes.",
+        fix = "Add `#assert(size_of(NAME) == N)` in the package.",
     },
 }
 

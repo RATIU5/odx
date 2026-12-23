@@ -1,0 +1,93 @@
+package odx
+
+import "core:fmt"
+
+check_struct_size_asserts :: proc(packages: []Package) {
+    for &pkg in packages {
+        for &file in pkg.files {
+            if !file.parsed || file.ir.degraded {
+                continue
+            }
+            for d in file.ir.decls {
+                if !is_unpinned_packed_struct(pkg, d) {
+                    continue
+                }
+                message := fmt.aprintf(
+                    "packed struct `%s` needs `#assert(size_of(%s) == N)` to pin its size",
+                    d.name,
+                    d.name,
+                    allocator = file.findings.allocator,
+                )
+                finding := Finding {
+                    path    = file.path,
+                    line    = int(d.first_line),
+                    col     = int(d.col),
+                    rule    = .Struct_Size_Assert,
+                    message = message,
+                }
+                append(&file.findings, finding)
+            }
+        }
+    }
+}
+
+@(private = "file", require_results)
+is_unpinned_packed_struct :: proc(pkg: Package, d: IR_Decl) -> bool {
+    packed := d.kind == .Struct && d.is_packed && !d.is_generic && d.parent == NO_DECL
+    if !packed {
+        return false
+    }
+    for file in pkg.files {
+        for item in file.ir.items {
+            if item.kind == .Assert && mentions_size_of(item.text, d.name) {
+                return false
+            }
+        }
+    }
+    return true
+}
+
+@(private = "file", require_results)
+mentions_size_of :: proc(text, name: string) -> bool {
+    for i in 0 ..< len(text) {
+        if !has_prefix_at(text, i, "size_of") || (i > 0 && is_name_byte(text[i - 1])) {
+            continue
+        }
+        at := skip_spaces(text, i + len("size_of"))
+        if at >= len(text) || text[at] != '(' {
+            continue
+        }
+        at = skip_spaces(text, at + 1)
+        if !has_prefix_at(text, at, name) {
+            continue
+        }
+        at = skip_spaces(text, at + len(name))
+        if at < len(text) && text[at] == ')' {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+has_prefix_at :: proc(text: string, at: int, prefix: string) -> bool {
+    return at + len(prefix) <= len(text) && text[at:at + len(prefix)] == prefix
+}
+
+@(private = "file", require_results)
+skip_spaces :: proc(text: string, from: int) -> int {
+    at := from
+    for at < len(text) && (text[at] == ' ' || text[at] == '\t') {
+        at += 1
+    }
+    return at
+}
+
+@(private = "file", require_results)
+is_name_byte :: proc(b: u8) -> bool {
+    switch b {
+    case 'a' ..= 'z', 'A' ..= 'Z', '0' ..= '9', '_', 0x80 ..= 0xff:
+        return true
+    }
+    return false
+}

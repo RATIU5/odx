@@ -35,6 +35,7 @@ IR_Item_Kind :: enum u8 {
     Selector,
     Body_Call,
     Arg,
+    Assert,
 }
 
 IR_Item_Flag :: enum u8 {
@@ -66,6 +67,7 @@ IR_Decl :: struct {
     is_generic:          bool,
     has_convention:      bool,
     has_directive:       bool,
+    is_packed:           bool,
 }
 
 IR_Member :: struct {
@@ -203,6 +205,23 @@ lower_other :: proc(low: ^Lowering, stmt: ^ast.Stmt, parent: u32) {
     low.owner = add_decl(low.ir, d)
     low.depth = 0
     walk_node(low, stmt)
+    add_assert(low, stmt)
+}
+
+@(private = "file")
+add_assert :: proc(low: ^Lowering, stmt: ^ast.Stmt) {
+    expr_stmt, is_expr_stmt := stmt.derived.(^ast.Expr_Stmt)
+    if !is_expr_stmt || expr_stmt.expr == nil {
+        return
+    }
+    call, is_call := expr_stmt.expr.derived.(^ast.Call_Expr)
+    if !is_call || call.expr == nil || len(call.args) == 0 {
+        return
+    }
+    directive, is_directive := call.expr.derived.(^ast.Basic_Directive)
+    if is_directive && directive.name == "assert" {
+        add_item(low, .Assert, call.args[0], "", text_of(low.ir.src, call.args[0]))
+    }
 }
 
 @(private = "file")
@@ -235,6 +254,11 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
         inner := unwrap_distinct(value)
         d := new_decl(n, text_of(src, name), attrs, parent)
         d.kind = classify_value(value, inner, n.is_mutable)
+        if d.kind == .Struct {
+            struct_type := inner.derived.(^ast.Struct_Type)
+            d.is_packed = struct_type.is_packed
+            d.is_generic = struct_type.poly_params != nil
+        }
         _, col := source_position(src, name.pos)
         d.col = u32(col)
         d.first_item = u32(len(low.ir.items))

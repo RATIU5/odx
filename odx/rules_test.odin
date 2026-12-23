@@ -343,6 +343,13 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = false,
     },
+    .Struct_Size_Assert = {
+        id = "struct-size-assert",
+        ignore = .Never,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
 }
 
 @(test)
