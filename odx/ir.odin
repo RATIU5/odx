@@ -2,6 +2,7 @@ package odx
 
 import "base:runtime"
 import "core:odin/ast"
+import "core:slice"
 import "core:strings"
 import "core:unicode/utf8"
 
@@ -26,6 +27,20 @@ IR_Privacy :: enum u8 {
     Public,
     Package,
     File,
+}
+
+@(private = "file", rodata)
+MUTATING_BUILTINS := [?]string {
+    "append",
+    "clear",
+    "resize",
+    "reserve",
+    "pop",
+    "inject_at",
+    "assign_at",
+    "ordered_remove",
+    "unordered_remove",
+    "delete_key",
 }
 
 @(private = "file", rodata)
@@ -128,14 +143,46 @@ IR_Comment :: struct {
     end:    u32,
 }
 
+IR_Write :: struct {
+    field:  u32,
+    base:   u32,
+    callee: u32,
+}
+
+IR_Made :: struct {
+    name: u32,
+    from: u32,
+}
+
+IR_Type_Role :: enum u8 {
+    Held,
+    First_Param,
+    Slice_Param,
+    Returned,
+    Cast,
+}
+
+IR_Type_Use :: struct {
+    name:      string,
+    offset:    u32,
+    owner:     u32,
+    role:      IR_Type_Role,
+    qualified: bool,
+    from:      u32,
+    to:        u32,
+}
+
 IR_File :: struct {
-    src:      string,
-    decls:    [dynamic]IR_Decl,
-    members:  [dynamic]IR_Member,
-    items:    [dynamic]IR_Item,
-    imports:  [dynamic]IR_Import,
-    comments: [dynamic]IR_Comment,
-    degraded: bool,
+    src:       string,
+    decls:     [dynamic]IR_Decl,
+    members:   [dynamic]IR_Member,
+    items:     [dynamic]IR_Item,
+    imports:   [dynamic]IR_Import,
+    comments:  [dynamic]IR_Comment,
+    writes:    [dynamic]IR_Write,
+    made:      [dynamic]IR_Made,
+    type_uses: [dynamic]IR_Type_Use,
+    degraded:  bool,
 }
 
 destroy_ir_file :: proc(ir: ^IR_File) {
@@ -144,6 +191,9 @@ destroy_ir_file :: proc(ir: ^IR_File) {
     delete(ir.items)
     delete(ir.imports)
     delete(ir.comments)
+    delete(ir.writes)
+    delete(ir.made)
+    delete(ir.type_uses)
     ir^ = {}
 }
 
@@ -155,6 +205,9 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
     ir.items = make([dynamic]IR_Item, allocator)
     ir.imports = make([dynamic]IR_Import, allocator)
     ir.comments = make([dynamic]IR_Comment, allocator)
+    ir.writes = make([dynamic]IR_Write, allocator)
+    ir.made = make([dynamic]IR_Made, allocator)
+    ir.type_uses = make([dynamic]IR_Type_Use, allocator)
     low := Lowering {
         ir     = &ir,
         open   = make([dynamic]^ast.Node, allocator),
@@ -301,6 +354,9 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
         } else {
             walk_node(low, n.type)
             lower_members(low, inner)
+            if d.kind != .Var && d.kind != .Proc_Group {
+                add_held_types(low, inner)
+            }
             if paired {
                 walk_node(low, value)
             } else if i == 0 {
@@ -328,6 +384,8 @@ lower_proc_decl :: proc(low: ^Lowering, lit: ^ast.Proc_Lit) {
         d.body_stmt_count = u32(len(block.stmts))
     }
     d.param_count, d.result_count = add_signature(low, lit.type)
+    add_signature_types(low, lit.type)
+    add_made_results(low, lit.type)
     walk_node(low, lit.type)
     walk_node(low, lit.body)
     if block != nil && len(block.stmts) > 0 && block.stmts[0] != nil {
@@ -600,6 +658,8 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Proc_Lit:
         low.depth += 1
         add_signature(low, n.type)
+        add_made_results(low, n.type)
+        add_first_param_type(low, n.type, u32(n.pos.offset), u32(n.end.offset))
     case ^ast.Defer_Stmt:
         low.defers += 1
     case ^ast.Return_Stmt:
@@ -614,7 +674,13 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         }
     case ^ast.Range_Stmt:
         add_range_declared(low, n)
+        add_made_range(low, n)
+    case ^ast.Type_Cast:
+        add_cast_type(low, n.type)
     case ^ast.Assign_Stmt:
+        for target in n.lhs {
+            add_write(low, target, NO_OFFSET)
+        }
         if n.op.kind == .Eq && !assigns_to_blank(n) {
             add_handoffs(low, n.rhs)
             add_key_handoffs(low, n)
@@ -641,6 +707,8 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             low.assert_call = node
         }
         add_call_handoffs(low, n)
+        add_builtin_write(low, n)
+        add_cast_type(low, n.expr)
     case ^ast.Ident:
         if low.assert_call != nil {
             add_item(low, .Ident, node, n.name, "")
@@ -832,6 +900,7 @@ add_declared :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
     }
     if n.is_mutable {
         add_locals(low, n)
+        add_made_locals(low, n)
     }
 }
 
@@ -917,6 +986,350 @@ add_passed :: proc(low: ^Lowering, keeper: ^ast.Call_Expr) {
             }
         } else if ident := push_parts(&low.stack, e); ident != nil {
             add_item(low, .Passed_Ident, keeper, ident.name, "")
+        }
+    }
+}
+
+@(private = "file")
+add_builtin_write :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
+    name := callee_name(call.expr)
+    deletes := name == "delete"
+    if len(call.args) == 0 || !deletes && !slice.contains(MUTATING_BUILTINS[:], name) {
+        return
+    }
+    target := call.args[0]
+    if pair, named := target.derived.(^ast.Field_Value); named {
+        target = pair.value
+    }
+    if !deletes {
+        address, is_unary := target.derived.(^ast.Unary_Expr)
+        if !is_unary || address.op.kind != .And {
+            return
+        }
+        target = address.expr
+    }
+    add_write(low, target, named_ident_offset(call))
+}
+
+@(private = "file")
+add_write :: proc(low: ^Lowering, target: ^ast.Expr, callee: u32) {
+    for e := target; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Index_Expr:
+            e = v.expr
+        case ^ast.Matrix_Index_Expr:
+            e = v.expr
+        case ^ast.Selector_Expr:
+            if v.field != nil {
+                write := IR_Write{u32(v.field.pos.offset), base_offset(v.expr), callee}
+                append(&low.ir.writes, write)
+            }
+            return
+        case:
+            return
+        }
+    }
+}
+
+@(private = "file", require_results)
+base_offset :: proc(expr: ^ast.Expr) -> u32 {
+    for e := expr; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Ident:
+            return u32(v.pos.offset)
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Selector_Expr:
+            e = v.expr
+        case ^ast.Index_Expr:
+            e = v.expr
+        case ^ast.Matrix_Index_Expr:
+            e = v.expr
+        case ^ast.Slice_Expr:
+            e = v.expr
+        case ^ast.Deref_Expr:
+            e = v.expr
+        case:
+            return NO_OFFSET
+        }
+    }
+    return NO_OFFSET
+}
+
+@(private = "file")
+add_made_results :: proc(low: ^Lowering, signature: ^ast.Proc_Type) {
+    if signature == nil || signature.results == nil {
+        return
+    }
+    for field in signature.results.list {
+        if field == nil || is_pointer_type(field.type) {
+            continue
+        }
+        for name in field.names {
+            ident := as_ident(name)
+            if ident == nil || field.type == nil || ident.pos.offset == field.type.pos.offset {
+                continue
+            }
+            append(&low.ir.made, IR_Made{u32(ident.pos.offset), NO_OFFSET})
+        }
+    }
+}
+
+@(private = "file")
+add_made_locals :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
+    for target, i in n.names {
+        ident := as_ident(target)
+        if ident == nil || ident.name == "_" {
+            continue
+        }
+        name := u32(ident.pos.offset)
+        if len(n.values) == 0 {
+            if n.type != nil && !is_pointer_type(n.type) {
+                append(&low.ir.made, IR_Made{name, NO_OFFSET})
+            }
+        } else if i < len(n.values) && (len(n.values) == len(n.names) || i == 0) {
+            add_made_value(low, name, n.values[i])
+        }
+    }
+}
+
+@(private = "file")
+add_made_value :: proc(low: ^Lowering, name: u32, value: ^ast.Expr) {
+    for e := value; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Or_Return_Expr:
+            e = v.expr
+        case ^ast.Or_Else_Expr:
+            e = v.x
+        case ^ast.Comp_Lit:
+            append(&low.ir.made, IR_Made{name, NO_OFFSET})
+            return
+        case ^ast.Call_Expr:
+            callee := callee_name(v.expr)
+            if callee == "new" || callee == "new_clone" || callee == "make" {
+                append(&low.ir.made, IR_Made{name, NO_OFFSET})
+            }
+            return
+        case ^ast.Unary_Expr:
+            if v.op.kind != .And || v.expr == nil {
+                return
+            }
+            if _, literal := v.expr.derived.(^ast.Comp_Lit); literal {
+                append(&low.ir.made, IR_Made{name, NO_OFFSET})
+            } else if from := base_offset(v.expr); from != NO_OFFSET {
+                append(&low.ir.made, IR_Made{name, from})
+            }
+            return
+        case:
+            return
+        }
+    }
+}
+
+@(private = "file")
+add_made_range :: proc(low: ^Lowering, n: ^ast.Range_Stmt) {
+    from := base_offset(n.expr)
+    if from == NO_OFFSET {
+        return
+    }
+    for value in n.vals {
+        if value == nil {
+            continue
+        }
+        address, is_unary := value.derived.(^ast.Unary_Expr)
+        if !is_unary || address.op.kind != .And {
+            continue
+        }
+        if ident := as_ident(address.expr); ident != nil {
+            append(&low.ir.made, IR_Made{u32(ident.pos.offset), from})
+        }
+    }
+}
+
+@(private = "file", require_results)
+is_pointer_type :: proc(type: ^ast.Expr) -> bool {
+    if type == nil {
+        return false
+    }
+    #partial switch _ in type.derived {
+    case ^ast.Pointer_Type, ^ast.Multi_Pointer_Type:
+        return true
+    }
+    return false
+}
+
+@(private = "file")
+add_signature_types :: proc(low: ^Lowering, signature: ^ast.Proc_Type) {
+    if signature == nil {
+        return
+    }
+    add_first_param_type(low, signature, 0, 0)
+    if results := signature.results; results != nil {
+        for field in results.list {
+            if field != nil && field.type != nil {
+                add_type_use(low, strip_pointer(field.type), .Returned)
+            }
+        }
+    }
+}
+
+@(private = "file")
+add_first_param_type :: proc(low: ^Lowering, signature: ^ast.Proc_Type, from, to: u32) {
+    if signature == nil || signature.params == nil || len(signature.params.list) == 0 {
+        return
+    }
+    first := signature.params.list[0]
+    if first == nil || first.type == nil || is_polymorphic_name(first) {
+        return
+    }
+    type := strip_pointer(first.type)
+    role := IR_Type_Role.First_Param
+    #partial switch t in type.derived {
+    case ^ast.Array_Type:
+        if t.len == nil {
+            type, role = strip_pointer(t.elem), .Slice_Param
+        }
+    case ^ast.Dynamic_Array_Type:
+        type, role = strip_pointer(t.elem), .Slice_Param
+    }
+    add_type_use(low, type, role, from, to)
+}
+
+@(private = "file", require_results)
+is_polymorphic_name :: proc(field: ^ast.Field) -> bool {
+    if len(field.names) == 0 || field.names[0] == nil {
+        return false
+    }
+    _, polymorphic := field.names[0].derived.(^ast.Poly_Type)
+    return polymorphic
+}
+
+@(private = "file", require_results)
+strip_pointer :: proc(type: ^ast.Expr) -> ^ast.Expr {
+    if type != nil {
+        if pointer, is_pointer := type.derived.(^ast.Pointer_Type);
+           is_pointer && pointer.elem != nil {
+            return pointer.elem
+        }
+    }
+    return type
+}
+
+@(private = "file")
+add_cast_type :: proc(low: ^Lowering, type: ^ast.Expr) {
+    e := type
+    for e != nil {
+        paren, is_paren := e.derived.(^ast.Paren_Expr)
+        if !is_paren {
+            break
+        }
+        e = paren.expr
+    }
+    if e == nil {
+        return
+    }
+    if pointer, is_pointer := e.derived.(^ast.Pointer_Type); is_pointer {
+        add_type_use(low, pointer.elem, .Cast)
+    }
+}
+
+@(private = "file")
+add_type_use :: proc(
+    low: ^Lowering,
+    type: ^ast.Expr,
+    role: IR_Type_Role,
+    from: u32 = 0,
+    to: u32 = 0,
+) {
+    use := IR_Type_Use {
+        owner = low.owner,
+        role  = role,
+        from  = from,
+        to    = to,
+    }
+    for e := type; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Call_Expr:
+            e = v.expr
+        case ^ast.Poly_Type:
+            e = v.specialization
+        case ^ast.Ident:
+            use.name, use.offset = v.name, u32(v.pos.offset)
+            append(&low.ir.type_uses, use)
+            return
+        case ^ast.Selector_Expr:
+            if v.field != nil {
+                use.name, use.offset, use.qualified = v.field.name, u32(v.field.pos.offset), true
+                append(&low.ir.type_uses, use)
+            }
+            return
+        case:
+            return
+        }
+    }
+}
+
+@(private = "file")
+add_held_types :: proc(low: ^Lowering, type: ^ast.Expr) {
+    clear(&low.stack)
+    append(&low.stack, type)
+    for len(low.stack) > 0 {
+        e := pop(&low.stack)
+        if e == nil {
+            continue
+        }
+        #partial switch v in e.derived {
+        case ^ast.Ident, ^ast.Selector_Expr:
+            add_type_use(low, e, .Held)
+        case:
+            push_held_parts(&low.stack, e)
+        }
+    }
+}
+
+@(private = "file")
+push_held_parts :: proc(stack: ^[dynamic]^ast.Expr, type: ^ast.Expr) {
+    #partial switch v in type.derived {
+    case ^ast.Paren_Expr:
+        append(stack, v.expr)
+    case ^ast.Call_Expr:
+        append(stack, v.expr)
+        append(stack, ..v.args)
+    case ^ast.Poly_Type:
+        append(stack, v.specialization)
+    case ^ast.Pointer_Type:
+        append(stack, v.elem)
+    case ^ast.Multi_Pointer_Type:
+        append(stack, v.elem)
+    case ^ast.Array_Type:
+        append(stack, v.elem)
+    case ^ast.Dynamic_Array_Type:
+        append(stack, v.elem)
+    case ^ast.Map_Type:
+        append(stack, v.key, v.value)
+    case ^ast.Matrix_Type:
+        append(stack, v.elem)
+    case ^ast.Helper_Type:
+        append(stack, v.type)
+    case ^ast.Distinct_Type:
+        append(stack, v.type)
+    case ^ast.Relative_Type:
+        append(stack, v.type)
+    case ^ast.Union_Type:
+        append(stack, ..v.variants)
+    case ^ast.Struct_Type:
+        if v.fields != nil {
+            for field in v.fields.list {
+                if field != nil {
+                    append(stack, field.type)
+                }
+            }
         }
     }
 }

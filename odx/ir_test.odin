@@ -6,6 +6,7 @@ import "core:odin/ast"
 import "core:odin/parser"
 import "core:odin/tokenizer"
 import "core:os"
+import "core:slice"
 import "core:strings"
 import "core:testing"
 
@@ -1161,6 +1162,7 @@ truncated_sources_lower_without_a_panic :: proc(t: ^testing.T) {
 ASSOCIATION_SOURCE :: `package p
 
 import "core:os"
+import "core:slice"
 
 T :: struct {}
 U :: union {
@@ -1254,4 +1256,71 @@ a_proc_belongs_to_the_package_type_of_its_first_parameter :: proc(t: ^testing.T)
             testing.expect_value(t, got[i], line)
         }
     }
+}
+
+@(test)
+selector_writes_record_the_field_the_base_and_the_builtin :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    src :=
+        "package a\n\nf :: proc(x: ^T) {\n    x.a = 1\n    x.b.c[0] += 1\n    append(&x.d, 1)\n" +
+        "    delete(x.e)\n    look(&x.g)\n    _ = x.h\n    x.i^ = 1\n    make_it().j = 1\n}\n"
+    ir := lower_source(src)
+    got := make([dynamic]string, context.allocator)
+    for w in ir.writes {
+        base := "-" if w.base == NO_OFFSET else src[w.base:][:1]
+        callee := "" if w.callee == NO_OFFSET else src[w.callee:][:1]
+        append(&got, fmt.tprintf("%s %s %s", src[w.field:][:1], base, callee))
+    }
+    want := []string{"a x ", "c x ", "d x a", "e x d", "j - "}
+    testing.expectf(t, slice.equal(got[:], want), "got %v", got[:])
+}
+
+@(test)
+locals_a_proc_makes_are_recorded_with_what_they_borrow_from :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    src :=
+        "package a\n\nf :: proc() -> (r: T, p: ^T) {\n    a: T\n    b: ^T\n    c := T{}\n" +
+        "    d := new(T) or_return\n    e := find()\n    g := &a\n    for &h in c.items[1:] {}\n" +
+        "    i := e\n}\n"
+    ir := lower_source(src)
+    got := make([dynamic]string, context.allocator)
+    for m in ir.made {
+        from := "" if m.from == NO_OFFSET else src[m.from:][:1]
+        append(&got, fmt.tprintf("%s%s", src[m.name:][:1], from))
+    }
+    want := []string{"r", "a", "c", "d", "ga", "hc"}
+    testing.expectf(t, slice.equal(got[:], want), "got %v", got[:])
+}
+
+@(test)
+type_uses_record_what_a_type_holds_and_a_proc_takes_returns_and_casts_to :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    src :=
+        "package a\n\nS :: struct {\n    a: ^A,\n    b: map[B]p.C,\n    c: proc(d: D),\n" +
+        "    e: [dynamic]E(F),\n}\n" +
+        "f :: proc(l: []^$L/List($V), y: Y) -> (r: ^R, ok: bool) {\n" +
+        "    _ = (^G)(nil)\n    _ = cast(^p.H)nil\n    _ = I(1)\n    _ = proc(j: ^J) {}\n}\n"
+    ir := lower_source(src)
+    got := make([dynamic]string, context.allocator)
+    for u in ir.type_uses {
+        dot := "." if u.qualified else ""
+        nested := " in literal" if u.to > u.from else ""
+        append(&got, fmt.tprintf("%v %s%s%s", u.role, dot, u.name, nested))
+        testing.expect_value(t, src[u.offset:][:len(u.name)], u.name)
+    }
+    slice.sort(got[:])
+    want := []string {
+        "Cast .H",
+        "Cast G",
+        "First_Param J in literal",
+        "Held .C",
+        "Held A",
+        "Held B",
+        "Held E",
+        "Held F",
+        "Returned R",
+        "Returned bool",
+        "Slice_Param List",
+    }
+    testing.expectf(t, slice.equal(got[:], want), "got %v", got[:])
 }
