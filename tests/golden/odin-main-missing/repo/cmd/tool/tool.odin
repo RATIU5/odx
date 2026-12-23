@@ -1,5 +1,5 @@
 package main
 
 run :: proc() -> int {
-	return 0
+    return 0
 }

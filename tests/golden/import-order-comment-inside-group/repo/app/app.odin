@@ -8,5 +8,5 @@ import "core:strings"
 import "vendor:zlib"
 
 show :: proc() {
-	fmt.println(runtime.args__, strings.to_upper("a"), zlib.VERSION)
+    fmt.println(runtime.args__, strings.to_upper("a"), zlib.VERSION)
 }

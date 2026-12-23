@@ -17,7 +17,7 @@ odx: error: init-exists: odx.json already exists, so odx init wrote nothing
 {
 	"character_width": 100,
 	"spaces": 4,
-	"tabs": true,
+	"tabs": false,
 	"tabs_width": 4,
 	"brace_style": "_1TBS",
 	"newline_style": "LF",

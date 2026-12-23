@@ -1,7 +1,7 @@
 package app
 
 Pair :: struct {
-	a, b: int,
+    a, b: int,
 }
 
 count: int
@@ -21,11 +21,11 @@ STARTED := start()
 PAIR: Pair
 
 start :: proc "contextless" () -> int {
-	return 1
+    return 1
 }
 
 sum :: proc() -> int {
-	local := Pair{1, 2}
-	LOCAL := Pair{3, 4}
-	return local.a + LOCAL.b
+    local := Pair{1, 2}
+    LOCAL := Pair{3, 4}
+    return local.a + LOCAL.b
 }

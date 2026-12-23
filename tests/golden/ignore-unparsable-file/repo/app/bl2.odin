@@ -4,5 +4,5 @@ package app
 B :: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 g :: proc() {
-	defer _ = #branch_location
+    defer _ = #branch_location
 }

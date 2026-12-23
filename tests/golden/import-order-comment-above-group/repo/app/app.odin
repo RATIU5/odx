@@ -8,5 +8,5 @@ import "core:fmt"
 import "vendor:zlib"
 
 show :: proc() {
-	fmt.println(runtime.args__, zlib.VERSION)
+    fmt.println(runtime.args__, zlib.VERSION)
 }

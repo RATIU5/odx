@@ -11,13 +11,13 @@ foreign import libm "system:m"
 VERSION :: OpenGL.VERSION
 
 foreign LibC {
-	getpid :: proc() -> i32 ---
+    getpid :: proc() -> i32 ---
 }
 
 foreign libm {
-	sqrt :: proc(x: f64) -> f64 ---
+    sqrt :: proc(x: f64) -> f64 ---
 }
 
 show :: proc(s: string) {
-	Fmt.println(str.to_upper(s, context.temp_allocator))
+    Fmt.println(str.to_upper(s, context.temp_allocator))
 }

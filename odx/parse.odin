@@ -8,53 +8,53 @@ import "core:odin/tokenizer"
 import "core:strings"
 
 File_Tag :: struct {
-	// The tag's text after the `#+`.
-	body: string,
-	pos:  tokenizer.Pos,
+    // The tag's text after the `#+`.
+    body: string,
+    pos:  tokenizer.Pos,
 }
 
 // The part of a file before its declarations, read with the tokenizer so a file the parser can't
 // read still has one.
 Header :: struct {
-	tags:           [dynamic]File_Tag,
-	// The identifier after the first `package` token, or "" when there is none.
-	name:           string,
-	// The byte offset of that `package` token, or -1.
-	package_offset: int,
+    tags:           [dynamic]File_Tag,
+    // The identifier after the first `package` token, or "" when there is none.
+    name:           string,
+    // The byte offset of that `package` token, or -1.
+    package_offset: int,
 }
 
 // The tags and name borrow from `src`. Allocates the tag list with `allocator`.
 scan_header :: proc(src: string, allocator: runtime.Allocator) -> (header: Header) {
-	header.tags = make([dynamic]File_Tag, allocator)
-	header.package_offset = -1
-	t: tokenizer.Tokenizer
-	tokenizer.init(&t, src, "", nil)
-	for {
-		token := tokenizer.scan(&t)
-		#partial switch token.kind {
-		case .EOF:
-			return
-		case .File_Tag:
-			// The compiler's tokenizer ends a tag at any `/`, where core's ends it only at a
-			// comment.
-			text := token.text[len("#+"):]
-			if i := strings.index_byte(text, '/'); i >= 0 {
-				text = text[:i]
-			}
-			append(&header.tags, File_Tag{text, token.pos})
-		case .Package:
-			header.package_offset = token.pos.offset
-			if next := tokenizer.scan(&t); next.kind == .Ident {
-				header.name = next.text
-			}
-			return
-		}
-	}
+    header.tags = make([dynamic]File_Tag, allocator)
+    header.package_offset = -1
+    t: tokenizer.Tokenizer
+    tokenizer.init(&t, src, "", nil)
+    for {
+        token := tokenizer.scan(&t)
+        #partial switch token.kind {
+        case .EOF:
+            return
+        case .File_Tag:
+            // The compiler's tokenizer ends a tag at any `/`, where core's ends it only at a
+            // comment.
+            text := token.text[len("#+"):]
+            if i := strings.index_byte(text, '/'); i >= 0 {
+                text = text[:i]
+            }
+            append(&header.tags, File_Tag{text, token.pos})
+        case .Package:
+            header.package_offset = token.pos.offset
+            if next := tokenizer.scan(&t); next.kind == .Ident {
+                header.name = next.text
+            }
+            return
+        }
+    }
 }
 
 Parse_Error :: struct {
-	offset:  int,
-	message: string,
+    offset:  int,
+    message: string,
 }
 
 NO_PACKAGE_MESSAGE :: "Expected a package declaration at the start of the file"
@@ -67,33 +67,33 @@ NO_PACKAGE_MESSAGE :: "Expected a package declaration at the start of the file"
 // suits a scratch arena, and the error's message with `allocator`.
 @(require_results)
 parse_source :: proc(
-	src: string,
-	allocator: runtime.Allocator,
+    src: string,
+    allocator: runtime.Allocator,
 ) -> (
-	file: ^ast.File,
-	parse_error: Maybe(Parse_Error),
+    file: ^ast.File,
+    parse_error: Maybe(Parse_Error),
 ) {
-	first: Maybe(Parse_Error)
-	p := parser.default_parser()
-	p.warn = nil
-	// The handler gets no user data, so the capture travels in the context.
-	p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {
-		first := (^Maybe(Parse_Error))(context.user_ptr)
-		if e, found := first^.?; found && e.offset <= pos.offset {
-			return
-		}
-		first^ = Parse_Error{pos.offset, fmt.aprintf(msg, ..args)}
-	}
-	file = new(ast.File)
-	file.src = src
-	context.user_ptr = &first
-	parser.parse_file(&p, file)
-	e, found := first.?
-	switch {
-	case found:
-		return nil, Parse_Error{e.offset, strings.clone(e.message, allocator)}
-	case file.pkg_decl == nil:
-		return nil, Parse_Error{0, NO_PACKAGE_MESSAGE}
-	}
-	return file, nil
+    first: Maybe(Parse_Error)
+    p := parser.default_parser()
+    p.warn = nil
+    // The handler gets no user data, so the capture travels in the context.
+    p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {
+        first := (^Maybe(Parse_Error))(context.user_ptr)
+        if e, found := first^.?; found && e.offset <= pos.offset {
+            return
+        }
+        first^ = Parse_Error{pos.offset, fmt.aprintf(msg, ..args)}
+    }
+    file = new(ast.File)
+    file.src = src
+    context.user_ptr = &first
+    parser.parse_file(&p, file)
+    e, found := first.?
+    switch {
+    case found:
+        return nil, Parse_Error{e.offset, strings.clone(e.message, allocator)}
+    case file.pkg_decl == nil:
+        return nil, Parse_Error{0, NO_PACKAGE_MESSAGE}
+    }
+    return file, nil
 }

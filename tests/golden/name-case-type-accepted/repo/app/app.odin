@@ -15,20 +15,20 @@ Four_Ints :: [4]int
 User_ID :: distinct int
 
 Color :: enum {
-	Red,
+    Red,
 }
 
 Colors :: bit_set[Color]
 
 Shape :: union {
-	int,
+    int,
 }
 
 Lookup :: map[string]int
 
 Nibbles :: bit_field u8 {
-	low:  u8 | 4,
-	high: u8 | 4,
+    low:  u8 | 4,
+    high: u8 | 4,
 }
 
 Plain_Mat :: matrix[2, 2]f32

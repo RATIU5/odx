@@ -1,7 +1,7 @@
 package app
 
 Größe :: struct {
-	größe, höhe: int,
+    größe, höhe: int,
 }
 
 héllo :: proc() {}

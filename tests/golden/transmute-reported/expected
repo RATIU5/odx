@@ -1,7 +1,7 @@
 --- stdout
-app/app.odin:4:9: transmute: 'transmute' isn't allowed
-app/app.odin:8:9: transmute: 'transmute' isn't allowed
-app/app.odin:12:9: transmute: 'transmute' isn't allowed
+app/app.odin:4:12: transmute: 'transmute' isn't allowed
+app/app.odin:8:12: transmute: 'transmute' isn't allowed
+app/app.odin:12:12: transmute: 'transmute' isn't allowed
 odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 2, the running compiler and every package strict

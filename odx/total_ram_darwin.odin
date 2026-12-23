@@ -6,7 +6,7 @@ import "core:sys/unix"
 // number comes from sysctl here.
 @(require_results)
 total_ram :: proc() -> (total: i64, ok: bool) {
-	bytes: u64
-	ok = unix.sysctlbyname("hw.memsize", &bytes)
-	return i64(bytes), ok
+    bytes: u64
+    ok = unix.sysctlbyname("hw.memsize", &bytes)
+    return i64(bytes), ok
 }

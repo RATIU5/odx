@@ -33,7 +33,7 @@ has out "odin $(odin version | cut -d' ' -f3)"
 
 step "odx check with no odx.json: every package strict" 1 odx check
 has err "odx: no odx.json"
-has out "app/main.odin:17:15: odin: "
+has out "app/main.odin:17:18: odin: "
 has out "geometry/geometry.odin:3:1: format: "
 has out "vendor/tinyfmt/tinyfmt.odin"
 lacks out "do-stmt"
@@ -46,14 +46,14 @@ has err "odx: error: init-exists: "
 empty out
 
 step "odx check: only the strict package's findings" 1 odx check
-has out "app/main.odin:17:15: odin: "
+has out "app/main.odin:17:18: odin: "
 lacks out "geometry/"
 lacks out "vendor/"
 has out "odx: 1 findings, 0 ignored, 2 pending, 0 skipped"
 step "odx check --pending: the held-back findings too" 1 odx check --pending
 has err "odx: held-back findings:"
 has out "geometry/geometry.odin:3:1: format: "
-has out "macos_paths/paths.odin:9:2: odin: "
+has out "macos_paths/paths.odin:9:5: odin: "
 has out "odx: 1 findings, 0 ignored, 2 pending, 0 skipped"
 step "odx check --json" 1 odx check --json
 json 'len(F) == 1 and F[0]["rule"] == "odin" and not H and d["summary"]["pending"] == 2'
@@ -100,9 +100,9 @@ format "format after the import fix" $own
 step "main is clean, the library still pending" 0 odx check
 has out "odx: 0 findings, 0 ignored, 1 pending, 0 skipped"
 
-edit geometry/geometry.odin $'/*\n\tShapes used by the app. Areas are in square units.\n*/' \
+edit geometry/geometry.odin $'/*\n    Shapes used by the app. Areas are in square units.\n*/' \
 	'// Shapes used by the app. Areas are in square units.'
-edit geometry/geometry.odin 'if factor <= 0 {return}' $'if factor <= 0 {\n\t\treturn\n\t}'
+edit geometry/geometry.odin 'if factor <= 0 {return}' $'if factor <= 0 {\n        return\n    }'
 edit geometry/geometry.odin 'kind_names := ' $'// odx:ignore name-case\nkind_names := '
 step "an ignore with no reason is a held-back finding" 0 odx check --pending
 has err "odx: held-back findings:"

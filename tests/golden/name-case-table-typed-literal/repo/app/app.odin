@@ -1,7 +1,7 @@
 package app
 
 Pair :: struct {
-	a, b: int,
+    a, b: int,
 }
 
 LIMITS: [2]int = {1, 2}

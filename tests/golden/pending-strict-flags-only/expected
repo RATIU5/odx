@@ -1,5 +1,5 @@
 --- stdout
-lib/lib.odin:5:3: odin: Syntax Error: Expected a comma, got a newline
+lib/lib.odin:5:6: odin: Syntax Error: Expected a comma, got a newline
 odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
 --- stderr
 odx: lib: compile errors hide this package's other findings

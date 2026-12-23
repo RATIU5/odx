@@ -6,19 +6,19 @@ import "core:strings"
 import "core:unicode/utf8"
 
 Ancestor :: struct {
-	node:             ^ast.Node,
-	child_depth:      int,
-	opens_proc_frame: bool,
+    node:             ^ast.Node,
+    child_depth:      int,
+    opens_proc_frame: bool,
 }
 
 File_Walk :: struct {
-	path:           string,
-	src:            string,
-	findings:       ^[dynamic]Finding,
-	layout:         ^Layout,
-	ancestors:      [dynamic]Ancestor,
-	procs:          [dynamic]Proc_Frame,
-	code_line_sums: []int,
+    path:           string,
+    src:            string,
+    findings:       ^[dynamic]Finding,
+    layout:         ^Layout,
+    ancestors:      [dynamic]Ancestor,
+    procs:          [dynamic]Proc_Frame,
+    code_line_sums: []int,
 }
 
 // Runs every rule that reads the AST on `file`, and records in `layout` what `line-length` needs
@@ -27,165 +27,165 @@ File_Walk :: struct {
 // to its scratch arena, where the `delete`s here do nothing and the caller's `arena_free_all`
 // reclaims the lists.
 walk_file :: proc(file: ^ast.File, path: string, findings: ^[dynamic]Finding, layout: ^Layout) {
-	w := File_Walk {
-		path           = path,
-		src            = file.src,
-		findings       = findings,
-		layout         = layout,
-		ancestors      = make([dynamic]Ancestor, context.allocator),
-		procs          = make([dynamic]Proc_Frame, context.allocator),
-		code_line_sums = code_line_prefix_sums(file.src, file.comments[:]),
-	}
-	defer {
-		delete(w.ancestors)
-		delete(w.procs)
-		delete(w.code_line_sums)
-	}
-	check_block_comments(&w, file.comments[:])
-	check_import_order(&w, file.decls[:])
-	visitor := ast.Visitor {
-		visit = visit_node,
-		data  = &w,
-	}
-	for decl in file.decls {
-		ast.walk(&visitor, decl)
-	}
+    w := File_Walk {
+        path           = path,
+        src            = file.src,
+        findings       = findings,
+        layout         = layout,
+        ancestors      = make([dynamic]Ancestor, context.allocator),
+        procs          = make([dynamic]Proc_Frame, context.allocator),
+        code_line_sums = code_line_prefix_sums(file.src, file.comments[:]),
+    }
+    defer {
+        delete(w.ancestors)
+        delete(w.procs)
+        delete(w.code_line_sums)
+    }
+    check_block_comments(&w, file.comments[:])
+    check_import_order(&w, file.decls[:])
+    visitor := ast.Visitor {
+        visit = visit_node,
+        data  = &w,
+    }
+    for decl in file.decls {
+        ast.walk(&visitor, decl)
+    }
 }
 
 @(private = "file")
 visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
-	w := (^File_Walk)(v.data)
-	if node == nil {
-		if pop(&w.ancestors).opens_proc_frame {
-			close_proc(w)
-		}
-		return nil
-	}
-	parent: ^ast.Node
-	depth := 0
-	opens_proc_frame := false
-	if len(w.ancestors) > 0 {
-		top := w.ancestors[len(w.ancestors) - 1]
-		parent, depth = top.node, top.child_depth
-	}
-	check_bounds_check(
-		w,
-		node.pos,
-		.Bounds_Check in node.state_flags,
-		.No_Bounds_Check in node.state_flags,
-	)
-	#partial switch n in node.derived {
-	case ^ast.Block_Stmt:
-		check_name_expr(w, n.label, .Label)
-		is_body := is_proc_or_foreign_block_body(parent)
-		check_block(w, n, is_body)
-		if !is_body {
-			depth += 1
-			check_nesting_depth(w, n, depth)
-		}
-	case ^ast.Proc_Lit:
-		depth = 0
-		if n.body != nil {
-			open_proc(w, n, parent)
-			opens_proc_frame = true
-		}
-	case ^ast.Proc_Type:
-		check_bounds_check(w, n.pos, .Bounds_Check in n.tags, .No_Bounds_Check in n.tags)
-		check_field_names(w, n.params, .Parameter)
-		check_field_names(w, n.results, .Result)
-	case ^ast.Auto_Cast:
-		report(w, .Auto_Cast, n.pos, AUTO_CAST_MESSAGE)
-	case ^ast.Type_Cast:
-		if n.tok.kind == .Transmute {
-			report(w, .Transmute, n.tok.pos, TRANSMUTE_MESSAGE)
-		}
-	case ^ast.Branch_Stmt:
-		if n.tok.kind == .Fallthrough {
-			report(w, .Fallthrough, n.tok.pos, FALLTHROUGH_MESSAGE)
-		}
-	case ^ast.Struct_Type:
-		record_struct_gaps(w.layout, w.src, n.fields)
-		check_field_names(w, n.poly_params)
-		check_field_names(w, n.fields, .Field)
-	case ^ast.Union_Type:
-		check_field_names(w, n.poly_params)
-	case ^ast.Bit_Field_Type:
-		record_bit_field_gaps(w.layout, w.src, n.fields)
-		for field in n.fields {
-			check_name_expr(w, field.name, .Field)
-		}
-	case ^ast.Enum_Type:
-		record_value_gaps(w.layout, w.src, n.fields)
-		check_enum_member_names(w, n.fields)
-	case ^ast.Poly_Type:
-		check_poly_name(w, n, parent)
-	case ^ast.Comp_Lit:
-		record_value_gaps(w.layout, w.src, n.elems)
-	case ^ast.Import_Decl:
-		check_import_names(w, n)
-	case ^ast.Foreign_Import_Decl:
-		check_name_expr(w, n.name, .Foreign_Import)
-	case ^ast.If_Stmt:
-		check_name_expr(w, n.label, .Label)
-	case ^ast.For_Stmt:
-		check_name_expr(w, n.label, .Label)
-	case ^ast.Switch_Stmt:
-		check_name_expr(w, n.label, .Label)
-	case ^ast.Type_Switch_Stmt:
-		check_name_expr(w, n.label, .Label)
-		check_type_switch_names(w, n.tag)
-	case ^ast.Range_Stmt:
-		check_name_expr(w, n.label, .Label)
-		check_range_names(w, n.vals)
-	case ^ast.Unroll_Range_Stmt:
-		check_name_expr(w, n.label, .Label)
-		vals := [2]^ast.Expr{n.val0, n.val1}
-		check_range_names(w, vals[:1 if n.val1 == nil else 2])
-	case ^ast.Value_Decl:
-		check_value_decl_names(w, n)
-		if in_foreign_block(w) && strings.has_suffix(w.src[n.pos.offset:n.end.offset], "---") {
-			append(&w.layout.foreign_decl_lines, Line_Run{n.pos.line, n.end.line})
-		}
-	}
-	append(&w.ancestors, Ancestor{node, depth, opens_proc_frame})
-	return v
+    w := (^File_Walk)(v.data)
+    if node == nil {
+        if pop(&w.ancestors).opens_proc_frame {
+            close_proc(w)
+        }
+        return nil
+    }
+    parent: ^ast.Node
+    depth := 0
+    opens_proc_frame := false
+    if len(w.ancestors) > 0 {
+        top := w.ancestors[len(w.ancestors) - 1]
+        parent, depth = top.node, top.child_depth
+    }
+    check_bounds_check(
+        w,
+        node.pos,
+        .Bounds_Check in node.state_flags,
+        .No_Bounds_Check in node.state_flags,
+    )
+    #partial switch n in node.derived {
+    case ^ast.Block_Stmt:
+        check_name_expr(w, n.label, .Label)
+        is_body := is_proc_or_foreign_block_body(parent)
+        check_block(w, n, is_body)
+        if !is_body {
+            depth += 1
+            check_nesting_depth(w, n, depth)
+        }
+    case ^ast.Proc_Lit:
+        depth = 0
+        if n.body != nil {
+            open_proc(w, n, parent)
+            opens_proc_frame = true
+        }
+    case ^ast.Proc_Type:
+        check_bounds_check(w, n.pos, .Bounds_Check in n.tags, .No_Bounds_Check in n.tags)
+        check_field_names(w, n.params, .Parameter)
+        check_field_names(w, n.results, .Result)
+    case ^ast.Auto_Cast:
+        report(w, .Auto_Cast, n.pos, AUTO_CAST_MESSAGE)
+    case ^ast.Type_Cast:
+        if n.tok.kind == .Transmute {
+            report(w, .Transmute, n.tok.pos, TRANSMUTE_MESSAGE)
+        }
+    case ^ast.Branch_Stmt:
+        if n.tok.kind == .Fallthrough {
+            report(w, .Fallthrough, n.tok.pos, FALLTHROUGH_MESSAGE)
+        }
+    case ^ast.Struct_Type:
+        record_struct_gaps(w.layout, w.src, n.fields)
+        check_field_names(w, n.poly_params)
+        check_field_names(w, n.fields, .Field)
+    case ^ast.Union_Type:
+        check_field_names(w, n.poly_params)
+    case ^ast.Bit_Field_Type:
+        record_bit_field_gaps(w.layout, w.src, n.fields)
+        for field in n.fields {
+            check_name_expr(w, field.name, .Field)
+        }
+    case ^ast.Enum_Type:
+        record_value_gaps(w.layout, w.src, n.fields)
+        check_enum_member_names(w, n.fields)
+    case ^ast.Poly_Type:
+        check_poly_name(w, n, parent)
+    case ^ast.Comp_Lit:
+        record_value_gaps(w.layout, w.src, n.elems)
+    case ^ast.Import_Decl:
+        check_import_names(w, n)
+    case ^ast.Foreign_Import_Decl:
+        check_name_expr(w, n.name, .Foreign_Import)
+    case ^ast.If_Stmt:
+        check_name_expr(w, n.label, .Label)
+    case ^ast.For_Stmt:
+        check_name_expr(w, n.label, .Label)
+    case ^ast.Switch_Stmt:
+        check_name_expr(w, n.label, .Label)
+    case ^ast.Type_Switch_Stmt:
+        check_name_expr(w, n.label, .Label)
+        check_type_switch_names(w, n.tag)
+    case ^ast.Range_Stmt:
+        check_name_expr(w, n.label, .Label)
+        check_range_names(w, n.vals)
+    case ^ast.Unroll_Range_Stmt:
+        check_name_expr(w, n.label, .Label)
+        vals := [2]^ast.Expr{n.val0, n.val1}
+        check_range_names(w, vals[:1 if n.val1 == nil else 2])
+    case ^ast.Value_Decl:
+        check_value_decl_names(w, n)
+        if in_foreign_block(w) && strings.has_suffix(w.src[n.pos.offset:n.end.offset], "---") {
+            append(&w.layout.foreign_decl_lines, Line_Run{n.pos.line, n.end.line})
+        }
+    }
+    append(&w.ancestors, Ancestor{node, depth, opens_proc_frame})
+    return v
 }
 
 @(private = "file")
 is_proc_or_foreign_block_body :: proc(parent: ^ast.Node) -> bool {
-	if parent == nil {
-		return false
-	}
-	#partial switch _ in parent.derived {
-	case ^ast.Proc_Lit, ^ast.Foreign_Block_Decl:
-		return true
-	}
-	return false
+    if parent == nil {
+        return false
+    }
+    #partial switch _ in parent.derived {
+    case ^ast.Proc_Lit, ^ast.Foreign_Block_Decl:
+        return true
+    }
+    return false
 }
 
 // Foreign blocks often sit inside file-scope `when` statements, so any ancestor counts.
 @(private = "file")
 in_foreign_block :: proc(w: ^File_Walk) -> bool {
-	for ancestor in w.ancestors {
-		if _, is_foreign := ancestor.node.derived.(^ast.Foreign_Block_Decl); is_foreign {
-			return true
-		}
-	}
-	return false
+    for ancestor in w.ancestors {
+        if _, is_foreign := ancestor.node.derived.(^ast.Foreign_Block_Decl); is_foreign {
+            return true
+        }
+    }
+    return false
 }
 
 // `message` must outlive the findings.
 report :: proc(w: ^File_Walk, rule: Rule, pos: tokenizer.Pos, message: string) {
-	line, col := source_position(w.src, pos)
-	append(
-		w.findings,
-		Finding{path = w.path, line = line, col = col, rule = rule, message = message},
-	)
+    line, col := source_position(w.src, pos)
+    append(
+        w.findings,
+        Finding{path = w.path, line = line, col = col, rule = rule, message = message},
+    )
 }
 
 // The tokenizer's column counts bytes, and a finding's counts code points.
 source_position :: proc(src: string, pos: tokenizer.Pos) -> (line, col: int) {
-	before := src[:pos.offset]
-	line_start := strings.last_index_byte(before, '\n') + 1
-	return pos.line, 1 + utf8.rune_count_in_string(strings.trim_prefix(before[line_start:], BOM))
+    before := src[:pos.offset]
+    line_start := strings.last_index_byte(before, '\n') + 1
+    return pos.line, 1 + utf8.rune_count_in_string(strings.trim_prefix(before[line_start:], BOM))
 }

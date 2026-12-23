@@ -1,5 +1,5 @@
 package lib
 
 greet :: proc() -> int {
-	return "s"
+    return "s"
 }

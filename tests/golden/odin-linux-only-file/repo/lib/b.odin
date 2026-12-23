@@ -1,5 +1,5 @@
 package lib
 
 double :: proc(x: int) -> int {
-	return x * 2
+    return x * 2
 }

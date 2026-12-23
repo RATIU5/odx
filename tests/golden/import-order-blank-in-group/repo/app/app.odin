@@ -7,5 +7,5 @@ import "base:runtime"
 import "core:strings"
 
 show :: proc() {
-	fmt.println(runtime.args__, strings.to_upper("a"))
+    fmt.println(runtime.args__, strings.to_upper("a"))
 }

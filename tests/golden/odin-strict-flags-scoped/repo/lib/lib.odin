@@ -1,6 +1,6 @@
 package lib
 
 count :: proc() -> int {
-	spare := 2
-	return 1
+    spare := 2
+    return 1
 }

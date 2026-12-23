@@ -3,9 +3,9 @@ package app
 import "../third_party/dep"
 
 Point :: struct {
-	x: int,
+    x: int,
 }
 
 lower :: proc() -> Point {
-	return dep.smaller(Point{1}, Point{2})
+    return dep.smaller(Point{1}, Point{2})
 }

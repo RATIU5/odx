@@ -1,5 +1,5 @@
 package app
 
 f :: proc() -> int {
-    return 1
+	return 1
 }

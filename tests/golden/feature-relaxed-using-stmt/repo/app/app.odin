@@ -2,9 +2,9 @@
 package app
 
 Point :: struct {
-	x, y: int,
+    x, y: int,
 }
 
 sum :: proc(using p: ^Point) -> int {
-	return x + y
+    return x + y
 }

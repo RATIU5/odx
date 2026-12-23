@@ -1,7 +1,7 @@
 package app
 
 State :: struct {
-	count: int,
+    count: int,
 }
 
 STATE := State{}
@@ -9,10 +9,10 @@ STATE := State{}
 state := State{}
 
 origin := State {
-	count = 1,
+    count = 1,
 }
 
 bump :: proc() {
-	STATE.count += 1
-	state.count += 1
+    STATE.count += 1
+    state.count += 1
 }

@@ -1,6 +1,6 @@
 package lib
 
 VALUES := []int{
-	1,
-	2
+    1,
+    2
 }

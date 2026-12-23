@@ -1,5 +1,5 @@
 package bad
 
 count :: proc() -> int {
-	return "one"
+    return "one"
 }

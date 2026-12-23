@@ -19,7 +19,7 @@ odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 2, odx <release>, odin <
 {
 	"character_width": 100,
 	"spaces": 4,
-	"tabs": true,
+	"tabs": false,
 	"tabs_width": 4,
 	"brace_style": "_1TBS",
 	"newline_style": "LF",

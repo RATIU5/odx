@@ -11,13 +11,13 @@ four_ints :: [4]int
 user_id :: distinct int
 
 color :: enum {
-	Red,
+    Red,
 }
 
 colors :: bit_set[color]
 
 shape :: union {
-	int,
+    int,
 }
 
 lookup_table :: map[string]int

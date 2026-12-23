@@ -3,5 +3,5 @@ package app
 import "../lo"
 
 who :: proc() -> int {
-	return lo.pid()
+    return lo.pid()
 }

@@ -5,5 +5,5 @@ import "core:testing"
 
 @(test)
 second :: proc(t: ^testing.T) {
-	testing.expect(t, true)
+    testing.expect(t, true)
 }

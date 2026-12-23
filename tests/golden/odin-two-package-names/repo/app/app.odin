@@ -3,5 +3,5 @@ package app
 import "../lib"
 
 total :: proc() -> int {
-	return lib.one()
+    return lib.one()
 }
