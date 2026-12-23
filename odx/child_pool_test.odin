@@ -131,7 +131,7 @@ Retry_Run :: struct {
 a_pool_runs_a_command_once_more_only_when_a_signal_ended_it_on_its_own :: proc(t: ^testing.T) {
     dir, err := os.make_directory_temp("", "odx-pool-*", context.temp_allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(dir)
+    defer _ = os.remove_all(dir)
 
     cases := []struct {
         name:   string,
@@ -445,7 +445,7 @@ run_captured_kills_the_whole_group_of_a_child_that_leads_one :: proc(t: ^testing
     if !testing.expect_value(t, pipe_err, nil) {
         return
     }
-    defer os.close(reader)
+    defer _ = os.close(reader)
     end, ran := run_captured(
         {
             command = {

@@ -405,7 +405,7 @@ a_missing_or_garbled_file_does_not_load :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     dir, err := os.make_directory_temp("", "odx-sem-json-*", context.allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(dir)
+    defer _ = os.remove_all(dir)
 
     _, ok := load_semantics(fmt.tprintf("%s/absent.json", dir), context.allocator)
     testing.expect(t, !ok, "a missing file loaded")
@@ -468,7 +468,7 @@ proc_results_come_from_the_type_text :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     dir, err := os.make_directory_temp("", "odx-sem-json-*", context.allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(dir)
+    defer _ = os.remove_all(dir)
 
     types := []string {
         "int",
@@ -543,7 +543,7 @@ most_calls_in_the_odx_package_resolve :: proc(t: ^testing.T) {
     dir := fmt.aprintf("%s/odx", repo, allocator = allocator)
     out, out_err := os.make_directory_temp("", "odx-sem-self-*", allocator)
     testing.expect_value(t, out_err, nil)
-    defer os.remove_all(out)
+    defer _ = os.remove_all(out)
     path := fmt.aprintf("%s/odx.json", out, allocator = allocator)
     command := check_command(
         odin,

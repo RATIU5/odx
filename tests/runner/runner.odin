@@ -212,7 +212,7 @@ run_case :: proc(
     if temporary_error != nil {
         return "", fmt.tprintf("temp dir: %v", temporary_error)
     }
-    defer os.remove_all(temporary_dir)
+    defer _ = os.remove_all(temporary_dir)
     placeholders := placeholders
     if real_temporary_dir, err := os.get_absolute_path(temporary_dir, ta); err == nil {
         placeholders.temp_dir = real_temporary_dir

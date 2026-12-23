@@ -59,7 +59,7 @@ destroy_errors :: proc(result: ^Result) {
 write_init_files_writes_odx_json_and_the_odinfmt_json_the_binary_holds :: proc(t: ^testing.T) {
     dir, err := os.make_directory_temp("", "odx-init-*", context.temp_allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(dir)
+    defer _ = os.remove_all(dir)
 
     result: Result
     defer destroy_errors(&result)
@@ -76,7 +76,7 @@ write_init_files_writes_odx_json_and_the_odinfmt_json_the_binary_holds :: proc(t
 write_init_files_leaves_nothing_when_the_second_file_can_not_be_created :: proc(t: ^testing.T) {
     dir, err := os.make_directory_temp("", "odx-init-*", context.temp_allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(dir)
+    defer _ = os.remove_all(dir)
     theirs := fmt.tprintf("%s/%s", dir, ODINFMT_FILE)
     testing.expect_value(t, os.write_entire_file(theirs, "{}\n"), nil)
 
@@ -103,7 +103,7 @@ write_init_files_leaves_nothing_when_the_second_file_can_not_be_created :: proc(
 needs_odinfmt_is_false_for_the_same_bytes_and_an_error_for_others :: proc(t: ^testing.T) {
     dir, err := os.make_directory_temp("", "odx-init-*", context.temp_allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(dir)
+    defer _ = os.remove_all(dir)
     path := fmt.tprintf("%s/%s", dir, ODINFMT_FILE)
 
     missing: Result

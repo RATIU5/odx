@@ -187,7 +187,7 @@ fresh_semantics_path_removes_a_file_left_at_the_path :: proc(t: ^testing.T) {
     allocator := context.temp_allocator
     dir, err := os.make_directory_temp("", "odx-semantics-*", allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(dir)
+    defer _ = os.remove_all(dir)
 
     a := fresh_semantics_path(dir, 3, .Linux_Amd64, allocator)
     b := fresh_semantics_path(dir, 3, .Darwin_Arm64, allocator)
@@ -212,10 +212,10 @@ finish_compile_records_where_a_strict_check_wrote_the_semantics :: proc(t: ^test
 
     root, err := os.make_directory_temp("", "odx-semantics-repo-*", allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(root)
+    defer _ = os.remove_all(root)
     semantics_dir, semantics_err := os.make_directory_temp("", "odx-semantics-*", allocator)
     testing.expect_value(t, semantics_err, nil)
-    defer os.remove_all(semantics_dir)
+    defer _ = os.remove_all(semantics_dir)
     for d in ([]string{"good", "broken", "loose"}) {
         testing.expect_value(t, os.make_directory(fmt.tprintf("%s/%s", root, d)), nil)
         source := fmt.tprintf("package %s\n\nx :: 1\n", d)
@@ -270,7 +270,7 @@ link_name_clash_drops_only_a_foreign_procedure_at_the_other_position :: proc(t: 
 
     dir, err := os.make_directory_temp("", "odx-link-name-*", allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(dir)
+    defer _ = os.remove_all(dir)
     path := fmt.aprintf("%s/decls.odin", dir, allocator = allocator)
     source := `package decls
 

@@ -161,7 +161,7 @@ parse_config_rejects_a_collection_symlinked_outside_the_repo :: proc(t: ^testing
 
     temporary_dir, temporary_error := os.make_directory_temp("", "odx-config-*", allocator)
     testing.expect_value(t, temporary_error, nil)
-    defer os.remove_all(temporary_dir)
+    defer _ = os.remove_all(temporary_dir)
     root := fmt.aprintf("%s/repo", temporary_dir, allocator = allocator)
     testing.expect_value(
         t,
@@ -211,7 +211,7 @@ find_repo_prefers_the_nearest_odx_json_then_git_then_cwd :: proc(t: ^testing.T) 
 
     raw_temporary_dir, temporary_error := os.make_directory_temp("", "odx-root-*", allocator)
     testing.expect_value(t, temporary_error, nil)
-    defer os.remove_all(raw_temporary_dir)
+    defer _ = os.remove_all(raw_temporary_dir)
     temporary_dir, _ := os.get_absolute_path(raw_temporary_dir, allocator)
     path :: proc(temporary_dir, rel: string, allocator := context.allocator) -> string {
         return fmt.aprintf("%s/%s", temporary_dir, rel, allocator = allocator)

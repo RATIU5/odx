@@ -58,6 +58,17 @@ main :: proc() {
     append(&arr, 1)
     delete(arr)
 }
+
+cleanup :: proc() {
+    defer {
+        g()
+        _ = f()
+    }
+    defer os.remove("x")
+    defer {
+        _ = os.remove("x")
+    }
+}
 `
 
 @(private = "file")
@@ -159,6 +170,11 @@ run :: proc() -> runtime.Allocator_Error {
     delete(arr)
     free(p, context.allocator)
     defer append(&arr, 1)
+    defer reserve(&arr, 4)
+    defer delete(arr)
+    defer {
+        _ = append(&arr, 1)
+    }
     _, _ = err, n
     return nil
 }
@@ -196,8 +212,11 @@ a_bare_call_that_returns_an_error_is_reported_once_for_both_targets :: proc(t: ^
         "main.odin:34:5 `g` returns an error that this call drops",
         "main.odin:35:5 `os.remove` returns an error that this call drops",
         "main.odin:36:5 `o.remove` returns an error that this call drops",
+        "main.odin:45:11 `f` returns an error that this call drops",
         "main.odin:47:9 `g` returns an error that this call drops",
         "main.odin:50:5 `append` returns an allocator error that this call drops",
+        "main.odin:56:9 `g` returns an error that this call drops",
+        "main.odin:59:11 `os.remove` returns an error that this call drops",
     }
     got := shown(result)
     testing.expectf(t, slice.equal(got, want), "got %v", got)
@@ -287,6 +306,7 @@ only_statement_calls_drop_an_optional_allocator_error :: proc(t: ^testing.T) {
         "main.odin:20:5 `append` returns an allocator error that this call drops",
         "main.odin:21:5 `inject_at` returns an allocator error that this call drops",
         "main.odin:22:5 `alloc` returns an allocator error that this call drops",
+        "main.odin:36:11 `append` returns an allocator error that this call drops",
     }
     got := rule_lines(&fx, .Unchecked_Allocator_Error)
     testing.expectf(t, slice.equal(got, want), "got %v", got)

@@ -517,7 +517,7 @@ code_map_realpaths_a_symlinked_repo_root :: proc(t: ^testing.T) {
 
     temporary_dir, err := os.make_directory_temp("", "odx-code-map-*", allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(temporary_dir)
+    defer _ = os.remove_all(temporary_dir)
     real_dir := fmt.aprintf("%s/real", temporary_dir, allocator = allocator)
     link_dir := fmt.aprintf("%s/link", temporary_dir, allocator = allocator)
     testing.expect_value(t, os.make_directory(real_dir), nil)

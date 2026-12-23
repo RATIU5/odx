@@ -16,7 +16,7 @@ discovery_never_opens_a_fifo :: proc(t: ^testing.T) {
 
     root, err := os.make_directory_temp("", "odx-special-*", context.allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(root)
+    defer _ = os.remove_all(root)
     pkg_dir := fmt.aprintf("%s/pkg", root, allocator = context.temp_allocator)
     testing.expect_value(t, os.make_directory(pkg_dir), nil)
     valid := fmt.aprintf("%s/a.odin", pkg_dir, allocator = context.temp_allocator)
@@ -90,7 +90,7 @@ dir_entry_kind_follows_a_link_only_to_learn_its_kind :: proc(t: ^testing.T) {
 
     root, err := os.make_directory_temp("", "odx-kinds-*", context.allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(root)
+    defer _ = os.remove_all(root)
     at :: proc(root, name: string) -> string {
         return fmt.aprintf("%s/%s", root, name, allocator = context.temp_allocator)
     }
@@ -212,7 +212,7 @@ discovery_lowers_each_parsed_file_into_ir_that_outlives_its_scratch :: proc(t: ^
 
     root, err := os.make_directory_temp("", "odx-ir-*", context.allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(root)
+    defer _ = os.remove_all(root)
     pkg_dir := fmt.aprintf("%s/pkg", root, allocator = context.temp_allocator)
     testing.expect_value(t, os.make_directory(pkg_dir), nil)
     good := fmt.aprintf("%s/a.odin", pkg_dir, allocator = context.temp_allocator)

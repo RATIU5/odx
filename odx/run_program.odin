@@ -431,7 +431,7 @@ run_program :: proc(
         run_error(result, allocator, "odx can't make a directory for the program: %s", message)
         return
     }
-    defer os.remove_all(temporary_dir)
+    defer _ = os.remove_all(temporary_dir)
     user_dir := root
     if pkg.dir != "." {
         user_dir = fmt.aprintf("%s/%s", root, pkg.dir, allocator = allocator)

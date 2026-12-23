@@ -250,7 +250,7 @@ check :: proc(
             semantics_dir = ""
         }
         defer if semantics_dir != "" {
-            os.remove_all(semantics_dir)
+            _ = os.remove_all(semantics_dir)
         }
         budget: Child_Budget
         init_child_budget(&budget, worker_count())

@@ -97,7 +97,7 @@ add_unchecked_errors :: proc(
             continue
         }
         for item in file.ir.items {
-            if item.kind != .Call || .Statement not_in item.flags || .Deferred in item.flags {
+            if item.kind != .Call || .Statement not_in item.flags {
                 continue
             }
             entity, resolved := resolve_item(sem, index, item)

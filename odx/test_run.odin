@@ -386,7 +386,7 @@ run_tests :: proc(
         _, _ = append(&result.errors, Error{.Compiler_Output, message})
         return
     }
-    defer os.remove_all(out_dir)
+    defer _ = os.remove_all(out_dir)
 
     plan := plan_sanitizer(odin, odx_path, out_dir, allocator)
     if plan.error != "" {
