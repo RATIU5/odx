@@ -72,7 +72,11 @@ add_unchecked_errors :: proc(
                 line    = line,
                 col     = col,
                 rule    = .Unchecked_Error,
-                message = fmt.aprintf("`%s` returns an error that this call drops", item.name),
+                message = fmt.aprintf(
+                    "`%s` returns an error that this call drops",
+                    item.name,
+                    allocator = context.allocator,
+                ),
             }
             append(found, finding)
         }

@@ -36,6 +36,7 @@ add_allocator_findings :: proc(
             message := fmt.aprintf(
                 "`%s` takes an allocator that this call leaves out, so it uses context.allocator",
                 item.name,
+                allocator = context.allocator,
             )
             append(found, item_finding(file, item, .Implicit_Allocator, message))
         }

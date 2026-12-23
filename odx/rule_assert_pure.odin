@@ -61,6 +61,7 @@ add_assert_findings :: proc(
                         "`assert` calls `%s`, which may change state, so turning asserts off " +
                         "changes the program",
                         call.name,
+                        allocator = context.allocator,
                     )
                     append(found, item_finding(file, call, .Assert_Pure, message))
                 }

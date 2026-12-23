@@ -287,9 +287,9 @@ exit_code :: proc(result: Result) -> int {
 // fmt's writer procs drop io errors, so each stream is built in memory and written once.
 @(require_results)
 write_result :: proc(out, err: io.Writer, result: Result, cmd: Check_Command) -> io.Error {
-    o := strings.builder_make()
+    o := strings.builder_make(context.allocator)
     defer strings.builder_destroy(&o)
-    e := strings.builder_make()
+    e := strings.builder_make(context.allocator)
     defer strings.builder_destroy(&e)
     render_result(&o, &e, result, cmd)
     io.write_string(err, strings.to_string(e)) or_return

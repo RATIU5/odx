@@ -580,7 +580,13 @@ add_rule_finding :: proc(result: ^Result, pkg: ^Package, finding: Finding) {
 note_muted :: proc(packages: []Package, result: ^Result) {
     for p in packages {
         if p.muted_count > 0 {
-            append(&result.notes, Note{fmt.aprintf(MUTED_LINE, p.dir), p.status == .Pending})
+            append(
+                &result.notes,
+                Note {
+                    fmt.aprintf(MUTED_LINE, p.dir, allocator = context.allocator),
+                    p.status == .Pending,
+                },
+            )
         }
     }
 }
@@ -595,7 +601,7 @@ note_test_tagged :: proc(packages: []Package, result: ^Result) {
             files += int(file.is_test)
         }
         if files > 0 {
-            line := fmt.aprintf(TEST_TAGGED_LINE, p.dir, files)
+            line := fmt.aprintf(TEST_TAGGED_LINE, p.dir, files, allocator = context.allocator)
             append(&result.notes, Note{line, p.status == .Pending})
         }
     }

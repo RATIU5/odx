@@ -149,7 +149,7 @@ add_path_ref :: proc(
     literal: string,
 ) {
     allocator := c.refs.allocator
-    written, _, unquote_err := strconv.unquote_string(literal)
+    written, _, unquote_err := strconv.unquote_string(literal, context.allocator)
     if unquote_err != nil {
         return
     }

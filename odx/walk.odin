@@ -43,7 +43,7 @@ walk_file :: proc(file: ^ast.File, path: string, findings: ^[dynamic]Finding, la
     defer {
         delete(w.ancestors)
         delete(w.procs)
-        delete(w.code_line_sums)
+        delete(w.code_line_sums, context.allocator)
     }
     check_block_comments(&w, file.comments[:])
     check_import_order(&w, file.decls[:])

@@ -63,7 +63,7 @@ unaliased_import_name :: proc(path: string) -> string {
 @(private = "file", require_results)
 import_path :: proc(decl: ^ast.Import_Decl) -> (path: string, ok: bool) {
     unquote_err: strconv.Error
-    path, _, unquote_err = strconv.unquote_string(decl.relpath.text)
+    path, _, unquote_err = strconv.unquote_string(decl.relpath.text, context.allocator)
     return path, unquote_err == nil
 }
 

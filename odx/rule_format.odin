@@ -265,7 +265,7 @@ run_format :: proc(cmd: Format_Child_Command) -> int {
     arena_init_or_die(&arena)
     context.allocator = virtual.arena_allocator(&arena)
 
-    b := strings.builder_make()
+    b := strings.builder_make(context.allocator)
     write_print_result(&b, format_file(cmd.file, format_printer()))
     if _, write_err := os.write_string(os.stdout, strings.to_string(b)); write_err != nil {
         return 2

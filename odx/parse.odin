@@ -83,9 +83,9 @@ parse_source :: proc(
         if e, found := first^.?; found && e.offset <= pos.offset {
             return
         }
-        first^ = Parse_Error{pos.offset, fmt.aprintf(msg, ..args)}
+        first^ = Parse_Error{pos.offset, fmt.aprintf(msg, ..args, allocator = context.allocator)}
     }
-    file = new(ast.File)
+    file = new(ast.File, context.allocator)
     file.src = src
     context.user_ptr = &first
     parser.parse_file(&p, file)

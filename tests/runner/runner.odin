@@ -155,7 +155,7 @@ read_odin_version :: proc() -> (version: string, ok: bool) {
         {command = {"odin", "version"}},
         context.allocator,
     )
-    delete(stderr)
+    delete(stderr, context.allocator)
     text := strings.trim_right_space(string(stdout))
     if err != nil || state.exit_code != 0 || !strings.has_prefix(text, "odin version ") {
         return "", false
