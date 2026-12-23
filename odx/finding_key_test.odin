@@ -44,6 +44,82 @@ keys_do_not_change_when_lines_are_added_above_or_decls_are_reordered :: proc(t: 
 }
 
 @(test)
+keys_of_syntax_rules_ignore_order_blank_lines_comments_and_local_names :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    Variance :: struct {
+        rule:    string,
+        base:    string,
+        variant: string,
+    }
+    cases := [?]Variance {
+        {
+            "loop-bound",
+            "package a\n\nfirst :: proc() {\n    n := 0\n    for {\n        n += 1\n    }\n}\n\n" +
+            "second :: proc() {\n    m := 0\n    for {\n        m += 1\n    }\n}\n",
+            "package a\n\n// a comment\n\n" +
+            "\nsecond :: proc() {\n    k := 0\n    for {\n        k += 1\n    }\n}\n\n" +
+            "first :: proc() {\n    j := 0\n    for {\n        j += 1\n    }\n}\n",
+        },
+        {
+            "condition-complexity",
+            "package a\n\n" +
+            "first :: proc(a, b, c, d, e: bool) -> bool {\n" +
+            "    return a && b && c && d && e\n}\n\n" +
+            "second :: proc(a, b, c, d, e: bool) -> bool {\n" +
+            "    return a || b || c || d || e\n}\n",
+            "package a\n\n// a comment\n\n" +
+            "\nsecond :: proc(v, w, x, y, z: bool) -> bool {\n" +
+            "    return v || w || x || y || z\n}\n\n" +
+            "first :: proc(p, q, r, s, u: bool) -> bool {\n" +
+            "    return p && q && r && s && u\n}\n",
+        },
+        {
+            "assert-split",
+            "package a\n\nfirst :: proc(a, b: bool) {\n    assert(a && b)\n}\n\n" +
+            "second :: proc(a, b: bool) {\n    assert(a && b)\n}\n",
+            "package a\n\n// a comment\n\n" +
+            "\nsecond :: proc(x, y: bool) {\n    assert(x && y)\n}\n\n" +
+            "first :: proc(p, q: bool) {\n    assert(p && q)\n}\n",
+        },
+        {
+            "time-in-test",
+            "package a\n\nimport \"core:time\"\n\n" +
+            "@(test)\nfirst :: proc(t: ^int) {\n    a := time.now()\n    _ = a\n}\n\n" +
+            "@(test)\nsecond :: proc(t: ^int) {\n    b := time.now()\n    _ = b\n}\n",
+            "package a\n\n// a comment\n\nimport \"core:time\"\n\n" +
+            "\n@(test)\nsecond :: proc(t: ^int) {\n    c := time.now()\n    _ = c\n}\n\n" +
+            "@(test)\nfirst :: proc(t: ^int) {\n    d := time.now()\n    _ = d\n}\n",
+        },
+    }
+
+    for c in cases {
+        base := keys_of(c.base)
+        variant := keys_of(c.variant)
+
+        testing.expectf(t, len(base) == 2, "%s: base has %d keys, want 2", c.rule, len(base))
+        testing.expectf(
+            t,
+            len(variant) == 2,
+            "%s: variant has %d keys, want 2",
+            c.rule,
+            len(variant),
+        )
+        if len(base) == 2 && len(variant) == 2 {
+            for key, i in base {
+                testing.expectf(
+                    t,
+                    variant[i] == key,
+                    "%s: key %q became %q",
+                    c.rule,
+                    key,
+                    variant[i],
+                )
+            }
+        }
+    }
+}
+
+@(test)
 keys_name_the_enclosing_decl_and_count_repeats_from_zero :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     SRC ::
