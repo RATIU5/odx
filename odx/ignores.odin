@@ -25,6 +25,9 @@ Line_Run :: struct {
 WHOLE_FILE := [1]Line_Run{{1, max(int)}}
 
 @(private = "file")
+RUN_ONLY :: bit_set[Rule]{.Memory_Leak, .Bad_Free, .Test_Failed, .Test_Timeout, .Address_Sanitizer}
+
+@(private = "file")
 NOT_OWN_LINE :: "an ignore must be on its own line, above the code it covers"
 @(private = "file")
 NO_SPACE :: "write an ignore as '// odx:ignore <rules> <reason>', with one space after '//'"
@@ -175,7 +178,7 @@ parse_rules :: proc(
     for id in strings.split_iterator(&ids, ",") {
         if id == "all" {
             for info, rule in RULES {
-                if info.ignore == .With_Reason {
+                if info.ignore == .With_Reason && rule not_in RUN_ONLY {
                     rules += {rule}
                 }
             }
@@ -454,6 +457,31 @@ line_of :: proc(line_starts: []int, offset: int) -> int {
 }
 
 apply_ignores :: proc(packages: []Package, result: ^Result) {
+    drop_ignored(packages, result)
+    for &pkg in packages {
+        for file in pkg.files {
+            ran := rules_that_ran(file)
+            for ignore in file.ignores {
+                unjudged := ignore.rules & RUN_ONLY != {}
+                if !ignore.used && !unjudged && ignore.rules & ran != {} {
+                    add_rule_finding(
+                        result,
+                        &pkg,
+                        {
+                            path = file.path,
+                            line = ignore.line,
+                            col = ignore.col,
+                            rule = .Ignore_Unused,
+                            message = UNUSED,
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+drop_ignored :: proc(packages: []Package, result: ^Result) {
     files := make(map[string]^Source_File, context.temp_allocator)
     for &pkg in packages {
         for &file in pkg.files {
@@ -481,27 +509,6 @@ apply_ignores :: proc(packages: []Package, result: ^Result) {
         kept += 1
     }
     resize(&result.findings, kept)
-
-    for &pkg in packages {
-        for file in pkg.files {
-            ran := rules_that_ran(file)
-            for ignore in file.ignores {
-                if !ignore.used && ignore.rules & ran != {} {
-                    add_rule_finding(
-                        result,
-                        &pkg,
-                        {
-                            path = file.path,
-                            line = ignore.line,
-                            col = ignore.col,
-                            rule = .Ignore_Unused,
-                            message = UNUSED,
-                        },
-                    )
-                }
-            }
-        }
-    }
 }
 
 // The ignore in `pkg` that would suppress `f`, or nil.

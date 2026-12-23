@@ -299,6 +299,25 @@ a_sanitizer_abort_becomes_one_finding_at_its_summary_site :: proc(t: ^testing.T)
 }
 
 @(test)
+an_ignore_covers_a_test_timeout_and_a_sanitizer_abort :: proc(t: ^testing.T) {
+    covers := []Line_Run{{1, max(int)}}
+    file := test_file("lib/probe_test.odin", true)
+    file.ignores = make([dynamic]Ignore, context.temp_allocator)
+    append(&file.ignores, Ignore{rules = {.Test_Timeout, .Address_Sanitizer}, covers = covers})
+    pkg := package_of("lib", file)
+    timed_out := new_result()
+    run := Test_Run {
+        timed_out = true,
+    }
+    add_test_findings(&timed_out, &pkg, run, "/repo", 0, context.temp_allocator)
+    aborted := settled_findings(&pkg, SANITIZER_OUTPUT)
+    for result in ([]Result{timed_out, aborted}) {
+        testing.expect_value(t, len(result.findings), 0)
+        testing.expect_value(t, result.ignored, 1)
+    }
+}
+
+@(test)
 a_sanitizer_event_without_a_site_is_anchored_at_the_first_test_file :: proc(t: ^testing.T) {
     pkg := package_of("lib", test_file("lib/probe_test.odin", true))
     result := settled_findings(

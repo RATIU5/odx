@@ -89,7 +89,7 @@ RULES := [Rule]Rule_Info {
     },
     .Parse_Unsupported = {
         id = "parse-unsupported",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = true,
         held_back = false,
         needs_parse = false,
@@ -98,7 +98,7 @@ RULES := [Rule]Rule_Info {
     },
     .Import_Escape = {
         id = "import-escape",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = true,
         held_back = false,
         needs_parse = true,
@@ -108,7 +108,7 @@ RULES := [Rule]Rule_Info {
     },
     .Path_Case = {
         id = "path-case",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = true,
         held_back = false,
         needs_parse = true,
@@ -205,7 +205,7 @@ RULES := [Rule]Rule_Info {
     },
     .Vet_Disabled = {
         id = "vet-disabled",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -215,7 +215,7 @@ RULES := [Rule]Rule_Info {
     },
     .Feature_Relaxed = {
         id = "feature-relaxed",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -234,7 +234,7 @@ RULES := [Rule]Rule_Info {
     },
     .Format = {
         id = "format",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -261,7 +261,7 @@ RULES := [Rule]Rule_Info {
     },
     .Name_Case = {
         id = "name-case",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -271,7 +271,7 @@ RULES := [Rule]Rule_Info {
     },
     .Package_Name = {
         id = "package-name",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -282,7 +282,7 @@ RULES := [Rule]Rule_Info {
     },
     .File_Name = {
         id = "file-name",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
@@ -292,7 +292,7 @@ RULES := [Rule]Rule_Info {
     },
     .Import_Alias = {
         id = "import-alias",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -363,7 +363,7 @@ RULES := [Rule]Rule_Info {
     },
     .Memory_Leak = {
         id = "memory-leak",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = true,
         held_back = true,
         needs_parse = false,
@@ -374,7 +374,7 @@ RULES := [Rule]Rule_Info {
     },
     .Bad_Free = {
         id = "bad-free",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = true,
         held_back = true,
         needs_parse = false,
@@ -383,7 +383,7 @@ RULES := [Rule]Rule_Info {
     },
     .Test_Failed = {
         id = "test-failed",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = true,
         held_back = true,
         needs_parse = false,
@@ -393,7 +393,7 @@ RULES := [Rule]Rule_Info {
     },
     .Test_Timeout = {
         id = "test-timeout",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = true,
         held_back = true,
         needs_parse = false,
@@ -403,7 +403,7 @@ RULES := [Rule]Rule_Info {
     },
     .Address_Sanitizer = {
         id = "address-sanitizer",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = true,
         held_back = true,
         needs_parse = false,
@@ -413,7 +413,7 @@ RULES := [Rule]Rule_Info {
     },
     .Struct_Size_Assert = {
         id = "struct-size-assert",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -451,7 +451,7 @@ RULES := [Rule]Rule_Info {
     },
     .Unchecked_Error = {
         id = "unchecked-error",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
