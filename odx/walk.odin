@@ -201,7 +201,7 @@ record_layout :: proc(w: ^File_Walk, node: ^ast.Node) {
         record_value_gaps(w.layout, w.src, n.elems)
     case ^ast.Value_Decl:
         if in_foreign_block(w) && strings.has_suffix(w.src[n.pos.offset:n.end.offset], "---") {
-            append(&w.layout.foreign_decl_lines, Line_Run{n.pos.line, n.end.line})
+            append(&w.layout.foreign_decl_lines, Line_Run{u32(n.pos.line), u32(n.end.line)})
         }
     }
 }

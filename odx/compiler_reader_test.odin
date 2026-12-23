@@ -605,7 +605,7 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     packages["tools"] = .Strict
     code := test_code_map(packages)
     checked := test_package("tools", Source_File{path = "tools/a.odin"})
-    in_scope :: proc(file: string, line: int, at: ..string) -> Compiler_Entry {
+    in_scope :: proc(file: string, line: u32, at: ..string) -> Compiler_Entry {
         msgs := make([dynamic]string, context.temp_allocator)
         append(&msgs, "Redeclaration of 'main' in this scope")
         for a in at {
@@ -613,7 +613,7 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
         }
         return {.Error, fmt.tprintf("/repo/tools/%s", file), line, 1, msgs[:]}
     }
-    entry_point :: proc(file: string, line: int) -> Compiler_Entry {
+    entry_point :: proc(file: string, line: u32) -> Compiler_Entry {
         msgs := make([]string, 2, context.temp_allocator)
         msgs[0] = "Redeclaration of the entry point procedure 'main'"
         msgs[1] = SUGGESTION

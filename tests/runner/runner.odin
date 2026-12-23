@@ -51,10 +51,10 @@ Outcome :: struct {
 }
 
 main :: proc() {
-    os.exit(run())
+    os.exit(int(run()))
 }
 
-run :: proc() -> int {
+run :: proc() -> i32 {
     if len(os.args) != 3 {
         fmt.eprintln("usage: runner <odx binary> <golden dir>")
         return 2

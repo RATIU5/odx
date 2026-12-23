@@ -351,7 +351,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
     file.targets = file_name_targets(os.base(abs)) & verdict.targets
     file.is_test = verdict.is_test
     if header.package_offset >= 0 {
-        file.package_line, file.package_col = text_position(src, header.package_offset)
+        file.package_line, file.package_col = text_position(src, int(header.package_offset))
     }
     check_package_name(&file, dir)
     check_long_file(&file, src)
@@ -374,7 +374,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
         read_ignores(&file, src, parsed, header.package_offset, w.allocator, scratch)
     }
     if e, failed := parse_error.?; failed {
-        line, col := text_position(src, e.offset)
+        line, col := text_position(src, int(e.offset))
         message := fmt.aprintf("odx can't parse this file: %s", e.message, allocator = w.allocator)
         append(
             &file.findings,

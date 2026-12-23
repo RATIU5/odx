@@ -222,8 +222,8 @@ finish_compile :: proc(
 odin_finding :: proc(placed: Placed, allocator: runtime.Allocator) -> Finding {
     return Finding {
         path = strings.clone(placed.path, allocator),
-        line = placed.line,
-        col = placed.col,
+        line = int(placed.line),
+        col = int(placed.col),
         rule = .Odin,
         message = strings.clone(placed.message, allocator),
     }
@@ -419,7 +419,7 @@ clashes_with_foreign_procedure :: proc(
             foreign_decls[other.path] = decls
         }
         for d in decls {
-            if i64(d.line) == i64(other.line) && i64(d.col) == i64(other.col) {
+            if d == {other.line, other.col} {
                 return true
             }
         }

@@ -28,7 +28,7 @@ binding_covers_the_lines_each_fixture_expects :: proc(t: ^testing.T) {
         b := make_binder(src, line_starts, tree, context.allocator)
         checked := 0
         for start, i in line_starts {
-            end := line_starts[i + 1] if i + 1 < len(line_starts) else len(src)
+            end := line_starts[i + 1] if i + 1 < len(line_starts) else u32(len(src))
             line := src[start:end]
             marker := strings.index(line, "// odx:ignore")
             if marker < 0 {
@@ -45,7 +45,7 @@ binding_covers_the_lines_each_fixture_expects :: proc(t: ^testing.T) {
                 continue
             }
             want := strings.trim_space(line[expect_at + len("EXPECT="):])
-            covers, bound := bind(b, start + marker, context.allocator, context.allocator)
+            covers, bound := bind(b, start + u32(marker), context.allocator, context.allocator)
             got := format_runs(covers) if bound else "none"
             testing.expectf(t, got == want, "%s:%d: covers %s, want %s", path, i + 1, got, want)
             checked += 1

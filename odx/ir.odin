@@ -615,9 +615,9 @@ add_member :: proc(low: ^Lowering, at: ^ast.Node, name: string, type: ^ast.Expr,
     if at == nil {
         return
     }
-    start, end := at.pos.offset, at.pos.offset
+    start, end := i64(at.pos.offset), i64(at.pos.offset)
     if type != nil {
-        start, end = clamp_range(low.ir.src, type.pos.offset, type.end.offset)
+        start, end = clamp_range(low.ir.src, i64(type.pos.offset), i64(type.end.offset))
     }
     append(
         &low.ir.members,
@@ -856,7 +856,10 @@ add_key_handoffs :: proc(low: ^Lowering, n: ^ast.Assign_Stmt) {
 add_call_handoffs :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
     add_sent(low, call)
     if hands_off_args(call) {
-        add_handoffs(low, call.args[1:len(call.args) - int(call.ellipsis.kind != .Invalid)])
+        add_handoffs(
+            low,
+            call.args[1:len(call.args) - (1 if call.ellipsis.kind != .Invalid else 0)],
+        )
     }
     callee := as_ident(call.expr)
     if callee != nil && callee.name == "rawptr" {
@@ -1558,7 +1561,7 @@ lower_comments :: proc(ir: ^IR_File, file: ^ast.File) {
         }
         for token in group.list {
             offset := token.pos.offset
-            line_start, _ := clamp_range(ir.src, offset - (token.pos.column - 1), offset)
+            line_start, _ := clamp_range(ir.src, i64(offset - (token.pos.column - 1)), i64(offset))
             before := strings.trim_prefix(ir.src[line_start:min(offset, len(ir.src))], BOM)
             append(
                 &ir.comments,
@@ -1604,14 +1607,14 @@ text_of :: proc(src: string, node: ^ast.Node) -> string {
     if node == nil {
         return ""
     }
-    start, end := clamp_range(src, node.pos.offset, node.end.offset)
+    start, end := clamp_range(src, i64(node.pos.offset), i64(node.end.offset))
     return src[start:end]
 }
 
 @(private = "file")
-clamp_range :: proc(src: string, start, end: int) -> (int, int) {
-    lo := clamp(start, 0, len(src))
-    return lo, clamp(end, lo, len(src))
+clamp_range :: proc(src: string, start, end: i64) -> (i64, i64) {
+    lo := clamp(start, 0, i64(len(src)))
+    return lo, clamp(end, lo, i64(len(src)))
 }
 
 @(private = "file")

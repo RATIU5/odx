@@ -9,8 +9,8 @@ import "core:strings"
 import "core:unicode/utf8"
 
 Ignore :: struct {
-    line:   int,
-    col:    int,
+    line:   u32,
+    col:    u32,
     rules:  bit_set[Rule],
     reason: string,
     covers: []Line_Run,
@@ -18,11 +18,11 @@ Ignore :: struct {
 }
 
 Line_Run :: struct {
-    first, last: int,
+    first, last: u32,
 }
 
 @(private = "file", rodata)
-WHOLE_FILE := [1]Line_Run{{1, max(int)}}
+WHOLE_FILE := [1]Line_Run{{1, max(u32)}}
 
 @(private = "file")
 RUN_ONLY :: bit_set[Rule]{.Memory_Leak, .Bad_Free, .Test_Failed, .Test_Timeout, .Address_Sanitizer}
@@ -52,7 +52,7 @@ read_ignores :: proc(
     file: ^Source_File,
     src: string,
     tree: ^ast.File,
-    package_offset: int,
+    package_offset: i64,
     allocator, scratch: runtime.Allocator,
 ) {
     line_starts := make_line_starts(src, scratch)
@@ -63,17 +63,17 @@ read_ignores :: proc(
         if token.kind != .Comment || !is_odx_directive(token.text) {
             continue
         }
-        offset := token.pos.offset
+        offset := u32(token.pos.offset)
         line := line_of(line_starts, offset)
         before := strings.trim_prefix(src[line_starts[line - 1]:offset], BOM)
         ignore, problem := parse_ignore(token.text, allocator)
         ignore.line = line
-        ignore.col = 1 + utf8.rune_count_in_string(before)
+        ignore.col = u32(1 + utf8.rune_count_in_string(before))
         switch {
         case problem != "":
         case strings.trim_left(before, " \t") != "":
             problem = NOT_OWN_LINE
-        case offset < package_offset:
+        case i64(offset) < package_offset:
             ignore.covers = WHOLE_FILE[:]
         case tree == nil:
             problem = UNPARSABLE
@@ -92,8 +92,8 @@ read_ignores :: proc(
                 file,
                 Finding {
                     path = file.path,
-                    line = ignore.line,
-                    col = ignore.col,
+                    line = int(ignore.line),
+                    col = int(ignore.col),
                     rule = .Ignore_Invalid,
                     message = problem,
                 },
@@ -202,16 +202,16 @@ FILE_SCOPE :: -1
 @(private = "file")
 Node_Span :: struct {
     node:            ^ast.Node,
-    parent:          int,
-    depth:           int,
-    last_descendant: int,
-    first_line:      int,
-    last_line:       int,
+    parent:          i32,
+    depth:           u32,
+    last_descendant: u32,
+    first_line:      u32,
+    last_line:       u32,
 }
 
 Binder :: struct {
     src:         string,
-    line_starts: []int,
+    line_starts: []u32,
     preorder:    [dynamic]Node_Span,
 }
 
@@ -222,7 +222,7 @@ Binder :: struct {
 // stacked ignore would otherwise bind inside its own group.
 make_binder :: proc(
     src: string,
-    line_starts: []int,
+    line_starts: []u32,
     tree: ^ast.File,
     allocator: runtime.Allocator,
 ) -> Binder {
@@ -232,7 +232,7 @@ make_binder :: proc(
             line_starts = line_starts,
             preorder = make([dynamic]Node_Span, allocator),
         },
-        ancestors = make([dynamic]int, allocator),
+        ancestors = make([dynamic]i32, allocator),
     }
     defer delete(walk.ancestors)
     visitor := ast.Visitor {
@@ -248,7 +248,7 @@ make_binder :: proc(
 @(private = "file")
 Node_Walk :: struct {
     binder:    Binder,
-    ancestors: [dynamic]int,
+    ancestors: [dynamic]i32,
 }
 
 @(private = "file")
@@ -256,7 +256,7 @@ record_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     w := (^Node_Walk)(v.data)
     nodes := &w.binder.preorder
     if node == nil {
-        nodes[pop(&w.ancestors)].last_descendant = len(nodes) - 1
+        nodes[pop(&w.ancestors)].last_descendant = u32(len(nodes) - 1)
         return nil
     }
     if _, is_comment := node.derived.(^ast.Comment_Group); is_comment {
@@ -268,19 +268,19 @@ record_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         Node_Span {
             node = node,
             parent = slice.last(w.ancestors[:]) if len(w.ancestors) > 0 else FILE_SCOPE,
-            depth = len(w.ancestors),
-            first_line = line_of(line_starts, node.pos.offset),
-            last_line = line_of(line_starts, max(node.end.offset - 1, node.pos.offset)),
+            depth = u32(len(w.ancestors)),
+            first_line = line_of(line_starts, u32(node.pos.offset)),
+            last_line = line_of(line_starts, u32(max(node.end.offset - 1, node.pos.offset))),
         },
     )
-    append(&w.ancestors, len(nodes) - 1)
+    append(&w.ancestors, i32(len(nodes) - 1))
     return v
 }
 
 @(require_results)
 bind :: proc(
     b: Binder,
-    offset: int,
+    offset: u32,
     allocator, scratch: runtime.Allocator,
 ) -> (
     covers: []Line_Run,
@@ -296,7 +296,7 @@ bind :: proc(
         return nil, false
     }
 
-    assert(target < len(b.preorder))
+    assert(int(target) < len(b.preorder))
     span := b.preorder[target]
     own := own_body(span.node)
     holes := make([dynamic]Line_Run, scratch)
@@ -309,7 +309,7 @@ bind :: proc(
         }
     }
     if clause, is_clause := span.node.derived.(^ast.Case_Clause); is_clause {
-        header_end := line_of(b.line_starts, clause.terminator.pos.offset)
+        header_end := line_of(b.line_starts, u32(clause.terminator.pos.offset))
         append(&holes, Line_Run{header_end + 1, span.last_line})
     }
     slice.sort_by(holes[:], proc(x, y: Line_Run) -> bool {return x.first < y.first})
@@ -332,17 +332,17 @@ bind :: proc(
 }
 
 @(private = "file")
-innermost_container :: proc(b: Binder, offset: int) -> (container: int) {
+innermost_container :: proc(b: Binder, offset: u32) -> (container: i32) {
     container = FILE_SCOPE
-    smallest := max(int)
+    smallest := max(u32)
     for n, i in b.preorder {
-        start, end := n.node.pos.offset, n.node.end.offset
+        start, end := u32(n.node.pos.offset), u32(n.node.end.offset)
         if start >= offset || offset >= end {
             continue
         }
         size := end - start
         if size < smallest || (size == smallest && n.depth > b.preorder[container].depth) {
-            container, smallest = i, size
+            container, smallest = i32(i), size
         }
     }
     return
@@ -367,18 +367,18 @@ own_body :: proc(target: ^ast.Node) -> ^ast.Node {
 }
 
 @(private = "file", require_results)
-first_child_after :: proc(b: Binder, parent, offset: int) -> (child: int, found: bool) {
+first_child_after :: proc(b: Binder, parent: i32, offset: u32) -> (child: i32, found: bool) {
     first, last := 0, len(b.preorder) - 1
     if parent != FILE_SCOPE {
-        first, last = parent + 1, b.preorder[parent].last_descendant
+        first, last = int(parent) + 1, int(b.preorder[parent].last_descendant)
     }
     assert(last < len(b.preorder))
     for i in first ..= last {
         n := b.preorder[i].node
         if b.preorder[i].parent == parent &&
-           n.pos.offset > offset &&
+           u32(n.pos.offset) > offset &&
            (!found || n.pos.offset < b.preorder[child].node.pos.offset) {
-            child, found = i, true
+            child, found = i32(i), true
         }
     }
     return
@@ -386,12 +386,12 @@ first_child_after :: proc(b: Binder, parent, offset: int) -> (child: int, found:
 
 @(private = "file", require_results)
 body_hole :: proc(b: Binder, node: ^ast.Node) -> (hole: Line_Run, is_body: bool) {
-    open, close: int
+    open, close: u32
     #partial switch n in node.derived {
     case ^ast.Block_Stmt:
-        open, close = n.open.offset, n.close.offset
+        open, close = u32(n.open.offset), u32(n.close.offset)
     case ^ast.Comp_Lit:
-        open, close = n.open.offset, n.close.offset
+        open, close = u32(n.open.offset), u32(n.close.offset)
     case ^ast.Struct_Type:
         header := [?]^ast.Node {
             n.poly_params,
@@ -400,14 +400,16 @@ body_hole :: proc(b: Binder, node: ^ast.Node) -> (hole: Line_Run, is_body: bool)
             n.max_field_align,
             last_where(n.where_clauses),
         }
-        open, close = open_brace_after(b.src, n.pos.offset, header[:]), n.end.offset - 1
+        open = open_brace_after(b.src, u32(n.pos.offset), header[:])
+        close = u32(n.end.offset - 1)
     case ^ast.Enum_Type:
-        open, close = n.open.offset, n.close.offset
+        open, close = u32(n.open.offset), u32(n.close.offset)
     case ^ast.Bit_Field_Type:
-        open, close = n.open.offset, n.close.offset
+        open, close = u32(n.open.offset), u32(n.close.offset)
     case ^ast.Union_Type:
         header := [?]^ast.Node{n.poly_params, n.align, last_where(n.where_clauses)}
-        open, close = open_brace_after(b.src, n.pos.offset, header[:]), n.end.offset - 1
+        open = open_brace_after(b.src, u32(n.pos.offset), header[:])
+        close = u32(n.end.offset - 1)
     case:
         return {}, false
     }
@@ -417,21 +419,21 @@ body_hole :: proc(b: Binder, node: ^ast.Node) -> (hole: Line_Run, is_body: bool)
 // The parser doesn't record where a struct's or union's `{` is, so this finds the first one after
 // the last part of its header.
 @(private = "file")
-open_brace_after :: proc(src: string, keyword: int, header: []^ast.Node) -> int {
+open_brace_after :: proc(src: string, keyword: u32, header: []^ast.Node) -> u32 {
     from := keyword
     for part in header {
         if part != nil {
-            from = max(from, part.end.offset)
+            from = max(from, u32(part.end.offset))
         }
     }
     t: tokenizer.Tokenizer
     tokenizer.init(&t, src[from:], "", nil)
     for token := tokenizer.scan(&t); token.kind != .EOF; token = tokenizer.scan(&t) {
         if token.kind == .Open_Brace {
-            return from + token.pos.offset
+            return from + u32(token.pos.offset)
         }
     }
-    return len(src)
+    return u32(len(src))
 }
 
 @(private = "file")
@@ -439,21 +441,21 @@ last_where :: proc(clauses: []^ast.Expr) -> ^ast.Expr {
     return clauses[len(clauses) - 1] if len(clauses) > 0 else nil
 }
 
-make_line_starts :: proc(src: string, allocator: runtime.Allocator) -> []int {
-    starts := make([dynamic]int, allocator)
+make_line_starts :: proc(src: string, allocator: runtime.Allocator) -> []u32 {
+    starts := make([dynamic]u32, allocator)
     append(&starts, 0)
     for i in 0 ..< len(src) {
         if src[i] == '\n' {
-            append(&starts, i + 1)
+            append(&starts, u32(i + 1))
         }
     }
     return starts[:]
 }
 
 @(private = "file")
-line_of :: proc(line_starts: []int, offset: int) -> int {
+line_of :: proc(line_starts: []u32, offset: u32) -> u32 {
     i, found := slice.binary_search(line_starts, offset)
-    return i + 1 if found else i
+    return u32(i + 1 if found else i)
 }
 
 apply_ignores :: proc(packages: []Package, result: ^Result) {
@@ -469,8 +471,8 @@ apply_ignores :: proc(packages: []Package, result: ^Result) {
                         &pkg,
                         {
                             path = file.path,
-                            line = ignore.line,
-                            col = ignore.col,
+                            line = int(ignore.line),
+                            col = int(ignore.col),
                             rule = .Ignore_Unused,
                             message = UNUSED,
                         },
@@ -541,7 +543,7 @@ last_covering :: proc(ignores: []Ignore, f: Finding) -> ^Ignore {
             continue
         }
         for run in ignore.covers {
-            if run.first <= f.line && f.line <= run.last {
+            if int(run.first) <= f.line && f.line <= int(run.last) {
                 return &ignore
             }
         }

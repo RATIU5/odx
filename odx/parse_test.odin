@@ -95,7 +95,7 @@ parse_source_reports_a_file_without_a_package_clause :: proc(t: ^testing.T) {
         e, found := parse_error.?
         testing.expectf(
             t,
-            found && u32(e.offset) == c.offset && e.message == NO_PACKAGE_MESSAGE,
+            found && e.offset == c.offset && e.message == NO_PACKAGE_MESSAGE,
             "%s: got %v",
             c.name,
             parse_error,

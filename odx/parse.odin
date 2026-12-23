@@ -20,7 +20,7 @@ Header :: struct {
     // The identifier after the first `package` token, or "" when there is none.
     name:           string,
     // The byte offset of that `package` token, or -1.
-    package_offset: int,
+    package_offset: i64,
 }
 
 // The tags and name borrow from `src`. Allocates the tag list with `allocator`.
@@ -44,7 +44,7 @@ scan_header :: proc(src: string, allocator: runtime.Allocator) -> (header: Heade
             }
             append(&header.tags, File_Tag{text, token.pos})
         case .Package:
-            header.package_offset = token.pos.offset
+            header.package_offset = i64(token.pos.offset)
             if next := tokenizer.scan(&t); next.kind == .Ident {
                 header.name = next.text
             }
@@ -54,7 +54,7 @@ scan_header :: proc(src: string, allocator: runtime.Allocator) -> (header: Heade
 }
 
 Parse_Error :: struct {
-    offset:  int,
+    offset:  u32,
     message: string,
 }
 
@@ -80,10 +80,13 @@ parse_source :: proc(
     // The handler gets no user data, so the capture travels in the context.
     p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {
         first := (^Maybe(Parse_Error))(context.user_ptr)
-        if e, found := first^.?; found && e.offset <= pos.offset {
+        if e, found := first^.?; found && e.offset <= u32(pos.offset) {
             return
         }
-        first^ = Parse_Error{pos.offset, fmt.aprintf(msg, ..args, allocator = context.allocator)}
+        first^ = Parse_Error {
+            u32(pos.offset),
+            fmt.aprintf(msg, ..args, allocator = context.allocator),
+        }
     }
     file = new(ast.File, context.allocator)
     file.src = src

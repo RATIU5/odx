@@ -18,8 +18,8 @@ Compiler_Entry :: struct {
     kind: Entry_Kind,
     // The compiler's absolute path, or "" for a null `pos`.
     file: string,
-    line: int,
-    col:  int,
+    line: u32,
+    col:  u32,
     msgs: []string,
 }
 
@@ -60,7 +60,7 @@ read_check :: proc(
     if timed_out {
         return Untrusted{stderr = stderr}
     }
-    exit_code: int
+    exit_code: i32
     switch s in status {
     case Signaled:
         reason := fmt.aprintf(
@@ -71,7 +71,7 @@ read_check :: proc(
         )
         return Untrusted{reason = reason, stderr = stderr}
     case Exited:
-        exit_code = s.code
+        exit_code = i32(s.code)
     }
     switch {
     case exit_code != 0 && exit_code != 1:
@@ -107,7 +107,7 @@ read_check :: proc(
         }
     case exit_code == 1 && errors == 0:
         return Untrusted{reason = "exited 1 but reported no error", stderr = stderr}
-    case exit_code == 1 && error_count != len(entries):
+    case exit_code == 1 && error_count != i64(len(entries)):
         reason := fmt.aprintf(
             "exited 1 with error_count %d for %d entries",
             error_count,
@@ -122,7 +122,7 @@ read_check :: proc(
 // `json.parse` accepts trailing data, so the document counts only when the parser reaches the end
 // of input.
 @(private = "file", require_results)
-read_document :: proc(stderr: string) -> (entries: []Compiler_Entry, error_count: int, ok: bool) {
+read_document :: proc(stderr: string) -> (entries: []Compiler_Entry, error_count: i64, ok: bool) {
     p := json.make_parser(stderr, .JSON, true, allocator = context.allocator)
     value, err := json.parse_value(&p)
     if err != nil || p.curr_token.kind != .EOF {
@@ -135,7 +135,7 @@ read_document :: proc(stderr: string) -> (entries: []Compiler_Entry, error_count
     for item, i in list {
         result[i] = read_entry(item) or_return
     }
-    return result, int(count), true
+    return result, count, true
 }
 
 // Syntax errors and missing imports arrive typed as warnings, so the first message
@@ -160,8 +160,10 @@ read_entry :: proc(item: json.Value) -> (entry: Compiler_Entry, ok: bool) {
     case json.Null:
     case json.Object:
         entry.file = pos["file"].(json.String) or_return
-        entry.line = int(pos["line"].(json.Integer) or_return)
-        entry.col = int(pos["column"].(json.Integer) or_return)
+        line := pos["line"].(json.Integer) or_return
+        col := pos["column"].(json.Integer) or_return
+        entry.line = u32(clamp(line, 0, i64(max(u32))))
+        entry.col = u32(clamp(col, 0, i64(max(u32))))
     case:
         return
     }
@@ -302,7 +304,7 @@ delete_ids :: proc(message: string) -> string {
         if i < 0 {
             break
         }
-        n := id_length(rest[i:])
+        n := int(id_length(rest[i:]))
         assert(n <= len(rest) - i)
         if n == 0 {
             strings.write_string(&b, rest[:i + len("/* ")])
@@ -319,7 +321,7 @@ delete_ids :: proc(message: string) -> string {
 // The length of the `/* <package>:<file>!<offset> */` that `s` starts with, or 0. The offset is
 // read from the right, because a file name may hold spaces, `:` and `!`.
 @(private = "file")
-id_length :: proc(s: string) -> int {
+id_length :: proc(s: string) -> u32 {
     assert(len(s) >= len("/* "))
     end := strings.index(s, " */")
     if end < len("/* ") {
@@ -339,7 +341,7 @@ id_length :: proc(s: string) -> int {
             return 0
         }
     }
-    return end + len(" */")
+    return u32(end + len(" */"))
 }
 
 // Rewrites each path under the repo root as repo-relative and each path under the Odin root as
@@ -397,8 +399,8 @@ in_odin_root_or_vendored :: proc(path: string, code: Code_Map) -> bool {
 
 Located :: struct {
     path: string,
-    line: int,
-    col:  int,
+    line: u32,
+    col:  u32,
 }
 
 // The last `<path>(<line>:<col>) at caller location` line that lies in a strict or pending package.
@@ -439,9 +441,12 @@ split_located :: proc(text: string) -> (located: Located, ok: bool) {
         return
     }
     assert(open < colon)
-    line := strconv.parse_int(text[open + 1:colon], 10) or_return
-    col := strconv.parse_int(text[colon + 1:len(text) - 1], 10) or_return
-    return {text[:open], max(line, 1), max(col, 1)}, true
+    line := strconv.parse_i64(text[open + 1:colon], 10) or_return
+    col := strconv.parse_i64(text[colon + 1:len(text) - 1], 10) or_return
+    located.path = text[:open]
+    located.line = u32(clamp(line, 1, i64(max(u32))))
+    located.col = u32(clamp(col, 1, i64(max(u32))))
+    return located, true
 }
 
 // A file's package is its directory, and "." is the root.
@@ -551,7 +556,7 @@ settle_redeclarations :: proc(records: []Redeclaration, allocator: runtime.Alloc
             continue
         }
         first := group[0]
-        name := records[slice.linear_search(of, g) or_else 0].name
+        name := records[slice.linear_search(of, u32(g)) or_else 0].name
         for c in group[1:] {
             message := fmt.aprintf(
                 "Redeclaration of '%s' in this scope at %s(%d:%d)",
@@ -619,7 +624,7 @@ settle_duplicate_packages :: proc(
     allocator: runtime.Allocator,
 ) -> (
     settled: []Placed,
-    of: []int,
+    of: []u32,
 ) {
     context.allocator = allocator
     at := make([]Located, len(records), allocator)
@@ -642,7 +647,7 @@ settle_duplicate_packages :: proc(
             }
         }
         b := strings.builder_make(allocator)
-        strings.write_string(&b, records[slice.linear_search(of, g) or_else 0].text)
+        strings.write_string(&b, records[slice.linear_search(of, u32(g)) or_else 0].text)
         for c in ordered[1:] {
             fmt.sbprintf(&b, " %s(%d:%d) found at previous location", c.path, c.line, c.col)
         }
@@ -657,24 +662,24 @@ settle_duplicate_packages :: proc(
 // Links each `at[i]` with the positions in `others[i]`. Returns every set of linked positions, each
 // in path order, and the set each `at[i]` is in. Allocates with `context.allocator`.
 @(private = "file")
-group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located, of: []int) {
+group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located, of: []u32) {
     Links :: struct {
-        ids:       map[string]int,
+        ids:       map[string]u32,
         positions: [dynamic]Located,
-        parent:    [dynamic]int,
+        parent:    [dynamic]u32,
     }
-    node :: proc(l: ^Links, c: Located) -> int {
+    node :: proc(l: ^Links, c: Located) -> u32 {
         key := fmt.tprintf("%s:%d:%d", c.path, c.line, c.col)
         if i, found := l.ids[key]; found {
             return i
         }
-        i := len(l.positions)
+        i := u32(len(l.positions))
         l.ids[strings.clone(key, context.allocator)] = i
         append(&l.positions, c)
         append(&l.parent, i)
         return i
     }
-    root :: proc(l: ^Links, i: int) -> int {
+    root :: proc(l: ^Links, i: u32) -> u32 {
         r := i
         for l.parent[r] != r {
             r = l.parent[r]
@@ -684,7 +689,7 @@ group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located,
 
     assert(len(at) == len(others))
     l: Links
-    own := make([]int, len(at), context.allocator)
+    own := make([]u32, len(at), context.allocator)
     defer delete(own, context.allocator)
     for c, i in at {
         own[i] = node(&l, c)
@@ -693,14 +698,14 @@ group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located,
             l.parent[b] = root(&l, own[i])
         }
     }
-    group_of_root := make(map[int]int, context.allocator)
+    group_of_root := make(map[u32]u32, context.allocator)
     defer delete(group_of_root)
     members := make([dynamic][dynamic]Located, context.allocator)
     defer delete(members)
     for c, i in l.positions {
-        r := root(&l, i)
+        r := root(&l, u32(i))
         if r not_in group_of_root {
-            group_of_root[r] = len(members)
+            group_of_root[r] = u32(len(members))
             append(&members, make([dynamic]Located, context.allocator))
         }
         append(&members[group_of_root[r]], c)
@@ -710,7 +715,7 @@ group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located,
         slice.sort_by(group[:], located_less)
         groups[g] = group[:]
     }
-    of = make([]int, len(at), context.allocator)
+    of = make([]u32, len(at), context.allocator)
     for &g, i in of {
         g = group_of_root[root(&l, own[i])]
     }

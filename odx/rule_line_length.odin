@@ -44,10 +44,10 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
         line = strings.trim_suffix(line, "\r")
         line_number += 1
 
-        for len(skipped) > 0 && skipped[0].last < line_number {
+        for len(skipped) > 0 && int(skipped[0].last) < line_number {
             skipped = skipped[1:]
         }
-        if len(skipped) > 0 && skipped[0].first <= line_number {
+        if len(skipped) > 0 && int(skipped[0].first) <= line_number {
             continue
         }
 
