@@ -1156,3 +1156,102 @@ truncated_sources_lower_without_a_panic :: proc(t: ^testing.T) {
         virtual.arena_destroy(&arena)
     }
 }
+
+@(private = "file")
+ASSOCIATION_SOURCE :: `package p
+
+import "core:os"
+
+T :: struct {}
+U :: union {
+    int,
+}
+E :: enum {
+    A,
+}
+D :: distinct u32
+DS :: distinct struct {}
+DM :: distinct map[string]int
+Alias :: map[string]int
+Plain :: u32
+Gen :: struct($V: typeid) {}
+Outer :: struct {
+    using inner: T,
+}
+
+by_value :: proc(t: T) {}
+by_pointer :: proc(t: ^T) {}
+by_ptr :: proc(#by_ptr t: T) {}
+grouped_names :: proc(a, b: T) {}
+on_union :: proc(u: ^U) {}
+on_enum :: proc(e: E) -> int {
+    inner :: proc(t: T) {}
+    return 0
+}
+on_distinct :: proc(d: D) {}
+on_distinct_struct :: proc(d: ^DS) {}
+on_distinct_map :: proc(d: ^DM) {}
+on_embedder :: proc(o: ^Outer) {}
+second_param :: proc(n: int, t: T) {}
+on_alias :: proc(a: Alias) {}
+on_plain :: proc(p: Plain) {}
+on_slice :: proc(t: []T) {}
+on_variadic :: proc(t: ..T) {}
+on_double_pointer :: proc(t: ^^T) {}
+on_generic :: proc(t: $X) {}
+on_poly_value :: proc($e: E) {}
+on_poly_struct :: proc(g: ^Gen($V)) {}
+on_applied_struct :: proc(g: Gen(int)) {}
+on_builtin :: proc(s: string) {}
+on_other_package :: proc(f: ^os.File) {}
+no_params :: proc() -> T {
+    return {}
+}
+`
+
+@(test)
+a_proc_belongs_to_the_package_type_of_its_first_parameter :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(ASSOCIATION_SOURCE)
+    types := make(map[string]struct{}, context.temp_allocator)
+    add_package_types(&types, ir)
+    got := make([dynamic]string, context.temp_allocator)
+    for d in ir.decls {
+        if d.kind != .Proc {
+            continue
+        }
+        type, associated := associated_type(ir, d, types)
+        append(&got, fmt.tprintf("%s:%s", d.name, type if associated else "-"))
+    }
+    want := []string {
+        "by_value:T",
+        "by_pointer:T",
+        "by_ptr:T",
+        "grouped_names:T",
+        "on_union:U",
+        "on_enum:E",
+        "on_distinct:D",
+        "on_distinct_struct:DS",
+        "on_distinct_map:DM",
+        "on_embedder:Outer",
+        "second_param:-",
+        "on_alias:-",
+        "on_plain:-",
+        "on_slice:-",
+        "on_variadic:-",
+        "on_double_pointer:-",
+        "on_generic:-",
+        "on_poly_value:-",
+        "on_poly_struct:-",
+        "on_applied_struct:-",
+        "on_builtin:-",
+        "on_other_package:-",
+        "no_params:-",
+    }
+    testing.expect_value(t, len(got), len(want))
+    for line, i in want {
+        if i < len(got) {
+            testing.expect_value(t, got[i], line)
+        }
+    }
+}

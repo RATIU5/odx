@@ -82,6 +82,7 @@ IR_Decl :: struct {
     has_convention:      bool,
     has_directive:       bool,
     is_packed:           bool,
+    is_distinct:         bool,
 }
 
 IR_Member :: struct {
@@ -282,6 +283,7 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
         inner := unwrap_distinct(value)
         d := new_decl(n, text_of(src, name), attrs, parent)
         d.kind = classify_value(value, inner, n.is_mutable)
+        d.is_distinct = inner != value
         if d.kind == .Struct {
             struct_type := inner.derived.(^ast.Struct_Type)
             d.is_packed = struct_type.is_packed
