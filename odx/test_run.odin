@@ -280,15 +280,9 @@ test_event_finding :: proc(
         )
         rule = .Test_Failed
     case .Sanitizer:
-        in_proc := ""
-        if event.site.proc_name != "" {
-            in_proc = fmt.aprintf(" in `%s`", event.site.proc_name, allocator = allocator)
-        }
         message = fmt.aprintf(
-            "AddressSanitizer: %s%s; the sanitizer stops the whole test run, " +
-            "so the other tests did not run",
-            event.name,
-            in_proc,
+            "%s; the sanitizer stops the whole test run, so the other tests did not run",
+            sanitizer_what(event, allocator),
             allocator = allocator,
         )
         rule = .Address_Sanitizer
@@ -300,7 +294,14 @@ test_event_finding :: proc(
     return Finding{path = path, line = line, col = 1, rule = rule, message = message}, true
 }
 
-@(private = "file")
+sanitizer_what :: proc(event: Test_Event, allocator: runtime.Allocator) -> string {
+    in_proc := ""
+    if event.site.proc_name != "" {
+        in_proc = fmt.aprintf(" in `%s`", event.site.proc_name, allocator = allocator)
+    }
+    return fmt.aprintf("AddressSanitizer: %s%s", event.name, in_proc, allocator = allocator)
+}
+
 site_path :: proc(pkg: Package, site_file, fallback: string) -> string {
     for file in pkg.files {
         if os.base(file.path) == site_file {

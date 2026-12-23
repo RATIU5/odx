@@ -1,5 +1,6 @@
 package odx
 
+import "core:fmt"
 import "core:testing"
 
 @(private = "file")
@@ -273,4 +274,61 @@ the_notes_name_the_exit_status_the_exit_kind_and_the_peak :: proc(t: ^testing.T)
             "odx: the program ended by a signal, so live allocations are not reported as leaks",
         )
     }
+}
+
+@(private = "file")
+asan_log :: proc(file: string) -> string {
+    return fmt.tprintf(
+        "=================================================================\n" +
+        "==7==ERROR: AddressSanitizer: heap-use-after-free on address 0x1\n" +
+        "SUMMARY: AddressSanitizer: heap-use-after-free %s:12 in main::main\n" +
+        "==7==ABORTING\n",
+        file,
+    )
+}
+
+@(test)
+a_sanitizer_log_becomes_one_finding_at_its_summary_site_or_at_main :: proc(t: ^testing.T) {
+    pkg := app_package()
+    pkg.files = make([dynamic]Source_File, context.temp_allocator)
+    _, _ = append(&pkg.files, Source_File{path = "app/main.odin"})
+    cases := []struct {
+        log:     string,
+        line:    u32,
+        message: string,
+    } {
+        {
+            asan_log("main.odin"),
+            12,
+            "AddressSanitizer: heap-use-after-free in `main::main`; " +
+            "the sanitizer stops the program",
+        },
+        {
+            asan_log("fmt.odin"),
+            ANCHOR.line,
+            "AddressSanitizer: heap-use-after-free in `main::main`; " +
+            "the sanitizer stops the program (at fmt.odin:12)",
+        },
+    }
+    for c in cases {
+        result := new_result()
+        found := add_sanitizer_finding(&result, &pkg, c.log, ANCHOR, context.temp_allocator)
+        testing.expect(t, found)
+        testing.expect_value(t, len(result.findings), 1)
+        if len(result.findings) == 1 {
+            testing.expect_value(t, result.findings[0].rule, Rule.Address_Sanitizer)
+            testing.expect_value(t, result.findings[0].path, "app/main.odin")
+            testing.expect_value(t, result.findings[0].line, c.line)
+            testing.expect_value(t, result.findings[0].message, c.message)
+        }
+    }
+}
+
+@(test)
+a_sanitizer_log_without_an_error_is_no_finding :: proc(t: ^testing.T) {
+    result := new_result()
+    pkg := app_package()
+    log := "==7==WARNING: AddressSanitizer failed to allocate\n"
+    testing.expect(t, !add_sanitizer_finding(&result, &pkg, log, ANCHOR, context.temp_allocator))
+    testing.expect_value(t, len(result.findings), 0)
 }

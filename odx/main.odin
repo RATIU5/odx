@@ -209,7 +209,15 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
         return
     }
     args := os.args[u32(len(os.args)) - cmd.arg_count:]
-    run_program(odin, repo.root, config, &packages[index], args, result, context.allocator)
+    run_program(
+        odin,
+        repo.root,
+        config,
+        &packages[index],
+        args,
+        result,
+        context.allocator,
+    ) or_return
     if len(result.errors) > 0 {
         return
     }

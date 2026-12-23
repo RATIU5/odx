@@ -1,5 +1,6 @@
 package odx
 
+import "core:slice"
 import "core:strings"
 import "core:testing"
 
@@ -191,6 +192,7 @@ the_build_command_builds_the_wrapper_for_the_host_with_the_config_flags :: proc(
         "/tmp/run/program",
         "/repo",
         config,
+        false,
         context.temp_allocator,
     )
     want := []string {
@@ -241,6 +243,29 @@ the_program_environment_replaces_any_report_variable :: proc(t: ^testing.T) {
     env := []string{"A=1", "ODX_REPORT=/old", "B=2", "ODX_REPORT_X=3"}
     got := with_report_env(env, "/tmp/report", context.temp_allocator)
     want := []string{"A=1", "B=2", "ODX_REPORT_X=3", "ODX_REPORT=/tmp/report"}
+    testing.expect_value(t, len(got), len(want))
+    for entry, i in want {
+        if i < len(got) {
+            testing.expect_value(t, got[i], entry)
+        }
+    }
+}
+
+@(test)
+the_sanitizer_flag_is_added_to_the_program_build_when_the_preflight_passed :: proc(t: ^testing.T) {
+    got := run_build_command("/bin/odin", "/w", "/p", "/repo", {}, true, context.temp_allocator)
+    testing.expect(t, slice.contains(got, "-sanitize:address"))
+}
+
+@(test)
+the_sanitizer_options_follow_the_users_own_and_replace_the_variable :: proc(t: ^testing.T) {
+    env := []string{"A=1", "ASAN_OPTIONS=halt_on_error=1", "B=2"}
+    got := with_sanitizer_env(env, "/tmp/logs/log", context.temp_allocator)
+    want := []string {
+        "A=1",
+        "B=2",
+        "ASAN_OPTIONS=halt_on_error=1:detect_leaks=0:log_path='/tmp/logs/log'",
+    }
     testing.expect_value(t, len(got), len(want))
     for entry, i in want {
         if i < len(got) {

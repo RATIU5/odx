@@ -40,10 +40,15 @@ parse_sanitizer_override :: proc(text: string) -> Sanitizer_Override {
 }
 
 @(require_results)
-sanitizer_note :: proc(reason: string, allocator: runtime.Allocator) -> string {
+sanitizer_note :: proc(
+    reason: string,
+    allocator: runtime.Allocator,
+    subject := "tests run",
+) -> string {
     return fmt.aprintf(
-        "odx: -sanitize:address doesn't work here (%s), so tests run without it\n",
+        "odx: -sanitize:address doesn't work here (%s), so %s without it\n",
         reason,
+        subject,
         allocator = allocator,
     )
 }
@@ -102,6 +107,7 @@ sanitizer_failure :: proc(build, run: Child_End, allocator: runtime.Allocator) -
 plan_sanitizer :: proc(
     odin, odx_path, dir: string,
     allocator: runtime.Allocator,
+    subject := "tests run",
 ) -> (
     plan: Sanitizer_Plan,
 ) {
@@ -112,7 +118,7 @@ plan_sanitizer :: proc(
         plan.enabled = true
         return
     case .Fail:
-        plan.note = sanitizer_note("link failed", allocator)
+        plan.note = sanitizer_note("link failed", allocator, subject)
         return
     case .Probe:
     }
@@ -168,7 +174,7 @@ plan_sanitizer :: proc(
     if reason == "" {
         plan.enabled = true
     } else {
-        plan.note = sanitizer_note(reason, allocator)
+        plan.note = sanitizer_note(reason, allocator, subject)
     }
     return
 }

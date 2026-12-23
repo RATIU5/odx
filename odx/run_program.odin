@@ -148,6 +148,7 @@ wrapper_source :: proc(name: string, allocator: runtime.Allocator) -> string {
 run_build_command :: proc(
     odin, wrapper_dir, out, collection_dir: string,
     config: Config,
+    sanitize: bool,
     allocator: runtime.Allocator,
 ) -> []string {
     context.allocator = allocator
@@ -162,6 +163,9 @@ run_build_command :: proc(
         "-ignore-unused-defineables",
         fmt.aprintf("-collection:%s=%s", USER_COLLECTION, collection_dir, allocator = allocator),
     )
+    if sanitize {
+        _, _ = append(&args, "-sanitize:address")
+    }
     for c in config.collections {
         _, _ = append(
             &args,
@@ -216,6 +220,48 @@ with_report_env :: proc(env: []string, path: string, allocator: runtime.Allocato
     }
     _, _ = append(&kept, fmt.aprintf("%s%s", prefix, path, allocator = allocator))
     return kept[:]
+}
+
+@(require_results)
+with_sanitizer_env :: proc(
+    env: []string,
+    log_path: string,
+    allocator: runtime.Allocator,
+) -> []string {
+    kept := make([dynamic]string, allocator)
+    options := ""
+    for entry in env {
+        if strings.has_prefix(entry, "ASAN_OPTIONS=") {
+            options = entry[len("ASAN_OPTIONS="):]
+        } else {
+            _, _ = append(&kept, entry)
+        }
+    }
+    _, _ = append(
+        &kept,
+        fmt.aprintf(
+            "ASAN_OPTIONS=%s:detect_leaks=0:log_path='%s'",
+            options,
+            log_path,
+            allocator = allocator,
+        ),
+    )
+    return kept[:]
+}
+
+@(private = "file", require_results)
+read_sanitizer_log :: proc(dir: string, allocator: runtime.Allocator) -> string {
+    entries, err := os.read_all_directory_by_path(dir, allocator)
+    if err != nil {
+        return ""
+    }
+    texts := make([dynamic]string, allocator)
+    for entry in entries {
+        if data, read_err := os.read_entire_file(entry.fullpath, allocator); read_err == nil {
+            _, _ = append(&texts, string(data))
+        }
+    }
+    return strings.concatenate(texts[:], allocator)
 }
 
 @(private = "file", require_results)
@@ -276,7 +322,7 @@ program_timeout :: proc() -> time.Duration {
 
 @(private = "file", require_results)
 start_program :: proc(
-    odx_path, program, report: string,
+    odx_path, program, report, sanitizer_dir: string,
     args: []string,
     allocator: runtime.Allocator,
 ) -> Child_End {
@@ -292,9 +338,14 @@ start_program :: proc(
     command := make([]string, len(args) + 3, allocator)
     command[0], command[1], command[2] = odx_path, GROUP_COMMAND, program
     copy(command[3:], args)
+    env = with_report_env(env, report, allocator)
+    if sanitizer_dir != "" {
+        log_path := fmt.aprintf("%s/log", sanitizer_dir, allocator = allocator)
+        env = with_sanitizer_env(env, log_path, allocator)
+    }
     desc := os.Process_Desc {
         command = command,
-        env     = with_report_env(env, report, allocator),
+        env     = env,
         stdin   = os.stdin,
         stdout  = os.stdout,
         stderr  = os.stderr,
@@ -315,7 +366,7 @@ run_error :: proc(result: ^Result, allocator: runtime.Allocator, format: string,
 settle_program :: proc(
     result: ^Result,
     pkg: ^Package,
-    root, report: string,
+    root, report, sanitizer_log: string,
     end: Child_End,
     allocator: runtime.Allocator,
 ) {
@@ -332,13 +383,16 @@ settle_program :: proc(
         run_error(result, allocator, "the program was killed after %s; no memory report", text)
         return
     }
+    sanitized := add_sanitizer_finding(result, pkg, sanitizer_log, main_anchor(pkg^), allocator)
     data, read_err := os.read_entire_file(report, allocator)
     if read_err != nil {
-        run_error(
-            result,
-            allocator,
-            "the program ended without a memory report; it may have called `_exit`",
-        )
+        if !sanitized {
+            run_error(
+                result,
+                allocator,
+                "the program ended without a memory report; it may have called `_exit`",
+            )
+        }
         return
     }
     parsed, ok := parse_run_report(string(data), allocator)
@@ -357,6 +411,8 @@ run_program :: proc(
     args: []string,
     result: ^Result,
     allocator: runtime.Allocator,
+) -> (
+    note_err: os.Error,
 ) {
     odx_path, exe_err := os.get_executable_path(allocator)
     if exe_err != nil {
@@ -386,13 +442,44 @@ run_program :: proc(
         run_error(result, allocator, "odx can't write the program's wrapper: %s", message)
         return
     }
+    plan := plan_sanitizer(odin, odx_path, tmp, allocator, "the program runs")
+    if plan.error != "" {
+        run_error(result, allocator, "%s", plan.error)
+        return
+    }
+    if plan.note != "" {
+        _ = os.write_string(os.stderr, plan.note) or_return
+    }
+    sanitizer_dir := ""
+    if plan.enabled {
+        sanitizer_dir = fmt.aprintf("%s/asan", tmp, allocator = allocator)
+        if err := os.make_directory(sanitizer_dir); err != nil {
+            message := os.error_string(err)
+            run_error(result, allocator, "odx can't make a directory for the program: %s", message)
+            return
+        }
+    }
     program := fmt.aprintf("%s/program", tmp, allocator = allocator)
-    build := run_build_command(odin, wrapper_dir, program, os.dir(user_dir), config, allocator)
+    build := run_build_command(
+        odin,
+        wrapper_dir,
+        program,
+        os.dir(user_dir),
+        config,
+        plan.enabled,
+        allocator,
+    )
     if message := build_program(odx_path, build, root, allocator); message != "" {
         run_error(result, allocator, "building '%s' %s", pkg.dir, message)
         return
     }
     report := fmt.aprintf("%s/report", tmp, allocator = allocator)
-    end := start_program(odx_path, program, report, args, allocator)
-    settle_program(result, pkg, root, report, end, allocator)
+    end := start_program(odx_path, program, report, sanitizer_dir, args, allocator)
+    sanitizer_log := ""
+    if sanitizer_dir != "" {
+        sanitizer_log = read_sanitizer_log(sanitizer_dir, allocator)
+        _ = os.write_string(os.stderr, sanitizer_log) or_return
+    }
+    settle_program(result, pkg, root, report, sanitizer_log, end, allocator)
+    return
 }

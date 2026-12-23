@@ -114,3 +114,12 @@ the_fallback_note_names_the_reason_on_one_line :: proc(t: ^testing.T) {
         "odx: -sanitize:address doesn't work here (hangs), so tests run without it\n",
     )
 }
+
+@(test)
+the_fallback_note_can_say_what_runs_without_it :: proc(t: ^testing.T) {
+    testing.expect_value(
+        t,
+        sanitizer_note("hangs", context.temp_allocator, "the program runs"),
+        "odx: -sanitize:address doesn't work here (hangs), so the program runs without it\n",
+    )
+}
