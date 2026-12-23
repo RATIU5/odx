@@ -1,0 +1,7 @@
+--- stdout
+app/app.odin:11:5: odin: Dereferencing 'p', which is always nil here
+app/app.odin:16:10: odin: Reading 'x' before anything is stored in it
+app/app.odin:22:12: odin: 'hits' is read plainly, but it is accessed atomically, e.g. at app/app.odin(21:9) Suggestion: Read it with 'atomic_load_explicit(&hits, .Relaxed)', or take a lock around it
+odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+--- exit 1

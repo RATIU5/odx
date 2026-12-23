@@ -26,3 +26,14 @@ if [ "${1-}" != check ]; then
 	fi
 	exec "$real" "$@"
 fi
+
+clean_check() {
+	for arg in "$@"; do
+		case $arg in
+		-export-semantics-file:*)
+			echo '{"version":1,"files":[],"types":[],"entities":[],"exported":[]}' >"${arg#-export-semantics-file:}"
+			;;
+		esac
+	done
+	exit 0
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+. "$(dirname "$0")/../pass-through.sh"
+for arg in "$@"; do
+	case $arg in -export-semantics-file:*) echo 'this is not json' >"${arg#-export-semantics-file:}" ;; esac
+done
+exit 0

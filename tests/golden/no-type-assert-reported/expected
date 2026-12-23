@@ -1,0 +1,8 @@
+--- stdout
+app/app.odin:4:21: bounds-check-directive: '#no_type_assert' isn't allowed
+app/app.odin:10:5: ignore-unused: this ignore suppressed no finding
+app/app.odin:11:21: bounds-check-directive: '#no_type_assert' isn't allowed
+odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1

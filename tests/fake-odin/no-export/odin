@@ -1,0 +1,3 @@
+#!/bin/sh
+. "$(dirname "$0")/../pass-through.sh"
+exit 0
