@@ -9,6 +9,7 @@ import "core:slice"
 import "core:strings"
 
 SEMANTICS_VERSION :: 1
+#assert(SEMANTICS_VERSION > 0)
 NO_SEMANTIC :: max(u32)
 
 Sem_Kind :: enum u8 {
