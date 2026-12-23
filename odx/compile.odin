@@ -20,7 +20,7 @@ STDERR_LINES_SHOWN :: 40
 
 @(private = "file")
 Check_Job :: struct {
-    pkg:            int,
+    pkg:            u32,
     target:         Target,
     strict:         bool,
     semantics_path: string,
@@ -64,9 +64,9 @@ start_compile :: proc(
         for t in Target {
             if t in compiled.targets {
                 if p.status == .Pending {
-                    append(&jobs, Check_Job{pkg = i, target = t, strict = false})
+                    append(&jobs, Check_Job{pkg = u32(i), target = t, strict = false})
                 }
-                append(&jobs, Check_Job{pkg = i, target = t, strict = true})
+                append(&jobs, Check_Job{pkg = u32(i), target = t, strict = true})
             }
         }
     }
@@ -87,7 +87,7 @@ start_compile :: proc(
         budget         = budget,
     }
     for &job, i in jobs {
-        assert(job.pkg < len(packages))
+        assert(job.pkg < u32(len(packages)))
         if job.strict && semantics_dir != "" {
             job.semantics_path = fresh_semantics_path(semantics_dir, job.pkg, job.target, scratch)
         }
@@ -158,7 +158,7 @@ finish_compile :: proc(
     redeclarations := make([dynamic]Redeclaration, scratch)
     duplicates := make([dynamic]Duplicate_Package, scratch)
     // The package whose check gave each of `duplicates`.
-    duplicate_checks := make([dynamic]int, scratch)
+    duplicate_checks := make([dynamic]u32, scratch)
     for run, i in pool.runs {
         outcome, has := run.outcome.(Entries)
         if !has {
@@ -247,7 +247,7 @@ reports_name_conflict :: proc(entry: Compiler_Entry, placed: Placed, packages: [
 
 fresh_semantics_path :: proc(
     dir: string,
-    pkg: int,
+    pkg: u32,
     target: Target,
     allocator: runtime.Allocator,
 ) -> string {
@@ -391,8 +391,8 @@ write_stderr_tail :: proc(b: ^strings.Builder, stderr: string) {
 }
 
 Position :: struct {
-    line: int,
-    col:  int,
+    line: u32,
+    col:  u32,
 }
 
 // A definition whose link name a foreign procedure also declares is not an error. The compiler
@@ -419,7 +419,7 @@ clashes_with_foreign_procedure :: proc(
             foreign_decls[other.path] = decls
         }
         for d in decls {
-            if d == {other.line, other.col} {
+            if i64(d.line) == i64(other.line) && i64(d.col) == i64(other.col) {
                 return true
             }
         }
@@ -484,7 +484,7 @@ collect_foreign_procedures :: proc(
         }
         for name in s.names {
             line, col := text_position(src, name.pos.offset)
-            append(names, Position{line, col})
+            append(names, Position{u32(line), u32(col)})
         }
     }
 }

@@ -9,7 +9,7 @@ Check_Command :: struct {
     sarif:        bool,
     pending:      bool,
     // How many finding lines the text output prints, and 0 for all of them.
-    max_findings: int,
+    max_findings: i64,
     summary_line: bool,
 }
 
@@ -20,7 +20,7 @@ Run_Command :: struct {
     // "" when the command names no package directory.
     dir:       string,
     // How many of the last arguments are the program's, which follow `--`.
-    arg_count: int,
+    arg_count: u32,
 }
 
 Init_Command :: struct {}
@@ -186,7 +186,7 @@ parse_run :: proc(name: string, rest: []string, allocator: runtime.Allocator) ->
         return parsed
     }
     cmd.output = output
-    cmd.arg_count = max(len(rest) - split - 1, 0)
+    cmd.arg_count = u32(max(len(rest) - split - 1, 0))
     return cmd
 }
 
@@ -267,7 +267,7 @@ parse_group_child :: proc(
 // Decimal digits only: `strconv` also takes a sign, `_` separators and a base prefix, and doesn't
 // report overflow.
 @(private = "file")
-parse_positive :: proc(s: string) -> (n: int, ok: bool) {
+parse_positive :: proc(s: string) -> (n: i64, ok: bool) {
     if s == "" {
         return
     }
@@ -276,9 +276,9 @@ parse_positive :: proc(s: string) -> (n: int, ok: bool) {
         if c < '0' || c > '9' {
             return
         }
-        digit := int(c - '0')
+        digit := i64(c - '0')
         assert(digit < 10)
-        if n > (max(int) - digit) / 10 {
+        if n > (max(i64) - digit) / 10 {
             return
         }
         n = n * 10 + digit

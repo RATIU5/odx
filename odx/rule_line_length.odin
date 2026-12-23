@@ -10,8 +10,8 @@ TAB_WIDTH :: 4
 BOM :: "\ufeff"
 
 Alignment_Gap :: struct {
-    byte_offset: int,
-    len:         int,
+    byte_offset: u32,
+    len:         u32,
 }
 
 // What the parse tells `line-length` about a file's layout. Empty for a file the
@@ -53,7 +53,7 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
 
         width, col, code_points := 0, 0, 0
         for r, i in line {
-            offset := start + i
+            offset := u32(start + i)
             for len(gaps) > 0 && gaps[0].byte_offset + gaps[0].len <= offset {
                 gaps = gaps[1:]
             }
@@ -93,19 +93,19 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
 
 record_struct_gaps :: proc(layout: ^Layout, src: string, fields: ^ast.Field_List) {
     for field in fields.list {
-        record_gap_after_colon(layout, src, field.type.pos.offset)
+        record_gap_after_colon(layout, src, u32(field.type.pos.offset))
     }
 }
 
 record_bit_field_gaps :: proc(layout: ^Layout, src: string, fields: []^ast.Bit_Field_Field) {
     for field in fields {
-        record_gap_after_colon(layout, src, field.type.pos.offset)
+        record_gap_after_colon(layout, src, u32(field.type.pos.offset))
         pipe := field.bit_size.pos.offset - 1
         for src[pipe] == ' ' {
             pipe -= 1
         }
         if src[pipe] == '|' {
-            record_gap(layout, src, field.type.end.offset, pipe)
+            record_gap(layout, src, u32(field.type.end.offset), u32(pipe))
         }
     }
 }
@@ -113,13 +113,13 @@ record_bit_field_gaps :: proc(layout: ^Layout, src: string, fields: []^ast.Bit_F
 record_value_gaps :: proc(layout: ^Layout, src: string, elems: []^ast.Expr) {
     for elem in elems {
         if value, named := elem.derived.(^ast.Field_Value); named {
-            record_gap(layout, src, value.field.end.offset, value.sep.offset)
+            record_gap(layout, src, u32(value.field.end.offset), u32(value.sep.offset))
         }
     }
 }
 
 @(private = "file")
-record_gap_after_colon :: proc(layout: ^Layout, src: string, type_offset: int) {
+record_gap_after_colon :: proc(layout: ^Layout, src: string, type_offset: u32) {
     colon := type_offset - 1
     for src[colon] == ' ' {
         colon -= 1
@@ -130,8 +130,8 @@ record_gap_after_colon :: proc(layout: ^Layout, src: string, type_offset: int) {
 }
 
 @(private = "file")
-record_gap :: proc(layout: ^Layout, src: string, from, to: int) {
-    if to - from < 2 || strings.trim_left(src[from:to], " ") != "" {
+record_gap :: proc(layout: ^Layout, src: string, from, to: u32) {
+    if to < from + 2 || strings.trim_left(src[from:to], " ") != "" {
         return
     }
     append(&layout.gaps, Alignment_Gap{from, to - from})

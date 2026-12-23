@@ -60,7 +60,7 @@ run :: proc() -> int {
     case Init_Command:
         return int(run_init())
     case Format_Child_Command:
-        return run_format(parsed)
+        return int(run_format(parsed))
     case Group_Child_Command:
         return int(run_group())
     case Run_Command:
@@ -204,7 +204,7 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
         append(&result.errors, Error{.Usage, message})
         return
     }
-    args := os.args[len(os.args) - cmd.arg_count:]
+    args := os.args[len(os.args) - int(cmd.arg_count):]
     run_program(odin, repo.root, config, &packages[index], args, result, context.allocator)
     if len(result.errors) > 0 {
         return

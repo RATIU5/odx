@@ -70,7 +70,7 @@ FORMAT_CONFIG :: printer.Config {
 Formatted :: struct {}
 
 Differs :: struct {
-    first_differing_line: int,
+    first_differing_line: u32,
 }
 
 Refused :: struct {}
@@ -124,7 +124,7 @@ print_result :: proc(src: string, print: Print_Proc) -> Print_Result {
     for same < len(src) && same < len(out) && src[same] == out[same] {
         same += 1
     }
-    return Differs{1 + strings.count(src[:same], "\n")}
+    return Differs{u32(1 + strings.count(src[:same], "\n"))}
 }
 
 write_print_result :: proc(b: ^strings.Builder, result: Print_Result) {
@@ -153,8 +153,9 @@ read_print_result :: proc(text: string) -> Print_Result {
     case line == "refused":
         return Refused{}
     case strings.has_prefix(line, "differs "):
-        if n, is_number := strconv.parse_uint(line[len("differs "):], 10); is_number && n > 0 {
-            return Differs{int(n)}
+        if n, is_number := strconv.parse_uint(line[len("differs "):], 10);
+           is_number && n > 0 && u64(n) <= u64(max(u32)) {
+            return Differs{u32(n)}
         }
     case strings.has_prefix(line, "unreadable ") && len(line) > len("unreadable "):
         return Unreadable{line[len("unreadable "):]}
@@ -178,9 +179,9 @@ print_source :: proc(src: string) -> (out: string, ok: bool) {
     p.warn = nil
     // The handler gets no user data, so the count travels in the context.
     p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {
-        (^int)(context.user_ptr)^ += 1
+        (^u32)(context.user_ptr)^ += 1
     }
-    errors := 0
+    errors := u32(0)
     context.user_ptr = &errors
     if !parser.parse_file(&p, &file) ||
        errors > 0 ||
@@ -217,12 +218,12 @@ FORMAT_MEMORY_GROWTH :: 2 << 30
 // is hundreds of gigabytes that are reserved and never used. So the limit is the smallest one the
 // kernel accepts, found by bisection, plus `growth`. A kernel that accepts any limit, as Linux
 // does, gets `growth` as the whole. Without a limit to read, there is no cap.
-limit_own_growth :: proc(growth: uint) {
+limit_own_growth :: proc(growth: u64) {
     limit: posix.rlimit
     if posix.getrlimit(.AS, &limit) != .OK {
         return
     }
-    rejected, accepted := uint(0), uint(1) << 47
+    rejected, accepted := u64(0), u64(1) << 47
     for accepted - rejected > 1 << 20 {
         middle := rejected + (accepted - rejected) / 2
         assert(middle > rejected)
@@ -239,11 +240,11 @@ limit_own_growth :: proc(growth: uint) {
 }
 
 // Exits 0 when it wrote the file's result line.
-run_format :: proc(cmd: Format_Child_Command) -> int {
-    growth := uint(FORMAT_MEMORY_GROWTH)
+run_format :: proc(cmd: Format_Child_Command) -> i32 {
+    growth := u64(FORMAT_MEMORY_GROWTH)
     // A golden case reaches the cap without taking 2 GB, by naming megabytes.
     if mb, ok := strconv.parse_uint(debug_env("ODX_FORMAT_MEMORY_MB"), 10); ok && mb > 0 {
-        growth = mb << 20
+        growth = u64(mb) << 20
     }
     limit_own_growth(growth)
     // A thread counts the limit down as `wait_child` does, where `alarm` would leave it to the
@@ -274,10 +275,10 @@ run_format :: proc(cmd: Format_Child_Command) -> int {
 }
 
 Format_Job :: struct {
-    pkg:        int,
+    pkg:        u32,
     path:       string,
-    size:       int,
-    pool_index: int,
+    size:       u64,
+    pool_index: u32,
 }
 
 // Every format child of one `odx check`. The pool's lists and commands live in `work`.
@@ -316,7 +317,7 @@ start_format :: proc(
     for p, i in packages {
         for f in p.files {
             if f.parsed {
-                append(&by_path, Format_Job{pkg = i, path = f.path, size = f.size})
+                append(&by_path, Format_Job{pkg = u32(i), path = f.path, size = u64(f.size)})
             }
         }
     }
@@ -324,11 +325,11 @@ start_format :: proc(
         return a.path < b.path
     })
     jobs.by_path = by_path[:]
-    largest_first := make([]int, len(by_path), work)
+    largest_first := make([]u32, len(by_path), work)
     for &slot, i in largest_first {
-        slot = i
+        slot = u32(i)
     }
-    slice.sort_by_with_data(largest_first, proc(a, b: int, data: rawptr) -> bool {
+    slice.sort_by_with_data(largest_first, proc(a, b: u32, data: rawptr) -> bool {
             by_path := (^[]Format_Job)(data)
             size_a, size_b := by_path[a].size, by_path[b].size
             return size_a > size_b if size_a != size_b else a < b
@@ -343,7 +344,7 @@ start_format :: proc(
         budget      = budget,
     }
     for job, pool_index in largest_first {
-        jobs.by_path[job].pool_index = pool_index
+        jobs.by_path[job].pool_index = u32(pool_index)
         config.commands[pool_index] = slice.clone(
             []string{odx, FORMAT_COMMAND, jobs.by_path[job].path},
             work,
@@ -381,7 +382,7 @@ finish_format :: proc(
         case Formatted:
             continue
         case Differs:
-            finding.line = outcome.first_differing_line
+            finding.line = int(outcome.first_differing_line)
             finding.message = FORMAT_DIFFERS_MESSAGE
         case Refused:
             finding.message = FORMAT_REFUSED_MESSAGE

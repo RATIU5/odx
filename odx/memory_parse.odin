@@ -7,7 +7,7 @@ import "core:strings"
 
 Test_Site :: struct {
     file:      string,
-    line:      int,
+    line:      u32,
     proc_name: string,
 }
 
@@ -24,7 +24,7 @@ Test_Event :: struct {
     kind:    Test_Event_Kind,
     test:    string,
     site:    Test_Site,
-    bytes:   int,
+    bytes:   u64,
     message: string,
     name:    string,
     fatal:   bool,
@@ -40,9 +40,9 @@ Test_Run_Report :: struct {
     events:       [dynamic]Test_Event,
     failing:      [dynamic]Test_Failed,
     seed:         u64,
-    tests_run:    int,
-    tests_passed: int,
-    tests_failed: int,
+    tests_run:    u32,
+    tests_passed: u32,
+    tests_failed: u32,
     finished:     bool,
     no_tests:     bool,
     has_seed:     bool,
@@ -51,8 +51,8 @@ Test_Run_Report :: struct {
 
 Compile_Error :: struct {
     file:    string,
-    line:    int,
-    col:     int,
+    line:    u32,
+    col:     u32,
     message: string,
 }
 
@@ -60,7 +60,7 @@ Compile_Error :: struct {
 Test_Parser :: struct {
     report:  ^Test_Run_Report,
     block:   string,
-    pending: int,
+    pending: i32,
 }
 
 @(private = "file")
@@ -290,7 +290,7 @@ parse_site :: proc(text: string) -> (site: Test_Site, ok: bool) {
     rest := text[colon + 1:]
     digits := leading_digits(rest)
     line, parsed := strconv.parse_int(digits)
-    if !parsed {
+    if !parsed || u64(line) > u64(max(u32)) {
         return
     }
     tail := rest[len(digits):]
@@ -302,13 +302,13 @@ parse_site :: proc(text: string) -> (site: Test_Site, ok: bool) {
     case:
         return
     }
-    return Test_Site{text[:colon], line, proc_name}, true
+    return Test_Site{text[:colon], u32(line), proc_name}, true
 }
 
 @(private = "file")
 parse_memory_item :: proc(p: ^Test_Parser, item: string) {
     kind: Test_Event_Kind
-    bytes: int
+    bytes: u64
     switch {
     case strings.has_prefix(item, "leak"):
         size, ok := parse_size(strings.trim_left_space(item[len("leak"):]))
@@ -335,7 +335,7 @@ parse_memory_item :: proc(p: ^Test_Parser, item: string) {
 }
 
 @(private = "file")
-parse_size :: proc(text: string) -> (bytes: int, ok: bool) {
+parse_size :: proc(text: string) -> (bytes: u64, ok: bool) {
     n := 0
     for n < len(text) && (text[n] == '.' || (text[n] >= '0' && text[n] <= '9')) {
         n += 1
@@ -361,7 +361,7 @@ parse_size :: proc(text: string) -> (bytes: int, ok: bool) {
     case:
         return
     }
-    return int(value * scale + 0.5), true
+    return u64(value * scale + 0.5), true
 }
 
 @(private = "file")
@@ -377,7 +377,7 @@ parse_sanitizer_header :: proc(p: ^Test_Parser, line: string) {
         return
     }
     append(&p.report.events, Test_Event{kind = .Sanitizer, name = kind})
-    p.pending = len(p.report.events) - 1
+    p.pending = i32(len(p.report.events)) - 1
 }
 
 @(private = "file")
@@ -385,7 +385,7 @@ parse_sanitizer_summary :: proc(p: ^Test_Parser, rest: string) {
     if p.pending < 0 {
         return
     }
-    assert(p.pending < len(p.report.events))
+    assert(p.pending < i32(len(p.report.events)))
     kind, _, after := strings.partition(rest, " ")
     loc, _, tail := strings.partition(after, " ")
     colon := strings.last_index_byte(loc, ':')
@@ -393,10 +393,10 @@ parse_sanitizer_summary :: proc(p: ^Test_Parser, rest: string) {
         return
     }
     line, ok := strconv.parse_int(loc[colon + 1:])
-    if !ok {
+    if !ok || u64(line) > u64(max(u32)) {
         return
     }
-    p.report.events[p.pending].site = Test_Site{loc[:colon], line, tail[len("in "):]}
+    p.report.events[p.pending].site = Test_Site{loc[:colon], u32(line), tail[len("in "):]}
     p.pending = -1
 }
 
@@ -404,7 +404,7 @@ parse_sanitizer_summary :: proc(p: ^Test_Parser, rest: string) {
 parse_finished :: proc(report: ^Test_Run_Report, rest: string) {
     count := leading_digits(rest)
     run, ok := strconv.parse_int(count)
-    if !ok {
+    if !ok || u64(run) > u64(max(u32)) {
         return
     }
     after := rest[len(count):]
@@ -423,19 +423,19 @@ parse_finished :: proc(report: ^Test_Run_Report, rest: string) {
     assert(dot + 2 <= len(after))
     failed, known := failed_count(
         strings.trim_suffix(strings.trim_space(after[dot + 2:]), "."),
-        run,
+        u32(run),
     )
     if !known {
         return
     }
     report.finished = true
-    report.tests_run = run
+    report.tests_run = u32(run)
     report.tests_failed = failed
-    report.tests_passed = run - failed
+    report.tests_passed = u32(run) - failed
 }
 
 @(private = "file")
-failed_count :: proc(verdict: string, run: int) -> (failed: int, ok: bool) {
+failed_count :: proc(verdict: string, run: u32) -> (failed: u32, ok: bool) {
     switch verdict {
     case "The test was successful", "All tests were successful":
         return 0, true
@@ -448,7 +448,7 @@ failed_count :: proc(verdict: string, run: int) -> (failed: int, ok: bool) {
         return
     }
     count, parsed := strconv.parse_int(digits)
-    return count, parsed && count <= run
+    return u32(count), parsed && u64(count) <= u64(run)
 }
 
 @(private = "file")
@@ -533,11 +533,11 @@ parse_compile_error_line :: proc(line: string) -> (err: Compile_Error, ok: bool)
     row_text, _, col_text := strings.partition(line[open + 1:mark], ":")
     row, row_ok := strconv.parse_int(row_text)
     col, col_ok := strconv.parse_int(col_text)
-    if !row_ok || !col_ok {
+    if !row_ok || !col_ok || u64(row) > u64(max(u32)) || u64(col) > u64(max(u32)) {
         return
     }
     message := strings.trim_space(line[mark + len(COMPILE_ERROR_MARK):])
-    return Compile_Error{line[:open], row, col, message}, true
+    return Compile_Error{line[:open], u32(row), u32(col), message}, true
 }
 
 @(private = "file")

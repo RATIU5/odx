@@ -305,7 +305,7 @@ render_result :: proc(out, err: ^strings.Builder, result: Result, cmd: Check_Com
     failed := len(result.errors) > 0
     total := cmd.pending ? len(result.findings) : count_shown_findings(result.findings[:])
     lines := result.findings[:total]
-    if cmd.max_findings > 0 && cmd.max_findings < total {
+    if cmd.max_findings > 0 && cmd.max_findings < i64(total) {
         lines = lines[:cmd.max_findings]
     }
     if !failed {

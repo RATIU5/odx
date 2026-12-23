@@ -25,7 +25,7 @@ parse_args_accepts_each_command :: proc(t: ^testing.T) {
         },
         {
             {"check", "--max-findings", "9223372036854775807"},
-            Check_Command{max_findings = max(int)},
+            Check_Command{max_findings = max(i64)},
         },
         {{"check", "--summary-line"}, Check_Command{summary_line = true}},
         {

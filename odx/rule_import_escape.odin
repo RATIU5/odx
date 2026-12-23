@@ -58,11 +58,11 @@ Path_Ref :: struct {
     // Unquoted, as the source or the link spells it.
     written:   string,
     // The import, `foreign import` or directive, or 1:1 for a file symlink.
-    line:      int,
-    col:       int,
+    line:      u32,
+    col:       u32,
     // The string literal, where `path-case` reports.
-    path_line: int,
-    path_col:  int,
+    path_line: u32,
+    path_col:  u32,
 }
 
 file_symlink_ref :: proc(link_text: string) -> Path_Ref {
@@ -115,11 +115,17 @@ visit_path_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     c := (^Path_Collector)(v.data)
     #partial switch n in node.derived {
     case ^ast.Import_Decl:
-        add_path_ref(c, .Import, n.pos.offset, n.relpath.pos.offset, n.relpath.text)
+        add_path_ref(c, .Import, u32(n.pos.offset), u32(n.relpath.pos.offset), n.relpath.text)
     case ^ast.Foreign_Import_Decl:
         for path in n.fullpaths {
             if lit, is_lit := path.derived.(^ast.Basic_Lit); is_lit && lit.tok.kind == .String {
-                add_path_ref(c, .Foreign_Import, n.pos.offset, lit.pos.offset, lit.tok.text)
+                add_path_ref(
+                    c,
+                    .Foreign_Import,
+                    u32(n.pos.offset),
+                    u32(lit.pos.offset),
+                    lit.tok.text,
+                )
             }
         }
     case ^ast.Call_Expr:
@@ -133,7 +139,7 @@ visit_path_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         }
         for info, kind in PATH_KINDS {
             if info.directive == directive.name {
-                add_path_ref(c, kind, n.pos.offset, lit.pos.offset, lit.tok.text)
+                add_path_ref(c, kind, u32(n.pos.offset), u32(lit.pos.offset), lit.tok.text)
                 break
             }
         }
@@ -145,7 +151,7 @@ visit_path_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
 add_path_ref :: proc(
     c: ^Path_Collector,
     kind: Path_Kind,
-    offset, path_offset: int,
+    offset, path_offset: u32,
     literal: string,
 ) {
     allocator := c.refs.allocator
@@ -160,8 +166,10 @@ add_path_ref :: proc(
         kind    = kind,
         written = strings.clone(written, allocator),
     }
-    ref.line, ref.col = text_position(c.src, offset)
-    ref.path_line, ref.path_col = text_position(c.src, path_offset)
+    line, col := text_position(c.src, int(offset))
+    path_line, path_col := text_position(c.src, int(path_offset))
+    ref.line, ref.col = u32(line), u32(col)
+    ref.path_line, ref.path_col = u32(path_line), u32(path_col)
     append(c.refs, ref)
 }
 
@@ -239,8 +247,8 @@ check_paths :: proc(
                         &file,
                         Finding {
                             path = file.path,
-                            line = ref.line,
-                            col = ref.col,
+                            line = int(ref.line),
+                            col = int(ref.col),
                             rule = .Import_Escape,
                             message = message,
                         },
@@ -259,8 +267,8 @@ check_paths :: proc(
                         &file,
                         Finding {
                             path = file.path,
-                            line = ref.path_line,
-                            col = ref.path_col,
+                            line = int(ref.path_line),
+                            col = int(ref.path_col),
                             rule = .Path_Case,
                             message = message,
                         },
