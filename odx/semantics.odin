@@ -315,6 +315,15 @@ sem_file_index :: proc(sem: Semantics, repo_root: string, file: Source_File) -> 
 }
 
 resolve_at :: proc(sem: Semantics, file, offset: u32) -> (entity: u32, found: bool) {
+    lo := ref_index(sem, file, offset)
+    if lo < len(sem.refs) && sem.refs[lo].file == file && sem.refs[lo].offset == offset {
+        return sem.refs[lo].entity, true
+    }
+    return NO_SEMANTIC, false
+}
+
+@(require_results)
+ref_index :: proc(sem: Semantics, file, offset: u32) -> int {
     lo, hi := 0, len(sem.refs)
     for lo < hi {
         mid := lo + (hi - lo) / 2
@@ -326,10 +335,7 @@ resolve_at :: proc(sem: Semantics, file, offset: u32) -> (entity: u32, found: bo
             hi = mid
         }
     }
-    if lo < len(sem.refs) && sem.refs[lo].file == file && sem.refs[lo].offset == offset {
-        return sem.refs[lo].entity, true
-    }
-    return NO_SEMANTIC, false
+    return lo
 }
 
 resolve_item :: proc(sem: Semantics, file: u32, item: IR_Item) -> (entity: u32, found: bool) {

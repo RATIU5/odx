@@ -77,6 +77,7 @@ IR_Item_Flag :: enum u8 {
 
 IR_Decl :: struct {
     name:                string,
+    name_offset:         u32,
     start:               u32,
     end:                 u32,
     first_line:          u32,
@@ -154,6 +155,11 @@ IR_Made :: struct {
     from: u32,
 }
 
+IR_Name :: struct {
+    offset: u32,
+    owner:  u32,
+}
+
 IR_Type_Role :: enum u8 {
     Held,
     First_Param,
@@ -182,6 +188,7 @@ IR_File :: struct {
     writes:    [dynamic]IR_Write,
     made:      [dynamic]IR_Made,
     type_uses: [dynamic]IR_Type_Use,
+    names:     [dynamic]IR_Name,
     degraded:  bool,
 }
 
@@ -194,6 +201,7 @@ destroy_ir_file :: proc(ir: ^IR_File) {
     delete(ir.writes)
     delete(ir.made)
     delete(ir.type_uses)
+    delete(ir.names)
     ir^ = {}
 }
 
@@ -208,6 +216,7 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
     ir.writes = make([dynamic]IR_Write, allocator)
     ir.made = make([dynamic]IR_Made, allocator)
     ir.type_uses = make([dynamic]IR_Type_Use, allocator)
+    ir.names = make([dynamic]IR_Name, allocator)
     low := Lowering {
         ir     = &ir,
         open   = make([dynamic]^ast.Node, allocator),
@@ -337,6 +346,7 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
         }
         inner := unwrap_distinct(value)
         d := new_decl(n, text_of(src, name), attrs, parent)
+        d.name_offset = u32(name.pos.offset)
         d.kind = classify_value(value, inner, n.is_mutable)
         d.is_distinct = inner != value
         if d.kind == .Struct {
@@ -710,6 +720,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         add_builtin_write(low, n)
         add_cast_type(low, n.expr)
     case ^ast.Ident:
+        add_name(low, n)
         if low.assert_call != nil {
             add_item(low, .Ident, node, n.name, "")
         }
@@ -1365,6 +1376,11 @@ push_parts :: proc(stack: ^[dynamic]^ast.Expr, expr: ^ast.Expr) -> ^ast.Ident {
         }
     }
     return nil
+}
+
+@(private = "file")
+add_name :: proc(low: ^Lowering, ident: ^ast.Ident) {
+    append(&low.ir.names, IR_Name{u32(ident.pos.offset), low.owner})
 }
 
 @(private = "file", require_results)

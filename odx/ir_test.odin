@@ -1324,3 +1324,25 @@ type_uses_record_what_a_type_holds_and_a_proc_takes_returns_and_casts_to :: proc
     }
     testing.expectf(t, slice.equal(got[:], want), "got %v", got[:])
 }
+
+@(test)
+every_name_is_recorded_under_the_declaration_that_writes_it :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    src :=
+        "package a\n\nS :: struct {\n    a: A,\n}\n" +
+        "f :: proc(s: ^S) -> R {\n    x: T\n    x.b = .C\n    return g(x)\n}\n"
+    ir := lower_source(src)
+    got := make([dynamic]string, context.allocator)
+    for n in ir.names {
+        word := n.offset
+        for word < u32(len(src)) && src[word] >= 'A' && src[word] <= 'z' {
+            word += 1
+        }
+        owner := ir.decls[n.owner]
+        testing.expect_value(t, src[owner.name_offset:][:len(owner.name)], owner.name)
+        append(&got, fmt.tprintf("%s %s", owner.name, src[n.offset:word]))
+    }
+    for want in ([]string{"S A", "f S", "f R", "f T", "f x", "f b", "f C", "f g"}) {
+        testing.expectf(t, slice.contains(got[:], want), "no %s in %v", want, got[:])
+    }
+}

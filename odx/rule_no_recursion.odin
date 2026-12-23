@@ -136,7 +136,7 @@ sorted_edges :: proc(names: []string, edges: [][]int, allocator: runtime.Allocat
     return adj
 }
 
-@(private = "file", require_results)
+@(require_results)
 strongly_connected :: proc(adj: [][]int, allocator: runtime.Allocator) -> []int {
     n := len(adj)
     index := make([]int, n, allocator)
