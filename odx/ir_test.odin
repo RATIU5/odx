@@ -43,6 +43,15 @@ items_of :: proc(ir: IR_File, kind: IR_Item_Kind) -> []IR_Item {
 }
 
 @(private = "file")
+joined_names :: proc(items: []IR_Item) -> string {
+    names := make([dynamic]string, context.temp_allocator)
+    for item in items {
+        append(&names, item.name)
+    }
+    return strings.join(names[:], " ", context.temp_allocator)
+}
+
+@(private = "file")
 members_of :: proc(ir: IR_File, owner: int) -> []IR_Member {
     found := make([dynamic]IR_Member, context.temp_allocator)
     for member in ir.members {
@@ -488,6 +497,66 @@ f :: proc() {
             calls[i].flags,
         )
     }
+}
+
+@(test)
+a_local_bound_to_a_call_records_the_call_and_where_the_local_is_released :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+f :: proc(h: ^H) -> int {
+    s := strings.clone(x, allocator = a)
+    t, _ := make([]int, 3, b) or_return
+    u := 5
+    defer delete(s)
+    h.name = t
+    append(&h.items, s, u)
+    _ = s
+    return len(h.s)
+}
+`,
+    )
+    locals := items_of(ir, .Local)
+    if !testing.expect_value(t, len(locals), 2) {
+        return
+    }
+    testing.expect_value(t, locals[0].name, "s")
+    testing.expect_value(t, locals[0].text, "strings.clone")
+    testing.expect_value(t, locals[0].arg_count, 2)
+    testing.expect_value(t, locals[1].name, "t")
+    testing.expect_value(t, locals[1].text, "make")
+    testing.expect(t, locals[0].scope_end > locals[0].offset, "the scope ends before the local")
+    args := items_of(ir, .Arg)
+    testing.expect_value(t, len(args), 5)
+    testing.expect_value(t, args[1].name, "allocator")
+    testing.expect_value(t, args[1].text, "a")
+    testing.expect_value(t, joined_names(items_of(ir, .Defer_Ident)), "delete s")
+    testing.expect_value(t, joined_names(items_of(ir, .Handoff_Ident)), "t u s")
+    testing.expect_value(t, joined_names(items_of(ir, .Return_Ident)), "len h")
+}
+
+@(test)
+an_assignment_to_context_allocator_is_recorded_and_a_length_does_not_count_as_returned :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+f :: proc(s: string, h: ^H) -> int {
+    context.allocator = context.temp_allocator
+    h.allocator = a
+    context.user_ptr = h
+    return len(s) + cap(h.s)
+}
+`,
+    )
+    installed := items_of(ir, .Context_Allocator)
+    if testing.expect_value(t, len(installed), 1) {
+        testing.expect_value(t, installed[0].text, "context.temp_allocator")
+    }
+    testing.expect_value(t, joined_names(items_of(ir, .Return_Ident)), "len cap h")
 }
 
 @(test)

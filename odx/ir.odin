@@ -37,6 +37,11 @@ IR_Item_Kind :: enum u8 {
     Arg,
     Assert,
     Ident,
+    Local,
+    Defer_Ident,
+    Return_Ident,
+    Handoff_Ident,
+    Context_Allocator,
 }
 
 IR_Item_Flag :: enum u8 {
@@ -94,6 +99,7 @@ IR_Item :: struct {
     proc_depth:   u32,
     arg_count:    u32,
     in_assert:    u32,
+    scope_end:    u32,
     kind:         IR_Item_Kind,
     flags:        bit_set[IR_Item_Flag],
 }
@@ -142,10 +148,14 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
     ir.imports = make([dynamic]IR_Import, allocator)
     ir.comments = make([dynamic]IR_Comment, allocator)
     low := Lowering {
-        ir   = &ir,
-        open = make([dynamic]^ast.Node, allocator),
+        ir     = &ir,
+        open   = make([dynamic]^ast.Node, allocator),
+        scopes = make([dynamic]u32, allocator),
+        stack  = make([dynamic]^ast.Expr, allocator),
     }
     defer delete(low.open)
+    defer delete(low.scopes)
+    defer delete(low.stack)
     for stmt in file.decls {
         if stmt != nil {
             lower_stmt(&low, stmt, NO_DECL)
@@ -161,9 +171,12 @@ Lowering :: struct {
     owner:       u32,
     depth:       u32,
     defers:      u32,
+    returns:     u32,
     stmt:        ^ast.Expr,
     assert_call: ^ast.Node,
     open:        [dynamic]^ast.Node,
+    scopes:      [dynamic]u32,
+    stack:       [dynamic]^ast.Expr,
 }
 
 @(private = "file")
@@ -562,6 +575,10 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             low.depth -= 1
         case ^ast.Defer_Stmt:
             low.defers -= 1
+        case ^ast.Return_Stmt:
+            low.returns -= 1
+        case ^ast.Block_Stmt, ^ast.Case_Clause:
+            pop(&low.scopes)
         }
         if closed == low.assert_call {
             low.assert_call = nil
@@ -576,6 +593,23 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         add_signature(low, n.type)
     case ^ast.Defer_Stmt:
         low.defers += 1
+    case ^ast.Return_Stmt:
+        low.returns += 1
+    case ^ast.Block_Stmt:
+        append(&low.scopes, u32(n.end.offset))
+    case ^ast.Case_Clause:
+        append(&low.scopes, u32(n.end.offset))
+    case ^ast.Value_Decl:
+        if n.is_mutable && in_body(low) {
+            add_locals(low, n)
+        }
+    case ^ast.Assign_Stmt:
+        if n.op.kind == .Eq && !assigns_to_blank(n) {
+            add_handoffs(low, n.rhs)
+        }
+        if n.op.kind == .Eq && sets_context_allocator(n) {
+            add_item(low, .Context_Allocator, node, "", text_of(src, n.rhs[0]))
+        }
     case ^ast.Expr_Stmt:
         low.stmt = n.expr
     case ^ast.Call_Expr:
@@ -591,6 +625,9 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         }
         text := text_of(src, node) if low.assert_call != nil else ""
         add_item(low, .Call, node, text_of(src, n.expr), text, u32(len(n.args)), flags)
+        if hands_off_args(n) {
+            add_handoffs(low, n.args[1:len(n.args) - int(n.ellipsis.kind != .Invalid)])
+        }
         if low.assert_call == nil && is_assert_callee(n.expr) {
             low.assert_call = node
         }
@@ -598,11 +635,139 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         if low.assert_call != nil {
             add_item(low, .Ident, node, n.name, "")
         }
+        if low.defers > 0 && !is_selected_field(low, n) {
+            add_item(low, .Defer_Ident, node, n.name, "")
+        } else if low.returns > 0 && !is_selected_field(low, n) && !is_measured(low, n) {
+            add_item(low, .Return_Ident, node, n.name, "")
+        }
     case ^ast.Selector_Expr:
         name := n.field.name if n.field != nil else ""
         add_item(low, .Selector, node, name, text_of(src, n.expr))
     }
     return v
+}
+
+@(private = "file", require_results)
+in_body :: proc(low: ^Lowering) -> bool {
+    return low.depth > 0 || low.ir.decls[low.owner].has_body
+}
+
+@(private = "file", require_results)
+is_selected_field :: proc(low: ^Lowering, ident: ^ast.Ident) -> bool {
+    if len(low.open) < 2 {
+        return false
+    }
+    selector, is_selector := low.open[len(low.open) - 2].derived.(^ast.Selector_Expr)
+    return is_selector && selector.field == ident
+}
+
+@(private = "file", require_results)
+is_measured :: proc(low: ^Lowering, ident: ^ast.Ident) -> bool {
+    if len(low.open) < 2 {
+        return false
+    }
+    call, is_call := low.open[len(low.open) - 2].derived.(^ast.Call_Expr)
+    callee := as_ident(call.expr) if is_call else nil
+    return callee != nil && callee != ident && (callee.name == "len" || callee.name == "cap")
+}
+
+@(private = "file", require_results)
+sets_context_allocator :: proc(n: ^ast.Assign_Stmt) -> bool {
+    if len(n.lhs) != 1 || len(n.rhs) != 1 {
+        return false
+    }
+    selector, is_selector := n.lhs[0].derived.(^ast.Selector_Expr)
+    if !is_selector || selector.field == nil {
+        return false
+    }
+    base, is_implicit := selector.expr.derived.(^ast.Implicit)
+    return is_implicit && base.tok.kind == .Context && selector.field.name == "allocator"
+}
+
+@(private = "file", require_results)
+assigns_to_blank :: proc(n: ^ast.Assign_Stmt) -> bool {
+    for target in n.lhs {
+        ident := as_ident(target)
+        if ident == nil || ident.name != "_" {
+            return false
+        }
+    }
+    return true
+}
+
+@(private = "file", require_results)
+hands_off_args :: proc(call: ^ast.Call_Expr) -> bool {
+    callee := as_ident(call.expr)
+    if callee == nil || len(call.args) < 2 {
+        return false
+    }
+    return callee.name == "append" || callee.name == "inject_at" || callee.name == "assign_at"
+}
+
+@(private = "file", require_results)
+unwrap_call :: proc(expr: ^ast.Expr) -> ^ast.Call_Expr {
+    for e := expr; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Or_Return_Expr:
+            e = v.expr
+        case ^ast.Call_Expr:
+            return v
+        case:
+            return nil
+        }
+    }
+    return nil
+}
+
+@(private = "file")
+add_locals :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
+    add_handoffs(low, n.values)
+    for target, i in n.names {
+        ident := as_ident(target)
+        if ident == nil || ident.name == "_" || i >= len(n.values) {
+            continue
+        }
+        if len(n.values) != len(n.names) && i > 0 {
+            continue
+        }
+        call := unwrap_call(n.values[i])
+        if call == nil {
+            continue
+        }
+        src := low.ir.src
+        add_item(low, .Local, call, ident.name, text_of(src, call.expr), u32(len(call.args)))
+        for arg in call.args {
+            if pair, named := arg.derived.(^ast.Field_Value); named {
+                add_item(low, .Arg, arg, text_of(src, pair.field), text_of(src, pair.value))
+            } else {
+                add_item(low, .Arg, arg, "", text_of(src, arg))
+            }
+        }
+    }
+}
+
+@(private = "file")
+add_handoffs :: proc(low: ^Lowering, exprs: []^ast.Expr) {
+    clear(&low.stack)
+    append(&low.stack, ..exprs)
+    for len(low.stack) > 0 {
+        e := pop(&low.stack)
+        if e == nil {
+            continue
+        }
+        #partial switch v in e.derived {
+        case ^ast.Ident:
+            add_item(low, .Handoff_Ident, v, v.name, "")
+        case ^ast.Paren_Expr:
+            append(&low.stack, v.expr)
+        case ^ast.Field_Value:
+            append(&low.stack, v.value)
+        case ^ast.Comp_Lit:
+            append(&low.stack, ..v.elems)
+        }
+    }
 }
 
 @(private = "file", require_results)
@@ -703,6 +868,7 @@ add_item :: proc(
             proc_depth = low.depth,
             arg_count = arg_count,
             in_assert = u32(low.assert_call.pos.offset) if low.assert_call != nil else NO_OFFSET,
+            scope_end = low.scopes[len(low.scopes) - 1] if len(low.scopes) > 0 else NO_OFFSET,
             kind = kind,
             flags = flags,
         },
