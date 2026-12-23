@@ -13,5 +13,5 @@ label :: proc(a: ^Account) -> int {
 
 deposit :: proc(amount: int, a: ^Account) {
     a.balance += amount
-    append(&a.history, amount)
+    _ = append(&a.history, amount)
 }

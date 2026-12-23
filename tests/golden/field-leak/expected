@@ -2,7 +2,8 @@
 bank/bank.odin:3:1: field-leak: field `balance` of `Account` is mutated outside `Account`, by `forget`
 bank/bank.odin:3:1: field-leak: field `history` of `Account` is mutated outside `Account`, by `forget`
 bank/bank.odin:3:1: field-leak: field `owner` of `Account` is mutated outside `Account`, by `rename`
-odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+bank/bank.odin:34:5: unchecked-allocator-error: `append` returns an allocator error that this call drops
+odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict
 --- exit 1
