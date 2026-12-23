@@ -115,6 +115,7 @@ check_time_in_test :: proc(w: ^File_Walk, decl: ^ast.Value_Decl) {
             continue
         }
         listed := min(len(calls.callees), TIME_IN_TEST_LISTED)
+        assert(decl.names[i].end.offset <= len(w.src))
         message := fmt.aprintf(
             "`%s` uses the real clock: %s",
             w.src[decl.names[i].pos.offset:decl.names[i].end.offset],

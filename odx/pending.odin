@@ -38,6 +38,7 @@ stale_pending :: proc(
     for entry, i in entries {
         dir, _ := os.clean_path(entry.dir, temp)
         earlier := first_with_dir[dir] or_else -1
+        assert(earlier < i)
         if earlier < 0 {
             first_with_dir[dir] = i
         }

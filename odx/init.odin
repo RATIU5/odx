@@ -90,6 +90,7 @@ run_init :: proc() -> int {
 // and never freed, so all of it lives until the process exits.
 @(private = "file")
 plan_init :: proc(result: ^Result) -> (root: string, report: Init_Report) {
+    assert(result != nil)
     repo := locate_repo(result)
     if len(result.errors) > 0 {
         return

@@ -106,6 +106,7 @@ discover :: proc(
     result: ^Result,
     allocator: runtime.Allocator,
 ) -> [dynamic]Package {
+    assert(result != nil)
     listings, scratch: virtual.Arena
     arena_init_or_die(&listings)
     defer virtual.arena_destroy(&listings)

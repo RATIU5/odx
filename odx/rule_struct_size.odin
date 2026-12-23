@@ -53,6 +53,7 @@ mentions_size_of :: proc(text, name: string) -> bool {
         if !has_prefix_at(text, i, "size_of") || (i > 0 && is_name_byte(text[i - 1])) {
             continue
         }
+        assert(i + len("size_of") <= len(text))
         at := skip_spaces(text, i + len("size_of"))
         if at >= len(text) || text[at] != '(' {
             continue

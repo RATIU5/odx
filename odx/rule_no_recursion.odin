@@ -40,6 +40,7 @@ check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
                 append(&names, d.name)
             }
         }
+        assert(len(names) == len(procs))
         edges := make([][]int, len(procs), scratch)
         for ref, i in procs {
             edges[i] = callees(pkg.files[ref.file].ir, ref.decl, by_name, scratch)
@@ -155,6 +156,8 @@ strongly_connected :: proc(adj: [][]int, allocator: runtime.Allocator) -> []int 
             v := frame.node
             if frame.next < len(adj[v]) {
                 w := adj[v][frame.next]
+                assert(w >= 0)
+                assert(w < n)
                 frame.next += 1
                 if index[w] == 0 {
                     visited += 1
@@ -197,6 +200,10 @@ cycle_text :: proc(
     start: int,
     allocator: runtime.Allocator,
 ) -> string {
+    assert(len(comp) == len(adj))
+    assert(len(visited) == len(adj))
+    assert(len(names) == len(adj))
+    assert(start < len(adj))
     frames := make([dynamic]Call_Frame, allocator)
     append(&frames, Call_Frame{start, 0})
     visited[start] = start + 1

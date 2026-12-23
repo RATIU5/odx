@@ -285,6 +285,7 @@ resolve_path :: proc(
     real: Maybe(string),
     difference: Maybe(Case_Difference),
 ) {
+    assert(r != nil)
     start, rest := dir, ref.written
     in_source := PATH_KINDS[ref.kind].in_source
     if colon := strings.index_byte(ref.written, ':'); colon > 0 && in_source {

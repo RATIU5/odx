@@ -65,6 +65,7 @@ forwarded_callee :: proc(ir: IR_File, d: IR_Decl) -> (callee: string, forwards: 
     if is_builtin_type(callee) {
         return "", false
     }
+    assert(call_at + 1 + int(items[call_at].arg_count) <= len(items))
     args := items[call_at + 1:call_at + 1 + int(items[call_at].arg_count)]
     root := callee_root(callee)
     forwarded := 0

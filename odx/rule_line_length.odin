@@ -25,6 +25,7 @@ Layout :: struct {
 // point as one, and skips `layout`'s `foreign` declaration lines. Each message is allocated with
 // `findings`' allocator, and the findings borrow `path`.
 check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout: Layout) {
+    assert(findings != nil)
     // The walk records a literal's own gaps before the gaps of the literals nested in it.
     gaps := layout.gaps[:]
     slice.sort_by(gaps, proc(a, b: Alignment_Gap) -> bool {return a.byte_offset < b.byte_offset})

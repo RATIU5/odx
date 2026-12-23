@@ -225,6 +225,8 @@ limit_own_growth :: proc(growth: uint) {
     rejected, accepted := uint(0), uint(1) << 47
     for accepted - rejected > 1 << 20 {
         middle := rejected + (accepted - rejected) / 2
+        assert(middle > rejected)
+        assert(middle < accepted)
         limit.rlim_cur = posix.rlim_t(middle)
         if posix.setrlimit(.AS, &limit) == .OK {
             accepted = middle

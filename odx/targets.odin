@@ -153,6 +153,7 @@ file_name_targets :: proc(name: string) -> (targets: Targets) {
     }
     stem := remove_extension(name)
     n := strings.last_index_byte(stem, '_') + 1
+    assert(n <= len(stem))
     str1 := stem[n:]
     if str1 == stem {
         return ALL_TARGETS

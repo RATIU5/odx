@@ -105,6 +105,7 @@ print :: proc(text: string) -> int {
 // findings borrow from it.
 @(private = "file", require_results)
 check_repo :: proc(result: ^Result) -> (note_err: os.Error) {
+    assert(result != nil)
     repo := locate_repo(result)
     if len(result.errors) > 0 {
         return

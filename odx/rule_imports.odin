@@ -153,6 +153,8 @@ import_start :: proc(decl: ^ast.Import_Decl) -> int {
 // belong to it.
 @(private = "file")
 gap_lines :: proc(src: string, from, to: int) -> (blanks, non_blanks: int) {
+    assert(from <= to)
+    assert(to <= len(src))
     first := strings.index_byte(src[from:to], '\n')
     if first < 0 {
         return
