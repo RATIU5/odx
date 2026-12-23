@@ -62,8 +62,9 @@ unaliased_import_name :: proc(path: string) -> string {
 // An escaped path is unquoted with `context.allocator`.
 @(private = "file", require_results)
 import_path :: proc(decl: ^ast.Import_Decl) -> (path: string, ok: bool) {
-	path, _, ok = strconv.unquote_string(decl.relpath.text)
-	return
+	unquote_err: strconv.Error
+	path, _, unquote_err = strconv.unquote_string(decl.relpath.text)
+	return path, unquote_err == nil
 }
 
 // The parser gives an import without an alias no name token. The message is allocated with the

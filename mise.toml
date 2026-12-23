@@ -1,5 +1,5 @@
 [tools]
-odin = "dev-2026-10"
+odin = "dev-2026-12"
 
 [env]
 OUT = "build"

@@ -4,7 +4,7 @@ import "core:fmt"
 import "core:os"
 import "core:testing"
 
-PIN :: "dev-2026-10-nightly:84bc3fc"
+PIN :: "dev-2026-12-nightly:709b1cf"
 
 @(test)
 parse_config_rejects_json_that_is_not_strict :: proc(t: ^testing.T) {

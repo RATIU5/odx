@@ -1,6 +1,6 @@
 --- stdout
-lib/lib.odin:4:13: odin: Cannot convert '1' to 'bool' from 'untyped integer', got 1
-lib/lib.odin:4:13: odin: Cannot convert '1' to 'string' from 'untyped integer', got 1
+lib/lib.odin:4:13: odin: Cannot convert '1' to 'bool' from 'untyped integer', got 1 b/b.odin(6:9) instantiated as 'add_one($T=bool)'
+lib/lib.odin:4:13: odin: Cannot convert '1' to 'string' from 'untyped integer', got 1 a/a.odin(6:9) instantiated as 'add_one($T=string)'
 odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 2, the running compiler and every package strict
