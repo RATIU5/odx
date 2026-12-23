@@ -82,9 +82,6 @@ Pool_Config :: struct($Run: typeid) {
     commands:       [][]string,
     // "" is odx's own working directory.
     working_dir:    string,
-    // TODO-UPDATE-COMMENT: A pool can capture both streams, and then no stream is discarded.
-    // ---
-    // The child's other stream is discarded.
     captured:       Streams,
     // Each child leads its own process group, which a kill ends whole.
     group:          bool,
@@ -269,15 +266,6 @@ END_POLL :: 50 * time.Microsecond
 // Runs `desc.command` until it ends, until `limit` is used up per `charge_poll`, or until `killed`
 // is set when one is given. It kills the child in the last two cases and reaps it in all three.
 // `ended` is false only when `killed` ended the wait, and the child then has no `end` to read.
-//
-// TODO-UPDATE-COMMENT: A stream that is not captured goes to the file `desc` names, and to
-// /dev/null when it names none.
-// ---
-// The streams in `captured` come through pipes that this thread drains while it waits, so no disk
-// stands between the child and odx. The child's other stream is discarded. This is the one place
-// odx reads a child's stream, and `end.error` is the one answer to whether the stream can be
-// believed: a pipe that odx can't make or read is an error, never an empty stream. So is a stream
-// of more than `stream_cap` bytes, whose child odx kills. Allocates `end` with `allocator`.
 @(require_results)
 run_captured :: proc(
     desc: os.Process_Desc,

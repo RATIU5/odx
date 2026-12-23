@@ -23,10 +23,8 @@ Path_Kind_Info :: struct {
     // The directive's name in source, or "" for a kind that isn't a directive.
     directive:        string,
     allows_odin_code: bool,
-    // TODO-UPDATE-COMMENT: paths now resolve from the package dir, not the link's target dir
-    // ---
     // Odin source spells the path, so collections apply, `path-case` checks it, and it resolves
-    // from the directory of the file's real path, as the compiler does for a file symlink.
+    // from the directory of the package's path.
     in_source:        bool,
 }
 

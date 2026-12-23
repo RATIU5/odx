@@ -518,9 +518,7 @@ add_rule_finding_counts_what_a_muted_package_hides :: proc(t: ^testing.T) {
         {.Transmute, false, 9, 0},
         {.Odin, true, 9, 0},
         {.Ignore_Invalid, true, 9, 0},
-        // TODO-UPDATE-COMMENT: The ignore now names `transmute`, not `name-case`.
-        // ---
-        // Line 3 is under an ignore for `name-case` alone.
+        // Line 3 is under an ignore for `transmute` alone.
         {.Transmute, true, 3, 0},
         {.Proc_Length, true, 3, 1},
     }

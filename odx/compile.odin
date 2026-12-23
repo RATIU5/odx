@@ -41,13 +41,6 @@ Check_Jobs :: struct {
     work: virtual.Arena,
 }
 
-// TODO-UPDATE-COMMENT: does not mention the semantics output
-// ---
-// Starts `odin check` per package and target, twice for a pending package, and returns
-// without waiting. `finish_compile` must follow. `odin` is the compiler's
-// path, `odin_root` what `odin root` printed and `root` the repo root. The checks run within
-// `budget`, and a check that the compiler's own crash ended runs once more. Allocates the jobs with
-// `allocator`.
 start_compile :: proc(
     odin, odin_root, root: string,
     config: Config,
@@ -112,11 +105,6 @@ start_compile :: proc(
     return checks
 }
 
-// TODO-UPDATE-COMMENT: does not mention the semantics output
-// ---
-// Waits for the checks, then adds the `odin` findings to `result`, counts the checks that ran
-// twice and marks muted packages. An untrusted check adds `compiler-output` instead. `packages` is
-// the slice `start_compile` took. Allocates what it adds with `allocator`.
 finish_compile :: proc(
     checks: ^Check_Jobs,
     packages: []Package,
@@ -260,10 +248,6 @@ fresh_semantics_path :: proc(
     return path
 }
 
-// TODO-UPDATE-COMMENT: does not mention the semantics output
-// ---
-// Command line of one check. The package-scoped flags take the package's name, never its
-// directory, and are left out for a package no file names. Allocates with `allocator`.
 check_command :: proc(
     odin, dir: string,
     pkg: Package,
