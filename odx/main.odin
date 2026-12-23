@@ -7,7 +7,7 @@ import "core:strings"
 import "core:sys/posix"
 
 main :: proc() {
-    os.exit(run_on_work_stack(run))
+    os.exit(int(run_on_work_stack(run)))
 }
 
 // The stack of the thread that does odx's work. `core:odin/parser`, odx's walk and the printer each
@@ -20,10 +20,10 @@ WORK_STACK_SIZE :: 1 << 30
 // Runs `work` on a new thread with `WORK_STACK_SIZE` of stack and returns its result. It runs
 // `work` on the calling thread when no such thread starts. `core:thread` can't do this: it sizes a
 // stack from the soft `RLIMIT_STACK`, which can't pass the hard limit, 64 MB on macOS.
-run_on_work_stack :: proc(work: proc() -> int) -> int {
+run_on_work_stack :: proc(work: proc() -> i32) -> i32 {
     Call :: struct {
-        work:   proc() -> int,
-        result: int,
+        work:   proc() -> i32,
+        result: i32,
     }
     call := Call {
         work = work,
@@ -49,7 +49,7 @@ run_on_work_stack :: proc(work: proc() -> int) -> int {
     return call.result
 }
 
-run :: proc() -> int {
+run :: proc() -> i32 {
     result := Result {
         rule_set = RULE_SET,
     }
@@ -59,11 +59,11 @@ run :: proc() -> int {
     case Error:
         append(&result.errors, parsed)
     case Init_Command:
-        return int(run_init())
+        return run_init()
     case Format_Child_Command:
-        return int(run_format(parsed))
+        return run_format(parsed)
     case Group_Child_Command:
-        return int(run_group())
+        return run_group()
     case Run_Command:
         cmd = parsed.output
         if run_repo(parsed, &result) != nil {
@@ -97,7 +97,7 @@ run :: proc() -> int {
 }
 
 @(private = "file")
-print :: proc(text: string) -> int {
+print :: proc(text: string) -> i32 {
     if _, err := os.write_string(os.stdout, text); err != nil {
         return 2
     }
@@ -208,7 +208,7 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
         append(&result.errors, Error{.Usage, message})
         return
     }
-    args := os.args[len(os.args) - int(cmd.arg_count):]
+    args := os.args[u32(len(os.args)) - cmd.arg_count:]
     run_program(odin, repo.root, config, &packages[index], args, result, context.allocator)
     if len(result.errors) > 0 {
         return

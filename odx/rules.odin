@@ -644,9 +644,9 @@ note_muted :: proc(packages: []Package, result: ^Result) {
 // Allocates the lines with `context.allocator`.
 note_test_tagged :: proc(packages: []Package, result: ^Result) {
     for p in packages {
-        files := 0
+        files: u32
         for file in p.files {
-            files += int(file.is_test)
+            files += u32(file.is_test)
         }
         if files > 0 {
             line := fmt.aprintf(TEST_TAGGED_LINE, p.dir, files, allocator = context.allocator)

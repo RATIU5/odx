@@ -223,8 +223,8 @@ add_tangle_findings :: proc(
         first := list[0]
         finding := Finding {
             path    = first.path,
-            line    = int(first.line),
-            col     = int(first.col),
+            line    = first.line,
+            col     = first.col,
             rule    = .Tangle,
             message = tangle_message(list[:], scratch),
         }

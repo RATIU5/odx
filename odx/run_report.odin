@@ -149,12 +149,12 @@ run_site_finding :: proc(
     prefix := fmt.tprintf("%s/", root)
     if strings.has_prefix(site.file, prefix) {
         finding.path = site.file[len(prefix):]
-        finding.line, finding.col = int(site.line), int(site.col)
+        finding.line, finding.col = site.line, site.col
         finding.message = what
         return finding
     }
     finding.path = anchor.path
-    finding.line, finding.col = int(anchor.line), int(anchor.col)
+    finding.line, finding.col = anchor.line, anchor.col
     finding.message = fmt.aprintf(
         "%s (%s %s:%d:%d)",
         what,

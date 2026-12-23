@@ -46,7 +46,7 @@ Store_Search :: struct {
 
 @(private = "file")
 Proc_Search :: struct {
-    offset: int,
+    offset: u32,
     lit:    ^ast.Proc_Lit,
 }
 
@@ -56,7 +56,7 @@ source_text :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> string
         return text
     }
     text := ""
-    if int(file) < len(sem.files) {
+    if file < u32(len(sem.files)) {
         data, err := os.read_entire_file(sem.files[file], sources.allocator)
         if err == nil {
             text = string(data)
@@ -71,7 +71,7 @@ param_is_stored :: proc(
     sem: Semantics,
     sources: ^Source_Cache,
     entity: u32,
-    index: int,
+    index: u32,
     label: string,
 ) -> bool {
     first, found := find_callee(sem, sources, entity)
@@ -134,7 +134,7 @@ find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Cal
         return {}, false
     }
     search := Proc_Search {
-        offset = int(e.offset),
+        offset = e.offset,
     }
     visitor := ast.Visitor {
         visit = find_proc,
@@ -157,7 +157,7 @@ find_proc :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         return v
     }
     for name, i in decl.names {
-        if name.pos.offset == search.offset && i < len(decl.values) {
+        if u32(name.pos.offset) == search.offset && i < len(decl.values) {
             search.lit, _ = decl.values[i].derived.(^ast.Proc_Lit)
         }
     }
@@ -185,11 +185,11 @@ callee_named :: proc(from: Callee, name: string) -> (Callee, bool) {
 }
 
 @(private = "file", require_results)
-param_name :: proc(callee: Callee, index: int, label: string) -> string {
+param_name :: proc(callee: Callee, index: u32, label: string) -> string {
     if callee.lit.type.params == nil {
         return ""
     }
-    at := 0
+    at: u32
     for field in callee.lit.type.params.list {
         variadic := false
         if field.type != nil {
@@ -281,7 +281,7 @@ find_assigned :: proc(search: ^Store_Search, n: ^ast.Assign_Stmt) {
 find_passed :: proc(search: ^Store_Search, call: ^ast.Call_Expr) {
     ident, plain := call.expr.derived.(^ast.Ident)
     if plain && slice.contains(APPENDERS[:], ident.name) {
-        spread := int(call.ellipsis.kind != .Invalid)
+        spread := call.ellipsis.kind != .Invalid ? 1 : 0
         if len(call.args) < 2 || is_byte_buffer(search.callee, call.args[0]) {
             return
         }
@@ -302,7 +302,7 @@ find_passed :: proc(search: ^Store_Search, call: ^ast.Call_Expr) {
         if !found {
             continue
         }
-        if name := param_name(next, i, label); name != "" {
+        if name := param_name(next, u32(i), label); name != "" {
             append(search.work, Kept_Param{next, name})
         }
     }

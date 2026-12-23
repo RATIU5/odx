@@ -19,7 +19,7 @@ Repo :: struct {
 }
 
 Config :: struct {
-    rule_set:     int,
+    rule_set:     u32,
     odin:         string,
     pending:      [dynamic]Pending_Entry,
     vendored:     [dynamic]string,
@@ -32,8 +32,8 @@ Config :: struct {
 Pending_Entry :: struct {
     dir:    string,
     reason: string,
-    line:   int,
-    col:    int,
+    line:   u32,
+    col:    u32,
 }
 
 // `path` is the directory's real path, which is what the compiler gets.
@@ -183,7 +183,7 @@ check_vendored_not_pending :: proc(config: ^Config, errors: ^[dynamic]Error) {
     defer virtual.arena_destroy(&scratch)
     allocator := virtual.arena_allocator(&scratch)
 
-    pending_count := make(map[string]int, len(config.pending), allocator)
+    pending_count := make(map[string]u32, len(config.pending), allocator)
     for entry in config.pending {
         cleaned, _ := os.clean_path(entry.dir, allocator)
         pending_count[cleaned] += 1
@@ -232,7 +232,7 @@ decode_key :: proc(
                 ),
             )
         case:
-            config.rule_set = int(n)
+            config.rule_set = u32(n)
         }
     case .Odin:
         config.odin = value.(string) or_return
@@ -369,10 +369,12 @@ invalid :: proc(format: string, args: ..any) -> Error {
 }
 
 // Lines and columns count from 1, and columns count code points.
-text_position :: proc(text: string, offset: int) -> (line, col: int) {
-    before := text[:clamp(offset, 0, len(text))]
+text_position :: proc(text: string, offset: i64) -> (line, col: u32) {
+    before := text[:clamp(offset, 0, i64(len(text)))]
     line_start := strings.last_index_byte(before, '\n') + 1
-    return 1 + strings.count(before, "\n"), 1 + utf8.rune_count_in_string(before[line_start:])
+    line = u32(1 + strings.count(before, "\n"))
+    col = u32(1 + utf8.rune_count_in_string(before[line_start:]))
+    return
 }
 
 // A JSON tree that keeps object members in source order with their key's position.
@@ -399,14 +401,14 @@ Json_Object :: distinct [dynamic]Json_Member
 @(private = "file")
 Json_Member :: struct {
     key:   string,
-    line:  int,
-    col:   int,
+    line:  u32,
+    col:   u32,
     value: Json_Value,
 }
 
 @(private = "file")
 Syntax_Error :: struct {
-    offset: int,
+    offset: i64,
     what:   string,
 }
 
@@ -424,7 +426,7 @@ Json_Reader :: struct {
 read_json :: proc(data: string) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     // The tokenizer skips these as whitespace, and JSON doesn't allow them.
     if i := strings.index_any(data, "\v\f"); i >= 0 {
-        return nil, Syntax_Error{i, "unexpected character"}
+        return nil, Syntax_Error{i64(i), "unexpected character"}
     }
     r := Json_Reader {
         data      = data,
@@ -433,7 +435,7 @@ read_json :: proc(data: string) -> (value: Json_Value, err: Maybe(Syntax_Error))
     advance(&r) or_return
     value = read_value(&r) or_return
     if r.token.kind != .EOF {
-        return nil, Syntax_Error{r.token.offset, "unexpected text after the JSON value"}
+        return nil, Syntax_Error{i64(r.token.offset), "unexpected text after the JSON value"}
     }
     return
 }
@@ -463,15 +465,15 @@ advance :: proc(r: ^Json_Reader) -> Maybe(Syntax_Error) {
     case:
         what = "unexpected character"
     }
-    return Syntax_Error{token.offset, what}
+    return Syntax_Error{i64(token.offset), what}
 }
 
 @(private = "file")
 expected :: proc(r: ^Json_Reader, what: string) -> Syntax_Error {
     if r.token.kind == .EOF {
-        return {r.token.offset, "unexpected end of file"}
+        return {i64(r.token.offset), "unexpected end of file"}
     }
-    return {r.token.offset, what}
+    return {i64(r.token.offset), what}
 }
 
 // odx:ignore no-recursion JSON values nest; depth is bounded by the file
@@ -527,7 +529,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
         for member in object {
             if member.key == key {
                 return nil, Syntax_Error {
-                    key_token.offset,
+                    i64(key_token.offset),
                     fmt.aprintf("duplicate key '%s'", key, allocator = context.allocator),
                 }
             }
@@ -538,7 +540,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
         }
         advance(r) or_return
         member_value := read_value(r) or_return
-        line, col := text_position(r.data, key_token.offset)
+        line, col := text_position(r.data, i64(key_token.offset))
         append(&object, Json_Member{key, line, col, member_value})
 
         #partial switch r.token.kind {
@@ -549,7 +551,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
             comma := r.token
             advance(r) or_return
             if r.token.kind == .Close_Brace {
-                return nil, Syntax_Error{comma.offset, "trailing comma"}
+                return nil, Syntax_Error{i64(comma.offset), "trailing comma"}
             }
         case:
             return nil, expected(r, "expected ',' or '}'")
@@ -577,7 +579,7 @@ read_array :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Err
             comma := r.token
             advance(r) or_return
             if r.token.kind == .Close_Bracket {
-                return nil, Syntax_Error{comma.offset, "trailing comma"}
+                return nil, Syntax_Error{i64(comma.offset), "trailing comma"}
             }
         case:
             return nil, expected(r, "expected ',' or ']'")

@@ -14,7 +14,7 @@ import "core:time"
 @(private = "file")
 exit_code_of :: proc(end: Child_End, allocator: runtime.Allocator) -> (code: i32, stop: bool) {
     exited, has_code := end.status.(Exited)
-    return i32(exited.code) if end.error == "" && !end.timed_out && has_code else -1, false
+    return exited.code if end.error == "" && !end.timed_out && has_code else -1, false
 }
 
 @(private = "file")

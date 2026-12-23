@@ -14,10 +14,10 @@ import "core:strings"
 import "../../odx"
 
 main :: proc() {
-    os.exit(odx.run_on_work_stack(run))
+    os.exit(int(odx.run_on_work_stack(run)))
 }
 
-run :: proc() -> int {
+run :: proc() -> i32 {
     if len(os.args) < 2 {
         fmt.eprintln("usage: fixture-fmt <path>...")
         return 2

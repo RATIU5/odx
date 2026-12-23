@@ -123,7 +123,7 @@ parse_config_takes_only_the_rule_set_this_release_runs :: proc(t: ^testing.T) {
         config, errors := parse_config(text, ".", allocator)
         if c.message == "" {
             testing.expectf(t, len(errors) == 0, "version %d: errors %v", c.version, errors)
-            testing.expect_value(t, u32(config.rule_set), c.version)
+            testing.expect_value(t, config.rule_set, c.version)
             continue
         }
         testing.expectf(t, len(errors) == 1, "version %d: errors %v", c.version, errors)

@@ -23,7 +23,7 @@ associated_type :: proc(
     if d.kind != .Proc || d.parent != NO_DECL || d.param_count == 0 {
         return "", false
     }
-    assert(int(d.first_item) < len(ir.items))
+    assert(d.first_item < u32(len(ir.items)))
     first := ir.items[d.first_item]
     if first.kind != .Param || .Variadic in first.flags || strings.has_prefix(first.name, "$") {
         return "", false

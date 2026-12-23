@@ -22,14 +22,14 @@ Source_File :: struct {
     // The identifier after the file's first `package` token, or "" when it has none.
     name:         string,
     // Where that `package` token starts, or 0 and 0.
-    package_line: int,
-    package_col:  int,
+    package_line: u32,
+    package_col:  u32,
     // The targets the compiler compiles the file for, `#+test` aside. Empty for an unreadable file.
     targets:      Targets,
     is_test:      bool,
     // False when odx can't read or parse the file, so its parsed rules skip it.
     parsed:       bool,
-    size:         int,
+    size:         u64,
     // The paths the file names, and its own link when it is a symlink, before resolving.
     paths:        [dynamic]Path_Ref,
     findings:     [dynamic]Finding,
@@ -76,7 +76,7 @@ Package :: struct {
     // that run when muted apply.
     muted:       bool,
     // How many findings were dropped because it is muted, without those an ignore covers.
-    muted_count: int,
+    muted_count: u32,
     semantics:   [Target]string,
 }
 
@@ -341,7 +341,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
         return file, true
     }
     src := string(data)
-    file.size = len(src)
+    file.size = u64(len(src))
     header := scan_header(src, scratch)
     verdict := judge_tags(header.tags[:], project)
     if verdict.ignored {
@@ -351,7 +351,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
     file.targets = file_name_targets(os.base(abs)) & verdict.targets
     file.is_test = verdict.is_test
     if header.package_offset >= 0 {
-        file.package_line, file.package_col = text_position(src, int(header.package_offset))
+        file.package_line, file.package_col = text_position(src, header.package_offset)
     }
     check_package_name(&file, dir)
     check_long_file(&file, src)
@@ -374,7 +374,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
         read_ignores(&file, src, parsed, header.package_offset, w.allocator, scratch)
     }
     if e, failed := parse_error.?; failed {
-        line, col := text_position(src, int(e.offset))
+        line, col := text_position(src, i64(e.offset))
         message := fmt.aprintf("odx can't parse this file: %s", e.message, allocator = w.allocator)
         append(
             &file.findings,

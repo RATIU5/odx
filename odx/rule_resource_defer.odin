@@ -265,7 +265,7 @@ find_release :: proc(
             }
             if item.arg_count == 0 && frees(sem.entities[entity]) {
                 release = .Not_Deferred
-            } else if param_is_stored(sem, sources, entity, int(item.arg_count), item.text) {
+            } else if param_is_stored(sem, sources, entity, item.arg_count, item.text) {
                 return .Done
             }
         }

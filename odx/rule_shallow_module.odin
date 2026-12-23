@@ -12,7 +12,7 @@ Proc_Ref :: struct {
 }
 
 File_Owner :: struct {
-    package_index: int,
+    package_index: u32,
     path:          string,
 }
 
@@ -25,7 +25,7 @@ file_owners :: proc(
     owners := make(map[string]File_Owner, len(packages), allocator)
     for p, i in packages {
         for file in p.files {
-            owner := File_Owner{i, file.path}
+            owner := File_Owner{u32(i), file.path}
             owners[fmt.aprintf("%s/%s", root, file.path, allocator = allocator)] = owner
             if file.link_target != "" {
                 owners[file.link_target] = owner
@@ -39,12 +39,12 @@ add_shown_procs :: proc(
     shown: ^map[Proc_Ref]struct{},
     owners: map[string]File_Owner,
     packages: []Package,
-    caller: int,
+    caller: u32,
     sem: Semantics,
     root: string,
     allocator: runtime.Allocator,
 ) {
-    assert(caller < len(packages))
+    assert(caller < u32(len(packages)))
     for file in packages[caller].files {
         if !is_source_to_judge(file) {
             continue
@@ -75,10 +75,10 @@ add_shown_procs :: proc(
 
 @(private = "file")
 Shallow_Count :: struct {
-    working: int,
-    shown:   int,
-    lone:    int,
-    by_type: map[string]int,
+    working: u32,
+    shown:   u32,
+    lone:    u32,
+    by_type: map[string]u32,
 }
 
 check_shallow_module :: proc(
@@ -91,7 +91,7 @@ check_shallow_module :: proc(
     if count.shown <= SHALLOW_LIMIT || count.working - count.shown > count.shown {
         return
     }
-    too_long := len(count.by_type) + count.lone > SHALLOW_LIMIT
+    too_long := u32(len(count.by_type)) + count.lone > SHALLOW_LIMIT
     for _, procs in count.by_type {
         too_long ||= procs > SHALLOW_LIMIT
     }
@@ -122,7 +122,7 @@ count_shown :: proc(
             add_package_types(&types, file.ir)
         }
     }
-    count.by_type = make(map[string]int, 0, scratch)
+    count.by_type = make(map[string]u32, 0, scratch)
     for file in pkg.files {
         if !is_source_to_judge(file) {
             continue

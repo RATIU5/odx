@@ -38,7 +38,7 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
                 add_assert_findings(&found, &pkg, sem, root)
                 add_allocator_findings(&found, &pkg, sem, root, &sources)
                 add_resource_findings(&found, &pkg, sem, root, &sources)
-                add_shown_procs(&shown, owners, packages, i, sem, root, keep)
+                add_shown_procs(&shown, owners, packages, u32(i), sem, root, keep)
                 add_field_facts(&fields, owners, packages, u32(i), sem, root)
                 add_tangle_edges(&graph, owners, pkg, sem, root)
             }

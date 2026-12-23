@@ -166,8 +166,8 @@ add_path_ref :: proc(
         kind    = kind,
         written = strings.clone(written, allocator),
     }
-    line, col := text_position(c.src, int(offset))
-    path_line, path_col := text_position(c.src, int(path_offset))
+    line, col := text_position(c.src, i64(offset))
+    path_line, path_col := text_position(c.src, i64(path_offset))
     ref.line, ref.col = u32(line), u32(col)
     ref.path_line, ref.path_col = u32(path_line), u32(path_col)
     append(c.refs, ref)
@@ -247,8 +247,8 @@ check_paths :: proc(
                         &file,
                         Finding {
                             path = file.path,
-                            line = int(ref.line),
-                            col = int(ref.col),
+                            line = ref.line,
+                            col = ref.col,
                             rule = .Import_Escape,
                             message = message,
                         },
@@ -267,8 +267,8 @@ check_paths :: proc(
                         &file,
                         Finding {
                             path = file.path,
-                            line = int(ref.path_line),
-                            col = int(ref.path_col),
+                            line = ref.path_line,
+                            col = ref.path_col,
                             rule = .Path_Case,
                             message = message,
                         },

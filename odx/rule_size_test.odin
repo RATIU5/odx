@@ -5,7 +5,7 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-file_of_text :: proc(src: string, package_line, package_col: int) -> Source_File {
+file_of_text :: proc(src: string, package_line, package_col: u32) -> Source_File {
     file := Source_File {
         path         = "a.odin",
         package_line = package_line,

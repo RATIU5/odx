@@ -42,12 +42,12 @@ PTR50 :: "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
 // against.
 @(test)
 the_work_stack_carries_the_parser_twice_as_deep_as_the_compiler_goes :: proc(t: ^testing.T) {
-    failed := run_on_work_stack(proc() -> int {
+    failed := run_on_work_stack(proc() -> i32 {
         arena: virtual.Arena
         ensure(virtual.arena_init_growing(&arena) == nil, "out of memory")
         defer virtual.arena_destroy(&arena)
         context.allocator = virtual.arena_allocator(&arena)
-        failed := 0
+        failed: i32
         for shape, i in NESTING_SHAPES {
             depth := int(2 * shape.compiler_dies_at)
             src := strings.concatenate(
@@ -75,7 +75,7 @@ the_work_stack_carries_the_parser_twice_as_deep_as_the_compiler_goes :: proc(t: 
 
 @(test)
 run_on_work_stack_returns_what_the_work_returns :: proc(t: ^testing.T) {
-    testing.expect_value(t, run_on_work_stack(proc() -> int {return 7}), 7)
+    testing.expect_value(t, run_on_work_stack(proc() -> i32 {return 7}), 7)
 }
 
 @(test)

@@ -130,7 +130,7 @@ finish_compile :: proc(
 
     // An untrusted check ends the run, and the runs before it still count.
     for run in pool.runs {
-        result.compiler_retries += int(run.retried)
+        result.compiler_retries += u32(run.retried)
     }
     for run, i in pool.runs {
         if u, untrusted := run.outcome.(Untrusted); untrusted {
@@ -222,8 +222,8 @@ finish_compile :: proc(
 odin_finding :: proc(placed: Placed, allocator: runtime.Allocator) -> Finding {
     return Finding {
         path = strings.clone(placed.path, allocator),
-        line = int(placed.line),
-        col = int(placed.col),
+        line = placed.line,
+        col = placed.col,
         rule = .Odin,
         message = strings.clone(placed.message, allocator),
     }
@@ -483,8 +483,8 @@ collect_foreign_procedures :: proc(
             return
         }
         for name in s.names {
-            line, col := text_position(src, name.pos.offset)
-            append(names, Position{u32(line), u32(col)})
+            line, col := text_position(src, i64(name.pos.offset))
+            append(names, Position{line, col})
         }
     }
 }

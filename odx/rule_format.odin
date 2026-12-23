@@ -317,7 +317,7 @@ start_format :: proc(
     for p, i in packages {
         for f in p.files {
             if f.parsed {
-                append(&by_path, Format_Job{pkg = u32(i), path = f.path, size = u64(f.size)})
+                append(&by_path, Format_Job{pkg = u32(i), path = f.path, size = f.size})
             }
         }
     }
@@ -382,7 +382,7 @@ finish_format :: proc(
         case Formatted:
             continue
         case Differs:
-            finding.line = int(outcome.first_differing_line)
+            finding.line = outcome.first_differing_line
             finding.message = FORMAT_DIFFERS_MESSAGE
         case Refused:
             finding.message = FORMAT_REFUSED_MESSAGE
@@ -463,7 +463,7 @@ read_format_end :: proc(
     case Unreadable:
         return result, true
     }
-    if end.timed_out || end.status == (Signaled{int(posix.SIGALRM)}) {
+    if end.timed_out || end.status == (Signaled{posix.SIGALRM}) {
         return Timed_Out{}, true
     }
     return Crashed{}, false

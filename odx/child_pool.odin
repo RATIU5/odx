@@ -32,31 +32,31 @@ STREAM_NAMES := [Stream]string {
 // before it starts a child and gives it back after the reap. A budget must not move once a pool has
 // started with it.
 Child_Budget :: struct {
-    limit: int,
+    limit: u32,
     slots: sync.Sema,
 }
 
-init_child_budget :: proc(budget: ^Child_Budget, limit: int) {
+init_child_budget :: proc(budget: ^Child_Budget, limit: u32) {
     budget.limit = limit
-    sync.sema_post(&budget.slots, limit)
+    sync.sema_post(&budget.slots, int(limit))
 }
 
 // One heavy check can peak at 600 MB, so odx never runs more children at once than
 // there are gigabytes of RAM.
-worker_count :: proc() -> int {
-    n := os.get_processor_core_count()
+worker_count :: proc() -> u32 {
+    n := i64(os.get_processor_core_count())
     if total, ok := total_ram(); ok {
-        n = min(n, int(total / (1 << 30)))
+        n = min(n, total / (1 << 30))
     }
-    return max(n, 1)
+    return u32(max(n, 1))
 }
 
 Exited :: struct {
-    code: int,
+    code: i32,
 }
 
 Signaled :: struct {
-    signal: int,
+    signal: i32,
 }
 
 // How a child ended. `os.process_wait` gives a signal's number as an exit code, so odx asks the
@@ -108,7 +108,7 @@ Pool :: struct($Run: typeid) {
     runs:         []Run,
     arenas:       []virtual.Arena,
     threads:      []^thread.Thread,
-    next:         int,
+    next:         u32,
     stop:         bool,
     killed:       bool,
 }
@@ -124,7 +124,7 @@ start_pool :: proc(pool: ^Pool($Run), config: Pool_Config(Run), allocator: runti
     if len(pool.commands) == 0 {
         return
     }
-    pool.arenas = make([]virtual.Arena, min(pool.budget.limit, len(pool.commands)), allocator)
+    pool.arenas = make([]virtual.Arena, min(pool.budget.limit, u32(len(pool.commands))), allocator)
     pool.threads = make([]^thread.Thread, len(pool.arenas), allocator)
     for &arena, i in pool.arenas {
         arena_init_or_die(&arena)
@@ -133,7 +133,7 @@ start_pool :: proc(pool: ^Pool($Run), config: Pool_Config(Run), allocator: runti
         has_slot := sync.sema_wait_with_timeout(&pool.budget.slots, time.Nanosecond)
         pool.threads[i] = thread.create_and_start_with_poly_data3(
             pool,
-            i,
+            u32(i),
             has_slot,
             pool_worker(Run),
         )
@@ -168,8 +168,8 @@ destroy_pool :: proc(pool: ^Pool($Run)) {
 
 // Takes a slot and then a job, so every job before the last one started has run.
 @(private = "file")
-pool_worker :: proc($Run: typeid) -> proc(pool: ^Pool(Run), worker: int, has_slot: bool) {
-    return proc(pool: ^Pool(Run), worker: int, has_slot: bool) {
+pool_worker :: proc($Run: typeid) -> proc(pool: ^Pool(Run), worker: u32, has_slot: bool) {
+    return proc(pool: ^Pool(Run), worker: u32, has_slot: bool) {
             allocator := virtual.arena_allocator(&pool.arenas[worker])
             has_slot := has_slot
             // odx:ignore loop-bound ends when the pool stops or the slots run out
@@ -181,7 +181,7 @@ pool_worker :: proc($Run: typeid) -> proc(pool: ^Pool(Run), worker: int, has_slo
                 job := sync.atomic_add(&pool.next, 1)
                 end: Child_End
                 ended := false
-                if job < len(pool.commands) {
+                if job < u32(len(pool.commands)) {
                     end, ended = run_child(pool, job, allocator)
                     if ended && pool.retry_signaled && died_on_its_own(end) {
                         end, ended = run_child(pool, job, allocator)
@@ -285,7 +285,7 @@ run_captured :: proc(
     limit: time.Duration,
     killed: ^bool,
     allocator: runtime.Allocator,
-    stream_cap := STREAM_CAP,
+    stream_cap: i64 = STREAM_CAP,
     group := false,
 ) -> (
     end: Child_End,
@@ -376,8 +376,8 @@ run_captured :: proc(
     if !ended {
         return
     }
-    for held := PIPE_CAPACITY; read_errno == nil && held > 0 && pipes_open(pipes); {
-        read: int
+    for held: i64 = PIPE_CAPACITY; read_errno == nil && held > 0 && pipes_open(pipes); {
+        read: i64
         read, read_errno = drain_pipes(&pipes, 0, stream_cap)
         if read == 0 {
             break
@@ -404,7 +404,7 @@ run_captured :: proc(
 capture_error :: proc(
     read_errno, wait_errno: posix.Errno,
     over: Maybe(Stream),
-    stream_cap: int,
+    stream_cap: i64,
     allocator: runtime.Allocator,
 ) -> string {
     stream, over_cap := over.?
@@ -459,9 +459,9 @@ pipes_open :: proc(pipes: Pipes) -> bool {
 drain_pipes :: proc(
     pipes: ^Pipes,
     wait: time.Duration,
-    stream_cap: int,
+    stream_cap: i64,
 ) -> (
-    read: int,
+    read: i64,
     errno: posix.Errno,
 ) {
     if pipes.over != nil {
@@ -479,20 +479,20 @@ drain_pipes :: proc(
         text := &pipes.texts[stream]
         held := len(text)
         // One byte past the cap is enough to know that the child crossed it.
-        room := min(CAPTURE_CHUNK, stream_cap + 1 - held)
-        if cap(text^) - held < room {
+        room := min(CAPTURE_CHUNK, stream_cap + 1 - i64(held))
+        if i64(cap(text^) - held) < room {
             // Doubling keeps the copying linear in the stream's size. Growing by one read at a
             // time copies the whole text on every read.
-            grown := min(max(2 * cap(text^), held + room), stream_cap + 1)
-            ensure(non_zero_reserve(text, grown) == nil, "out of memory")
+            grown := min(max(i64(2 * cap(text^)), i64(held) + room), stream_cap + 1)
+            ensure(non_zero_reserve(text, int(grown)) == nil, "out of memory")
         }
         n := posix.read(fd.fd, raw_data(text^)[held:], uint(room))
         // The bytes are already there, and `resize` would zero them.
         non_zero_resize(text, held + max(n, 0))
         switch {
         case n > 0:
-            read += n
-            if len(text) > stream_cap {
+            read += i64(n)
+            if i64(len(text)) > stream_cap {
                 pipes.over = stream
                 return
             }
@@ -533,9 +533,9 @@ child_ending :: proc(
         case info.si_signo == nil:
             return
         case info.si_code.chld == .EXITED:
-            return Exited{int(info.si_status)}, true, nil
+            return Exited{info.si_status}, true, nil
         }
-        return Signaled{int(info.si_status)}, true, nil
+        return Signaled{info.si_status}, true, nil
     }
 }
 
@@ -543,7 +543,7 @@ child_ending :: proc(
 @(private = "file", require_results)
 run_child :: proc(
     pool: ^Pool($Run),
-    job: int,
+    job: u32,
     allocator: runtime.Allocator,
 ) -> (
     end: Child_End,
@@ -591,8 +591,8 @@ debug_timeout :: proc(variable: string, fallback: time.Duration) -> time.Duratio
 
 write_timeout :: proc(b: ^strings.Builder, timeout: time.Duration) {
     if timeout % time.Second == 0 {
-        fmt.sbprintf(b, "timed out after %d s", int(timeout / time.Second))
+        fmt.sbprintf(b, "timed out after %d s", i64(timeout / time.Second))
     } else {
-        fmt.sbprintf(b, "timed out after %d ms", int(timeout / time.Millisecond))
+        fmt.sbprintf(b, "timed out after %d ms", i64(timeout / time.Millisecond))
     }
 }

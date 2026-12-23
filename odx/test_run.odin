@@ -290,9 +290,9 @@ test_event_finding :: proc(
         )
         rule = .Address_Sanitizer
     }
-    path, line := fallback, 1
+    path, line := fallback, u32(1)
     if event.site.file != "" {
-        path, line = site_path(pkg, event.site.file, fallback), int(event.site.line)
+        path, line = site_path(pkg, event.site.file, fallback), event.site.line
     }
     return Finding{path = path, line = line, col = 1, rule = rule, message = message}, true
 }

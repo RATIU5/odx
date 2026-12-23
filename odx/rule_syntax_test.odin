@@ -231,7 +231,7 @@ time_in_test_reports_one_finding_per_test_that_uses_the_real_clock :: proc(t: ^t
             {"package a\n\n", c.imports, "\n\n", c.body},
             context.temp_allocator,
         )
-        first_body_line := 5 + strings.count(c.imports, "\n")
+        first_body_line := 5 + u32(strings.count(c.imports, "\n"))
         got := time_in_test_findings(src)
         testing.expectf(t, len(got) == len(c.want), "%s: got %v, want %v", c.name, got, c.want)
         if len(got) == len(c.want) {

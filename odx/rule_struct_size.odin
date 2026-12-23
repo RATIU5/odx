@@ -20,8 +20,8 @@ check_struct_size_asserts :: proc(packages: []Package) {
                 )
                 finding := Finding {
                     path    = file.path,
-                    line    = int(d.first_line),
-                    col     = int(d.col),
+                    line    = d.first_line,
+                    col     = d.col,
                     rule    = .Struct_Size_Assert,
                     message = message,
                 }

@@ -32,8 +32,8 @@ check_pass_through_procs :: proc(packages: []Package, scratch: runtime.Allocator
                 )
                 finding := Finding {
                     path    = file.path,
-                    line    = int(d.first_line),
-                    col     = int(d.col),
+                    line    = d.first_line,
+                    col     = d.col,
                     rule    = .Pass_Through_Proc,
                     message = message,
                 }

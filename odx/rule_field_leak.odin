@@ -398,8 +398,8 @@ struct_leaks :: proc(
         }
         finding := Finding {
             path    = s.file,
-            line    = int(s.decl.first_line),
-            col     = int(s.decl.col),
+            line    = s.decl.first_line,
+            col     = s.decl.col,
             rule    = .Field_Leak,
             message = fmt.aprintf(
                 "field `%s` of `%s` is mutated outside `%s`, by `%s`",

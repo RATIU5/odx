@@ -92,8 +92,8 @@ read_ignores :: proc(
                 file,
                 Finding {
                     path = file.path,
-                    line = int(ignore.line),
-                    col = int(ignore.col),
+                    line = ignore.line,
+                    col = ignore.col,
                     rule = .Ignore_Invalid,
                     message = problem,
                 },
@@ -296,7 +296,7 @@ bind :: proc(
         return nil, false
     }
 
-    assert(int(target) < len(b.preorder))
+    assert(target < i32(len(b.preorder)))
     span := b.preorder[target]
     own := own_body(span.node)
     holes := make([dynamic]Line_Run, scratch)
@@ -368,17 +368,17 @@ own_body :: proc(target: ^ast.Node) -> ^ast.Node {
 
 @(private = "file", require_results)
 first_child_after :: proc(b: Binder, parent: i32, offset: u32) -> (child: i32, found: bool) {
-    first, last := 0, len(b.preorder) - 1
+    first, last: i32 = 0, i32(len(b.preorder)) - 1
     if parent != FILE_SCOPE {
-        first, last = int(parent) + 1, int(b.preorder[parent].last_descendant)
+        first, last = parent + 1, i32(b.preorder[parent].last_descendant)
     }
-    assert(last < len(b.preorder))
+    assert(last < i32(len(b.preorder)))
     for i in first ..= last {
         n := b.preorder[i].node
         if b.preorder[i].parent == parent &&
            u32(n.pos.offset) > offset &&
            (!found || n.pos.offset < b.preorder[child].node.pos.offset) {
-            child, found = i32(i), true
+            child, found = i, true
         }
     }
     return
@@ -471,8 +471,8 @@ apply_ignores :: proc(packages: []Package, result: ^Result) {
                         &pkg,
                         {
                             path = file.path,
-                            line = int(ignore.line),
-                            col = int(ignore.col),
+                            line = ignore.line,
+                            col = ignore.col,
                             rule = .Ignore_Unused,
                             message = UNUSED,
                         },
@@ -543,7 +543,7 @@ last_covering :: proc(ignores: []Ignore, f: Finding) -> ^Ignore {
             continue
         }
         for run in ignore.covers {
-            if int(run.first) <= f.line && f.line <= int(run.last) {
+            if run.first <= f.line && f.line <= run.last {
                 return &ignore
             }
         }

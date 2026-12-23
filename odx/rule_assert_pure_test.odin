@@ -87,7 +87,7 @@ rule_lines :: proc(fx: ^Fixture, rule: Rule) -> []string {
 }
 
 @(private = "file")
-pure_line :: proc(line: int, name: string, held: bool = false) -> string {
+pure_line :: proc(line: u32, name: string, held: bool = false) -> string {
     suffix := " held back" if held else ""
     return fmt.tprintf(
         "main.odin:%d:12 `assert` calls `%s`, which may change state, " +

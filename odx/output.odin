@@ -72,8 +72,8 @@ Error codes, printed on stderr as "odx: error: <code>: <message>":
 
 Finding :: struct {
     path:      string,
-    line:      int,
-    col:       int,
+    line:      u32,
+    col:       u32,
     rule:      Rule,
     message:   string,
     // A stderr line that is printed when the finding is, and "" for none. Compare and dedupe ignore
@@ -103,15 +103,15 @@ Note :: struct {
 Result :: struct {
     findings:         [dynamic]Finding,
     errors:           [dynamic]Error,
-    ignored:          int,
-    pending:          int,
-    skipped:          int,
+    ignored:          u32,
+    pending:          u32,
+    skipped:          u32,
     // In print order: the skipped packages, those with `#+test` files, then those with dropped
     // findings.
     notes:            [dynamic]Note,
     // How many times a signal ended the compiler and odx ran it again.
-    compiler_retries: int,
-    rule_set:         int,
+    compiler_retries: u32,
+    rule_set:         u32,
     odin:             string,
 }
 
@@ -212,9 +212,9 @@ sort_and_dedupe_findings :: proc(findings: ^[dynamic]Finding) {
 // Needs `findings` sorted by `finding_cmp`, which puts every shown finding before every held-back
 // one, so the shown ones form a prefix.
 @(private = "file")
-count_shown_findings :: proc(findings: []Finding) -> int {
-    count := 0
-    for count < len(findings) && !findings[count].held_back {
+count_shown_findings :: proc(findings: []Finding) -> u32 {
+    count: u32
+    for count < u32(len(findings)) && !findings[count].held_back {
         count += 1
     }
     return count
@@ -226,7 +226,7 @@ count_shown_findings :: proc(findings: []Finding) -> int {
 drop_held_back_copies_of_shown :: proc(findings: ^[dynamic]Finding) {
     shown_count := count_shown_findings(findings[:])
     shown := findings[:shown_count]
-    kept := shown_count
+    kept := len(shown)
     for f in findings[shown_count:] {
         unheld := f
         unheld.held_back = false
@@ -239,7 +239,7 @@ drop_held_back_copies_of_shown :: proc(findings: ^[dynamic]Finding) {
 }
 
 assign_finding_keys :: proc(findings: []Finding, allocator: runtime.Allocator) {
-    seen := make(map[string]int, context.temp_allocator)
+    seen := make(map[string]u32, context.temp_allocator)
     for &f in findings {
         scope: string
         if decl, from_walk := f.decl.?; from_walk {
@@ -276,7 +276,7 @@ message_hash :: proc(message: string) -> u64 {
     return hash
 }
 
-exit_code :: proc(result: Result) -> int {
+exit_code :: proc(result: Result) -> i32 {
     if len(result.errors) > 0 {
         return 2
     }
@@ -303,13 +303,13 @@ render_result :: proc(out, err: ^strings.Builder, result: Result, cmd: Check_Com
         fmt.sbprintf(err, "odx: error: %s: %s\n", ERROR_CODES[e.code], e.message)
     }
     failed := len(result.errors) > 0
-    total := cmd.pending ? len(result.findings) : count_shown_findings(result.findings[:])
+    total := cmd.pending ? u32(len(result.findings)) : count_shown_findings(result.findings[:])
     lines := result.findings[:total]
     if cmd.max_findings > 0 && cmd.max_findings < i64(total) {
         lines = lines[:cmd.max_findings]
     }
     if !failed {
-        render_notes(err, result, cmd, len(lines), total)
+        render_notes(err, result, cmd, u32(len(lines)), total)
     }
     // A run that ends in an error still says how often the compiler crashed.
     if result.compiler_retries > 0 {
@@ -323,7 +323,7 @@ render_notes :: proc(
     err: ^strings.Builder,
     result: Result,
     cmd: Check_Command,
-    printed, total: int,
+    printed, total: u32,
 ) {
     for note in result.notes {
         if cmd.pending || !note.held_back {
@@ -371,7 +371,7 @@ render_text :: proc(
     lines: []Finding,
 ) {
     count := count_shown_findings(result.findings[:])
-    shown := lines[:min(count, len(lines))]
+    shown := lines[:min(count, u32(len(lines)))]
     held := lines[len(shown):]
     for f in shown {
         render_finding_text(out, f)
@@ -509,7 +509,7 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
     }
     strings.write_string(out, `]}},"results":[`)
     count := failed ? 0 : count_shown_findings(result.findings[:])
-    assert(count <= len(result.findings))
+    assert(count <= u32(len(result.findings)))
     written := 0
     for f in result.findings {
         if failed || (f.held_back && !cmd.pending) {
@@ -523,7 +523,7 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
             out,
             `{{"ruleId":"%s","ruleIndex":%d,"level":"error","message":{{"text":`,
             RULES[f.rule].id,
-            int(f.rule),
+            u32(f.rule),
         )
         render_json_string(out, f.message)
         strings.write_string(out, `},"locations":[{"physicalLocation":{"artifactLocation":{"uri":`)

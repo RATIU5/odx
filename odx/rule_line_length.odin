@@ -32,7 +32,7 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
     skipped := layout.foreign_decl_lines[:]
 
     rest := strings.trim_prefix(src, BOM)
-    line_number := 0
+    line_number: u32
     for len(rest) > 0 {
         line := rest
         next := len(rest)
@@ -44,10 +44,10 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
         line = strings.trim_suffix(line, "\r")
         line_number += 1
 
-        for len(skipped) > 0 && int(skipped[0].last) < line_number {
+        for len(skipped) > 0 && skipped[0].last < line_number {
             skipped = skipped[1:]
         }
-        if len(skipped) > 0 && int(skipped[0].first) <= line_number {
+        if len(skipped) > 0 && skipped[0].first <= line_number {
             continue
         }
 
@@ -83,7 +83,7 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
             Finding {
                 path = path,
                 line = line_number,
-                col = col,
+                col = u32(col),
                 rule = .Line_Length,
                 message = message,
             },

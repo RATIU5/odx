@@ -63,7 +63,7 @@ add_assert_findings :: proc(
             if !is_assert_call(sem, index, item) {
                 continue
             }
-            args := assert_args(items, i)
+            args := assert_args(items, u32(i))
             for call in args {
                 if call.kind == .Call && may_change_state(sem, index, args, call) {
                     message := fmt.aprintf(
@@ -108,9 +108,9 @@ is_assert_call :: proc(sem: Semantics, file: u32, item: IR_Item) -> bool {
 }
 
 @(require_results)
-assert_args :: proc(items: []IR_Item, assert_at: int) -> []IR_Item {
+assert_args :: proc(items: []IR_Item, assert_at: u32) -> []IR_Item {
     end := assert_at + 1
-    for end < len(items) && items[end].in_assert == items[assert_at].offset {
+    for end < u32(len(items)) && items[end].in_assert == items[assert_at].offset {
         end += 1
     }
     return items[assert_at + 1:end]

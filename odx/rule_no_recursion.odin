@@ -59,8 +59,8 @@ check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
             )
             finding := Finding {
                 path    = file.path,
-                line    = int(d.first_line),
-                col     = int(d.col),
+                line    = d.first_line,
+                col     = d.col,
                 rule    = .No_Recursion,
                 message = message,
             }

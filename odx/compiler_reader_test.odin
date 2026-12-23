@@ -50,7 +50,7 @@ outcome_name :: proc(outcome: Check_Outcome) -> string {
 @(private = "file")
 Read_Case :: struct {
     name:      string,
-    exit_code: int,
+    exit_code: i32,
     timed_out: bool,
     stderr:    string,
     want:      string,

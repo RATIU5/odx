@@ -71,7 +71,7 @@ read_check :: proc(
         )
         return Untrusted{reason = reason, stderr = stderr}
     case Exited:
-        exit_code = i32(s.code)
+        exit_code = s.code
     }
     switch {
     case exit_code != 0 && exit_code != 1:
@@ -304,15 +304,15 @@ delete_ids :: proc(message: string) -> string {
         if i < 0 {
             break
         }
-        n := int(id_length(rest[i:]))
-        assert(n <= len(rest) - i)
+        n := id_length(rest[i:])
+        assert(n <= u32(len(rest) - i))
         if n == 0 {
             strings.write_string(&b, rest[:i + len("/* ")])
             rest = rest[i + len("/* "):]
             continue
         }
         strings.write_string(&b, strings.trim_suffix(rest[:i], " "))
-        rest = rest[i + n:]
+        rest = rest[i:][n:]
     }
     strings.write_string(&b, rest)
     return strings.to_string(b)

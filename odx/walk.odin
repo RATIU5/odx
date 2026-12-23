@@ -7,7 +7,7 @@ import "core:unicode/utf8"
 
 Ancestor :: struct {
     node:             ^ast.Node,
-    child_depth:      int,
+    child_depth:      u32,
     opens_proc_frame: bool,
 }
 
@@ -66,7 +66,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         return nil
     }
     parent: ^ast.Node
-    depth := 0
+    depth: u32
     opens_proc_frame := false
     if len(w.ancestors) > 0 {
         top := w.ancestors[len(w.ancestors) - 1]
@@ -139,14 +139,14 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
 }
 
 @(private = "file")
-visit_block :: proc(w: ^File_Walk, n: ^ast.Block_Stmt, parent: ^ast.Node, depth: int) -> int {
+visit_block :: proc(w: ^File_Walk, n: ^ast.Block_Stmt, parent: ^ast.Node, depth: u32) -> u32 {
     check_name_expr(w, n.label, .Label)
     is_body := is_proc_or_foreign_block_body(parent)
     check_block(w, n, is_body)
     if is_body {
         return depth
     }
-    check_nesting_depth(w, n, u32(depth + 1))
+    check_nesting_depth(w, n, depth + 1)
     return depth + 1
 }
 
@@ -156,7 +156,7 @@ visit_proc_lit :: proc(
     n: ^ast.Proc_Lit,
     parent: ^ast.Node,
 ) -> (
-    depth: int,
+    depth: u32,
     opens_proc_frame: bool,
 ) {
     if n.body != nil {
@@ -274,8 +274,10 @@ enclosing_decl_path :: proc(w: ^File_Walk) -> string {
 }
 
 // The tokenizer's column counts bytes, and a finding's counts code points.
-source_position :: proc(src: string, pos: tokenizer.Pos) -> (line, col: int) {
+source_position :: proc(src: string, pos: tokenizer.Pos) -> (line, col: u32) {
     before := src[:pos.offset]
     line_start := strings.last_index_byte(before, '\n') + 1
-    return pos.line, 1 + utf8.rune_count_in_string(strings.trim_prefix(before[line_start:], BOM))
+    line = u32(pos.line)
+    col = u32(1 + utf8.rune_count_in_string(strings.trim_prefix(before[line_start:], BOM)))
+    return
 }
