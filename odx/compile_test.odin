@@ -6,6 +6,21 @@ import "core:slice"
 import "core:strings"
 import "core:testing"
 
+@(private = "file", rodata)
+STRICT_FLAGS := [?]string {
+    "-no-entry-point",
+    "-collection:libs=/repo/libs",
+    "-define:DEBUG=true",
+    "-vet",
+    "-vet-cast",
+    "-strict-style",
+    "-vet-nil-deref",
+    "-vet-uninitialized",
+    "-vet-atomic-access",
+    "-vet-packages:bar",
+    "-strict-style-packages:bar",
+}
+
 @(test)
 check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
     config: Config
@@ -22,16 +37,6 @@ check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
         "-thread-count:1",
         "-ignore-unused-defineables",
     }
-    strict_flags := []string {
-        "-no-entry-point",
-        "-collection:libs=/repo/libs",
-        "-define:DEBUG=true",
-        "-vet",
-        "-vet-cast",
-        "-strict-style",
-        "-vet-packages:bar",
-        "-strict-style-packages:bar",
-    }
 
     cases := []struct {
         name:   string,
@@ -46,7 +51,7 @@ check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
             true,
             .Linux_Amd64,
             slice.concatenate(
-                [][]string{{"-target:linux_amd64"}, strict_flags},
+                [][]string{{"-target:linux_amd64"}, STRICT_FLAGS[:]},
                 context.temp_allocator,
             ),
         },
@@ -69,7 +74,7 @@ check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
             true,
             .Darwin_Arm64,
             slice.concatenate(
-                [][]string{{"-target:darwin_arm64"}, strict_flags},
+                [][]string{{"-target:darwin_arm64"}, STRICT_FLAGS[:]},
                 context.temp_allocator,
             ),
         },
@@ -135,6 +140,9 @@ check_command_leaves_out_the_package_flags_for_a_package_without_a_name :: proc(
         "-vet",
         "-vet-cast",
         "-strict-style",
+        "-vet-nil-deref",
+        "-vet-uninitialized",
+        "-vet-atomic-access",
     }
     testing.expectf(
         t,

@@ -522,7 +522,7 @@ tests_and_test_files_neither_write_nor_read :: proc(t: ^testing.T) {
     in_test := `
 @(test)
 checks :: proc(_: ^testing.T) {
-    a: ^Account
+    a := new(Account)
     a.balance = a.seal
 }
 `

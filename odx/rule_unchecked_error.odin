@@ -29,26 +29,30 @@ add_semantic_findings :: proc(
     for &pkg, i in packages {
         found: [dynamic]Finding
         defer delete(found)
-        for path in pkg.semantics {
+        for path, target in pkg.semantics {
             if path == "" {
                 continue
             }
             sem, loaded := load_semantics(path, virtual.arena_allocator(&arena))
-            if loaded {
-                sources := Source_Cache {
-                    texts     = make(map[u32]string, virtual.arena_allocator(&arena)),
-                    trees     = make(map[u32]^ast.File, virtual.arena_allocator(&arena)),
-                    allocator = virtual.arena_allocator(&arena),
-                }
-                add_unchecked_errors(&found, &pkg, sem, root, &sources)
-                add_assert_findings(&found, &pkg, sem, root)
-                add_allocator_findings(&found, &pkg, sem, root, &sources)
-                add_resource_findings(&found, &pkg, sem, root, &sources)
-                add_shown_procs(&shown, owners, packages, u32(i), sem, root, keep)
-                add_field_facts(&fields, owners, packages, u32(i), sem, root)
-                add_tangle_edges(&graph, owners, pkg, sem, root)
-                mark_allowed_casts(&pkg, sem, root, library, &sources)
+            if !loaded {
+                wrote := "semantic data odx can't read"
+                error := semantics_error(pkg.dir, target, wrote, context.allocator)
+                _, _ = append(&result.errors, error)
+                return
             }
+            sources := Source_Cache {
+                texts     = make(map[u32]string, virtual.arena_allocator(&arena)),
+                trees     = make(map[u32]^ast.File, virtual.arena_allocator(&arena)),
+                allocator = virtual.arena_allocator(&arena),
+            }
+            add_unchecked_errors(&found, &pkg, sem, root, &sources)
+            add_assert_findings(&found, &pkg, sem, root)
+            add_allocator_findings(&found, &pkg, sem, root, &sources)
+            add_resource_findings(&found, &pkg, sem, root, &sources)
+            add_shown_procs(&shown, owners, packages, u32(i), sem, root, keep)
+            add_field_facts(&fields, owners, packages, u32(i), sem, root)
+            add_tangle_edges(&graph, owners, pkg, sem, root)
+            mark_allowed_casts(&pkg, sem, root, library, &sources)
             virtual.arena_free_all(&arena)
         }
         add_raw_int_casts(&found, &pkg)

@@ -84,7 +84,7 @@ start_compile :: proc(
     }
     for &job, i in jobs {
         assert(job.pkg < u32(len(packages)))
-        if job.strict && semantics_dir != "" {
+        if job.strict {
             job.semantics_path = fresh_semantics_path(semantics_dir, job.pkg, job.target, scratch)
         }
         dir := code.repo_root
@@ -141,9 +141,17 @@ finish_compile :: proc(
         }
     }
 
-    for job in jobs {
-        if job.semantics_path != "" && os.exists(job.semantics_path) {
+    for job, i in jobs {
+        if job.semantics_path == "" {
+            continue
+        }
+        if os.exists(job.semantics_path) {
             packages[job.pkg].semantics[job.target] = strings.clone(job.semantics_path, allocator)
+        } else if !reports_errors(pool.runs[i].outcome) {
+            dir := packages[job.pkg].dir
+            error := semantics_error(dir, job.target, "no semantic data", allocator)
+            _, _ = append(&result.errors, error)
+            return
         }
     }
 
@@ -209,6 +217,34 @@ finish_compile :: proc(
             packages[pkg].muted = true
         }
     }
+}
+
+semantics_error :: proc(
+    dir: string,
+    target: Target,
+    wrote: string,
+    allocator: runtime.Allocator,
+) -> Error {
+    name := TARGETS[target].name
+    message := fmt.aprintf(
+        "checking '%s' for %s wrote %s",
+        dir,
+        name,
+        wrote,
+        allocator = allocator,
+    )
+    return Error{.Compiler_Output, message}
+}
+
+@(private = "file")
+reports_errors :: proc(outcome: Check_Outcome) -> bool {
+    entries, _ := outcome.(Entries)
+    for entry in entries.entries {
+        if entry.kind == .Error {
+            return true
+        }
+    }
+    return false
 }
 
 @(private = "file")
@@ -285,6 +321,7 @@ check_command :: proc(
     }
     if strict {
         _, _ = append(&args, "-vet", "-vet-cast", "-strict-style")
+        _, _ = append(&args, "-vet-nil-deref", "-vet-uninitialized", "-vet-atomic-access")
         // The compiler rejects either flag with an empty name before it reads a file.
         if pkg.name != "" {
             _, _ = append(

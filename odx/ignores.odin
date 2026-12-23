@@ -520,7 +520,8 @@ drop_ignored :: proc(packages: []Package, result: ^Result) {
     }
     kept := 0
     for f in result.findings {
-        if file, has := files[f.path]; has && RULES[f.rule].ignore == .With_Reason {
+        file, has := files[f.path]
+        if has && RULES[f.rule].ignore == .With_Reason && !f.unignorable {
             if ignore := last_covering(file.ignores[:], f); ignore != nil {
                 ignore.used = true
                 if !f.held_back {
@@ -538,7 +539,7 @@ drop_ignored :: proc(packages: []Package, result: ^Result) {
 
 // The ignore in `pkg` that would suppress `f`, or nil.
 ignore_covering :: proc(pkg: ^Package, f: Finding) -> ^Ignore {
-    if RULES[f.rule].ignore == .Never {
+    if RULES[f.rule].ignore == .Never || f.unignorable {
         return nil
     }
     for &file in pkg.files {

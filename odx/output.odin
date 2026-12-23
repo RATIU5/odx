@@ -71,21 +71,22 @@ Error codes, printed on stderr as "odx: error: <code>: <message>":
 `
 
 Finding :: struct {
-    path:      string,
-    line:      u32,
-    col:       u32,
-    rule:      Rule,
-    message:   string,
+    path:        string,
+    line:        u32,
+    col:         u32,
+    rule:        Rule,
+    message:     string,
+    unignorable: bool,
     // A stderr line that is printed when the finding is, and "" for none. Compare and dedupe ignore
     // it.
-    note:      string,
-    held_back: bool,
+    note:        string,
+    held_back:   bool,
     // The dir of the package the finding counts toward for `pending-stale`, or "" when none.
     // Borrows `Package.dir`. Compare and dedupe ignore it, so `stale_pending` reads it before
     // dedupe.
-    owner_dir: string,
-    decl:      Maybe(string),
-    key:       string,
+    owner_dir:   string,
+    decl:        Maybe(string),
+    key:         string,
 }
 
 Error :: struct {

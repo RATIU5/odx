@@ -89,6 +89,9 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         .Bounds_Check in node.state_flags,
         .No_Bounds_Check in node.state_flags,
     )
+    if .No_Type_Assert in node.state_flags {
+        report_no_type_assert(w, node.pos)
+    }
     record_layout(w, node)
     #partial switch n in node.derived {
     case ^ast.Block_Stmt:
@@ -184,6 +187,9 @@ visit_proc_lit :: proc(
         open_proc(w, n, parent)
         check_assert_density(w, n, parent)
         opens_proc_frame = true
+        if has_no_type_assert_tag(w.source[n.type.end.offset:n.body.pos.offset]) {
+            report_no_type_assert(w, n.type.pos)
+        }
     }
     return
 }

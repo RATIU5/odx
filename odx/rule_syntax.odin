@@ -14,6 +14,7 @@ BLOCK_COMMENT_MESSAGE :: "block comments aren't allowed"
 ONE_LINE_BLOCK_MESSAGE :: "this block opens and closes on one line"
 BOUNDS_CHECK_MESSAGE :: "'#bounds_check' isn't allowed"
 NO_BOUNDS_CHECK_MESSAGE :: "'#no_bounds_check' isn't allowed"
+NO_TYPE_ASSERT_MESSAGE :: "'#no_type_assert' isn't allowed"
 USING_MESSAGE :: "'using' isn't allowed"
 ASSERT_SPLIT_MESSAGE :: "split the && in this assert into one assert per condition"
 LOOP_BOUND_MESSAGE :: "this loop has no bound; bound it or say why it ends"
@@ -430,6 +431,25 @@ check_bounds_check :: proc(w: ^File_Walk, pos: tokenizer.Pos, on, off: bool) {
     }
 }
 
+report_no_type_assert :: proc(w: ^File_Walk, pos: tokenizer.Pos) {
+    finding := walk_finding(w, .Bounds_Check_Directive, pos, NO_TYPE_ASSERT_MESSAGE)
+    finding.unignorable = true
+    _, _ = append(w.findings, finding)
+}
+
+has_no_type_assert_tag :: proc(source: string) -> bool {
+    t: tokenizer.Tokenizer
+    tokenizer.init(&t, source, "", nil)
+    after_hash := false
+    for token := tokenizer.scan(&t); token.kind != .EOF; token = tokenizer.scan(&t) {
+        if after_hash && token.text == "no_type_assert" {
+            return true
+        }
+        after_hash = token.kind == .Hash
+    }
+    return false
+}
+
 // Reports `vet-disabled` and `feature-relaxed` from the header's tags, so both also run on a file
 // the parser can't read. Each message is allocated with `findings`' allocator, and the findings
 // borrow `path`. `scratch` holds the working lists.
@@ -442,16 +462,20 @@ check_file_tags :: proc(
     for tag in tags {
         text := trim_tag_space(tag.body)
         rule: Rule
-        format: string
+        name, format: string
         switch {
         case is_spaced_tag(text, "vet"):
-            rule, format = .Vet_Disabled, "this tag turns off vet checks: %s"
+            rule, name, format = .Vet_Disabled, "vet", "this tag turns off vet checks: %s"
+        case is_spaced_tag(text, "analysis"):
+            rule, name = .Vet_Disabled, "analysis"
+            format = "this tag turns off compiler analyses: %s"
         case is_spaced_tag(text, "feature"):
-            rule, format = .Feature_Relaxed, "this tag relaxes compiler checks: %s"
+            rule, name = .Feature_Relaxed, "feature"
+            format = "this tag relaxes compiler checks: %s"
         case:
             continue
         }
-        items := reported_tag_items(text, rule, scratch)
+        items := reported_tag_items(text, name, scratch)
         if len(items) == 0 {
             continue
         }
@@ -473,19 +497,21 @@ is_spaced_tag :: proc(text, name: string) -> bool {
     return strings.has_prefix(text, name) && !build_require_space_after(text, name)
 }
 
+// TODO-UPDATE-COMMENT: `#+analysis` items are read here too
+// ---
 // The items of a `#+vet` or `#+feature` tag that its rule reports, each once, read as
 // `parse_vet_tag` and `parse_feature_tag` in parser.cpp read them. The names borrow from `text`,
 // and the caller owns the slice, allocated with `allocator`.
 @(private = "file")
-reported_tag_items :: proc(text: string, rule: Rule, allocator: runtime.Allocator) -> []string {
-    is_vet := rule == .Vet_Disabled
+reported_tag_items :: proc(text, tag: string, allocator: runtime.Allocator) -> []string {
+    is_feature := tag == "feature"
     names := make([dynamic]string, allocator)
-    rest := text[len(is_vet ? "vet" : "feature"):]
+    rest := text[len(tag):]
     for len(rest) > 0 {
         item: string
-        item, rest = tag_get_token(rest, is_vet ? "-" : "-:")
+        item, rest = tag_get_token(rest, is_feature ? "-:" : "-")
         name: string
-        if !is_vet {
+        if is_feature {
             if slice.contains(RELAXING_FEATURES[:], item) {
                 name = item
             }

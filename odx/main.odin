@@ -247,11 +247,15 @@ check :: proc(
             context.allocator,
         )
         if semantics_err != nil {
-            semantics_dir = ""
+            message := fmt.aprintf(
+                "odx can't make a directory for the compiler's semantic data: %s",
+                os.error_string(semantics_err),
+                allocator = context.allocator,
+            )
+            _, _ = append(&result.errors, Error{.Compiler_Output, message})
+            return
         }
-        defer if semantics_dir != "" {
-            _ = os.remove_all(semantics_dir)
-        }
+        defer _ = os.remove_all(semantics_dir)
         budget: Child_Budget
         init_child_budget(&budget, worker_count())
         // The checks start first, because a compile error must not wait for a slot that a print

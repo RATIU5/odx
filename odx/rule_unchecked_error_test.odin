@@ -48,7 +48,7 @@ main :: proc() {
     _, _ = g()
     _ = run()
     h()
-    holder: Holder
+    holder := Holder{cb = f}
     holder.cb()
     defer f()
     if f() == .Bad {
