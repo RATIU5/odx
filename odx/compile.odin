@@ -80,7 +80,7 @@ start_compile :: proc(
 
     pool_config := Pool_Config(Check_Run) {
         commands       = make([][]string, len(jobs), scratch),
-        captured       = .Stderr,
+        captured       = {.Stderr},
         retry_signaled = true,
         read           = read_check_end,
         timeout        = debug_timeout("ODX_CHECK_TIMEOUT_MS", CHECK_TIMEOUT),

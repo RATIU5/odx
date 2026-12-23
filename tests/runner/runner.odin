@@ -10,6 +10,7 @@
 // and then `odinfmt.json`, each only when the commands created or changed it.
 package runner
 
+import "base:runtime"
 import "core:fmt"
 import "core:os"
 import "core:slice"
@@ -356,10 +357,33 @@ write_stream :: proc(b: ^strings.Builder, name, raw: string, placeholders: Place
     if placeholders.temp_dir != "" {
         text, _ = strings.replace_all(text, placeholders.temp_dir, "<temp>", ta)
     }
+    text = hide_digits_after(text, "odx: random seed ", "<seed>", ta)
+    text = hide_digits_after(text, "ODIN_TEST_RANDOM_SEED=", "<seed>", ta)
     fmt.sbprintf(b, "--- %s\n%s", name, text)
     if text != "" && !strings.has_suffix(text, "\n") {
         strings.write_string(b, "\n\\ no newline at end\n")
     }
+}
+
+hide_digits_after :: proc(text, prefix, with: string, allocator: runtime.Allocator) -> string {
+    b := strings.builder_make(allocator)
+    rest := text
+    for {
+        at := strings.index(rest, prefix)
+        if at < 0 {
+            break
+        }
+        digits := at + len(prefix)
+        strings.write_string(&b, rest[:digits])
+        end := digits
+        for end < len(rest) && rest[end] >= '0' && rest[end] <= '9' {
+            end += 1
+        }
+        strings.write_string(&b, with if end > digits else "")
+        rest = rest[end:]
+    }
+    strings.write_string(&b, rest)
+    return strings.to_string(b)
 }
 
 expand :: proc(value: string, env: []string, tests_dir: string) -> string {

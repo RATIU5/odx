@@ -76,3 +76,23 @@ write_stream_names_each_placeholder :: proc(t: ^testing.T) {
         "--- stdout\nodin <odin>: <temp>/outside.txt under <tests>/golden\n",
     )
 }
+
+@(test)
+write_stream_hides_the_random_seed :: proc(t: ^testing.T) {
+    b := strings.builder_make(context.temp_allocator)
+
+    write_stream(
+        &b,
+        "stderr",
+        "odx: random seed 897524980127289; rerun a package with: odin test /r/lib " +
+        "-define:ODIN_TEST_RANDOM_SEED=897524980127289 -define:ODIN_TEST_THREADS=1\n",
+        Placeholders{odin_version = "1.2", tests_dir = "/tests"},
+    )
+
+    testing.expect_value(
+        t,
+        strings.to_string(b),
+        "--- stderr\nodx: random seed <seed>; rerun a package with: odin test /r/lib " +
+        "-define:ODIN_TEST_RANDOM_SEED=<seed> -define:ODIN_TEST_THREADS=1\n",
+    )
+}

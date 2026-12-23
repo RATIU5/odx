@@ -308,6 +308,34 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = true,
     },
+    .Memory_Leak = {
+        id = "memory-leak",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Bad_Free = {
+        id = "bad-free",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Test_Failed = {
+        id = "test-failed",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+    },
+    .Test_Timeout = {
+        id = "test-timeout",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+    },
 }
 
 @(test)

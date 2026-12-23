@@ -2,6 +2,7 @@ package odx
 
 import "base:runtime"
 import "core:fmt"
+import "core:io"
 import "core:os"
 import "core:slice"
 import "core:strings"
@@ -46,7 +47,7 @@ kill_pool_ends_the_running_children_at_once :: proc(t: ^testing.T) {
     pool: Pool(int)
     config := Pool_Config(int) {
         commands = sleep_commands(4, "5"),
-        captured = .Stdout,
+        captured = {.Stdout},
         read     = exit_code_of,
         timeout  = 10 * time.Second,
         budget   = &budget,
@@ -74,7 +75,7 @@ a_stopped_worker_ends_without_a_slot :: proc(t: ^testing.T) {
     pool: Pool(int)
     config := Pool_Config(int) {
         commands = sleep_commands(1, "0"),
-        captured = .Stdout,
+        captured = {.Stdout},
         read     = exit_code_of,
         timeout  = 10 * time.Second,
         budget   = &budget,
@@ -101,7 +102,7 @@ a_started_pool_holds_its_slots_before_a_later_pool_starts :: proc(t: ^testing.T)
     pool: Pool(int)
     config := Pool_Config(int) {
         commands = sleep_commands(2, "0.2"),
-        captured = .Stdout,
+        captured = {.Stdout},
         read     = exit_code_of,
         timeout  = 10 * time.Second,
         budget   = &budget,
@@ -183,7 +184,7 @@ a_pool_runs_a_command_once_more_only_when_a_signal_ended_it_on_its_own :: proc(t
         pool: Pool(Retry_Run)
         config := Pool_Config(Retry_Run) {
             commands = {{"/bin/sh", "-c", c.script, counter}},
-            captured = .Stderr,
+            captured = {.Stderr},
             retry_signaled = c.retry,
             read = proc(end: Child_End, allocator: runtime.Allocator) -> (Retry_Run, bool) {
                 return {end.status, end.timed_out, end.retried}, false
@@ -430,4 +431,39 @@ run_captured_says_why_a_child_didnt_start :: proc(t: ^testing.T) {
     testing.expect(t, ended, "the wait reports a kill that nobody asked for")
     testing.expect(t, strings.has_prefix(end.error, "couldn't start: "), end.error)
     testing.expect_value(t, end.captured[.Stderr], "")
+}
+
+@(test)
+run_captured_kills_the_whole_group_of_a_child_that_leads_one :: proc(t: ^testing.T) {
+    reader, writer, pipe_err := os.pipe()
+    if !testing.expect_value(t, pipe_err, nil) {
+        return
+    }
+    defer os.close(reader)
+    end, ran := run_captured(
+        {
+            command = {
+                "/usr/bin/perl",
+                "-e",
+                "setpgrp(0, 0); exec @ARGV",
+                "/bin/sh",
+                "-c",
+                "sleep 3600 & wait",
+            },
+            stdin = writer,
+        },
+        {.Stderr},
+        300 * time.Millisecond,
+        nil,
+        context.temp_allocator,
+        group = true,
+    )
+    os.close(writer)
+    testing.expect_value(t, ran, true)
+    testing.expect_value(t, end.timed_out, true)
+
+    buf: [1]u8
+    n, read_err := os.read(reader, buf[:])
+    testing.expect_value(t, n, 0)
+    testing.expect_value(t, read_err, os.Error(io.Error.EOF))
 }

@@ -37,6 +37,10 @@ Rule :: enum u8 {
     Long_File,
     Wide_Directory,
     Pass_Through_Proc,
+    Memory_Leak,
+    Bad_Free,
+    Test_Failed,
+    Test_Timeout,
 }
 
 Ignore_Mode :: enum u8 {
@@ -342,6 +346,46 @@ RULES := [Rule]Rule_Info {
         "without adding behavior.",
         fix = "Call the target directly, or give the proc work to do; an ignore with a reason is " +
         "the exception.",
+    },
+    .Memory_Leak = {
+        id = "memory-leak",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+        why = "A test that allocates through context.allocator and never frees it leaks, and " +
+        "every caller of that code leaks the same way.",
+        fix = "Free the allocation in the test or in the code it calls, or give the test an " +
+        "arena that it deletes.",
+    },
+    .Bad_Free = {
+        id = "bad-free",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+        why = "Freeing a pointer twice, or one the allocator never gave out, corrupts the heap.",
+        fix = "Free each allocation once, with the allocator that made it.",
+    },
+    .Test_Failed = {
+        id = "test-failed",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+        why = "A failing test shows code that doesn't do what its test says it does.",
+        fix = "Fix the code or the test, and rerun the package with the seed odx prints to " +
+        "reproduce a failure that depends on it.",
+    },
+    .Test_Timeout = {
+        id = "test-timeout",
+        ignore = .Never,
+        runs_when_muted = true,
+        held_back = true,
+        needs_parse = false,
+        why = "The test runner has no time limit, so one test that never returns hangs the " +
+        "whole run.",
+        fix = "Find the test that doesn't return, or give it testing.set_fail_timeout.",
     },
 }
 

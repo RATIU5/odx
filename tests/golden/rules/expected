@@ -28,5 +28,9 @@ time-in-test            ignorable      A test that waits on or reads the real cl
 long-file               ignorable      A file of over 2000 lines is too long to hold in mind and mixes concerns that belong in separate files.
 wide-directory          ignorable      A directory of over 15 files and directories is hard to scan, and its package likely does more than one job.
 pass-through-proc       ignorable      A proc that only forwards its parameters to another call adds a name and a hop without adding behavior.
+memory-leak             not ignorable  A test that allocates through context.allocator and never frees it leaks, and every caller of that code leaks the same way.
+bad-free                not ignorable  Freeing a pointer twice, or one the allocator never gave out, corrupts the heap.
+test-failed             not ignorable  A failing test shows code that doesn't do what its test says it does.
+test-timeout            not ignorable  The test runner has no time limit, so one test that never returns hangs the whole run.
 --- stderr
 --- exit 0

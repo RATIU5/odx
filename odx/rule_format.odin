@@ -335,7 +335,7 @@ start_format :: proc(
     config := Pool_Config(Format_Outcome) {
         commands    = make([][]string, len(by_path), work),
         working_dir = root,
-        captured    = .Stdout,
+        captured    = {.Stdout},
         read        = read_format_end,
         timeout     = debug_timeout("ODX_FORMAT_TIMEOUT_MS", FORMAT_TIMEOUT),
         budget      = budget,

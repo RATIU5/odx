@@ -13,11 +13,15 @@ Check_Command :: struct {
     summary_line: bool,
 }
 
+Test_Command :: distinct Check_Command
+
 Init_Command :: struct {}
 
 Format_Child_Command :: struct {
     file: string,
 }
+
+Group_Child_Command :: struct {}
 
 Help_Command :: struct {}
 
@@ -33,6 +37,7 @@ Explain_Command :: struct {
 }
 
 FORMAT_COMMAND :: "__format"
+GROUP_COMMAND :: "__group"
 HELP_FLAG :: "--help"
 VERSION_FLAG :: "--version"
 MAX_FINDINGS_FLAG :: "--max-findings"
@@ -41,8 +46,10 @@ SUMMARY_LINE_FLAG :: "--summary-line"
 // Exactly one command, or the `usage` error that explains why there is none.
 Parsed_Args :: union {
     Check_Command,
+    Test_Command,
     Init_Command,
     Format_Child_Command,
+    Group_Child_Command,
     Help_Command,
     Version_Command,
     Rules_Command,
@@ -59,6 +66,8 @@ parse_args :: proc(args: []string, allocator: runtime.Allocator) -> Parsed_Args 
     switch name {
     case "check":
         return parse_check(name, rest, allocator)
+    case "test":
+        return parse_test(name, rest, allocator)
     case "init":
         return parse_bare(name, rest, allocator, Init_Command{})
     case HELP_FLAG:
@@ -71,6 +80,8 @@ parse_args :: proc(args: []string, allocator: runtime.Allocator) -> Parsed_Args 
         return parse_explain(name, rest, allocator)
     case FORMAT_COMMAND:
         return parse_format_child(name, rest, allocator)
+    case GROUP_COMMAND:
+        return parse_group_child(name, rest, allocator)
     }
     return usage(allocator, "unknown command '%s'", name)
 }
@@ -128,6 +139,15 @@ parse_check :: proc(name: string, rest: []string, allocator: runtime.Allocator) 
         return usage(allocator, "'%s' can't be combined with '--sarif'", SUMMARY_LINE_FLAG)
     }
     return cmd
+}
+
+@(private = "file")
+parse_test :: proc(name: string, rest: []string, allocator: runtime.Allocator) -> Parsed_Args {
+    parsed := parse_check(name, rest, allocator)
+    if cmd, ok := parsed.(Check_Command); ok {
+        return Test_Command(cmd)
+    }
+    return parsed
 }
 
 @(private = "file")
@@ -190,6 +210,18 @@ parse_format_child :: proc(
         return usage(allocator, "unknown command '%s'", name)
     }
     return Format_Child_Command{rest[0]}
+}
+
+@(private = "file")
+parse_group_child :: proc(
+    name: string,
+    rest: []string,
+    allocator: runtime.Allocator,
+) -> Parsed_Args {
+    if len(rest) == 0 {
+        return usage(allocator, "unknown command '%s'", name)
+    }
+    return Group_Child_Command{}
 }
 
 // Decimal digits only: `strconv` also takes a sign, `_` separators and a base prefix, and doesn't

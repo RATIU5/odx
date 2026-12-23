@@ -34,6 +34,13 @@ parse_args_accepts_each_command :: proc(t: ^testing.T) {
         },
         {{"check", "--sarif"}, Check_Command{sarif = true}},
         {{"check", "--pending", "--sarif"}, Check_Command{pending = true, sarif = true}},
+        {{"test"}, Test_Command{}},
+        {{"test", "--json"}, Test_Command{json = true}},
+        {{"test", "--sarif", "--pending"}, Test_Command{sarif = true, pending = true}},
+        {
+            {"test", "--summary-line", "--max-findings", "4"},
+            Test_Command{summary_line = true, max_findings = 4},
+        },
         {{"init"}, Init_Command{}},
         {{"--help"}, Help_Command{}},
         {{"--version"}, Version_Command{}},
@@ -47,6 +54,7 @@ parse_args_accepts_each_command :: proc(t: ^testing.T) {
         },
         {{"__format", "app/app.odin"}, Format_Child_Command{"app/app.odin"}},
         {{"__format", "--json"}, Format_Child_Command{"--json"}},
+        {{"__group", "odin", "test"}, Group_Child_Command{}},
     }
     for c in cases {
         got := parse_args(c.args, context.allocator)
@@ -67,6 +75,7 @@ parse_args_reports_usage :: proc(t: ^testing.T) {
         {{"check", "src"}, "unexpected argument 'src' for 'check'; run 'odx --help'"},
         {{"init", "--json"}, "unknown flag '--json' for 'init'; run 'odx --help'"},
         {{"__format"}, "unknown command '__format'; run 'odx --help'"},
+        {{"__group"}, "unknown command '__group'; run 'odx --help'"},
         {{"__format", "a.odin", "b.odin"}, "unknown command '__format'; run 'odx --help'"},
         {{"help"}, "unknown command 'help'; run 'odx --help'"},
         {{"-h"}, "unknown command '-h'; run 'odx --help'"},
@@ -138,6 +147,54 @@ parse_args_reports_usage :: proc(t: ^testing.T) {
         {
             {"check", "--max-findings", "2", "--max-findings", "3"},
             "'--max-findings' given twice for 'check'; run 'odx --help'",
+        },
+    }
+    for c in cases {
+        got := parse_args(c.args, context.allocator)
+        err, is_err := got.(Error)
+        testing.expectf(
+            t,
+            is_err && err.code == .Usage,
+            "%v: got %v, want a usage error",
+            c.args,
+            got,
+        )
+        testing.expect_value(t, err.message, c.message)
+        delete(err.message)
+    }
+}
+
+@(test)
+parse_args_reports_test_usage :: proc(t: ^testing.T) {
+    cases := []struct {
+        args:    []string,
+        message: string,
+    } {
+        {{"test", "--nope"}, "unknown flag '--nope' for 'test'; run 'odx --help'"},
+        {{"test", "src"}, "unexpected argument 'src' for 'test'; run 'odx --help'"},
+        {
+            {"test", "--json", "--summary-line"},
+            "'--summary-line' can't be combined with '--json'; run 'odx --help'",
+        },
+        {
+            {"test", "--json", "--max-findings", "2"},
+            "'--max-findings' can't be combined with '--json'; run 'odx --help'",
+        },
+        {
+            {"test", "--sarif", "--json"},
+            "'--sarif' can't be combined with '--json'; run 'odx --help'",
+        },
+        {
+            {"test", "--sarif", "--max-findings", "2"},
+            "'--max-findings' can't be combined with '--sarif'; run 'odx --help'",
+        },
+        {
+            {"test", "--sarif", "--summary-line"},
+            "'--summary-line' can't be combined with '--sarif'; run 'odx --help'",
+        },
+        {
+            {"test", "--max-findings"},
+            "'--max-findings' for 'test' needs a number; run 'odx --help'",
         },
     }
     for c in cases {

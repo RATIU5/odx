@@ -1,0 +1,433 @@
+package odx
+
+import "core:testing"
+import "core:time"
+
+@(private = "file")
+LEAK_OUTPUT ::
+    "[INFO ] --- [2026-12-23 10:41:38] The random seed sent to every test is: " +
+    "897525978166123. Set with -define:ODIN_TEST_RANDOM_SEED=n.\n" +
+    "[ERROR] --- [2026-12-23 10:41:38] [runner.odin:354:run_test_task()] " +
+    "Memory failure in `probe.leaky_two` with 2 leaks and 0 bad frees.\n" +
+    "[ERROR] --- [2026-12-23 10:41:38] <       72B/       72B> <       72B> (    0/    2) " +
+    ":: probe.leaky_two\n" +
+    "        +++ leak         8B @ 0xCFF000080 [probe_test.odin:15:leaky_two()]\n" +
+    "        +++ leak     2.50KiB @ 0xCFF000038 [other_test.odin:14:leaky_two()]\n" +
+    "\nFinished 1 test in 185µs. The test failed.\n" +
+    " - probe.leaky_two \tMemory failure in `probe.leaky_two` with 2 leaks and 0 bad frees.\n\n"
+
+@(private = "file")
+FAILURE_OUTPUT ::
+    "[INFO ] --- [2026-12-23 10:41:38] The random seed sent to every test is: 42.\n" +
+    "[ERROR] --- [2026-12-23 10:41:42] [probe_test.odin:12:fails_expect_value()] " +
+    "expected 3 to be 4, got 3\n" +
+    "[FATAL] --- [2026-12-23 10:41:43] Caught signal to stop test #1 " +
+    "probe.nil_deref_runtime for: Segmentation_Fault.\n" +
+    "[ERROR] --- [2026-12-23 10:41:43] [runner.odin:354:run_test_task()] " +
+    "Memory failure in `probe.double_free` with 0 leaks and 1 bad free.\n" +
+    "[ERROR] --- [2026-12-23 10:41:43] <        0B/        8B> <        8B> (    1/    1) " +
+    ":: probe.double_free\n" +
+    "        +++ bad free        @ 0x4DF000038 [probe_test.odin:9:double_free()]\n" +
+    "\nFinished 3 tests in 157µs. All tests failed.\n" +
+    " - probe.fails_expect_value \texpected 3 to be 4, got 3\n" +
+    " - probe.nil_deref_runtime  \tSignal caught: Segmentation_Fault\n" +
+    " - probe.double_free        \tMemory failure in `probe.double_free` with 0 leaks and 1 bad " +
+    "free.\n\n"
+
+@(private = "file")
+CLEAN_OUTPUT ::
+    "[INFO ] --- [2026-12-23 10:41:37] The random seed sent to every test is: 7.\n" +
+    "\nFinished 1 test in 99µs. The test was successful.\n\n"
+
+@(private = "file")
+test_file :: proc(path: string, is_test: bool) -> Source_File {
+    file := Source_File {
+        path    = path,
+        targets = ALL_TARGETS,
+        parsed  = true,
+    }
+    file.ir.decls = make([dynamic]IR_Decl, context.temp_allocator)
+    append(&file.ir.decls, IR_Decl{name = "a_test" if is_test else "helper", is_test = is_test})
+    return file
+}
+
+@(private = "file")
+package_of :: proc(dir: string, files: ..Source_File) -> Package {
+    pkg := Package {
+        dir     = dir,
+        compile = Compiled{ALL_TARGETS},
+        files   = make([dynamic]Source_File, context.temp_allocator),
+    }
+    append(&pkg.files, ..files)
+    return pkg
+}
+
+@(test)
+selection_takes_each_compiled_package_with_a_parsed_test_proc :: proc(t: ^testing.T) {
+    unparsed := test_file("d/d_test.odin", true)
+    unparsed.parsed = false
+    elsewhere := test_file("e/e_test.odin", true)
+    elsewhere.targets = {}
+    skipped := package_of("c", test_file("c/c_test.odin", true))
+    skipped.compile = Skipped{}
+    pending := package_of("g", test_file("g/g_test.odin", true))
+    pending.status = .Pending
+
+    packages := []Package {
+        package_of("a", test_file("a/a.odin", false), test_file("a/a_test.odin", true)),
+        package_of("b", test_file("b/b.odin", false)),
+        skipped,
+        package_of("d", unparsed),
+        package_of("e", elsewhere),
+        package_of("f"),
+        pending,
+    }
+    got := select_test_packages(packages, context.temp_allocator)
+    testing.expect_value(t, len(got), 2)
+    if len(got) == 2 {
+        testing.expect_value(t, got[0], 0)
+        testing.expect_value(t, got[1], 6)
+    }
+}
+
+@(test)
+the_test_command_runs_odin_test_for_the_host_with_the_memory_flags :: proc(t: ^testing.T) {
+    config: Config
+    config.collections = make([dynamic]Collection, context.temp_allocator)
+    config.defines = make([dynamic]Define, context.temp_allocator)
+    append(&config.collections, Collection{"shared", "/repo/shared"})
+    append(&config.defines, Define{"MODE", "fast"})
+    got := test_command("/bin/odin", "/repo/lib", "/tmp/out/0", config, context.temp_allocator)
+    want := []string {
+        "/bin/odin",
+        "test",
+        "/repo/lib",
+        "-out:/tmp/out/0",
+        "-define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true",
+        "-debug",
+        "-vet-nil-deref",
+        "-vet-uninitialized",
+        "-ignore-unused-defineables",
+        "-collection:shared=/repo/shared",
+        "-define:MODE=fast",
+    }
+    testing.expect_value(t, len(got), len(want))
+    for arg, i in want {
+        testing.expectf(t, i < len(got) && got[i] == arg, "argument %d: got %v", i, got)
+    }
+}
+
+@(private = "file")
+Expected_Finding :: struct {
+    rule:    Rule,
+    path:    string,
+    line:    int,
+    message: string,
+}
+
+@(private = "file")
+expect_findings :: proc(t: ^testing.T, got: []Finding, want: []Expected_Finding) {
+    if !testing.expect_value(t, len(got), len(want)) {
+        return
+    }
+    for w, i in want {
+        f := got[i]
+        testing.expectf(
+            t,
+            f.rule == w.rule &&
+            f.path == w.path &&
+            f.line == w.line &&
+            f.col == 1 &&
+            f.message == w.message,
+            "finding %d: got %v, want %v",
+            i,
+            f,
+            w,
+        )
+    }
+}
+
+@(private = "file")
+new_result :: proc() -> Result {
+    return Result {
+        findings = make([dynamic]Finding, context.temp_allocator),
+        errors = make([dynamic]Error, context.temp_allocator),
+        notes = make([dynamic]Note, context.temp_allocator),
+    }
+}
+
+@(private = "file")
+settled_findings :: proc(pkg: ^Package, output: string) -> Result {
+    result := new_result()
+    run := Test_Run {
+        report = parse_test_run(output, context.temp_allocator),
+    }
+    add_test_findings(&result, pkg, run, "/repo", 0, context.temp_allocator)
+    sort_and_dedupe_findings(&result.findings)
+    return result
+}
+
+@(test)
+leaks_become_findings_at_the_site_in_the_package_file_of_that_base_name :: proc(t: ^testing.T) {
+    pkg := package_of(
+        "lib",
+        test_file("lib/lib.odin", false),
+        test_file("lib/probe_test.odin", true),
+        test_file("lib/other_test.odin", true),
+    )
+    result := settled_findings(&pkg, LEAK_OUTPUT)
+
+    expect_findings(
+        t,
+        result.findings[:],
+        {
+            {
+                .Memory_Leak,
+                "lib/other_test.odin",
+                14,
+                "about 2560B leaked in test `probe.leaky_two`",
+            },
+            {.Memory_Leak, "lib/probe_test.odin", 15, "8B leaked in test `probe.leaky_two`"},
+        },
+    )
+}
+
+@(test)
+a_site_file_the_package_lacks_falls_back_to_the_first_test_file_at_the_printed_line :: proc(
+    t: ^testing.T,
+) {
+    pkg := package_of(
+        "lib",
+        test_file("lib/lib.odin", false),
+        test_file("lib/a_test.odin", true),
+        test_file("lib/b_test.odin", true),
+    )
+    result := settled_findings(&pkg, LEAK_OUTPUT)
+
+    expect_findings(
+        t,
+        result.findings[:],
+        {
+            {.Memory_Leak, "lib/a_test.odin", 14, "about 2560B leaked in test `probe.leaky_two`"},
+            {.Memory_Leak, "lib/a_test.odin", 15, "8B leaked in test `probe.leaky_two`"},
+        },
+    )
+}
+
+@(test)
+failures_bad_frees_and_signals_become_findings :: proc(t: ^testing.T) {
+    pkg := package_of("lib", test_file("lib/probe_test.odin", true))
+    result := settled_findings(&pkg, FAILURE_OUTPUT)
+
+    expect_findings(
+        t,
+        result.findings[:],
+        {
+            {
+                .Test_Failed,
+                "lib/probe_test.odin",
+                1,
+                "test `probe.nil_deref_runtime` crashed with SIGSEGV",
+            },
+            {.Bad_Free, "lib/probe_test.odin", 9, "bad free in test `probe.double_free`"},
+            {
+                .Test_Failed,
+                "lib/probe_test.odin",
+                12,
+                "test `probe.fails_expect_value` failed: expected 3 to be 4, got 3",
+            },
+        },
+    )
+}
+
+@(test)
+a_failing_run_prints_its_seed_and_a_clean_run_prints_nothing :: proc(t: ^testing.T) {
+    pkg := package_of("lib", test_file("lib/probe_test.odin", true))
+    failing := settled_findings(&pkg, FAILURE_OUTPUT)
+    testing.expect_value(t, len(failing.notes), 1)
+    if len(failing.notes) == 1 {
+        testing.expect_value(
+            t,
+            failing.notes[0].text,
+            "odx: random seed 42; rerun a package with: odin test /repo/lib " +
+            "-define:ODIN_TEST_RANDOM_SEED=42 -define:ODIN_TEST_THREADS=1",
+        )
+        testing.expect_value(t, failing.notes[0].held_back, false)
+    }
+
+    clean := settled_findings(&pkg, CLEAN_OUTPUT)
+    testing.expect_value(t, len(clean.findings), 0)
+    testing.expect_value(t, len(clean.notes), 0)
+}
+
+@(test)
+the_root_package_reruns_with_the_repo_root_as_its_directory :: proc(t: ^testing.T) {
+    pkg := package_of(".", test_file("probe_test.odin", true))
+    result := settled_findings(&pkg, FAILURE_OUTPUT)
+    testing.expect_value(t, len(result.notes), 1)
+    if len(result.notes) == 1 {
+        testing.expect_value(
+            t,
+            result.notes[0].text,
+            "odx: random seed 42; rerun a package with: odin test /repo " +
+            "-define:ODIN_TEST_RANDOM_SEED=42 -define:ODIN_TEST_THREADS=1",
+        )
+    }
+}
+
+@(test)
+a_pending_package_holds_its_test_findings_and_its_seed_back :: proc(t: ^testing.T) {
+    pkg := package_of("lib", test_file("lib/probe_test.odin", true))
+    pkg.status = .Pending
+    result := settled_findings(&pkg, FAILURE_OUTPUT)
+
+    testing.expect_value(t, len(result.findings), 3)
+    for f in result.findings {
+        testing.expectf(t, f.held_back, "%v isn't held back", f)
+    }
+    testing.expect_value(t, len(result.notes), 1)
+    if len(result.notes) == 1 {
+        testing.expect_value(t, result.notes[0].held_back, true)
+    }
+    testing.expect_value(t, exit_code(result), 0)
+}
+
+@(test)
+a_failing_test_without_an_event_still_gets_a_finding :: proc(t: ^testing.T) {
+    pkg := package_of("lib", test_file("lib/probe_test.odin", true))
+    result := settled_findings(
+        &pkg,
+        "\nFinished 2 tests in 1ms. 1 test failed.\n - probe.odd \tsomething odd\n\n",
+    )
+    expect_findings(
+        t,
+        result.findings[:],
+        {{.Test_Failed, "lib/probe_test.odin", 1, "test `probe.odd` failed: something odd"}},
+    )
+}
+
+@(test)
+a_package_with_no_tests_to_run_adds_nothing :: proc(t: ^testing.T) {
+    pkg := package_of("lib", test_file("lib/probe_test.odin", true))
+    result := settled_findings(&pkg, "No tests to run.\n")
+    testing.expect_value(t, len(result.findings), 0)
+    testing.expect_value(t, len(result.notes), 0)
+}
+
+@(test)
+a_timed_out_package_gets_one_timeout_finding_at_its_first_test_file :: proc(t: ^testing.T) {
+    pkg := package_of(
+        "lib",
+        test_file("lib/lib.odin", false),
+        test_file("lib/probe_test.odin", true),
+    )
+    result := new_result()
+    add_test_findings(
+        &result,
+        &pkg,
+        Test_Run{timed_out = true},
+        "/repo",
+        120 * time.Second,
+        context.temp_allocator,
+    )
+    expect_findings(
+        t,
+        result.findings[:],
+        {{.Test_Timeout, "lib/probe_test.odin", 1, "the package's tests timed out after 120 s"}},
+    )
+    testing.expect_value(t, exit_code(result), 1)
+}
+
+@(private = "file")
+ended :: proc(status: Child_Status, stdout, stderr: string) -> Child_End {
+    return Child_End{status = status, captured = {.Stdout = stdout, .Stderr = stderr}}
+}
+
+@(test)
+a_run_with_a_finish_line_is_a_report_and_one_without_is_an_error :: proc(t: ^testing.T) {
+    clean, _ := read_test_end(ended(Exited{0}, "", CLEAN_OUTPUT), context.temp_allocator)
+    testing.expect_value(t, clean.error, "")
+    testing.expect_value(t, clean.report.finished, true)
+    testing.expect_value(t, clean.report.tests_passed, 1)
+
+    failed, _ := read_test_end(ended(Exited{1}, "", FAILURE_OUTPUT), context.temp_allocator)
+    testing.expect_value(t, failed.error, "")
+    testing.expect_value(t, failed.report.tests_failed, 3)
+
+    quiet, _ := read_test_end(ended(Exited{0}, "", "No tests to run.\n"), context.temp_allocator)
+    testing.expect_value(t, quiet.error, "")
+    testing.expect_value(t, quiet.report.no_tests, true)
+
+    vet_error :=
+        "/r/lib/a_test.odin(8:7) Error: Dereferencing 'p', which is always nil here \n" +
+        "\tx := p^ \n"
+    compile, _ := read_test_end(ended(Exited{1}, "", vet_error), context.temp_allocator)
+    testing.expect_value(
+        t,
+        compile.error,
+        "exited 1 without a test result; its output:\n" +
+        "\t/r/lib/a_test.odin(8:7) Error: Dereferencing 'p', which is always nil here \n" +
+        "\t\tx := p^ ",
+    )
+
+    crashed, _ := read_test_end(ended(Signaled{11}, "", ""), context.temp_allocator)
+    testing.expect_value(t, crashed.error, "died by signal 11")
+
+    timed_out, _ := read_test_end(
+        Child_End{timed_out = true, status = Signaled{9}},
+        context.temp_allocator,
+    )
+    testing.expect_value(t, timed_out.error, "")
+    testing.expect_value(t, timed_out.timed_out, true)
+
+    lost, _ := read_test_end(Child_End{error = "couldn't start: nope"}, context.temp_allocator)
+    testing.expect_value(t, lost.error, "couldn't start: nope")
+}
+
+@(test)
+stdout_comes_before_stderr_in_the_text_that_is_parsed :: proc(t: ^testing.T) {
+    run, _ := read_test_end(
+        ended(Exited{0}, "out\n", "Finished 1 test in 99µs. The test was successful.\n"),
+        context.temp_allocator,
+    )
+    testing.expect_value(t, run.report.finished, true)
+    testing.expect_value(
+        t,
+        run.report.text,
+        "out\nFinished 1 test in 99µs. The test was successful.\n",
+    )
+}
+
+@(test)
+settling_adds_only_an_error_when_a_run_has_no_result :: proc(t: ^testing.T) {
+    packages := []Package {
+        package_of("a", test_file("a/a_test.odin", true)),
+        package_of("b", test_file("b/b_test.odin", true)),
+    }
+    runs := []Test_Run {
+        {report = parse_test_run(FAILURE_OUTPUT, context.temp_allocator)},
+        {error = "died by signal 11"},
+    }
+    result := new_result()
+    settle_test_runs(packages, {0, 1}, runs, "/repo", 0, &result, context.temp_allocator)
+
+    testing.expect_value(t, len(result.findings), 0)
+    testing.expect_value(t, len(result.errors), 1)
+    if len(result.errors) == 1 {
+        testing.expect_value(
+            t,
+            result.errors[0],
+            Error{.Compiler_Output, "testing 'b' died by signal 11"},
+        )
+    }
+    testing.expect_value(t, exit_code(result), 2)
+}
+
+@(test)
+exit_codes_are_0_for_no_findings_and_1_for_a_finding :: proc(t: ^testing.T) {
+    pkg := package_of("lib", test_file("lib/probe_test.odin", true))
+    clean := settled_findings(&pkg, CLEAN_OUTPUT)
+    testing.expect_value(t, exit_code(clean), 0)
+    failing := settled_findings(&pkg, FAILURE_OUTPUT)
+    testing.expect_value(t, exit_code(failing), 1)
+}

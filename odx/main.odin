@@ -61,6 +61,8 @@ run :: proc() -> int {
         return run_init()
     case Format_Child_Command:
         return run_format(parsed)
+    case Group_Child_Command:
+        return run_group()
     case Help_Command:
         return print(HELP)
     case Version_Command:
@@ -72,6 +74,11 @@ run :: proc() -> int {
     case Check_Command:
         cmd = parsed
         if check_repo(&result) != nil {
+            return 2
+        }
+    case Test_Command:
+        cmd = Check_Command(parsed)
+        if test_repo(&result) != nil {
             return 2
         }
     }
@@ -127,6 +134,36 @@ check_repo :: proc(result: ^Result) -> (note_err: os.Error) {
         context.allocator,
     )
     append(&result.findings, ..stale)
+    sort_and_dedupe_findings(&result.findings)
+    assign_finding_keys(result.findings[:], context.allocator)
+    return
+}
+
+@(private = "file", require_results)
+test_repo :: proc(result: ^Result) -> (note_err: os.Error) {
+    repo := locate_repo(result)
+    if len(result.errors) > 0 {
+        return
+    }
+    config, odin := load(repo, result)
+    if len(result.errors) > 0 {
+        return
+    }
+    if !repo.has_config {
+        note := fmt.tprintf(
+            "odx: no odx.json, so rule set %d, the running compiler and every package strict\n",
+            RULE_SET,
+        )
+        _ = os.write_string(os.stderr, note) or_return
+    }
+    packages := discover(repo.root, config, result, context.allocator)
+    if len(result.errors) > 0 {
+        return
+    }
+    run_tests(odin, repo.root, config, packages[:], result, context.allocator)
+    if len(result.errors) > 0 {
+        return
+    }
     sort_and_dedupe_findings(&result.findings)
     assign_finding_keys(result.findings[:], context.allocator)
     return

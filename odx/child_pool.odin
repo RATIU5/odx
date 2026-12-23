@@ -82,8 +82,12 @@ Pool_Config :: struct($Run: typeid) {
     commands:       [][]string,
     // "" is odx's own working directory.
     working_dir:    string,
+    // TODO-UPDATE-COMMENT: A pool can capture both streams, and then no stream is discarded.
+    // ---
     // The child's other stream is discarded.
-    captured:       Stream,
+    captured:       Streams,
+    // Each child leads its own process group, which a kill ends whole.
+    group:          bool,
     // Runs a command once more, in the same slot, when its child `died_on_its_own`.
     retry_signaled: bool,
     // Decides a job's run from how its child ended, on a worker thread. `stop` true starts no more
@@ -277,6 +281,7 @@ run_captured :: proc(
     killed: ^bool,
     allocator: runtime.Allocator,
     stream_cap := STREAM_CAP,
+    group := false,
 ) -> (
     end: Child_End,
     ended: bool,
@@ -338,7 +343,7 @@ run_captured :: proc(
         end.timed_out = left <= 0
         _, over_cap := pipes.over.?
         if !ended || end.timed_out || over_cap || read_errno != nil || wait_errno != nil {
-            posix.kill(pid, .SIGKILL)
+            kill_child(pid, group)
             end.status, _, wait_errno = child_ending(pid, true)
             break
         }
@@ -535,7 +540,22 @@ run_child :: proc(
         working_dir = pool.working_dir,
         command     = pool.commands[job],
     }
-    return run_captured(desc, {pool.captured}, pool.timeout, &pool.killed, allocator)
+    return run_captured(
+        desc,
+        pool.captured,
+        pool.timeout,
+        &pool.killed,
+        allocator,
+        group = pool.group,
+    )
+}
+
+@(private = "file")
+kill_child :: proc(pid: posix.pid_t, group: bool) {
+    if group {
+        _ = posix.killpg(pid, .SIGKILL)
+    }
+    posix.kill(pid, .SIGKILL)
 }
 
 // The variable's value in a debug build, and "" in a release build, so a shipped result can't
