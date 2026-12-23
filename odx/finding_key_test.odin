@@ -1,0 +1,92 @@
+package odx
+
+import "core:slice"
+import "core:testing"
+
+@(private = "file")
+keys_of :: proc(src: string) -> []string {
+    file, parse_error := parse_source(src, context.allocator)
+    assert(parse_error == nil)
+    findings := make([dynamic]Finding, context.allocator)
+    layout := Layout {
+        gaps               = make([dynamic]Alignment_Gap, context.allocator),
+        foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
+    }
+    walk_file(file, "a.odin", &findings, &layout)
+    sort_and_dedupe_findings(&findings)
+    assign_finding_keys(findings[:], context.allocator)
+    keys := make([]string, len(findings), context.allocator)
+    for f, i in findings {
+        keys[i] = f.key
+    }
+    slice.sort(keys)
+    return keys
+}
+
+@(test)
+keys_do_not_change_when_lines_are_added_above_or_decls_are_reordered :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    BASE ::
+        "package a\n\nfirst :: proc() {\n    x := transmute(int)1.0\n}\n\n" +
+        "second :: proc() {\n    y := transmute(int)2.0\n}\n"
+    MOVED ::
+        "package a\n\n// a comment\n\n\n\nsecond :: proc() {\n    y := transmute(int)2.0\n}\n\n" +
+        "first :: proc() {\n    x := transmute(int)1.0\n}\n"
+
+    base := keys_of(BASE)
+    moved := keys_of(MOVED)
+
+    testing.expect_value(t, len(base), 2)
+    testing.expect_value(t, len(moved), 2)
+    for key, i in base {
+        testing.expect_value(t, moved[i], key)
+    }
+}
+
+@(test)
+keys_name_the_enclosing_decl_and_count_repeats_from_zero :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    SRC ::
+        "package a\n\nouter :: proc() {\n    a := transmute(int)1.0\n" +
+        "    inner := proc() {\n        b := transmute(int)2.0\n    }\n    _ = inner\n}\n"
+
+    keys := keys_of(SRC)
+
+    testing.expect_value(t, len(keys), 2)
+    if len(keys) == 2 {
+        testing.expect_value(t, keys[0], "transmute:a.odin:outer:0")
+        testing.expect_value(t, keys[1], "transmute:a.odin:outer:1")
+    }
+}
+
+@(test)
+fallback_keys_hash_the_message_without_digits_or_extra_space :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    findings := []Finding {
+        {path = "a.odin", line = 3, rule = .Odin, message = "Error: bad  thing at 12:5"},
+        {path = "a.odin", line = 90, rule = .Odin, message = "Error: bad thing at 7:100"},
+        {path = "a.odin", line = 5, rule = .Odin, message = "Error: other"},
+        {path = "a.odin", line = 6, rule = .Format, message = "Error: other"},
+    }
+
+    assign_finding_keys(findings, context.allocator)
+
+    testing.expect(t, findings[0].key != findings[2].key)
+    testing.expect(t, findings[2].key != findings[3].key)
+    prefix := findings[0].key[:len("odin:a.odin:#") + 16]
+    testing.expect_value(t, findings[1].key[:len(prefix)], prefix)
+    testing.expect_value(t, findings[0].key[len(prefix):], ":0")
+    testing.expect_value(t, findings[1].key[len(prefix):], ":1")
+}
+
+@(test)
+a_finding_at_file_scope_has_an_empty_decl_path :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+
+    keys := keys_of("package a\n\n/* c */\n")
+
+    testing.expect_value(t, len(keys), 1)
+    if len(keys) == 1 {
+        testing.expect_value(t, keys[0], "block-comment:a.odin::0")
+    }
+}

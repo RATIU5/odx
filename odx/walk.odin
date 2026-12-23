@@ -223,8 +223,43 @@ report :: proc(w: ^File_Walk, rule: Rule, pos: tokenizer.Pos, message: string) {
     line, col := source_position(w.src, pos)
     append(
         w.findings,
-        Finding{path = w.path, line = line, col = col, rule = rule, message = message},
+        Finding {
+            path = w.path,
+            line = line,
+            col = col,
+            rule = rule,
+            message = message,
+            decl = enclosing_decl_path(w),
+        },
     )
+}
+
+@(private = "file")
+enclosing_decl_path :: proc(w: ^File_Walk) -> string {
+    b := strings.builder_make(w.findings.allocator)
+    inside_proc := false
+    for ancestor in w.ancestors {
+        #partial switch n in ancestor.node.derived {
+        case ^ast.Proc_Lit:
+            inside_proc = true
+        case ^ast.Value_Decl:
+            if inside_proc {
+                continue
+            }
+            if strings.builder_len(b) > 0 {
+                strings.write_byte(&b, '.')
+            }
+            for name, i in n.names {
+                if i > 0 {
+                    strings.write_byte(&b, ',')
+                }
+                if ident, is_ident := name.derived.(^ast.Ident); is_ident {
+                    strings.write_string(&b, ident.name)
+                }
+            }
+        }
+    }
+    return strings.to_string(b)
 }
 
 // The tokenizer's column counts bytes, and a finding's counts code points.

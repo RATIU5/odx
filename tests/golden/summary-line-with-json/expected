@@ -1,0 +1,10 @@
+=== odx check --summary-line --json
+--- stdout
+--- stderr
+odx: error: usage: '--summary-line' can't be combined with '--json'; run 'odx --help'
+--- exit 2
+=== odx check --json --summary-line
+--- stdout
+--- stderr
+odx: error: usage: '--summary-line' can't be combined with '--json'; run 'odx --help'
+--- exit 2

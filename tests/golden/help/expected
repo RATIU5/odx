@@ -2,7 +2,7 @@
 odx checks Odin code against one standard.
 
 Usage:
-  odx check [--json] [--pending] [--max-findings N]
+  odx check [--json] [--pending] [--max-findings N] [--summary-line]
   odx init
   odx rules [--json]
   odx explain <rule> [--json]
@@ -13,6 +13,7 @@ Usage:
     --json            Prints the same result as one JSON document on stdout.
     --pending         Also prints the held-back findings of pending packages.
     --max-findings N  Prints only the first N finding lines; not with --json.
+    --summary-line    Adds a last stdout line "odx-summary key=value ..."; not with --json.
   odx init            Writes odx.json and odinfmt.json for a repo that has no odx.json.
   odx rules           Prints each rule and why it exists; explain <rule> adds its fix.
   odx --version       Prints the release, its rule set and the compiler it supports, in

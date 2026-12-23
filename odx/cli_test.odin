@@ -27,6 +27,11 @@ parse_args_accepts_each_command :: proc(t: ^testing.T) {
             {"check", "--max-findings", "9223372036854775807"},
             Check_Command{max_findings = max(int)},
         },
+        {{"check", "--summary-line"}, Check_Command{summary_line = true}},
+        {
+            {"check", "--summary-line", "--max-findings", "2"},
+            Check_Command{summary_line = true, max_findings = 2},
+        },
         {{"init"}, Init_Command{}},
         {{"--help"}, Help_Command{}},
         {{"--version"}, Version_Command{}},
@@ -115,6 +120,10 @@ parse_args_reports_usage :: proc(t: ^testing.T) {
             {"check", "--max-findings", "99999999999999999999"},
             "'--max-findings' for 'check' needs a positive number, not '99999999999999999999'; " +
             "run 'odx --help'",
+        },
+        {
+            {"check", "--json", "--summary-line"},
+            "'--summary-line' can't be combined with '--json'; run 'odx --help'",
         },
         {
             {"check", "--max-findings", "2", "--json"},

@@ -128,6 +128,7 @@ check_repo :: proc(result: ^Result) -> (note_err: os.Error) {
     )
     append(&result.findings, ..stale)
     sort_and_dedupe_findings(&result.findings)
+    assign_finding_keys(result.findings[:], context.allocator)
     return
 }
 

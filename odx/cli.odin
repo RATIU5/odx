@@ -9,6 +9,7 @@ Check_Command :: struct {
     pending:      bool,
     // How many finding lines the text output prints, and 0 for all of them.
     max_findings: int,
+    summary_line: bool,
 }
 
 Init_Command :: struct {}
@@ -34,6 +35,7 @@ FORMAT_COMMAND :: "__format"
 HELP_FLAG :: "--help"
 VERSION_FLAG :: "--version"
 MAX_FINDINGS_FLAG :: "--max-findings"
+SUMMARY_LINE_FLAG :: "--summary-line"
 
 // Exactly one command, or the `usage` error that explains why there is none.
 Parsed_Args :: union {
@@ -81,6 +83,8 @@ parse_check :: proc(name: string, rest: []string, allocator: runtime.Allocator) 
             cmd.json = true
         case "--pending":
             cmd.pending = true
+        case SUMMARY_LINE_FLAG:
+            cmd.summary_line = true
         case MAX_FINDINGS_FLAG:
             if cmd.max_findings > 0 {
                 return usage(allocator, "'%s' given twice for '%s'", MAX_FINDINGS_FLAG, name)
@@ -107,6 +111,9 @@ parse_check :: proc(name: string, rest: []string, allocator: runtime.Allocator) 
     // A capped JSON document would leave out findings its schema promises.
     if cmd.json && cmd.max_findings > 0 {
         return usage(allocator, "'%s' can't be combined with '--json'", MAX_FINDINGS_FLAG)
+    }
+    if cmd.json && cmd.summary_line {
+        return usage(allocator, "'%s' can't be combined with '--json'", SUMMARY_LINE_FLAG)
     }
     return cmd
 }

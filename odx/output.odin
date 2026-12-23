@@ -19,7 +19,7 @@ RETRIES_LINE :: "odx: the compiler died by a signal %d times, and odx ran it aga
 HELP :: `odx checks Odin code against one standard.
 
 Usage:
-  odx check [--json] [--pending] [--max-findings N]
+  odx check [--json] [--pending] [--max-findings N] [--summary-line]
   odx init
   odx rules [--json]
   odx explain <rule> [--json]
@@ -30,6 +30,7 @@ Usage:
     --json            Prints the same result as one JSON document on stdout.
     --pending         Also prints the held-back findings of pending packages.
     --max-findings N  Prints only the first N finding lines; not with --json.
+    --summary-line    Adds a last stdout line "odx-summary key=value ..."; not with --json.
   odx init            Writes odx.json and odinfmt.json for a repo that has no odx.json.
   odx rules           Prints each rule and why it exists; explain <rule> adds its fix.
   odx --version       Prints the release, its rule set and the compiler it supports, in
@@ -71,6 +72,8 @@ Finding :: struct {
     // Borrows `Package.dir`. Compare and dedupe ignore it, so `stale_pending` reads it before
     // dedupe.
     owner_dir: string,
+    decl:      Maybe(string),
+    key:       string,
 }
 
 Error :: struct {
@@ -223,6 +226,44 @@ drop_held_back_copies_of_shown :: proc(findings: ^[dynamic]Finding) {
     resize(findings, kept)
 }
 
+assign_finding_keys :: proc(findings: []Finding, allocator: runtime.Allocator) {
+    seen := make(map[string]int, context.temp_allocator)
+    for &f in findings {
+        scope: string
+        if decl, from_walk := f.decl.?; from_walk {
+            scope = decl
+        } else {
+            scope = fmt.tprintf("#%016x", message_hash(f.message))
+        }
+        prefix := fmt.tprintf("%s:%s:%s", RULES[f.rule].id, f.path, scope)
+        index := seen[prefix]
+        seen[prefix] = index + 1
+        f.key = fmt.aprintf("%s:%d", prefix, index, allocator = allocator)
+    }
+}
+
+@(private = "file")
+message_hash :: proc(message: string) -> u64 {
+    hash: u64 = 0xcbf29ce484222325
+    started, pending_space := false, false
+    for i in 0 ..< len(message) {
+        b := message[i]
+        switch b {
+        case '0' ..= '9':
+        case ' ', '\t', '\n', '\r':
+            pending_space = started
+        case:
+            if pending_space {
+                hash = (hash ~ u64(' ')) * 0x100000001b3
+                pending_space = false
+            }
+            started = true
+            hash = (hash ~ u64(b)) * 0x100000001b3
+        }
+    }
+    return hash
+}
+
 exit_code :: proc(result: Result) -> int {
     if len(result.errors) > 0 {
         return 2
@@ -303,11 +344,16 @@ render_findings :: proc(
     if failed {
         return
     }
-    render_text(out, err, result, lines)
+    render_text(out, err, result, cmd, lines)
 }
 
 @(private = "file")
-render_text :: proc(out, err: ^strings.Builder, result: Result, lines: []Finding) {
+render_text :: proc(
+    out, err: ^strings.Builder,
+    result: Result,
+    cmd: Check_Command,
+    lines: []Finding,
+) {
     count := count_shown_findings(result.findings[:])
     shown := lines[:min(count, len(lines))]
     held := lines[len(shown):]
@@ -332,6 +378,20 @@ render_text :: proc(out, err: ^strings.Builder, result: Result, lines: []Finding
         RELEASE,
         result.odin,
     )
+    if cmd.summary_line {
+        fmt.sbprintf(
+            out,
+            "odx-summary findings=%d ignored=%d pending=%d skipped=%d rules=%d " +
+            "release=%s odin=%s\n",
+            count,
+            result.ignored,
+            result.pending,
+            result.skipped,
+            result.rule_set,
+            RELEASE,
+            result.odin,
+        )
+    }
 }
 
 @(private = "file")
