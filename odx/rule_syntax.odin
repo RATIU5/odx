@@ -42,6 +42,12 @@ check_assert_split :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
 }
 
 @(private = "file", rodata)
+ASSERT_BUILTINS := [?]string{"assert", "ensure", "assert_contextless", "ensure_contextless"}
+
+@(private = "file", rodata)
+CONSTANT_BUILTINS := [?]string{"size_of", "align_of", "offset_of"}
+
+@(private = "file", rodata)
 TIME_CLOCK_PROCS := [?]string {
     "now",
     "sleep",
@@ -276,19 +282,77 @@ count_density :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Index_Expr, ^ast.Deref_Expr:
         count.ops += 1
     case ^ast.Binary_Expr:
+        if is_constant(n) {
+            return nil
+        }
         #partial switch n.op.kind {
         case .Add, .Sub, .Mul, .Quo, .Mod, .Mod_Mod, .Shl, .Shr, .And, .Or, .Xor, .And_Not:
             count.ops += 1
         }
     case ^ast.Call_Expr:
-        #partial switch callee in n.expr.derived {
-        case ^ast.Ident:
-            count.satisfied ||= callee.name == "assert" || callee.name == "ensure"
-        case ^ast.Basic_Directive:
-            count.satisfied ||= callee.name == "assert"
-        }
+        count.satisfied ||= asserts(n.expr)
     }
     return v
+}
+
+@(private = "file", require_results)
+asserts :: proc(callee: ^ast.Expr) -> bool {
+    #partial switch c in callee.derived {
+    case ^ast.Ident:
+        return slice.contains(ASSERT_BUILTINS[:], c.name)
+    case ^ast.Basic_Directive:
+        return c.name == "assert"
+    case ^ast.Selector_Expr:
+        base, is_ident := c.expr.derived.(^ast.Ident)
+        if !is_ident || c.field == nil || base.name != "fmt" && base.name != "log" {
+            return false
+        }
+        name := c.field.name
+        return strings.has_prefix(name, "assert") || strings.has_prefix(name, "ensure")
+    }
+    return false
+}
+
+@(private = "file", require_results)
+is_constant :: proc(expr: ^ast.Expr) -> bool {
+    stack := make([dynamic]^ast.Expr, context.temp_allocator)
+    append(&stack, expr)
+    for len(stack) > 0 {
+        e := pop(&stack)
+        if e == nil {
+            return false
+        }
+        name := ""
+        #partial switch v in e.derived {
+        case ^ast.Basic_Lit:
+            continue
+        case ^ast.Paren_Expr:
+            append(&stack, v.expr)
+            continue
+        case ^ast.Unary_Expr:
+            if v.op.kind == .And {
+                return false
+            }
+            append(&stack, v.expr)
+            continue
+        case ^ast.Binary_Expr:
+            append(&stack, v.left, v.right)
+            continue
+        case ^ast.Call_Expr:
+            callee, is_ident := v.expr.derived.(^ast.Ident)
+            if is_ident && slice.contains(CONSTANT_BUILTINS[:], callee.name) {
+                continue
+            }
+        case ^ast.Ident:
+            name = v.name
+        case ^ast.Selector_Expr:
+            name = v.field.name if v.field != nil else ""
+        }
+        if len(name) < 2 || !has_case(name, .Screaming) {
+            return false
+        }
+    }
+    return true
 }
 
 // Counts the operations in the body of `lit` outside its nested literals, which are checked on

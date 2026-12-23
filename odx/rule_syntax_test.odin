@@ -533,15 +533,15 @@ assert_density_counts_index_arithmetic_and_dereference_operations :: proc(t: ^te
                     context.temp_allocator,
                 ),
                 "a.odin",
-                {{3, 1, density_message(f, 6)}},
+                {},
             },
             {
                 "every listed binary operator",
                 strings.concatenate(
                     {
                         head,
-                        "    x := i + 1 - 1 * 1 / 1 % 1 %% 1 << 1 >> 1\n",
-                        "    y := i & 1 | 1 ~ 1 &~ 1\n    _, _ = x, y\n}\n",
+                        "    x := i + i - i * i / i % i %% i << i >> i\n",
+                        "    y := i & i | i ~ i &~ i\n    _, _ = x, y\n}\n",
                     },
                     context.temp_allocator,
                 ),
@@ -662,6 +662,74 @@ assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testi
             },
         },
     )
+}
+
+@(test)
+assert_density_counts_no_compile_time_constant_expression :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    head := "package a\n\nf :: proc(a: []int, i: int) {\n"
+    f := "`f`"
+    expect_density(
+        t,
+        {
+            {
+                "constant names, sizes and array lengths",
+                strings.concatenate(
+                    {
+                        head,
+                        "    x := os.O_RDWR | os.O_CREATE | os.O_TRUNC\n",
+                        "    buf: [4 * 1024]u8\n",
+                        "    y := (1 << 20) + (1 << 10) + size_of(int) * PAGE_SIZE\n",
+                        "    z := -(MAX_A - 1) + MAX_B\n}\n",
+                    },
+                    context.temp_allocator,
+                ),
+                "a.odin",
+                {},
+            },
+            {
+                "operations on variables still count",
+                strings.concatenate(
+                    {head, "    x := i + MAX_A + 1 + i * 2 + a[0] + i - 1\n    _ = x\n}\n"},
+                    context.temp_allocator,
+                ),
+                "a.odin",
+                {{3, 1, density_message(f, 8)}},
+            },
+        },
+    )
+}
+
+@(test)
+assert_density_is_satisfied_by_the_core_assert_procs :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    head := "package a\n\nf :: proc(a: []int, p: ^int, i: int) {\n"
+    f := "`f`"
+    calls := [?]string {
+        "fmt.assertf(i > 0, \"bad %d\", i)",
+        "fmt.ensuref(i > 0, \"bad\")",
+        "assert_contextless(i > 0)",
+        "ensure_contextless(i > 0)",
+        "log.assert(i > 0)",
+        "log.assertf(i > 0, \"bad\")",
+    }
+    cases := make([dynamic]Density_Case, context.temp_allocator)
+    for call in calls {
+        source := strings.concatenate(
+            {head, "    ", call, "\n", SIX_OPERATIONS, "}\n"},
+            context.temp_allocator,
+        )
+        append(&cases, Density_Case{call, source, "a.odin", {}})
+    }
+    other := strings.concatenate(
+        {head, "    v.assert(i > 0)\n    check.assertf(i > 0)\n", SIX_OPERATIONS, "}\n"},
+        context.temp_allocator,
+    )
+    append(
+        &cases,
+        Density_Case{"another receiver", other, "a.odin", {{3, 1, density_message(f, 6)}}},
+    )
+    expect_density(t, cases[:])
 }
 
 @(test)

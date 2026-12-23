@@ -1,0 +1,6 @@
+--- stdout
+app/app.odin:29:1: assert-density: `unchecked` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1
