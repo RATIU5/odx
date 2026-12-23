@@ -1,0 +1,252 @@
+package odx
+
+import "core:fmt"
+import "core:slice"
+import "core:testing"
+
+@(private = "file")
+RESOURCE_SOURCE :: `package fx
+
+import "core:mem"
+import "core:strings"
+
+Holder :: struct {
+    name:   string,
+    items:  [dynamic]string,
+    lookup: map[string]string,
+}
+
+borrow :: proc(s: string) -> int {
+    return len(s)
+}
+
+count :: proc(s: string, allocator := context.allocator) -> int {
+    return len(s)
+}
+
+leaked_clone :: proc(a: string, allocator: mem.Allocator) {
+    s := strings.clone(a, context.allocator)
+    _ = borrow(s)
+}
+
+leaked_new :: proc() {
+    p := new(int, context.allocator)
+    p^ = 1
+}
+
+leaked_in_loop :: proc() {
+    for i in 0 ..< 3 {
+        b := make([]u8, 4, context.allocator)
+        b[0] = u8(i)
+    }
+}
+
+leaked_builder :: proc() {
+    b := strings.builder_make(context.allocator)
+    _ = strings.to_string(b)
+}
+
+leaked_second_result :: proc(a: string, allocator: mem.Allocator) {
+    s, err := strings.clone(a, context.allocator)
+    _, _ = borrow(s), err
+}
+
+shadowed :: proc(a: string) {
+    if len(a) > 0 {
+        s := strings.clone(a, context.allocator)
+        _ = borrow(s)
+    }
+    s := strings.clone(a, context.allocator)
+    defer delete(s)
+    _ = borrow(s)
+}
+
+freed :: proc(a: string) {
+    s := strings.clone(a, context.allocator)
+    defer delete(s)
+    _ = borrow(s)
+}
+
+freed_in_loop :: proc() {
+    for i in 0 ..< 3 {
+        b := make([]u8, 4, context.allocator)
+        defer delete(b)
+        b[0] = u8(i)
+    }
+}
+
+freed_in_nested_block :: proc(ok: bool) {
+    if ok {
+        s := strings.clone("x", context.allocator)
+        defer delete(s)
+        _ = borrow(s)
+    }
+}
+
+freed_builder :: proc() {
+    b := strings.builder_make(context.allocator)
+    defer strings.builder_destroy(&b)
+    _ = strings.to_string(b)
+}
+
+returned :: proc(a: string) -> string {
+    s := strings.clone(a, context.allocator)
+    return s
+}
+
+returned_in_composite :: proc(a: string) -> Holder {
+    s := strings.clone(a, context.allocator)
+    return Holder{name = s}
+}
+
+appended :: proc(h: ^Holder, a: string) {
+    s := strings.clone(a, context.allocator)
+    append(&h.items, s)
+}
+
+stored_in_field :: proc(h: ^Holder, a: string) {
+    s := strings.clone(a, context.allocator)
+    h.name = s
+}
+
+stored_in_map :: proc(h: ^Holder, a: string) {
+    s := strings.clone(a, context.allocator)
+    h.lookup[a] = s
+}
+
+rebound :: proc(a: string) -> string {
+    s := strings.clone(a, context.allocator)
+    t := s
+    return t
+}
+
+temp_scratch :: proc(a: string) {
+    s := strings.clone(a, context.temp_allocator)
+    _ = borrow(s)
+}
+
+arena_scratch :: proc(a: string, arena: mem.Allocator) {
+    s := strings.clone(a, arena)
+    _ = borrow(s)
+}
+
+implicit :: proc(a: string) {
+    s := strings.clone(a)
+    _ = borrow(s)
+}
+
+not_memory :: proc(a: string) {
+    n := count(a, context.allocator)
+    _ = n
+}
+
+caller_owned_param :: proc(a: string, allocator: mem.Allocator) {
+    s := strings.clone(a, allocator)
+    _ = borrow(s)
+}
+
+caller_owned_field :: proc(r: ^Reader, a: string) {
+    s := strings.clone(a, r.allocator)
+    _ = borrow(s)
+}
+
+caller_owned_named :: proc(a: string, allocator: mem.Allocator) {
+    s := strings.clone(a, allocator = allocator)
+    _ = borrow(s)
+}
+
+installs_temp :: proc(a: string) {
+    context.allocator = context.temp_allocator
+    s := strings.clone(a, context.allocator)
+    _ = borrow(s)
+}
+
+installs_arena :: proc(a: string, arena: mem.Allocator) {
+    context.allocator = arena
+    s := strings.clone(a, context.allocator)
+    _ = borrow(s)
+}
+
+returns_only_a_length :: proc(a: string) -> int {
+    s := strings.clone(a, context.allocator)
+    return len(s)
+}
+
+Reader :: struct {
+    allocator: mem.Allocator,
+}
+`
+
+@(private = "file")
+BROKEN_RESOURCE_SOURCE :: `package fx
+
+import "core:strings"
+
+main :: proc() {
+    s := strings.clone("x", context.allocator)
+    y: int = "bad"
+    _, _ = s, y
+}
+`
+
+@(private = "file")
+resource_line :: proc(line, col: int, name, callee: string, held: bool = false) -> string {
+    suffix := " held back" if held else ""
+    return fmt.tprintf(
+        "main.odin:%d:%d `%s` holds memory from `%s` that nothing frees: " +
+        "add `defer delete(%s)` or hand it off%s",
+        line,
+        col,
+        name,
+        callee,
+        name,
+        suffix,
+    )
+}
+
+@(private = "file")
+resource_wants :: proc(held: bool = false) -> []string {
+    want := make([dynamic]string, context.temp_allocator)
+    append(&want, resource_line(21, 10, "s", "strings.clone", held))
+    append(&want, resource_line(26, 10, "p", "new", held))
+    append(&want, resource_line(32, 14, "b", "make", held))
+    append(&want, resource_line(38, 10, "b", "strings.builder_make", held))
+    append(&want, resource_line(43, 15, "s", "strings.clone", held))
+    append(&want, resource_line(49, 14, "s", "strings.clone", held))
+    append(&want, resource_line(164, 10, "s", "strings.clone", held))
+    return want[:]
+}
+
+@(test)
+a_local_that_owns_an_allocation_nothing_frees_is_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = RESOURCE_SOURCE}})
+    got := rule_lines(&fx, .Resource_Defer)
+    want := resource_wants()
+    testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
+}
+
+@(test)
+a_package_that_does_not_compile_gets_no_resource_defer :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = BROKEN_RESOURCE_SOURCE}})
+    testing.expect_value(t, len(rule_lines(&fx, .Resource_Defer)), 0)
+}
+
+@(test)
+a_package_without_semantics_gets_no_resource_defer :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = RESOURCE_SOURCE}})
+    package_in(fx, ".").semantics = {}
+    testing.expect_value(t, len(rule_lines(&fx, .Resource_Defer)), 0)
+}
+
+@(test)
+a_pending_package_holds_resource_defer_back :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = RESOURCE_SOURCE}})
+    package_in(fx, ".").status = .Pending
+    got := rule_lines(&fx, .Resource_Defer)
+    want := resource_wants(true)
+    testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
+}

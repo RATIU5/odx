@@ -51,6 +51,7 @@ Rule :: enum u8 {
     Assert_On_Error,
     Assert_Density,
     Implicit_Allocator,
+    Resource_Defer,
 }
 
 Ignore_Mode :: enum u8 {
@@ -497,6 +498,17 @@ RULES := [Rule]Rule_Info {
         "the code never says where its memory comes from.",
         fix = "Pass the allocator explicitly, as allocator = a or in its position; an ignore " +
         "with a reason is the exception.",
+    },
+    .Resource_Defer = {
+        id = "resource-defer",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A local that owns an allocation and never frees it leaks on every path out of " +
+        "the proc.",
+        fix = "Free it with a defer next to the allocation, return it, or store it where its " +
+        "owner frees it; an ignore with a reason is the exception.",
     },
 }
 

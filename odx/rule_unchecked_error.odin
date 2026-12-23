@@ -28,6 +28,7 @@ add_semantic_findings :: proc(packages: []Package, result: ^Result, repo_root: s
                 add_unchecked_errors(&found, &pkg, sem, root, &sources)
                 add_assert_findings(&found, &pkg, sem, root)
                 add_allocator_findings(&found, &pkg, sem, root)
+                add_resource_findings(&found, &pkg, sem, root)
             }
             virtual.arena_free_all(&arena)
         }
