@@ -44,8 +44,8 @@ stale_pending_flags_entries_with_no_package_or_no_owned_findings :: proc(t: ^tes
     stale := stale_pending("/repo", entries, packages, findings, context.temp_allocator)
 
     want := []struct {
-        line: int,
-        col:  int,
+        line: u32,
+        col:  u32,
     }{{3, 3}, {4, 3}, {5, 3}}
     testing.expect_value(t, len(stale), len(want))
     for w, i in want {
@@ -57,8 +57,8 @@ stale_pending_flags_entries_with_no_package_or_no_owned_findings :: proc(t: ^tes
             t,
             f.path == CONFIG_FILE &&
             f.rule == .Pending_Stale &&
-            f.line == w.line &&
-            f.col == w.col,
+            u32(f.line) == w.line &&
+            u32(f.col) == w.col,
             "stale[%d] = %v, want %s:%d:%d",
             i,
             f,

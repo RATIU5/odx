@@ -60,7 +60,7 @@ main :: proc() {
 `
 
 @(private = "file")
-allocator_line :: proc(line, col: int, name: string, held: bool = false) -> string {
+allocator_line :: proc(line, col: u32, name: string, held: bool = false) -> string {
     suffix := " held back" if held else ""
     return fmt.tprintf(
         "main.odin:%d:%d `%s` takes an allocator that this call leaves out, " +

@@ -12,7 +12,7 @@ Nesting_Shape :: struct {
     name:                string,
     head, open:          string,
     middle, close, tail: string,
-    compiler_dies_at:    int,
+    compiler_dies_at:    u32,
 }
 
 @(private = "file", rodata)
@@ -49,7 +49,7 @@ the_work_stack_carries_the_parser_twice_as_deep_as_the_compiler_goes :: proc(t: 
         context.allocator = virtual.arena_allocator(&arena)
         failed := 0
         for shape, i in NESTING_SHAPES {
-            depth := 2 * shape.compiler_dies_at
+            depth := int(2 * shape.compiler_dies_at)
             src := strings.concatenate(
                 {
                     "package a\n\n",
@@ -62,14 +62,14 @@ the_work_stack_carries_the_parser_twice_as_deep_as_the_compiler_goes :: proc(t: 
                 context.allocator,
             )
             if _, parse_error := parse_source(src, context.allocator); parse_error != nil {
-                failed |= 1 << uint(i)
+                failed |= 1 << u32(i)
             }
             virtual.arena_free_all(&arena)
         }
         return failed
     })
     for shape, i in NESTING_SHAPES {
-        testing.expectf(t, failed & (1 << uint(i)) == 0, "%s didn't parse", shape.name)
+        testing.expectf(t, failed & (1 << u32(i)) == 0, "%s didn't parse", shape.name)
     }
 }
 
@@ -84,7 +84,7 @@ parse_source_reports_a_file_without_a_package_clause :: proc(t: ^testing.T) {
 
     cases := []struct {
         name, src: string,
-        offset:    int,
+        offset:    u32,
     } {
         {"a 0-byte file, for which the parser reports nothing", "", 0},
         {"a file of blank lines", "\n\n", 2},
@@ -95,7 +95,7 @@ parse_source_reports_a_file_without_a_package_clause :: proc(t: ^testing.T) {
         e, found := parse_error.?
         testing.expectf(
             t,
-            found && e.offset == c.offset && e.message == NO_PACKAGE_MESSAGE,
+            found && u32(e.offset) == c.offset && e.message == NO_PACKAGE_MESSAGE,
             "%s: got %v",
             c.name,
             parse_error,

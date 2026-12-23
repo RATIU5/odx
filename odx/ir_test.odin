@@ -1,6 +1,7 @@
 package odx
 
 import "core:fmt"
+import "core:mem"
 import "core:mem/virtual"
 import "core:odin/ast"
 import "core:odin/parser"
@@ -53,10 +54,10 @@ joined_names :: proc(items: []IR_Item) -> string {
 }
 
 @(private = "file")
-members_of :: proc(ir: IR_File, owner: int) -> []IR_Member {
+members_of :: proc(ir: IR_File, owner: u32) -> []IR_Member {
     found := make([dynamic]IR_Member, context.temp_allocator)
     for member in ir.members {
-        if int(member.owner) == owner {
+        if member.owner == owner {
             append(&found, member)
         }
     }
@@ -73,9 +74,8 @@ borrows :: proc(src, s: string) -> bool {
     if len(s) == 0 {
         return true
     }
-    first := uintptr(raw_data(s))
-    base := uintptr(raw_data(src))
-    return first >= base && first + uintptr(len(s)) <= base + uintptr(len(src))
+    offset := mem.ptr_sub(raw_data(s), raw_data(src))
+    return offset >= 0 && offset + len(s) <= len(src)
 }
 
 @(test)
@@ -617,7 +617,7 @@ a_call_or_selector_item_records_the_offset_of_the_identifier_it_names :: proc(t:
                 "%s: offset %d starts %q",
                 c.stmt,
                 got,
-                ir.src[got:][:min(4, len(ir.src) - int(got))],
+                ir.src[got:][:min(4, len(ir.src[got:]))],
             )
         }
     }

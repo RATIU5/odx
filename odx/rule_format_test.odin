@@ -15,11 +15,11 @@ fake_outs: []string
 @(thread_local)
 fake_ok: bool
 @(thread_local)
-fake_calls: int
+fake_calls: u32
 
 @(private = "file")
 fake_print :: proc(src: string) -> (out: string, ok: bool) {
-    out = fake_outs[fake_calls % len(fake_outs)]
+    out = fake_outs[fake_calls % u32(len(fake_outs))]
     fake_calls += 1
     return out, fake_ok
 }

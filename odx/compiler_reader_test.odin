@@ -26,7 +26,7 @@ NO_MSGS_ENTRY :: `{"type": "error", "pos": null, "msgs": []}`
 
 // The compiler's own layout: one pretty-printed document and a trailing newline.
 @(private = "file")
-document :: proc(error_count: int, entries: ..string) -> string {
+document :: proc(error_count: u32, entries: ..string) -> string {
     return fmt.tprintf(
         "{{\n\t\"error_count\": %d,\n\t\"errors\": [%s]\n}}\n",
         error_count,
@@ -54,7 +54,7 @@ Read_Case :: struct {
     timed_out: bool,
     stderr:    string,
     want:      string,
-    entries:   int,
+    entries:   u32,
 }
 
 @(private = "file")
@@ -72,7 +72,7 @@ expect_read_cases :: proc(t: ^testing.T, cases: []Read_Case) {
         if d, ok := outcome.(Entries); ok {
             testing.expectf(
                 t,
-                len(d.entries) == c.entries,
+                u32(len(d.entries)) == c.entries,
                 "%s: %d entries, want %d",
                 c.name,
                 len(d.entries),

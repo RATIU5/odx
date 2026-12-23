@@ -12,13 +12,13 @@ import "core:thread"
 import "core:time"
 
 @(private = "file")
-exit_code_of :: proc(end: Child_End, allocator: runtime.Allocator) -> (code: int, stop: bool) {
+exit_code_of :: proc(end: Child_End, allocator: runtime.Allocator) -> (code: i32, stop: bool) {
     exited, has_code := end.status.(Exited)
-    return exited.code if end.error == "" && !end.timed_out && has_code else -1, false
+    return i32(exited.code) if end.error == "" && !end.timed_out && has_code else -1, false
 }
 
 @(private = "file")
-sleep_commands :: proc(count: int, seconds: string) -> [][]string {
+sleep_commands :: proc(count: u32, seconds: string) -> [][]string {
     commands := make([][]string, count, context.temp_allocator)
     for &c in commands {
         c = slice.clone([]string{"/bin/sleep", seconds}, context.temp_allocator)
@@ -44,8 +44,8 @@ run_shell :: proc(script: string, limit := 10 * time.Second, captured := Streams
 kill_pool_ends_the_running_children_at_once :: proc(t: ^testing.T) {
     budget: Child_Budget
     init_child_budget(&budget, 2)
-    pool: Pool(int)
-    config := Pool_Config(int) {
+    pool: Pool(i32)
+    config := Pool_Config(i32) {
         commands = sleep_commands(4, "5"),
         captured = {.Stdout},
         read     = exit_code_of,
@@ -72,8 +72,8 @@ a_stopped_worker_ends_without_a_slot :: proc(t: ^testing.T) {
     init_child_budget(&budget, 1)
     // Another pool's hung child holds the only slot.
     sync.sema_wait(&budget.slots)
-    pool: Pool(int)
-    config := Pool_Config(int) {
+    pool: Pool(i32)
+    config := Pool_Config(i32) {
         commands = sleep_commands(1, "0"),
         captured = {.Stdout},
         read     = exit_code_of,
@@ -99,8 +99,8 @@ a_stopped_worker_ends_without_a_slot :: proc(t: ^testing.T) {
 a_started_pool_holds_its_slots_before_a_later_pool_starts :: proc(t: ^testing.T) {
     budget: Child_Budget
     init_child_budget(&budget, 2)
-    pool: Pool(int)
-    config := Pool_Config(int) {
+    pool: Pool(i32)
+    config := Pool_Config(i32) {
         commands = sleep_commands(2, "0.2"),
         captured = {.Stdout},
         read     = exit_code_of,
@@ -138,7 +138,7 @@ a_pool_runs_a_command_once_more_only_when_a_signal_ended_it_on_its_own :: proc(t
         script: string,
         retry:  bool,
         want:   Retry_Run,
-        runs:   int,
+        runs:   u32,
     } {
         {
             "a crash, then a clean run",
@@ -200,7 +200,13 @@ a_pool_runs_a_command_once_more_only_when_a_signal_ended_it_on_its_own :: proc(t
         lines, read_err := os.read_entire_file(counter, context.temp_allocator)
         testing.expect_value(t, read_err, nil)
         testing.expectf(t, got == c.want, "%s: got %v, want %v", c.name, got, c.want)
-        testing.expectf(t, len(lines) == 2 * c.runs, "%s: ran %d times", c.name, len(lines) / 2)
+        testing.expectf(
+            t,
+            u32(len(lines)) == 2 * c.runs,
+            "%s: ran %d times",
+            c.name,
+            len(lines) / 2,
+        )
     }
 }
 

@@ -25,7 +25,7 @@ rule_lines :: proc(t: ^testing.T, rule: Rule, files: []Fixture_File) -> []string
 }
 
 @(private = "file")
-tangle :: proc(path: string, line: int, names: []string) -> string {
+tangle :: proc(path: string, line: u32, names: []string) -> string {
     quoted := make([]string, len(names), context.temp_allocator)
     for name, i in names {
         quoted[i] = fmt.tprintf("`%s`", name)
@@ -45,7 +45,7 @@ expect_lines :: proc(t: ^testing.T, got, want: []string, loc := #caller_location
 }
 
 @(private = "file")
-ring :: proc(first, last: int, closed: bool) -> string {
+ring :: proc(first, last: u32, closed: bool) -> string {
     text := strings.builder_make(context.temp_allocator)
     for i in first ..= last {
         next := first if i == last else i + 1

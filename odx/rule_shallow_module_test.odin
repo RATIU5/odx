@@ -6,7 +6,7 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-declarations :: proc(prefix: string, count: int, params := "") -> string {
+declarations :: proc(prefix: string, count: u32, params := "") -> string {
     b := strings.builder_make(context.temp_allocator)
     for i in 0 ..< count {
         fmt.sbprintf(&b, "%s%d :: proc(%s) {{}}\n", prefix, i, params)
@@ -15,7 +15,7 @@ declarations :: proc(prefix: string, count: int, params := "") -> string {
 }
 
 @(private = "file")
-calls :: proc(pkg, prefix: string, count: int, args := "") -> string {
+calls :: proc(pkg, prefix: string, count: u32, args := "") -> string {
     b := strings.builder_make(context.temp_allocator)
     for i in 0 ..< count {
         fmt.sbprintf(&b, "    %s.%s%d(%s)\n", pkg, prefix, i, args)

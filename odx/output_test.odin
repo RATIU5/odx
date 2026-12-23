@@ -123,7 +123,7 @@ exit_code_is_2_on_error_even_with_findings :: proc(t: ^testing.T) {
         name:     string,
         findings: []Finding,
         errors:   []Error,
-        want:     int,
+        want:     i32,
     } {
         {"clean", {}, {}, 0},
         {"held back only", {held}, {}, 0},
@@ -138,7 +138,7 @@ exit_code_is_2_on_error_even_with_findings :: proc(t: ^testing.T) {
         got := exit_code(result)
         delete(result.findings)
         delete(result.errors)
-        testing.expectf(t, got == c.want, "%s: exit %d, want %d", c.name, got, c.want)
+        testing.expectf(t, i32(got) == c.want, "%s: exit %d, want %d", c.name, got, c.want)
     }
 }
 
@@ -910,7 +910,7 @@ rules_output_prints_each_rule_in_enum_order_with_whether_it_is_ignorable_and_why
     lines := strings.split_lines(strings.trim_suffix(text, "\n"), context.temp_allocator)
     testing.expect_value(t, len(lines), len(Rule))
     for info, rule in RULES {
-        if int(rule) >= len(lines) {
+        if u32(rule) >= u32(len(lines)) {
             break
         }
         state := "ignorable" if info.ignore == .With_Reason else "not ignorable"

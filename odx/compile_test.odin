@@ -340,7 +340,7 @@ write_stderr_tail_quotes_the_last_lines_of_what_the_child_wrote :: proc(t: ^test
         write_stderr_tail(&b, stderr)
         return strings.to_string(b)
     }
-    numbered :: proc(count: int) -> string {
+    numbered :: proc(count: u32) -> string {
         b := strings.builder_make(context.temp_allocator)
         for i in 1 ..= count {
             fmt.sbprintf(&b, "line %d\n", i)

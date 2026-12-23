@@ -482,7 +482,7 @@ add_rule_finding_counts_what_a_muted_package_hides :: proc(t: ^testing.T) {
         rule:        Rule,
         muted:       bool,
         line:        int,
-        muted_count: int,
+        muted_count: u32,
     } {
         {.Transmute, true, 9, 1},
         {.Format, true, 9, 1},
@@ -517,7 +517,7 @@ add_rule_finding_counts_what_a_muted_package_hides :: proc(t: ^testing.T) {
         )
         testing.expectf(
             t,
-            pkg.muted_count == c.muted_count,
+            u32(pkg.muted_count) == c.muted_count,
             "%v at line %d (muted %v): muted_count %d, want %d",
             c.rule,
             c.line,
@@ -547,7 +547,7 @@ add_rule_finding_consumes_a_finding_that_an_ignore_covers :: proc(t: ^testing.T)
         held_back: bool,
         line:      int,
         consumed:  bool,
-        ignored:   int,
+        ignored:   u32,
     } {
         {.Transmute, .Strict, false, false, 3, true, 1},
         {.Transmute, .Strict, false, false, 9, false, 0},
@@ -587,7 +587,7 @@ add_rule_finding_consumes_a_finding_that_an_ignore_covers :: proc(t: ^testing.T)
             t,
             (len(result.findings) == 0) == c.consumed &&
             ignores[0].used == (c.consumed && c.rule == .Transmute) &&
-            result.ignored == c.ignored &&
+            u32(result.ignored) == c.ignored &&
             pkg.muted_count == 0,
             "%v at line %d (%v, muted %v, held back %v): findings %d used %v ignored %d muted %d",
             c.rule,

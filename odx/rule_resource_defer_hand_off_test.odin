@@ -257,7 +257,7 @@ freed_late_pointer :: proc() {
 `
 
 @(private = "file")
-unheld_line :: proc(line, col: int, name, callee: string, release := "delete") -> string {
+unheld_line :: proc(line, col: u32, name, callee: string, release := "delete") -> string {
     return fmt.tprintf(
         "main.odin:%d:%d `%s` holds memory from `%s` that nothing frees: " +
         "add `defer %s(%s)` or hand it off",
@@ -271,7 +271,7 @@ unheld_line :: proc(line, col: int, name, callee: string, release := "delete") -
 }
 
 @(private = "file")
-late_line :: proc(line, col: int, name, callee, release: string) -> string {
+late_line :: proc(line, col: u32, name, callee, release: string) -> string {
     return fmt.tprintf(
         "main.odin:%d:%d `%s` holds memory from `%s` that is freed without `defer`: " +
         "use `defer %s(%s)`",

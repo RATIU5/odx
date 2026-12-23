@@ -288,7 +288,7 @@ main :: proc() {
 `
 
 @(private = "file")
-resource_line :: proc(line, col: int, name, callee: string, held: bool = false) -> string {
+resource_line :: proc(line, col: u32, name, callee: string, held: bool = false) -> string {
     suffix := " held back" if held else ""
     release := "free" if callee == "new" else "delete"
     return fmt.tprintf(

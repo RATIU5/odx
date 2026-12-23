@@ -21,7 +21,7 @@ long_file_reports_more_than_the_limit_at_the_package_clause :: proc(t: ^testing.
     context.allocator = context.temp_allocator
     cases := []struct {
         name:          string,
-        lines:         int,
+        lines:         u32,
         final_newline: bool,
         want:          bool,
     } {
@@ -32,7 +32,7 @@ long_file_reports_more_than_the_limit_at_the_package_clause :: proc(t: ^testing.
         {"one over without a final newline", LONG_FILE_LIMIT + 1, false, true},
     }
     for c in cases {
-        src := strings.repeat("//\n", c.lines, context.temp_allocator)
+        src := strings.repeat("//\n", int(c.lines), context.temp_allocator)
         if !c.final_newline {
             src = strings.trim_suffix(src, "\n")
         }
@@ -71,7 +71,7 @@ long_file_without_a_package_clause_reports_at_the_start :: proc(t: ^testing.T) {
 }
 
 @(private = "file")
-package_of :: proc(dir: string, files: int) -> Package {
+package_of :: proc(dir: string, files: u32) -> Package {
     pkg := Package {
         dir   = dir,
         files = make([dynamic]Source_File, context.allocator),
@@ -108,7 +108,7 @@ wide_directory_counts_files_and_subdirectories_that_hold_source :: proc(t: ^test
     cases := []struct {
         name:     string,
         packages: []Package,
-        want:     int,
+        want:     u32,
     } {
         {"15 files", {package_of("a", WIDE_DIRECTORY_LIMIT)}, 0},
         {"16 files", {package_of("a", WIDE_DIRECTORY_LIMIT + 1)}, 16},

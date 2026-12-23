@@ -6,7 +6,7 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-assert_split_positions :: proc(src: string) -> [dynamic][2]int {
+assert_split_positions :: proc(src: string) -> [dynamic][2]u32 {
     file, parse_error := parse_source(src, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
@@ -15,10 +15,10 @@ assert_split_positions :: proc(src: string) -> [dynamic][2]int {
         foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
     }
     walk_file(file, "a.odin", &findings, &layout)
-    positions := make([dynamic][2]int, context.allocator)
+    positions := make([dynamic][2]u32, context.allocator)
     for f in findings {
         if f.rule == .Assert_Split {
-            append(&positions, [2]int{f.line, f.col})
+            append(&positions, [2]u32{u32(f.line), u32(f.col)})
         }
     }
     return positions
@@ -30,7 +30,7 @@ assert_split_reports_a_top_level_and_in_assert_or_ensure :: proc(t: ^testing.T) 
     cases := []struct {
         name: string,
         body: string,
-        want: [][2]int,
+        want: [][2]u32,
     } {
         {"assert", "assert(a && b)", {{4, 5}}},
         {"ensure", "ensure(a && b)", {{4, 5}}},
@@ -62,8 +62,8 @@ assert_split_reports_a_top_level_and_in_assert_or_ensure :: proc(t: ^testing.T) 
 
 @(private = "file")
 Time_In_Test_Want :: struct {
-    line:    int,
-    col:     int,
+    line:    u32,
+    col:     u32,
     message: string,
 }
 
@@ -239,7 +239,9 @@ time_in_test_reports_one_finding_per_test_that_uses_the_real_clock :: proc(t: ^t
                 line, col := got[i].line - first_body_line + 1, got[i].col
                 testing.expectf(
                     t,
-                    line == want.line && col == want.col && got[i].message == want.message,
+                    u32(line) == want.line &&
+                    u32(col) == want.col &&
+                    got[i].message == want.message,
                     "%s: got %d:%d %q, want %v",
                     c.name,
                     line,
@@ -287,7 +289,7 @@ condition_complexity_reports_a_tree_of_more_than_four_operands_at_its_root :: pr
         name:  string,
         body:  string,
         wants: []struct {
-            line, col, operands: int,
+            line, col, operands: u32,
         },
     } {
         {"a chain of five", "return a && b && c && d && e", {{1, 12, 5}}},
@@ -330,8 +332,8 @@ condition_complexity_reports_a_tree_of_more_than_four_operands_at_its_root :: pr
                 message := fmt.tprintf(CONDITION_WANT_MESSAGE, want.operands)
                 testing.expectf(
                     t,
-                    got[i].line == want.line + 7 &&
-                    got[i].col == want.col &&
+                    u32(got[i].line) == want.line + 7 &&
+                    u32(got[i].col) == want.col &&
                     got[i].message == message,
                     "%s: got %d:%d %q, want %v",
                     c.name,
@@ -350,7 +352,7 @@ count_condition_operands_counts_the_leaves_of_an_and_or_tree :: proc(t: ^testing
     context.allocator = context.temp_allocator
     cases := []struct {
         expr: string,
-        want: int,
+        want: u32,
     } {
         {"a", 1},
         {"((a))", 1},
@@ -370,12 +372,12 @@ count_condition_operands_counts_the_leaves_of_an_and_or_tree :: proc(t: ^testing
         assert(parse_error == nil)
         decl := file.decls[0].derived.(^ast.Value_Decl)
         got := count_condition_operands(decl.values[0])
-        testing.expectf(t, got == c.want, "%s: got %d, want %d", c.expr, got, c.want)
+        testing.expectf(t, u32(got) == c.want, "%s: got %d, want %d", c.expr, got, c.want)
     }
 }
 
 @(private = "file")
-loop_bound_positions :: proc(t: ^testing.T, src: string) -> [dynamic][2]int {
+loop_bound_positions :: proc(t: ^testing.T, src: string) -> [dynamic][2]u32 {
     file, parse_error := parse_source(src, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
@@ -384,11 +386,11 @@ loop_bound_positions :: proc(t: ^testing.T, src: string) -> [dynamic][2]int {
         foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
     }
     walk_file(file, "a.odin", &findings, &layout)
-    positions := make([dynamic][2]int, context.allocator)
+    positions := make([dynamic][2]u32, context.allocator)
     for f in findings {
         if f.rule == .Loop_Bound {
             testing.expect_value(t, f.message, LOOP_BOUND_MESSAGE)
-            append(&positions, [2]int{f.line, f.col})
+            append(&positions, [2]u32{u32(f.line), u32(f.col)})
         }
     }
     return positions
@@ -401,7 +403,7 @@ loop_bound_reports_a_for_with_no_init_condition_or_post_statement :: proc(t: ^te
     cases := []struct {
         name:  string,
         body:  string,
-        wants: [][2]int,
+        wants: [][2]u32,
     } {
         {"a bare for", "    for {\n        break\n    }\n", {{4, 5}}},
         {"a for on true", "    for true {\n        break\n    }\n", {{4, 5}}},
@@ -446,7 +448,7 @@ loop_bound_reports_a_for_with_no_init_condition_or_post_statement :: proc(t: ^te
 
 @(private = "file")
 Density_Want :: struct {
-    line, col: int,
+    line, col: u32,
     message:   string,
 }
 
@@ -463,14 +465,14 @@ density_findings :: proc(src, path: string) -> [dynamic]Density_Want {
     got := make([dynamic]Density_Want, context.allocator)
     for f in findings {
         if f.rule == .Assert_Density {
-            append(&got, Density_Want{f.line, f.col, f.message})
+            append(&got, Density_Want{u32(f.line), u32(f.col), f.message})
         }
     }
     return got
 }
 
 @(private = "file")
-density_message :: proc(subject: string, ops: int) -> string {
+density_message :: proc(subject: string, ops: u32) -> string {
     return fmt.aprintf(
         "%s has %d index, arithmetic and dereference operations and no `assert` or `ensure`",
         subject,

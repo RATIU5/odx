@@ -64,7 +64,7 @@ main :: proc() {
 `
 
 @(private = "file")
-error_line :: proc(line: int, held: bool = false) -> string {
+error_line :: proc(line: u32, held: bool = false) -> string {
     suffix := " held back" if held else ""
     return fmt.tprintf(
         "main.odin:%d:5 `assert` tests an error result; use `ensure` or handle the error%s",

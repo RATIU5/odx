@@ -51,7 +51,7 @@ leak_lines :: proc(t: ^testing.T, files: []Fixture_File) -> []string {
 }
 
 @(private = "file")
-leak :: proc(path: string, line: int, type, field, writer: string) -> string {
+leak :: proc(path: string, line: u32, type, field, writer: string) -> string {
     return fmt.tprintf(
         "%s:%d:1 field `%s` of `%s` is mutated outside `%s`, by `%s`",
         path,
