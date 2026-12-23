@@ -22,7 +22,7 @@ main :: proc() {
             names := make([dynamic]string, context.temp_allocator)
             for file in pkg.files {
                 if !file.is_test && t in file.targets {
-                    append(&names, os.base(file.path))
+                    _, _ = append(&names, os.base(file.path))
                 }
             }
             slice.sort(names[:])

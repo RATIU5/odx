@@ -17,7 +17,7 @@ raw_int_positions :: proc(src: string) -> [dynamic][2]u32 {
     positions := make([dynamic][2]u32, context.allocator)
     for f in findings {
         if f.rule == .Raw_Int_Width {
-            append(&positions, [2]u32{f.line, f.col})
+            _, _ = append(&positions, [2]u32{f.line, f.col})
         }
     }
     slice.sort_by(positions[:], proc(a, b: [2]u32) -> bool {
@@ -153,13 +153,13 @@ f :: proc(x: i64) {
     lines := make([dynamic]u32, context.temp_allocator)
     for f in findings {
         if f.rule == .Raw_Int_Width {
-            append(&lines, f.line)
+            _, _ = append(&lines, f.line)
         }
     }
     testing.expectf(t, slice.equal(lines[:], []u32{7, 8}), "got %v", lines)
     got := make([dynamic]string, context.temp_allocator)
     for c in casts {
-        append(
+        _, _ = append(
             &got,
             strings.concatenate(
                 {c.type, " ", c.label, " ", c.finding.decl.? or_else "?"},
@@ -222,7 +222,7 @@ raw_int_width_allows_a_cast_into_a_foreign_or_core_parameter_of_that_type :: pro
     lines := make([dynamic]u32, context.temp_allocator)
     for f in result.findings {
         if f.rule == .Raw_Int_Width {
-            append(&lines, f.line)
+            _, _ = append(&lines, f.line)
         }
     }
     testing.expectf(t, slice.equal(lines[:], []u32{26, 28, 29, 30, 31}), "got %v", lines)

@@ -37,8 +37,8 @@ check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
                 if d.name not_in by_name {
                     by_name[d.name] = u32(len(procs))
                 }
-                append(&procs, Proc_Ref{u32(fi), u32(di)})
-                append(&names, d.name)
+                _, _ = append(&procs, Proc_Ref{u32(fi), u32(di)})
+                _, _ = append(&names, d.name)
             }
         }
         assert(len(names) == len(procs))
@@ -83,7 +83,7 @@ callees :: proc(
     for item in items {
         target, is_proc := by_name[item.name]
         if item.kind == .Call && is_proc && !is_shadowed(items, item) {
-            append(&found, target)
+            _, _ = append(&found, target)
         }
     }
     return found[:]
@@ -154,8 +154,8 @@ strongly_connected :: proc(adj: [][]u32, allocator: runtime.Allocator) -> []u32 
         visited += 1
         index[root], low[root] = visited, visited
         on_stack[root] = true
-        append(&open, root)
-        append(&frames, Call_Frame{root, 0})
+        _, _ = append(&open, root)
+        _, _ = append(&frames, Call_Frame{root, 0})
         for len(frames) > 0 {
             frame := &frames[len(frames) - 1]
             v := frame.node
@@ -167,8 +167,8 @@ strongly_connected :: proc(adj: [][]u32, allocator: runtime.Allocator) -> []u32 
                     visited += 1
                     index[w], low[w] = visited, visited
                     on_stack[w] = true
-                    append(&open, w)
-                    append(&frames, Call_Frame{w, 0})
+                    _, _ = append(&open, w)
+                    _, _ = append(&frames, Call_Frame{w, 0})
                 } else if on_stack[w] {
                     low[v] = min(low[v], index[w])
                 }
@@ -209,7 +209,7 @@ cycle_text :: proc(
     assert(len(names) == len(adj))
     assert(start < u32(len(adj)))
     frames := make([dynamic]Call_Frame, allocator)
-    append(&frames, Call_Frame{start, 0})
+    _, _ = append(&frames, Call_Frame{start, 0})
     visited[start] = start + 1
     for len(frames) > 0 {
         frame := &frames[len(frames) - 1]
@@ -224,14 +224,14 @@ cycle_text :: proc(
         }
         if comp[w] == comp[start] && visited[w] != start + 1 {
             visited[w] = start + 1
-            append(&frames, Call_Frame{w, 0})
+            _, _ = append(&frames, Call_Frame{w, 0})
         }
     }
     text := strings.builder_make(allocator)
     for frame in frames[:min(len(frames), MAX_PATH_HOPS + 1)] {
-        strings.write_string(&text, names[frame.node])
-        strings.write_string(&text, " -> ")
+        _, _ = strings.write_string(&text, names[frame.node])
+        _, _ = strings.write_string(&text, " -> ")
     }
-    strings.write_string(&text, "..." if len(frames) > MAX_PATH_HOPS else names[start])
+    _, _ = strings.write_string(&text, "..." if len(frames) > MAX_PATH_HOPS else names[start])
     return strings.to_string(text)
 }

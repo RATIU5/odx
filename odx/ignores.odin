@@ -100,7 +100,7 @@ read_ignores :: proc(
             )
             continue
         }
-        append(&file.ignores, ignore)
+        _, _ = append(&file.ignores, ignore)
     }
 }
 
@@ -263,7 +263,7 @@ record_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         return nil
     }
     line_starts := w.binder.line_starts
-    append(
+    _, _ = append(
         nodes,
         Node_Span {
             node = node,
@@ -273,7 +273,7 @@ record_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             last_line = line_of(line_starts, u32(max(node.end.offset - 1, node.pos.offset))),
         },
     )
-    append(&w.ancestors, i32(len(nodes) - 1))
+    _, _ = append(&w.ancestors, i32(len(nodes) - 1))
     return v
 }
 
@@ -305,12 +305,12 @@ bind :: proc(
             continue
         }
         if hole, is_body := body_hole(b, n.node); is_body {
-            append(&holes, hole)
+            _, _ = append(&holes, hole)
         }
     }
     if clause, is_clause := span.node.derived.(^ast.Case_Clause); is_clause {
         header_end := line_of(b.line_starts, u32(clause.terminator.pos.offset))
-        append(&holes, Line_Run{header_end + 1, span.last_line})
+        _, _ = append(&holes, Line_Run{header_end + 1, span.last_line})
     }
     slice.sort_by(holes[:], proc(x, y: Line_Run) -> bool {return x.first < y.first})
 
@@ -321,12 +321,12 @@ bind :: proc(
             continue
         }
         if hole.first > next {
-            append(&runs, Line_Run{next, hole.first - 1})
+            _, _ = append(&runs, Line_Run{next, hole.first - 1})
         }
         next = max(next, hole.last + 1)
     }
     if next <= span.last_line {
-        append(&runs, Line_Run{next, span.last_line})
+        _, _ = append(&runs, Line_Run{next, span.last_line})
     }
     return runs[:], true
 }
@@ -444,10 +444,10 @@ last_where :: proc(clauses: []^ast.Expr) -> ^ast.Expr {
 
 make_line_starts :: proc(src: string, allocator: runtime.Allocator) -> []u32 {
     starts := make([dynamic]u32, allocator)
-    append(&starts, 0)
+    _, _ = append(&starts, 0)
     for i in 0 ..< len(src) {
         if src[i] == '\n' {
-            append(&starts, u32(i + 1))
+            _, _ = append(&starts, u32(i + 1))
         }
     }
     return starts[:]

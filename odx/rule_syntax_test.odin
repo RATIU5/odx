@@ -18,7 +18,7 @@ assert_split_positions :: proc(src: string) -> [dynamic][2]u32 {
     positions := make([dynamic][2]u32, context.allocator)
     for f in findings {
         if f.rule == .Assert_Split {
-            append(&positions, [2]u32{u32(f.line), u32(f.col)})
+            _, _ = append(&positions, [2]u32{u32(f.line), u32(f.col)})
         }
     }
     return positions
@@ -217,7 +217,7 @@ time_in_test_findings :: proc(src: string) -> [dynamic]Finding {
     found := make([dynamic]Finding, context.allocator)
     for f in findings {
         if f.rule == .Time_In_Test {
-            append(&found, f)
+            _, _ = append(&found, f)
         }
     }
     return found
@@ -267,7 +267,7 @@ condition_findings :: proc(src: string) -> [dynamic]Finding {
     found := make([dynamic]Finding, context.allocator)
     for f in findings {
         if f.rule == .Condition_Complexity {
-            append(&found, f)
+            _, _ = append(&found, f)
         }
     }
     return found
@@ -390,7 +390,7 @@ loop_bound_positions :: proc(t: ^testing.T, src: string) -> [dynamic][2]u32 {
     for f in findings {
         if f.rule == .Loop_Bound {
             testing.expect_value(t, f.message, LOOP_BOUND_MESSAGE)
-            append(&positions, [2]u32{u32(f.line), u32(f.col)})
+            _, _ = append(&positions, [2]u32{u32(f.line), u32(f.col)})
         }
     }
     return positions
@@ -465,7 +465,7 @@ density_findings :: proc(src, path: string) -> [dynamic]Density_Want {
     got := make([dynamic]Density_Want, context.allocator)
     for f in findings {
         if f.rule == .Assert_Density {
-            append(&got, Density_Want{u32(f.line), u32(f.col), f.message})
+            _, _ = append(&got, Density_Want{u32(f.line), u32(f.col), f.message})
         }
     }
     return got
@@ -721,13 +721,13 @@ assert_density_is_satisfied_by_the_core_assert_procs :: proc(t: ^testing.T) {
             {head, "    ", call, "\n", SIX_OPERATIONS, "}\n"},
             context.temp_allocator,
         )
-        append(&cases, Density_Case{call, source, "a.odin", {}})
+        _, _ = append(&cases, Density_Case{call, source, "a.odin", {}})
     }
     other := strings.concatenate(
         {head, "    v.assert(i > 0)\n    check.assertf(i > 0)\n", SIX_OPERATIONS, "}\n"},
         context.temp_allocator,
     )
-    append(
+    _, _ = append(
         &cases,
         Density_Case{"another receiver", other, "a.odin", {{3, 1, density_message(f, 6)}}},
     )

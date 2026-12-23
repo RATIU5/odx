@@ -75,13 +75,13 @@ allocator_line :: proc(line, col: u32, name: string, held: bool = false) -> stri
 @(private = "file")
 allocator_wants :: proc(held: bool = false) -> []string {
     want := make([dynamic]string, context.temp_allocator)
-    append(&want, allocator_line(21, 10, "make", held))
-    append(&want, allocator_line(22, 10, "new", held))
-    append(&want, allocator_line(23, 13, "mem.alloc", held))
-    append(&want, allocator_line(24, 9, "strings.clone", held))
-    append(&want, allocator_line(24, 36, "take", held))
-    append(&want, allocator_line(24, 45, "fmt.aprintf", held))
-    append(&want, allocator_line(25, 5, "delete", held))
+    _, _ = append(&want, allocator_line(21, 10, "make", held))
+    _, _ = append(&want, allocator_line(22, 10, "new", held))
+    _, _ = append(&want, allocator_line(23, 13, "mem.alloc", held))
+    _, _ = append(&want, allocator_line(24, 9, "strings.clone", held))
+    _, _ = append(&want, allocator_line(24, 36, "take", held))
+    _, _ = append(&want, allocator_line(24, 45, "fmt.aprintf", held))
+    _, _ = append(&want, allocator_line(25, 5, "delete", held))
     return want[:]
 }
 

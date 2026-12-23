@@ -49,14 +49,14 @@ the_work_stack_carries_the_parser_twice_as_deep_as_the_compiler_goes :: proc(t: 
         context.allocator = virtual.arena_allocator(&arena)
         failed: i32
         for shape, i in NESTING_SHAPES {
-            depth := int(2 * shape.compiler_dies_at)
+            depth := 2 * shape.compiler_dies_at
             src := strings.concatenate(
                 {
                     "package a\n\n",
                     shape.head,
-                    strings.repeat(shape.open, depth, context.allocator),
+                    strings.repeat(shape.open, int(depth), context.allocator),
                     shape.middle,
-                    strings.repeat(shape.close, depth, context.allocator),
+                    strings.repeat(shape.close, int(depth), context.allocator),
                     shape.tail,
                 },
                 context.allocator,

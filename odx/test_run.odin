@@ -24,7 +24,7 @@ select_test_packages :: proc(packages: []Package, allocator: runtime.Allocator) 
     selected := make([dynamic]u32, allocator)
     for pkg, i in packages {
         if _, compiled := pkg.compile.(Compiled); compiled && first_test_file(pkg) != "" {
-            append(&selected, u32(i))
+            _, _ = append(&selected, u32(i))
         }
     }
     return selected[:]
@@ -54,7 +54,7 @@ test_command :: proc(
 ) -> []string {
     context.allocator = allocator
     args := make([dynamic]string, allocator)
-    append(
+    _, _ = append(
         &args,
         odin,
         "test",
@@ -67,13 +67,16 @@ test_command :: proc(
         "-ignore-unused-defineables",
     )
     if sanitize {
-        append(&args, "-sanitize:address")
+        _, _ = append(&args, "-sanitize:address")
     }
     for c in config.collections {
-        append(&args, fmt.aprintf("-collection:%s=%s", c.name, c.path, allocator = allocator))
+        _, _ = append(
+            &args,
+            fmt.aprintf("-collection:%s=%s", c.name, c.path, allocator = allocator),
+        )
     }
     for d in config.defines {
-        append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value, allocator = allocator))
+        _, _ = append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value, allocator = allocator))
     }
     return args[:]
 }
@@ -123,7 +126,7 @@ has_sanitizer_event :: proc(report: Test_Run_Report) -> bool {
 write_output_head :: proc(b: ^strings.Builder, output: string) {
     text := strings.trim_right(output, "\r\n")
     if text == "" {
-        strings.write_string(b, "; its output was empty")
+        _, _ = strings.write_string(b, "; its output was empty")
         return
     }
     lines := strings.split_lines(text, context.temp_allocator)
@@ -131,7 +134,7 @@ write_output_head :: proc(b: ^strings.Builder, output: string) {
     if shown < len(lines) {
         fmt.sbprintf(b, "; the first %d of its %d lines:", shown, len(lines))
     } else {
-        strings.write_string(b, "; its output:")
+        _, _ = strings.write_string(b, "; its output:")
     }
     for line in lines[:shown] {
         fmt.sbprintf(b, "\n\t%s", line)
@@ -149,7 +152,7 @@ add_test_findings :: proc(
     fallback := first_test_file(pkg^)
     if run.timed_out {
         b := strings.builder_make(allocator)
-        strings.write_string(&b, "the package's tests ")
+        _, _ = strings.write_string(&b, "the package's tests ")
         write_timeout(&b, timeout)
         add_rule_finding(
             result,
@@ -219,7 +222,7 @@ add_test_findings :: proc(
             report.seed,
             allocator = allocator,
         )
-        append(&result.notes, Note{text, pkg.status == .Pending})
+        _, _ = append(&result.notes, Note{text, pkg.status == .Pending})
     }
 }
 
@@ -339,7 +342,7 @@ settle_test_runs :: proc(
                 run.error,
                 allocator = allocator,
             )
-            append(&result.errors, Error{.Compiler_Output, message})
+            _, _ = append(&result.errors, Error{.Compiler_Output, message})
             return
         }
     }
@@ -359,7 +362,7 @@ run_tests :: proc(
 ) {
     selected := select_test_packages(packages, allocator)
     if len(selected) == 0 {
-        append(&result.notes, Note{text = NO_TESTS_LINE})
+        _, _ = append(&result.notes, Note{text = NO_TESTS_LINE})
         return
     }
     odx_path, exe_err := os.get_executable_path(allocator)
@@ -369,7 +372,7 @@ run_tests :: proc(
             os.error_string(exe_err),
             allocator = allocator,
         )
-        append(&result.errors, Error{.Compiler_Output, message})
+        _, _ = append(&result.errors, Error{.Compiler_Output, message})
         return
     }
     out_dir, dir_err := os.make_directory_temp("", "odx-test-*", allocator)
@@ -379,14 +382,14 @@ run_tests :: proc(
             os.error_string(dir_err),
             allocator = allocator,
         )
-        append(&result.errors, Error{.Compiler_Output, message})
+        _, _ = append(&result.errors, Error{.Compiler_Output, message})
         return
     }
     defer os.remove_all(out_dir)
 
     plan := plan_sanitizer(odin, odx_path, out_dir, allocator)
     if plan.error != "" {
-        append(&result.errors, Error{.Compiler_Output, plan.error})
+        _, _ = append(&result.errors, Error{.Compiler_Output, plan.error})
         return
     }
     if plan.note != "" {

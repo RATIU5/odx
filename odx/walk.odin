@@ -151,7 +151,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         check_value_decl_names(w, n)
         check_time_in_test(w, n)
     }
-    append(&w.ancestors, Ancestor{node, depth, opens_proc_frame})
+    _, _ = append(&w.ancestors, Ancestor{node, depth, opens_proc_frame})
     return v
 }
 
@@ -219,7 +219,7 @@ record_layout :: proc(w: ^File_Walk, node: ^ast.Node) {
         record_value_gaps(w.layout, w.src, n.elems)
     case ^ast.Value_Decl:
         if in_foreign_block(w) && strings.has_suffix(w.src[n.pos.offset:n.end.offset], "---") {
-            append(&w.layout.foreign_decl_lines, Line_Run{u32(n.pos.line), u32(n.end.line)})
+            _, _ = append(&w.layout.foreign_decl_lines, Line_Run{u32(n.pos.line), u32(n.end.line)})
         }
     }
 }
@@ -249,7 +249,7 @@ in_foreign_block :: proc(w: ^File_Walk) -> bool {
 
 // `message` must outlive the findings.
 report :: proc(w: ^File_Walk, rule: Rule, pos: tokenizer.Pos, message: string) {
-    append(w.findings, walk_finding(w, rule, pos, message))
+    _, _ = append(w.findings, walk_finding(w, rule, pos, message))
 }
 
 walk_finding :: proc(w: ^File_Walk, rule: Rule, pos: tokenizer.Pos, message: string) -> Finding {
@@ -277,14 +277,14 @@ enclosing_decl_path :: proc(w: ^File_Walk) -> string {
                 continue
             }
             if strings.builder_len(b) > 0 {
-                strings.write_byte(&b, '.')
+                _, _ = strings.write_byte(&b, '.')
             }
             for name, i in n.names {
                 if i > 0 {
-                    strings.write_byte(&b, ',')
+                    _, _ = strings.write_byte(&b, ',')
                 }
                 if ident, is_ident := name.derived.(^ast.Ident); is_ident {
-                    strings.write_string(&b, ident.name)
+                    _, _ = strings.write_string(&b, ident.name)
                 }
             }
         }

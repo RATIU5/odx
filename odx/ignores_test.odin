@@ -59,7 +59,7 @@ format_runs :: proc(runs: []Line_Run) -> string {
     b := strings.builder_make(context.allocator)
     for run, i in runs {
         if i > 0 {
-            strings.write_byte(&b, ',')
+            _, _ = strings.write_byte(&b, ',')
         }
         if run.first == run.last {
             fmt.sbprintf(&b, "%d", run.first)

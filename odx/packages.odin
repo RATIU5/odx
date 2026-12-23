@@ -81,7 +81,7 @@ Package :: struct {
 }
 
 add_file_finding :: proc(file: ^Source_File, finding: Finding) {
-    append(&file.findings, finding)
+    _, _ = append(&file.findings, finding)
 }
 
 count_muted :: proc(pkg: ^Package) {
@@ -231,7 +231,7 @@ walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
             os.error_string(err),
             allocator = w.allocator,
         )
-        append(&w.result.errors, Error{.Dir_Unreadable, message})
+        _, _ = append(&w.result.errors, Error{.Dir_Unreadable, message})
         return
     }
 
@@ -263,7 +263,7 @@ walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
         case .Special_Source:
             is_package = true
             has_special = true
-            append(&pkg.files, special_file(w, child))
+            _, _ = append(&pkg.files, special_file(w, child))
         case .Source:
             is_package = true
             if file, read := read_file(w, rel, child, entry.fullpath, project); read {
@@ -276,10 +276,10 @@ walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
                     }
                     if text, link_err := os.read_link(entry.fullpath, w.allocator);
                        link_err == nil {
-                        append(&file.paths, file_symlink_ref(text))
+                        _, _ = append(&file.paths, file_symlink_ref(text))
                     }
                 }
-                append(&pkg.files, file)
+                _, _ = append(&pkg.files, file)
             }
         }
     }
@@ -287,7 +287,7 @@ walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
         return
     }
     name_package(w, &pkg, has_special)
-    append(&w.packages, pkg)
+    _, _ = append(&w.packages, pkg)
 }
 
 // The entry's file, which holds only the findings odx gives without reading it.
@@ -298,7 +298,7 @@ special_file :: proc(w: ^Walker, path: string) -> (file: Source_File) {
     file.findings = make([dynamic]Finding, w.allocator)
     file.ignores = make([dynamic]Ignore, w.allocator)
     check_file_name(&file.findings, file.path)
-    append(
+    _, _ = append(
         &file.findings,
         Finding {
             path = file.path,
@@ -330,7 +330,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
             os.error_string(err),
             allocator = w.allocator,
         )
-        append(
+        _, _ = append(
             &file.findings,
             Finding {
                 path = file.path,
@@ -378,7 +378,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
     if e, failed := parse_error.?; failed {
         line, col := text_position(src, i64(e.offset))
         message := fmt.aprintf("odx can't parse this file: %s", e.message, allocator = w.allocator)
-        append(
+        _, _ = append(
             &file.findings,
             Finding {
                 path = file.path,
@@ -418,7 +418,7 @@ name_package :: proc(w: ^Walker, pkg: ^Package, has_special: bool) {
         pkg.compile = Skipped{}
         w.result.skipped += 1
         note := fmt.aprintf("odx: skipped %s: %s", pkg.dir, SKIP_REASON, allocator = w.allocator)
-        append(&w.result.notes, Note{text = note})
+        _, _ = append(&w.result.notes, Note{text = note})
         return
     }
     for &file in pkg.files {
@@ -438,7 +438,7 @@ name_package :: proc(w: ^Walker, pkg: ^Package, has_special: bool) {
             rule    = .Odin,
             message = message,
         }
-        append(&file.findings, finding)
+        _, _ = append(&file.findings, finding)
         if !has_special {
             pkg.compile = Name_Conflict{}
         }

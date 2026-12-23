@@ -112,12 +112,12 @@ load_config :: proc(
     path := fmt.tprintf("%s/%s", root, CONFIG_FILE)
     errors = make([dynamic]Error, allocator)
     if kind := disk_kind(path); kind == .Dir || kind == .Special {
-        append(&errors, invalid("%s isn't a regular file", CONFIG_FILE))
+        _, _ = append(&errors, invalid("%s isn't a regular file", CONFIG_FILE))
         return
     }
     data, err := os.read_entire_file(path, allocator)
     if err != nil {
-        append(&errors, invalid("could not read %s: %v", CONFIG_FILE, err))
+        _, _ = append(&errors, invalid("could not read %s: %v", CONFIG_FILE, err))
         return
     }
     return parse_config(string(data), root, allocator)
@@ -140,12 +140,15 @@ parse_config :: proc(
     value, syntax := read_json(text)
     if e, bad := syntax.?; bad {
         line, col := text_position(text, e.offset)
-        append(&errors, invalid("%s:%d:%d: not strict JSON: %s", CONFIG_FILE, line, col, e.what))
+        _, _ = append(
+            &errors,
+            invalid("%s:%d:%d: not strict JSON: %s", CONFIG_FILE, line, col, e.what),
+        )
         return
     }
     object, is_object := value.(Json_Object)
     if !is_object {
-        append(&errors, invalid("%s must hold one JSON object", CONFIG_FILE))
+        _, _ = append(&errors, invalid("%s must hold one JSON object", CONFIG_FILE))
         return
     }
 
@@ -156,16 +159,16 @@ parse_config :: proc(
             if info.name == member.key {
                 seen += {key}
                 if !decode_key(&config, &errors, key, member.value, real) {
-                    append(&errors, invalid("'%s' must be %s", info.name, info.shape))
+                    _, _ = append(&errors, invalid("'%s' must be %s", info.name, info.shape))
                 }
                 continue members
             }
         }
-        append(&errors, invalid("unknown key '%s'", member.key))
+        _, _ = append(&errors, invalid("unknown key '%s'", member.key))
     }
     for info, key in CONFIG_KEYS {
         if info.required && key not_in seen {
-            append(&errors, invalid("missing required key '%s'", info.name))
+            _, _ = append(&errors, invalid("missing required key '%s'", info.name))
         }
     }
     check_vendored_not_pending(&config, &errors)
@@ -191,7 +194,10 @@ check_vendored_not_pending :: proc(config: ^Config, errors: ^[dynamic]Error) {
     for dir in config.vendored {
         cleaned, _ := os.clean_path(dir, allocator)
         for _ in 0 ..< pending_count[cleaned] {
-            append(errors, invalid("'%s' is listed under both 'vendored' and 'pending'", dir))
+            _, _ = append(
+                errors,
+                invalid("'%s' is listed under both 'vendored' and 'pending'", dir),
+            )
         }
     }
 }
@@ -212,9 +218,9 @@ decode_key :: proc(
         n := value.(i64) or_return
         switch {
         case n < 1:
-            append(errors, invalid("'version' %d is not a rule set", n))
+            _, _ = append(errors, invalid("'version' %d is not a rule set", n))
         case n < RULE_SET:
-            append(
+            _, _ = append(
                 errors,
                 invalid(
                     "'version' %d is older than rule set %d, the oldest this release supports",
@@ -223,7 +229,7 @@ decode_key :: proc(
                 ),
             )
         case n > RULE_SET:
-            append(
+            _, _ = append(
                 errors,
                 invalid(
                     "'version' %d is newer than rule set %d, the newest this release supports",
@@ -241,9 +247,15 @@ decode_key :: proc(
         for member in object {
             reason := member.value.(string) or_return
             if strings.trim_space(reason) == "" {
-                append(errors, invalid("'pending' entry '%s' has an empty reason", member.key))
+                _, _ = append(
+                    errors,
+                    invalid("'pending' entry '%s' has an empty reason", member.key),
+                )
             }
-            append(&config.pending, Pending_Entry{member.key, reason, member.line, member.col})
+            _, _ = append(
+                &config.pending,
+                Pending_Entry{member.key, reason, member.line, member.col},
+            )
         }
     case .Vendored:
         config.vendored = decode_strings(value) or_return
@@ -265,7 +277,7 @@ decode_key :: proc(
 decode_strings :: proc(value: Json_Value) -> (strs: [dynamic]string, ok: bool) {
     array := value.(Json_Array) or_return
     for element in array {
-        append(&strs, element.(string) or_return)
+        _, _ = append(&strs, element.(string) or_return)
     }
     return strs, true
 }
@@ -277,17 +289,17 @@ decode_strings :: proc(value: Json_Value) -> (strs: [dynamic]string, ok: bool) {
 decode_collection :: proc(config: ^Config, errors: ^[dynamic]Error, entry, real_root: string) {
     name, path, ok := split_entry(entry)
     if !ok {
-        append(errors, invalid("'collections' entry '%s' is not 'name=path'", entry))
+        _, _ = append(errors, invalid("'collections' entry '%s' is not 'name=path'", entry))
         return
     }
     name_ok := false
     switch {
     case !is_identifier(name):
-        append(errors, invalid("collection name '%s' is not an identifier", name))
+        _, _ = append(errors, invalid("collection name '%s' is not an identifier", name))
     case slice.contains(RESERVED_COLLECTIONS[:], name):
-        append(errors, invalid("collection name '%s' is reserved for the Odin root", name))
+        _, _ = append(errors, invalid("collection name '%s' is reserved for the Odin root", name))
     case is_listed(config.collections[:], name):
-        append(errors, invalid("collection '%s' is listed twice", name))
+        _, _ = append(errors, invalid("collection '%s' is listed twice", name))
     case:
         name_ok = true
     }
@@ -300,11 +312,11 @@ decode_collection :: proc(config: ^Config, errors: ^[dynamic]Error, entry, real_
     }
     switch {
     case real == "" || real_err != nil || disk_kind(real) != .Dir:
-        append(errors, invalid("collection '%s' path '%s' is not a directory", name, path))
+        _, _ = append(errors, invalid("collection '%s' path '%s' is not a directory", name, path))
     case !is_within(real, real_root):
-        append(errors, invalid("collection '%s' path '%s' is outside the repo", name, path))
+        _, _ = append(errors, invalid("collection '%s' path '%s' is outside the repo", name, path))
     case name_ok:
-        append(&config.collections, Collection{name, real})
+        _, _ = append(&config.collections, Collection{name, real})
     }
 }
 
@@ -315,13 +327,13 @@ decode_define :: proc(config: ^Config, errors: ^[dynamic]Error, entry: string) {
     name, value, ok := split_entry(entry)
     switch {
     case !ok:
-        append(errors, invalid("'defines' entry '%s' is not 'NAME=value'", entry))
+        _, _ = append(errors, invalid("'defines' entry '%s' is not 'NAME=value'", entry))
     case !is_identifier(name):
-        append(errors, invalid("define name '%s' is not an identifier", name))
+        _, _ = append(errors, invalid("define name '%s' is not an identifier", name))
     case is_listed(config.defines[:], name):
-        append(errors, invalid("define '%s' is listed twice", name))
+        _, _ = append(errors, invalid("define '%s' is listed twice", name))
     case:
-        append(&config.defines, Define{name, value})
+        _, _ = append(&config.defines, Define{name, value})
     }
 }
 
@@ -541,7 +553,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
         advance(r) or_return
         member_value := read_value(r) or_return
         line, col := text_position(r.data, i64(key_token.offset))
-        append(&object, Json_Member{key, line, col, member_value})
+        _, _ = append(&object, Json_Member{key, line, col, member_value})
 
         #partial switch r.token.kind {
         case .Close_Brace:
@@ -570,7 +582,7 @@ read_array :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Err
     }
     // odx:ignore loop-bound each pass consumes a token and it ends at the closing bracket
     for {
-        append(&array, read_value(r) or_return)
+        _, _ = append(&array, read_value(r) or_return)
         #partial switch r.token.kind {
         case .Close_Bracket:
             advance(r) or_return

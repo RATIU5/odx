@@ -97,14 +97,14 @@ read_run_line :: proc(report: ^Run_Report, fields: []string, singles: ^[3]u32) -
            !read_count(fields[5], &leak.bytes) {
             return false
         }
-        append(&report.leaks, leak)
+        _, _ = append(&report.leaks, leak)
         return true
     case "badfree":
         site: Run_Site
         if len(fields) != 5 || !read_site(fields[1:5], &site) {
             return false
         }
-        append(&report.bad_frees, site)
+        _, _ = append(&report.bad_frees, site)
         return true
     }
     return false
@@ -226,7 +226,7 @@ add_run_notes :: proc(
 ) {
     if exited, ok := status.(Exited); ok && exited.code != 0 {
         text := fmt.aprintf("odx: the program exited %d", exited.code, allocator = allocator)
-        append(&result.notes, Note{text = text})
+        _, _ = append(&result.notes, Note{text = text})
     }
     if report.exit == .Panic || report.exit == .Signal {
         text := fmt.aprintf(
@@ -234,7 +234,7 @@ add_run_notes :: proc(
             RUN_EXIT_NAMES[report.exit],
             allocator = allocator,
         )
-        append(&result.notes, Note{text = text})
+        _, _ = append(&result.notes, Note{text = text})
     }
     text := fmt.aprintf(
         "odx: peak %d bytes, %d allocations",
@@ -242,5 +242,5 @@ add_run_notes :: proc(
         report.allocs,
         allocator = allocator,
     )
-    append(&result.notes, Note{text = text})
+    _, _ = append(&result.notes, Note{text = text})
 }

@@ -8,7 +8,7 @@ import "core:testing"
 sort_orders_by_path_line_col_rule_message_then_held_back :: proc(t: ^testing.T) {
     findings := make([dynamic]Finding, context.allocator)
     defer delete(findings)
-    append(
+    _, _ = append(
         &findings,
         Finding{path = "b.odin", line = 1, col = 1, rule = .Odin, message = "m"},
         Finding{path = "a.odin", line = 1, col = 1, rule = .Odin, message = "m", held_back = true},
@@ -52,7 +52,7 @@ sort_prints_exact_duplicates_once_and_drops_held_back_copies_of_shown_findings :
         rule    = .Odin,
         message = "same",
     }
-    append(
+    _, _ = append(
         &findings,
         dup,
         Finding{path = "a.odin", line = 3, col = 4, rule = .Odin, message = "other"},
@@ -133,8 +133,8 @@ exit_code_is_2_on_error_even_with_findings :: proc(t: ^testing.T) {
     }
     for c in cases {
         result: Result
-        append(&result.findings, ..c.findings)
-        append(&result.errors, ..c.errors)
+        _, _ = append(&result.findings, ..c.findings)
+        _, _ = append(&result.errors, ..c.errors)
         got := exit_code(result)
         delete(result.findings)
         delete(result.errors)
@@ -148,8 +148,8 @@ Written :: struct {
 }
 
 write_to_builders :: proc(t: ^testing.T, w: ^Written, result: Result, cmd: Check_Command) {
-    strings.builder_init(&w.out, context.allocator)
-    strings.builder_init(&w.err, context.allocator)
+    _, _ = strings.builder_init(&w.out, context.allocator)
+    _, _ = strings.builder_init(&w.err, context.allocator)
     io_err := write_result(strings.to_writer(&w.out), strings.to_writer(&w.err), result, cmd)
     testing.expect_value(t, io_err, nil)
 }
@@ -167,7 +167,7 @@ sample_result :: proc() -> Result {
         rule_set = 1,
         odin     = "dev-x",
     }
-    append(
+    _, _ = append(
         &result.findings,
         Finding {
             path = "a/b.odin",
@@ -233,7 +233,7 @@ text_prints_held_back_findings_only_with_pending :: proc(t: ^testing.T) {
 text_error_prints_no_result :: proc(t: ^testing.T) {
     result := sample_result()
     defer delete(result.findings)
-    append(&result.errors, Error{.Odin_Missing, "no odin"})
+    _, _ = append(&result.errors, Error{.Odin_Missing, "no odin"})
     defer delete(result.errors)
 
     w: Written
@@ -280,14 +280,14 @@ json_summary_ends_with_every_target_in_table_order :: proc(t: ^testing.T) {
 
     want := strings.builder_make(context.allocator)
     defer strings.builder_destroy(&want)
-    strings.write_string(&want, `,"odin":"dev-x","targets":[`)
+    _, _ = strings.write_string(&want, `,"odin":"dev-x","targets":[`)
     for info, target in TARGETS {
         if target != min(Target) {
-            strings.write_byte(&want, ',')
+            _, _ = strings.write_byte(&want, ',')
         }
         fmt.sbprintf(&want, `"%s"`, info.name)
     }
-    strings.write_string(&want, "]}}\n")
+    _, _ = strings.write_string(&want, "]}}\n")
 
     got := strings.to_string(w.out)
     testing.expectf(
@@ -303,7 +303,7 @@ json_summary_ends_with_every_target_in_table_order :: proc(t: ^testing.T) {
 json_error_has_no_findings :: proc(t: ^testing.T) {
     result := sample_result()
     defer delete(result.findings)
-    append(&result.errors, Error{.Odin_Missing, "no odin"})
+    _, _ = append(&result.errors, Error{.Odin_Missing, "no odin"})
     defer delete(result.errors)
 
     w: Written
@@ -329,7 +329,7 @@ json_escapes_control_characters :: proc(t: ^testing.T) {
         rule_set = 1,
         odin     = "dev-x",
     }
-    append(
+    _, _ = append(
         &result.findings,
         Finding{path = `a\b.odin`, line = 1, col = 1, rule = .Odin, message = "tab\tnl\nbell\x01"},
     )
@@ -351,7 +351,7 @@ json_escapes_control_characters :: proc(t: ^testing.T) {
 
 sarif_prefix :: proc() -> string {
     b := strings.builder_make(context.temp_allocator)
-    strings.write_string(
+    _, _ = strings.write_string(
         &b,
         `{"$schema":"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/` +
         `sarif-schema-2.1.0.json","version":"2.1.0","runs":[{"tool":{"driver":` +
@@ -361,17 +361,17 @@ sarif_prefix :: proc() -> string {
     )
     for info, rule in RULES {
         if rule != min(Rule) {
-            strings.write_byte(&b, ',')
+            _, _ = strings.write_byte(&b, ',')
         }
-        strings.write_string(&b, `{"id":`)
+        _, _ = strings.write_string(&b, `{"id":`)
         render_json_string(&b, info.id)
-        strings.write_string(&b, `,"shortDescription":{"text":`)
+        _, _ = strings.write_string(&b, `,"shortDescription":{"text":`)
         render_json_string(&b, info.why)
-        strings.write_string(&b, `},"help":{"text":`)
+        _, _ = strings.write_string(&b, `},"help":{"text":`)
         render_json_string(&b, info.fix)
-        strings.write_string(&b, `}}`)
+        _, _ = strings.write_string(&b, `}}`)
     }
-    strings.write_string(&b, `]}},`)
+    _, _ = strings.write_string(&b, `]}},`)
     return strings.to_string(b)
 }
 
@@ -456,7 +456,7 @@ sarif_prints_held_back_results_only_with_pending :: proc(t: ^testing.T) {
 sarif_error_has_no_results :: proc(t: ^testing.T) {
     result := sarif_sample_result()
     defer delete(result.findings)
-    append(&result.errors, Error{.Odin_Missing, `no "odin"`})
+    _, _ = append(&result.errors, Error{.Odin_Missing, `no "odin"`})
     defer delete(result.errors)
 
     w: Written
@@ -488,7 +488,7 @@ sarif_escapes_control_characters :: proc(t: ^testing.T) {
         rule_set = 1,
         odin     = "dev-x",
     }
-    append(
+    _, _ = append(
         &result.findings,
         Finding{path = `a\b.odin`, line = 1, col = 1, rule = .Odin, message = "tab\tnl\nbell\x01"},
     )
@@ -518,7 +518,7 @@ sort_prints_a_finding_once_whichever_packages_it_counts_against :: proc(t: ^test
     from_x, from_y := held, held
     from_x.owner_dir = "x"
     from_y.owner_dir = "y"
-    append(&findings, from_x, from_y)
+    _, _ = append(&findings, from_x, from_y)
 
     sort_and_dedupe_findings(&findings)
 
@@ -530,7 +530,7 @@ noted_result :: proc() -> Result {
     result := sample_result()
     result.findings[0].note = "odx: format: a/b.odin formatter crashed"
     result.findings[1].note = "odx: format: p/q.odin formatter crashed"
-    append(&result.notes, Note{text = "odx: skipped x: no file"})
+    _, _ = append(&result.notes, Note{text = "odx: skipped x: no file"})
     return result
 }
 
@@ -574,7 +574,7 @@ a_note_prints_only_when_its_finding_is_shown :: proc(t: ^testing.T) {
 an_error_prints_no_finding_note :: proc(t: ^testing.T) {
     result := noted_result()
     defer destroy_noted(&result)
-    append(&result.errors, Error{.Odin_Missing, "no odin"})
+    _, _ = append(&result.errors, Error{.Odin_Missing, "no odin"})
 
     w: Written
     defer destroy_written(&w)
@@ -591,13 +591,13 @@ five_findings :: proc() -> Result {
         odin     = "dev-x",
     }
     for path in ([]string{"a.odin", "b.odin", "c.odin"}) {
-        append(
+        _, _ = append(
             &result.findings,
             Finding{path = path, line = 1, col = 1, rule = .Odin, message = "m"},
         )
     }
     for path in ([]string{"p.odin", "q.odin"}) {
-        append(
+        _, _ = append(
             &result.findings,
             Finding{path = path, line = 1, col = 1, rule = .Odin, message = "m", held_back = true},
         )
@@ -752,7 +752,7 @@ MUTED_LIB_LINE :: "odx: lib: compile errors hide this package's other findings\n
 
 muted_result :: proc() -> Result {
     result := sample_result()
-    append(
+    _, _ = append(
         &result.notes,
         Note{text = "odx: skipped t: no file"},
         Note{text = "odx: .: compile errors hide this package's other findings"},
@@ -817,7 +817,7 @@ test_tagged_and_retry_lines_print_between_the_package_lines_and_the_finding_note
 ) {
     result := muted_result()
     defer destroy_muted_result(&result)
-    inject_at(
+    _, _ = inject_at(
         &result.notes,
         1,
         Note{text = "odx: app: the compiler doesn't check 2 files tagged #+test"},
@@ -867,7 +867,7 @@ test_tagged_and_retry_lines_print_between_the_package_lines_and_the_finding_note
 
     // An error leaves the retry line as the only other stderr line, after the errors.
     result.compiler_retries = 3
-    append(&result.errors, Error{.Compiler_Output, "first"}, Error{.Config_Invalid, "bad"})
+    _, _ = append(&result.errors, Error{.Compiler_Output, "first"}, Error{.Config_Invalid, "bad"})
     defer delete(result.errors)
     ERRORS :: "odx: error: compiler-output: first\nodx: error: config-invalid: bad\n"
     for json in ([]bool{false, true}) {
@@ -893,7 +893,7 @@ test_tagged_and_retry_lines_print_between_the_package_lines_and_the_finding_note
 muted_lines_are_not_written_with_an_error :: proc(t: ^testing.T) {
     result := muted_result()
     defer destroy_muted_result(&result)
-    append(&result.errors, Error{.Config_Invalid, "bad"})
+    _, _ = append(&result.errors, Error{.Config_Invalid, "bad"})
     defer delete(result.errors)
 
     w: Written

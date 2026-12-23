@@ -11,8 +11,8 @@ check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
     config: Config
     config.collections = make([dynamic]Collection, context.temp_allocator)
     config.defines = make([dynamic]Define, context.temp_allocator)
-    append(&config.collections, Collection{"libs", "/repo/libs"})
-    append(&config.defines, Define{"DEBUG", "true"})
+    _, _ = append(&config.collections, Collection{"libs", "/repo/libs"})
+    _, _ = append(&config.defines, Define{"DEBUG", "true"})
     base := []string {
         "/bin/odin",
         "check",

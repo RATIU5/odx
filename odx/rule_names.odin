@@ -223,7 +223,10 @@ check_file_name :: proc(findings: ^[dynamic]Finding, path: string) {
         return
     }
     message := fmt.aprintf("file name '%s' isn't snake_case", base, allocator = findings.allocator)
-    append(findings, Finding{path = path, line = 1, col = 1, rule = .File_Name, message = message})
+    _, _ = append(
+        findings,
+        Finding{path = path, line = 1, col = 1, rule = .File_Name, message = message},
+    )
 }
 
 // The message is allocated with the findings' allocator.

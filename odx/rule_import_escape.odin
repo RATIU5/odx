@@ -169,7 +169,7 @@ add_path_ref :: proc(
     path_line, path_col := text_position(c.src, i64(path_offset))
     ref.line, ref.col = u32(line), u32(col)
     ref.path_line, ref.path_col = u32(path_line), u32(path_col)
-    append(c.refs, ref)
+    _, _ = append(c.refs, ref)
 }
 
 // One component the source spells in a different case than the directory entry it resolves to.
@@ -379,7 +379,7 @@ Step :: struct {
 push_in_pop_order :: proc(steps: ^[dynamic]Step, path: string, spelled: bool) {
     parts := strings.split(path, "/", steps.allocator)
     #reverse for part in parts {
-        append(steps, Step{name = part, spelled = spelled})
+        _, _ = append(steps, Step{name = part, spelled = spelled})
     }
 }
 

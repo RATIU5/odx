@@ -23,7 +23,7 @@ package_of_sources :: proc(sources: []string) -> Package {
     }
     for src, i in sources {
         path := strings.concatenate({"a/", string([]u8{u8('a' + i)}), ".odin"}, context.allocator)
-        append(
+        _, _ = append(
             &pkg.files,
             file_of_source(
                 path,
@@ -40,7 +40,7 @@ findings_of :: proc(packages: []Package) -> [dynamic]Finding {
     found := make([dynamic]Finding, context.allocator)
     for pkg in packages {
         for f in pkg.files {
-            append(&found, ..f.findings[:])
+            _, _ = append(&found, ..f.findings[:])
         }
     }
     return found

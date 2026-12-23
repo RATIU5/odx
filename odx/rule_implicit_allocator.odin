@@ -41,7 +41,7 @@ add_allocator_findings :: proc(
                 fallback if fallback != "" else "context.allocator",
                 allocator = context.allocator,
             )
-            append(found, item_finding(file, item, .Implicit_Allocator, message))
+            _, _ = append(found, item_finding(file, item, .Implicit_Allocator, message))
         }
     }
 }

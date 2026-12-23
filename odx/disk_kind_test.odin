@@ -248,13 +248,13 @@ check_paths_never_opens_a_fifo_on_a_path_a_file_names :: proc(t: ^testing.T) {
         paths    = make([dynamic]Path_Ref, context.allocator),
         findings = make([dynamic]Finding, context.allocator),
     }
-    append(
+    _, _ = append(
         &file.paths,
         Path_Ref{kind = .Import, written = "../pipe/sub", line = 3, col = 1},
         Path_Ref{kind = .Load, written = "../PIPE/data.txt", line = 5, col = 9},
     )
     packages := []Package{{dir = "app", files = make([dynamic]Source_File, context.allocator)}}
-    append(&packages[0].files, file)
+    _, _ = append(&packages[0].files, file)
 
     started := time.tick_now()
     check_paths(packages, repo.root, "/nowhere", nil, context.allocator)

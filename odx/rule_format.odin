@@ -130,11 +130,11 @@ print_result :: proc(src: string, print: Print_Proc) -> Print_Result {
 write_print_result :: proc(b: ^strings.Builder, result: Print_Result) {
     switch r in result {
     case Formatted:
-        strings.write_string(b, "formatted\n")
+        _, _ = strings.write_string(b, "formatted\n")
     case Differs:
         fmt.sbprintf(b, "differs %d\n", r.first_differing_line)
     case Refused:
-        strings.write_string(b, "refused\n")
+        _, _ = strings.write_string(b, "refused\n")
     case Unreadable:
         fmt.sbprintf(b, "unreadable %s\n", r.reason)
     }
@@ -317,7 +317,7 @@ start_format :: proc(
     for p, i in packages {
         for f in p.files {
             if f.parsed {
-                append(&by_path, Format_Job{pkg = u32(i), path = f.path, size = f.size})
+                _, _ = append(&by_path, Format_Job{pkg = u32(i), path = f.path, size = f.size})
             }
         }
     }
@@ -368,7 +368,7 @@ finish_format :: proc(
     defer destroy_format(jobs)
 
     if jobs.error != "" {
-        append(&result.errors, Error{.Format_Failed, strings.clone(jobs.error, allocator)})
+        _, _ = append(&result.errors, Error{.Format_Failed, strings.clone(jobs.error, allocator)})
         return
     }
     for job in jobs.by_path {
@@ -394,7 +394,7 @@ finish_format :: proc(
             b := strings.builder_make(allocator)
             fmt.sbprintf(&b, "formatting '%s' ", job.path)
             write_timeout(&b, jobs.pool.config.timeout)
-            append(&result.errors, Error{.Format_Timeout, strings.to_string(b)})
+            _, _ = append(&result.errors, Error{.Format_Timeout, strings.to_string(b)})
             return
         case Unreadable:
             message := fmt.aprintf(
@@ -403,7 +403,7 @@ finish_format :: proc(
                 outcome.reason,
                 allocator = allocator,
             )
-            append(&result.errors, Error{.Format_Failed, message})
+            _, _ = append(&result.errors, Error{.Format_Failed, message})
             return
         case Run_Failed:
             message := fmt.aprintf(
@@ -412,7 +412,7 @@ finish_format :: proc(
                 outcome.reason,
                 allocator = allocator,
             )
-            append(&result.errors, Error{.Format_Failed, message})
+            _, _ = append(&result.errors, Error{.Format_Failed, message})
             return
         }
         add_rule_finding(result, &packages[job.pkg], finding)

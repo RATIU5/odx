@@ -570,7 +570,7 @@ new_decl :: proc(node: ^ast.Node, name: string, attrs: Attribute_Facts, parent: 
 @(private = "file")
 add_decl :: proc(ir: ^IR_File, d: IR_Decl) -> u32 {
     assert(u64(len(ir.decls)) < u64(NO_DECL))
-    append(&ir.decls, d)
+    _, _ = append(&ir.decls, d)
     return u32(len(ir.decls) - 1)
 }
 
@@ -642,7 +642,7 @@ add_member :: proc(low: ^Lowering, at: ^ast.Node, name: string, type: ^ast.Expr,
     if type != nil {
         start, end = clamp_range(low.ir.src, i64(type.pos.offset), i64(type.end.offset))
     }
-    append(
+    _, _ = append(
         &low.ir.members,
         IR_Member {
             name = name,
@@ -685,7 +685,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         }
         return nil
     }
-    append(&low.open, node)
+    _, _ = append(&low.open, node)
     src := low.ir.src
     #partial switch n in node.derived {
     case ^ast.Proc_Lit:
@@ -698,9 +698,9 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Return_Stmt:
         low.returns += 1
     case ^ast.Block_Stmt:
-        append(&low.scopes, u32(n.end.offset))
+        _, _ = append(&low.scopes, u32(n.end.offset))
     case ^ast.Case_Clause:
-        append(&low.scopes, u32(n.end.offset))
+        _, _ = append(&low.scopes, u32(n.end.offset))
     case ^ast.Value_Decl:
         if in_body(low) {
             add_declared(low, n)
@@ -777,7 +777,7 @@ add_constants :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
         }
         c.line, c.col = source_position(low.ir.src, ident.pos)
         c.is_number, c.ref = classify_number(n.values[i])
-        append(&low.ir.constants, c)
+        _, _ = append(&low.ir.constants, c)
     }
 }
 
@@ -869,7 +869,7 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
         }
     }
     if conditioned || claimed {
-        append(&low.ir.mentions, IR_Mention{ident.name, low.owner, claimed})
+        _, _ = append(&low.ir.mentions, IR_Mention{ident.name, low.owner, claimed})
     }
 }
 
@@ -999,7 +999,7 @@ add_sent :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
             value, label = pair.value, text_of(low.ir.src, pair.field)
         }
         clear(&low.stack)
-        append(&low.stack, value)
+        _, _ = append(&low.stack, value)
         for len(low.stack) > 0 {
             e := pop(&low.stack)
             if e == nil {
@@ -1143,7 +1143,7 @@ is_name :: proc(expr: ^ast.Expr) -> bool {
 @(private = "file")
 add_handoffs :: proc(low: ^Lowering, exprs: []^ast.Expr) {
     clear(&low.stack)
-    append(&low.stack, ..exprs)
+    _, _ = append(&low.stack, ..exprs)
     for len(low.stack) > 0 {
         e := pop(&low.stack)
         if e == nil {
@@ -1160,7 +1160,7 @@ add_handoffs :: proc(low: ^Lowering, exprs: []^ast.Expr) {
 @(private = "file")
 add_passed :: proc(low: ^Lowering, keeper: ^ast.Call_Expr) {
     base := len(low.stack)
-    append(&low.stack, keeper)
+    _, _ = append(&low.stack, keeper)
     for len(low.stack) > base {
         e := pop(&low.stack)
         if e == nil {
@@ -1168,7 +1168,7 @@ add_passed :: proc(low: ^Lowering, keeper: ^ast.Call_Expr) {
         }
         if call, is_call := e.derived.(^ast.Call_Expr); is_call {
             if !measures(call) && !copies(call) {
-                append(&low.stack, ..call.args)
+                _, _ = append(&low.stack, ..call.args)
             }
         } else if ident := push_parts(&low.stack, e); ident != nil {
             add_item(low, .Passed_Ident, keeper, ident.name, "")
@@ -1210,7 +1210,7 @@ add_write :: proc(low: ^Lowering, target: ^ast.Expr, callee: u32) {
         case ^ast.Selector_Expr:
             if v.field != nil {
                 write := IR_Write{u32(v.field.pos.offset), base_offset(v.expr), callee}
-                append(&low.ir.writes, write)
+                _, _ = append(&low.ir.writes, write)
             }
             return
         case:
@@ -1258,7 +1258,7 @@ add_made_results :: proc(low: ^Lowering, signature: ^ast.Proc_Type) {
             if ident == nil || field.type == nil || ident.pos.offset == field.type.pos.offset {
                 continue
             }
-            append(&low.ir.made, IR_Made{u32(ident.pos.offset), NO_OFFSET})
+            _, _ = append(&low.ir.made, IR_Made{u32(ident.pos.offset), NO_OFFSET})
         }
     }
 }
@@ -1273,7 +1273,7 @@ add_made_locals :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
         name := u32(ident.pos.offset)
         if len(n.values) == 0 {
             if n.type != nil && !is_pointer_type(n.type) {
-                append(&low.ir.made, IR_Made{name, NO_OFFSET})
+                _, _ = append(&low.ir.made, IR_Made{name, NO_OFFSET})
             }
         } else if i < len(n.values) && (len(n.values) == len(n.names) || i == 0) {
             add_made_value(low, name, n.values[i])
@@ -1292,12 +1292,12 @@ add_made_value :: proc(low: ^Lowering, name: u32, value: ^ast.Expr) {
         case ^ast.Or_Else_Expr:
             e = v.x
         case ^ast.Comp_Lit:
-            append(&low.ir.made, IR_Made{name, NO_OFFSET})
+            _, _ = append(&low.ir.made, IR_Made{name, NO_OFFSET})
             return
         case ^ast.Call_Expr:
             callee := callee_name(v.expr)
             if callee == "new" || callee == "new_clone" || callee == "make" {
-                append(&low.ir.made, IR_Made{name, NO_OFFSET})
+                _, _ = append(&low.ir.made, IR_Made{name, NO_OFFSET})
             }
             return
         case ^ast.Unary_Expr:
@@ -1305,9 +1305,9 @@ add_made_value :: proc(low: ^Lowering, name: u32, value: ^ast.Expr) {
                 return
             }
             if _, literal := v.expr.derived.(^ast.Comp_Lit); literal {
-                append(&low.ir.made, IR_Made{name, NO_OFFSET})
+                _, _ = append(&low.ir.made, IR_Made{name, NO_OFFSET})
             } else if from := base_offset(v.expr); from != NO_OFFSET {
-                append(&low.ir.made, IR_Made{name, from})
+                _, _ = append(&low.ir.made, IR_Made{name, from})
             }
             return
         case:
@@ -1331,7 +1331,7 @@ add_made_range :: proc(low: ^Lowering, n: ^ast.Range_Stmt) {
             continue
         }
         if ident := as_ident(address.expr); ident != nil {
-            append(&low.ir.made, IR_Made{u32(ident.pos.offset), from})
+            _, _ = append(&low.ir.made, IR_Made{u32(ident.pos.offset), from})
         }
     }
 }
@@ -1447,12 +1447,12 @@ add_type_use :: proc(
             e = v.specialization
         case ^ast.Ident:
             use.name, use.offset = v.name, u32(v.pos.offset)
-            append(&low.ir.type_uses, use)
+            _, _ = append(&low.ir.type_uses, use)
             return
         case ^ast.Selector_Expr:
             if v.field != nil {
                 use.name, use.offset, use.qualified = v.field.name, u32(v.field.pos.offset), true
-                append(&low.ir.type_uses, use)
+                _, _ = append(&low.ir.type_uses, use)
             }
             return
         case:
@@ -1464,7 +1464,7 @@ add_type_use :: proc(
 @(private = "file")
 add_held_types :: proc(low: ^Lowering, type: ^ast.Expr) {
     clear(&low.stack)
-    append(&low.stack, type)
+    _, _ = append(&low.stack, type)
     for len(low.stack) > 0 {
         e := pop(&low.stack)
         if e == nil {
@@ -1483,37 +1483,37 @@ add_held_types :: proc(low: ^Lowering, type: ^ast.Expr) {
 push_held_parts :: proc(stack: ^[dynamic]^ast.Expr, type: ^ast.Expr) {
     #partial switch v in type.derived {
     case ^ast.Paren_Expr:
-        append(stack, v.expr)
+        _, _ = append(stack, v.expr)
     case ^ast.Call_Expr:
-        append(stack, v.expr)
-        append(stack, ..v.args)
+        _, _ = append(stack, v.expr)
+        _, _ = append(stack, ..v.args)
     case ^ast.Poly_Type:
-        append(stack, v.specialization)
+        _, _ = append(stack, v.specialization)
     case ^ast.Pointer_Type:
-        append(stack, v.elem)
+        _, _ = append(stack, v.elem)
     case ^ast.Multi_Pointer_Type:
-        append(stack, v.elem)
+        _, _ = append(stack, v.elem)
     case ^ast.Array_Type:
-        append(stack, v.elem)
+        _, _ = append(stack, v.elem)
     case ^ast.Dynamic_Array_Type:
-        append(stack, v.elem)
+        _, _ = append(stack, v.elem)
     case ^ast.Map_Type:
-        append(stack, v.key, v.value)
+        _, _ = append(stack, v.key, v.value)
     case ^ast.Matrix_Type:
-        append(stack, v.elem)
+        _, _ = append(stack, v.elem)
     case ^ast.Helper_Type:
-        append(stack, v.type)
+        _, _ = append(stack, v.type)
     case ^ast.Distinct_Type:
-        append(stack, v.type)
+        _, _ = append(stack, v.type)
     case ^ast.Relative_Type:
-        append(stack, v.type)
+        _, _ = append(stack, v.type)
     case ^ast.Union_Type:
-        append(stack, ..v.variants)
+        _, _ = append(stack, ..v.variants)
     case ^ast.Struct_Type:
         if v.fields != nil {
             for field in v.fields.list {
                 if field != nil {
-                    append(stack, field.type)
+                    _, _ = append(stack, field.type)
                 }
             }
         }
@@ -1526,27 +1526,27 @@ push_parts :: proc(stack: ^[dynamic]^ast.Expr, expr: ^ast.Expr) -> ^ast.Ident {
     case ^ast.Ident:
         return v
     case ^ast.Paren_Expr:
-        append(stack, v.expr)
+        _, _ = append(stack, v.expr)
     case ^ast.Field_Value:
-        append(stack, v.value)
+        _, _ = append(stack, v.value)
     case ^ast.Comp_Lit:
-        append(stack, ..v.elems)
+        _, _ = append(stack, ..v.elems)
     case ^ast.Slice_Expr:
-        append(stack, v.expr)
+        _, _ = append(stack, v.expr)
     case ^ast.Or_Return_Expr:
-        append(stack, v.expr)
+        _, _ = append(stack, v.expr)
     case ^ast.Ternary_If_Expr:
-        append(stack, v.x, v.y)
+        _, _ = append(stack, v.x, v.y)
     case ^ast.Ternary_When_Expr:
-        append(stack, v.x, v.y)
+        _, _ = append(stack, v.x, v.y)
     case ^ast.Type_Cast:
-        append(stack, v.expr)
+        _, _ = append(stack, v.expr)
     case ^ast.Auto_Cast:
-        append(stack, v.expr)
+        _, _ = append(stack, v.expr)
     case ^ast.Unary_Expr:
         if v.op.kind == .And && v.expr != nil {
             if _, literal := v.expr.derived.(^ast.Comp_Lit); literal {
-                append(stack, v.expr)
+                _, _ = append(stack, v.expr)
             }
         }
     }
@@ -1555,7 +1555,7 @@ push_parts :: proc(stack: ^[dynamic]^ast.Expr, expr: ^ast.Expr) -> ^ast.Ident {
 
 @(private = "file")
 add_name :: proc(low: ^Lowering, ident: ^ast.Ident) {
-    append(&low.ir.names, IR_Name{u32(ident.pos.offset), low.owner})
+    _, _ = append(&low.ir.names, IR_Name{u32(ident.pos.offset), low.owner})
 }
 
 @(private = "file", require_results)
@@ -1644,7 +1644,7 @@ add_item :: proc(
     if at == nil {
         return
     }
-    append(
+    _, _ = append(
         &low.ir.items,
         IR_Item {
             name = name,
@@ -1671,7 +1671,7 @@ lower_import :: proc(low: ^Lowering, n: ^ast.Import_Decl) {
     if !aliased {
         name = default_import_name(path)
     }
-    append(
+    _, _ = append(
         &low.ir.imports,
         IR_Import {
             name = name,
@@ -1691,7 +1691,7 @@ lower_foreign_import :: proc(low: ^Lowering, n: ^ast.Foreign_Import_Decl) {
             continue
         }
         path := unquote(text_of(low.ir.src, path_expr))
-        append(
+        _, _ = append(
             &low.ir.imports,
             IR_Import {
                 name = alias if alias != "" else default_import_name(path),
@@ -1735,7 +1735,7 @@ lower_comments :: proc(ir: ^IR_File, file: ^ast.File) {
             offset := token.pos.offset
             line_start, _ := clamp_range(ir.src, i64(offset - (token.pos.column - 1)), i64(offset))
             before := strings.trim_prefix(ir.src[line_start:min(offset, len(ir.src))], BOM)
-            append(
+            _, _ = append(
                 &ir.comments,
                 IR_Comment {
                     line = u32(token.pos.line),

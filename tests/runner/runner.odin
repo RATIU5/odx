@@ -195,7 +195,7 @@ run_case :: proc(
     commands := make([dynamic]string, ta)
     for line in strings.split_lines(string(args_text), ta) {
         if strings.trim_space(line) != "" {
-            append(&commands, line)
+            _, _ = append(&commands, line)
         }
     }
 
@@ -227,12 +227,15 @@ run_case :: proc(
     }
     dir_modes := make([dynamic]Dir_Mode, ta)
     if os.exists(fmt.tprintf("%s/readonly", dir)) {
-        append(&dir_modes, Dir_Mode{repo, os.Permissions_Read_All + os.Permissions_Execute_All})
+        _, _ = append(
+            &dir_modes,
+            Dir_Mode{repo, os.Permissions_Read_All + os.Permissions_Execute_All},
+        )
     }
     if text, err := os.read_entire_file(fmt.tprintf("%s/unreadable", dir), ta); err == nil {
         for line in strings.split_lines(string(text), ta) {
             if sub := strings.trim_space(line); sub != "" {
-                append(&dir_modes, Dir_Mode{fmt.tprintf("%s/%s", repo, sub), {}})
+                _, _ = append(&dir_modes, Dir_Mode{fmt.tprintf("%s/%s", repo, sub), {}})
             }
         }
     }
@@ -257,8 +260,8 @@ run_case :: proc(
     b := strings.builder_make(ta)
     for line in commands {
         command := make([dynamic]string, ta)
-        append(&command, odx_bin)
-        append(&command, ..strings.fields(line, ta))
+        _, _ = append(&command, odx_bin)
+        _, _ = append(&command, ..strings.fields(line, ta))
         outcome, run_err := run_command(command[:], working_dir, env)
         if run_err != "" {
             return "", run_err
@@ -346,7 +349,7 @@ apply_env :: proc(env: []string, text, tests_dir: string) -> []string {
             }
         }
         if !replaced {
-            append(&result, line)
+            _, _ = append(&result, line)
         }
     }
     return result[:]
@@ -379,7 +382,7 @@ write_stream :: proc(b: ^strings.Builder, name, raw: string, placeholders: Place
     text = hide_digits_after(text, "ODIN_TEST_RANDOM_SEED=", "<seed>", ta)
     fmt.sbprintf(b, "--- %s\n%s", name, text)
     if text != "" && !strings.has_suffix(text, "\n") {
-        strings.write_string(b, "\n\\ no newline at end\n")
+        _, _ = strings.write_string(b, "\n\\ no newline at end\n")
     }
 }
 
@@ -393,15 +396,15 @@ hide_digits_after :: proc(text, prefix, with: string, allocator: runtime.Allocat
             break
         }
         digits := at + len(prefix)
-        strings.write_string(&b, rest[:digits])
+        _, _ = strings.write_string(&b, rest[:digits])
         end := digits
         for end < len(rest) && rest[end] >= '0' && rest[end] <= '9' {
             end += 1
         }
-        strings.write_string(&b, with if end > digits else "")
+        _, _ = strings.write_string(&b, with if end > digits else "")
         rest = rest[end:]
     }
-    strings.write_string(&b, rest)
+    _, _ = strings.write_string(&b, rest)
     return strings.to_string(b)
 }
 
@@ -417,11 +420,11 @@ expand :: proc(value: string, env: []string, tests_dir: string) -> string {
             break
         }
         name := rest[open + 2:open + close]
-        strings.write_string(&b, rest[:open])
-        strings.write_string(&b, tests_dir if name == "ODX_TESTS" else lookup(env, name))
+        _, _ = strings.write_string(&b, rest[:open])
+        _, _ = strings.write_string(&b, tests_dir if name == "ODX_TESTS" else lookup(env, name))
         rest = rest[open + close + 1:]
     }
-    strings.write_string(&b, rest)
+    _, _ = strings.write_string(&b, rest)
     return strings.to_string(b)
 }
 

@@ -80,7 +80,10 @@ rule_lines :: proc(fx: ^Fixture, rule: Rule) -> []string {
     for f in result.findings {
         if f.rule == rule {
             held := " held back" if f.held_back else ""
-            append(&lines, fmt.tprintf("%s:%d:%d %s%s", f.path, f.line, f.col, f.message, held))
+            _, _ = append(
+                &lines,
+                fmt.tprintf("%s:%d:%d %s%s", f.path, f.line, f.col, f.message, held),
+            )
         }
     }
     return lines[:]

@@ -491,10 +491,10 @@ proc_results_come_from_the_type_text :: proc(t: ^testing.T) {
         {"struct {a: int, b: bool}", "[2]int"},
     }
     b := strings.builder_make(context.temp_allocator)
-    strings.write_string(&b, `{"version":1,"files":[],"entities":[`)
+    _, _ = strings.write_string(&b, `{"version":1,"files":[],"entities":[`)
     for _, i in types {
         if i > 0 {
-            strings.write_byte(&b, ',')
+            _, _ = strings.write_byte(&b, ',')
         }
         fmt.sbprintf(
             &b,
@@ -503,14 +503,14 @@ proc_results_come_from_the_type_text :: proc(t: ^testing.T) {
             i,
         )
     }
-    strings.write_string(&b, `],"exported":[],"types":[`)
+    _, _ = strings.write_string(&b, `],"exported":[],"types":[`)
     for text, i in types {
         if i > 0 {
-            strings.write_byte(&b, ',')
+            _, _ = strings.write_byte(&b, ',')
         }
         fmt.sbprintf(&b, "%q", text)
     }
-    strings.write_string(&b, "]}")
+    _, _ = strings.write_string(&b, "]}")
     path := fmt.tprintf("%s/types.json", dir)
     testing.expect_value(t, os.write_entire_file(path, strings.to_string(b)), nil)
 

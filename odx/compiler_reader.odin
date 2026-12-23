@@ -285,9 +285,9 @@ join_msgs :: proc(msgs: []string) -> string {
             continue
         }
         if strings.builder_len(b) > 0 {
-            strings.write_byte(&b, ' ')
+            _, _ = strings.write_byte(&b, ' ')
         }
-        strings.write_string(&b, line)
+        _, _ = strings.write_string(&b, line)
     }
     return strings.to_string(b)
 }
@@ -307,14 +307,14 @@ delete_ids :: proc(message: string) -> string {
         n := id_length(rest[i:])
         assert(n <= u32(len(rest) - i))
         if n == 0 {
-            strings.write_string(&b, rest[:i + len("/* ")])
+            _, _ = strings.write_string(&b, rest[:i + len("/* ")])
             rest = rest[i + len("/* "):]
             continue
         }
-        strings.write_string(&b, strings.trim_suffix(rest[:i], " "))
+        _, _ = strings.write_string(&b, strings.trim_suffix(rest[:i], " "))
         rest = rest[i:][n:]
     }
-    strings.write_string(&b, rest)
+    _, _ = strings.write_string(&b, rest)
     return strings.to_string(b)
 }
 
@@ -375,11 +375,11 @@ replace_root :: proc(text, root, with: string) -> string {
         offset := len(text) - len(rest) + i
         assert(offset < len(text))
         path_starts := offset == 0 || strings.index_byte(" \t'\"`(", text[offset - 1]) >= 0
-        strings.write_string(&b, rest[:i])
-        strings.write_string(&b, with if path_starts else needle)
+        _, _ = strings.write_string(&b, rest[:i])
+        _, _ = strings.write_string(&b, with if path_starts else needle)
         rest = rest[i + len(needle):]
     }
-    strings.write_string(&b, rest)
+    _, _ = strings.write_string(&b, rest)
     return strings.to_string(b)
 }
 
@@ -524,7 +524,7 @@ read_redeclaration :: proc(
         if len(located) == len(line) {
             return
         }
-        append(&others, read_located(located, code) or_return)
+        _, _ = append(&others, read_located(located, code) or_return)
     }
     r.placed, r.others = placed, others[:]
     return r, true
@@ -548,7 +548,7 @@ settle_redeclarations :: proc(records: []Redeclaration, allocator: runtime.Alloc
     settled := make([dynamic]Placed, allocator)
     for r, i in records {
         if len(groups[of[i]]) == 1 {
-            append(&settled, r.placed)
+            _, _ = append(&settled, r.placed)
         }
     }
     for group, g in groups {
@@ -566,7 +566,7 @@ settle_redeclarations :: proc(records: []Redeclaration, allocator: runtime.Alloc
                 first.col,
                 allocator = allocator,
             )
-            append(&settled, Placed{located = c, message = message})
+            _, _ = append(&settled, Placed{located = c, message = message})
         }
     }
     slice.sort_by(settled[:], proc(a, b: Placed) -> bool {
@@ -642,12 +642,12 @@ settle_duplicate_packages :: proc(
         for in_odin_root in ([2]bool{false, true}) {
             for c in group {
                 if strings.has_prefix(c.path, ODIN_ROOT_PREFIX) == in_odin_root {
-                    append(&ordered, c)
+                    _, _ = append(&ordered, c)
                 }
             }
         }
         b := strings.builder_make(allocator)
-        strings.write_string(&b, records[slice.linear_search(of, u32(g)) or_else 0].text)
+        _, _ = strings.write_string(&b, records[slice.linear_search(of, u32(g)) or_else 0].text)
         for c in ordered[1:] {
             fmt.sbprintf(&b, " %s(%d:%d) found at previous location", c.path, c.line, c.col)
         }
@@ -675,8 +675,8 @@ group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located,
         }
         i := u32(len(l.positions))
         l.ids[strings.clone(key, context.allocator)] = i
-        append(&l.positions, c)
-        append(&l.parent, i)
+        _, _ = append(&l.positions, c)
+        _, _ = append(&l.parent, i)
         return i
     }
     root :: proc(l: ^Links, i: u32) -> u32 {
@@ -706,9 +706,9 @@ group_sites :: proc(at: []Located, others: [][]Located) -> (groups: [][]Located,
         r := root(&l, u32(i))
         if r not_in group_of_root {
             group_of_root[r] = u32(len(members))
-            append(&members, make([dynamic]Located, context.allocator))
+            _, _ = append(&members, make([dynamic]Located, context.allocator))
         }
-        append(&members[group_of_root[r]], c)
+        _, _ = append(&members[group_of_root[r]], c)
     }
     groups = make([][]Located, len(members), context.allocator)
     for group, g in members {

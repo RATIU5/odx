@@ -42,7 +42,7 @@ scan_header :: proc(src: string, allocator: runtime.Allocator) -> (header: Heade
             if i := strings.index_byte(text, '/'); i >= 0 {
                 text = text[:i]
             }
-            append(&header.tags, File_Tag{text, token.pos})
+            _, _ = append(&header.tags, File_Tag{text, token.pos})
         case .Package:
             header.package_offset = i64(token.pos.offset)
             if next := tokenizer.scan(&t); next.kind == .Ident {

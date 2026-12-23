@@ -105,7 +105,7 @@ parse_compile_errors :: proc(text: string, allocator: runtime.Allocator) -> []Co
     rest := text
     for line in strings.split_lines_iterator(&rest) {
         if err, ok := parse_compile_error_line(line); ok {
-            append(&found, err)
+            _, _ = append(&found, err)
         }
     }
     return found[:]
@@ -118,7 +118,7 @@ strip_ansi :: proc(text: string, allocator: runtime.Allocator) -> string {
         c := text[i]
         i += 1
         if c != 0x1b {
-            append(&out, c)
+            _, _ = append(&out, c)
             continue
         }
         if i < len(text) && text[i] == '[' {
@@ -257,7 +257,10 @@ parse_signal :: proc(report: ^Test_Run_Report, rest: string, fatal: bool) {
     if test == "" || name == "" {
         return
     }
-    append(&report.events, Test_Event{kind = .Signal, test = test, name = name, fatal = fatal})
+    _, _ = append(
+        &report.events,
+        Test_Event{kind = .Signal, test = test, name = name, fatal = fatal},
+    )
 }
 
 @(private = "file")
@@ -278,7 +281,10 @@ parse_located_failure :: proc(report: ^Test_Run_Report, body: string, fatal: boo
     if strings.has_prefix(message, "Test timed out after ") {
         kind = .Timeout
     }
-    append(&report.events, Test_Event{kind = kind, site = site, message = message, fatal = fatal})
+    _, _ = append(
+        &report.events,
+        Test_Event{kind = kind, site = site, message = message, fatal = fatal},
+    )
 }
 
 @(private = "file")
@@ -327,7 +333,7 @@ parse_memory_item :: proc(p: ^Test_Parser, item: string) {
         return
     }
     if site, ok := parse_site(item[open + 1:close]); ok {
-        append(
+        _, _ = append(
             &p.report.events,
             Test_Event{kind = kind, test = p.block, site = site, bytes = bytes},
         )
@@ -376,7 +382,7 @@ parse_sanitizer_header :: proc(p: ^Test_Parser, line: string) {
     if kind == "" {
         return
     }
-    append(&p.report.events, Test_Event{kind = .Sanitizer, name = kind})
+    _, _ = append(&p.report.events, Test_Event{kind = .Sanitizer, name = kind})
     p.pending = i32(len(p.report.events)) - 1
 }
 
@@ -461,7 +467,7 @@ parse_failing :: proc(report: ^Test_Run_Report, rest: string) {
     if name == "" || strings.contains_rune(name, ' ') {
         return
     }
-    append(&report.failing, Test_Failed{name, rest[tab + 1:]})
+    _, _ = append(&report.failing, Test_Failed{name, rest[tab + 1:]})
 }
 
 @(private = "file")

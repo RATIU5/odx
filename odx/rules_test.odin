@@ -533,9 +533,9 @@ add_rule_finding_counts_what_a_muted_package_hides :: proc(t: ^testing.T) {
             muted = c.muted,
             files = slice.into_dynamic(files[:]),
         }
-        append(&pkg.files, files[0])
+        _, _ = append(&pkg.files, files[0])
         pkg.files[0].ignores = slice.into_dynamic(ignores[:])
-        append(&pkg.files[0].ignores, ignores[0])
+        _, _ = append(&pkg.files[0].ignores, ignores[0])
         add_rule_finding(
             &result,
             &pkg,
@@ -598,9 +598,9 @@ add_rule_finding_consumes_a_finding_that_an_ignore_covers :: proc(t: ^testing.T)
             muted  = c.muted,
             files  = slice.into_dynamic(files[:]),
         }
-        append(&pkg.files, files[0])
+        _, _ = append(&pkg.files, files[0])
         pkg.files[0].ignores = slice.into_dynamic(ignores[:])
-        append(&pkg.files[0].ignores, ignores[0])
+        _, _ = append(&pkg.files[0].ignores, ignores[0])
         finding := Finding {
             path      = "lib/a.odin",
             line      = c.line,
@@ -648,9 +648,9 @@ add_rule_finding_consumes_a_finding_under_an_ignore_for_every_rule_that_allows_o
                 status = status,
                 files  = slice.into_dynamic(files[:]),
             }
-            append(&pkg.files, files[0])
+            _, _ = append(&pkg.files, files[0])
             pkg.files[0].ignores = slice.into_dynamic(ignores[:])
-            append(&pkg.files[0].ignores, ignores[0])
+            _, _ = append(&pkg.files[0].ignores, ignores[0])
             add_rule_finding(
                 &result,
                 &pkg,
@@ -695,7 +695,7 @@ note_test_tagged_counts_each_package_s_test_tagged_files_in_package_order :: pro
     files :: proc(tagged: ..bool) -> [dynamic]Source_File {
         list := make([dynamic]Source_File, context.temp_allocator)
         for is_test in tagged {
-            append(&list, Source_File{is_test = is_test, targets = ALL_TARGETS})
+            _, _ = append(&list, Source_File{is_test = is_test, targets = ALL_TARGETS})
         }
         return list
     }

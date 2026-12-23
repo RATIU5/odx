@@ -86,7 +86,7 @@ stale_pending :: proc(
         case:
             continue
         }
-        append(
+        _, _ = append(
             &stale,
             Finding {
                 path = CONFIG_FILE,

@@ -38,7 +38,7 @@ items_of :: proc(ir: IR_File, kind: IR_Item_Kind) -> []IR_Item {
     found := make([dynamic]IR_Item, context.temp_allocator)
     for item in ir.items {
         if item.kind == kind {
-            append(&found, item)
+            _, _ = append(&found, item)
         }
     }
     return found[:]
@@ -48,7 +48,7 @@ items_of :: proc(ir: IR_File, kind: IR_Item_Kind) -> []IR_Item {
 joined_names :: proc(items: []IR_Item) -> string {
     names := make([dynamic]string, context.temp_allocator)
     for item in items {
-        append(&names, item.name)
+        _, _ = append(&names, item.name)
     }
     return strings.join(names[:], " ", context.temp_allocator)
 }
@@ -58,7 +58,7 @@ members_of :: proc(ir: IR_File, owner: u32) -> []IR_Member {
     found := make([dynamic]IR_Member, context.temp_allocator)
     for member in ir.members {
         if member.owner == owner {
-            append(&found, member)
+            _, _ = append(&found, member)
         }
     }
     return found[:]
@@ -688,7 +688,7 @@ decl_items :: proc(ir: IR_File, d: IR_Decl, kind: IR_Item_Kind) -> []IR_Item {
     found := make([dynamic]IR_Item, context.temp_allocator)
     for item in ir.items[d.first_item:d.first_item + d.item_count] {
         if item.kind == kind {
-            append(&found, item)
+            _, _ = append(&found, item)
         }
     }
     return found[:]
@@ -999,7 +999,7 @@ f :: proc(x: int) {
     for item in idents {
         testing.expect_value(t, item.in_assert, u32(assert_at))
         testing.expect(t, item.ident_offset != NO_OFFSET)
-        append(&names, item.name)
+        _, _ = append(&names, item.name)
     }
     testing.expectf(
         t,
@@ -1223,7 +1223,7 @@ a_proc_belongs_to_the_package_type_of_its_first_parameter :: proc(t: ^testing.T)
             continue
         }
         type, associated := associated_type(ir, d, types)
-        append(&got, fmt.tprintf("%s:%s", d.name, type if associated else "-"))
+        _, _ = append(&got, fmt.tprintf("%s:%s", d.name, type if associated else "-"))
     }
     want := []string {
         "by_value:T",
@@ -1269,7 +1269,7 @@ selector_writes_record_the_field_the_base_and_the_builtin :: proc(t: ^testing.T)
     for w in ir.writes {
         base := "-" if w.base == NO_OFFSET else src[w.base:][:1]
         callee := "" if w.callee == NO_OFFSET else src[w.callee:][:1]
-        append(&got, fmt.tprintf("%s %s %s", src[w.field:][:1], base, callee))
+        _, _ = append(&got, fmt.tprintf("%s %s %s", src[w.field:][:1], base, callee))
     }
     want := []string{"a x ", "c x ", "d x a", "e x d", "j - "}
     testing.expectf(t, slice.equal(got[:], want), "got %v", got[:])
@@ -1286,7 +1286,7 @@ locals_a_proc_makes_are_recorded_with_what_they_borrow_from :: proc(t: ^testing.
     got := make([dynamic]string, context.allocator)
     for m in ir.made {
         from := "" if m.from == NO_OFFSET else src[m.from:][:1]
-        append(&got, fmt.tprintf("%s%s", src[m.name:][:1], from))
+        _, _ = append(&got, fmt.tprintf("%s%s", src[m.name:][:1], from))
     }
     want := []string{"r", "a", "c", "d", "ga", "hc"}
     testing.expectf(t, slice.equal(got[:], want), "got %v", got[:])
@@ -1305,7 +1305,7 @@ type_uses_record_what_a_type_holds_and_a_proc_takes_returns_and_casts_to :: proc
     for u in ir.type_uses {
         dot := "." if u.qualified else ""
         nested := " in literal" if u.to > u.from else ""
-        append(&got, fmt.tprintf("%v %s%s%s", u.role, dot, u.name, nested))
+        _, _ = append(&got, fmt.tprintf("%v %s%s%s", u.role, dot, u.name, nested))
         testing.expect_value(t, src[u.offset:][:len(u.name)], u.name)
     }
     slice.sort(got[:])
@@ -1340,7 +1340,7 @@ every_name_is_recorded_under_the_declaration_that_writes_it :: proc(t: ^testing.
         }
         owner := ir.decls[n.owner]
         testing.expect_value(t, src[owner.name_offset:][:len(owner.name)], owner.name)
-        append(&got, fmt.tprintf("%s %s", owner.name, src[n.offset:word]))
+        _, _ = append(&got, fmt.tprintf("%s %s", owner.name, src[n.offset:word]))
     }
     for want in ([]string{"S A", "f S", "f R", "f T", "f x", "f b", "f C", "f g"}) {
         testing.expectf(t, slice.contains(got[:], want), "no %s in %v", want, got[:])

@@ -169,7 +169,7 @@ shown :: proc(result: Result) -> []string {
     lines := make([dynamic]string, context.temp_allocator)
     for f in result.findings {
         held := " held back" if f.held_back else ""
-        append(&lines, fmt.tprintf("%s:%d:%d %s%s", f.path, f.line, f.col, f.message, held))
+        _, _ = append(&lines, fmt.tprintf("%s:%d:%d %s%s", f.path, f.line, f.col, f.message, held))
     }
     return lines[:]
 }

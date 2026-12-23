@@ -18,7 +18,7 @@ rule_lines :: proc(t: ^testing.T, rule: Rule, files: []Fixture_File) -> []string
     lines := make([dynamic]string, context.temp_allocator)
     for f in result.findings {
         if f.rule == rule {
-            append(&lines, fmt.tprintf("%s:%d:%d %s", f.path, f.line, f.col, f.message))
+            _, _ = append(&lines, fmt.tprintf("%s:%d:%d %s", f.path, f.line, f.col, f.message))
         }
     }
     return lines[:]

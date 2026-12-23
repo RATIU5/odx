@@ -56,7 +56,7 @@ count_span :: proc(counter: ^Line_Counter, text: string, is_code: bool) {
 @(private = "file")
 end_line :: proc(counter: ^Line_Counter) {
     last := counter.counts[len(counter.counts) - 1]
-    append(&counter.counts, last + u32(counter.line_has_code))
+    _, _ = append(&counter.counts, last + u32(counter.line_has_code))
     counter.line_has_code = false
 }
 
@@ -77,7 +77,7 @@ open_proc :: proc(w: ^File_Walk, lit: ^ast.Proc_Lit, parent: ^ast.Node) {
     if name := bound_name(lit, parent); name != nil {
         frame.finding_pos = name.pos
     }
-    append(&w.procs, frame)
+    _, _ = append(&w.procs, frame)
 }
 
 // The name `lit` is declared under when `parent` is its declaration, else nil.

@@ -60,9 +60,9 @@ start_compile :: proc(
         for t in Target {
             if t in compiled.targets {
                 if p.status == .Pending {
-                    append(&jobs, Check_Job{pkg = u32(i), target = t, strict = false})
+                    _, _ = append(&jobs, Check_Job{pkg = u32(i), target = t, strict = false})
                 }
-                append(&jobs, Check_Job{pkg = u32(i), target = t, strict = true})
+                _, _ = append(&jobs, Check_Job{pkg = u32(i), target = t, strict = true})
             }
         }
     }
@@ -136,7 +136,7 @@ finish_compile :: proc(
                 pool.config.timeout,
                 allocator,
             )
-            append(&result.errors, Error{.Compiler_Output, message})
+            _, _ = append(&result.errors, Error{.Compiler_Output, message})
             return
         }
     }
@@ -168,15 +168,15 @@ finish_compile :: proc(
                 continue
             }
             if d, ok := read_duplicate_package(entry, placed, code, scratch); ok {
-                append(&duplicates, d)
-                append(&duplicate_checks, jobs[i].pkg)
+                _, _ = append(&duplicates, d)
+                _, _ = append(&duplicate_checks, jobs[i].pkg)
                 continue
             }
             if mutes(entry.kind, placed, checked^) {
                 checked.muted = true
             }
             if r, ok := read_redeclaration(entry, placed, code, scratch); ok {
-                append(&redeclarations, r)
+                _, _ = append(&redeclarations, r)
                 continue
             }
             owner, kept := owner_of(entry.kind, placed.located.path, code)
@@ -260,7 +260,7 @@ check_command :: proc(
 ) -> []string {
     context.allocator = allocator
     args := make([dynamic]string, allocator)
-    append(
+    _, _ = append(
         &args,
         odin,
         "check",
@@ -272,33 +272,36 @@ check_command :: proc(
         fmt.aprintf("-target:%s", TARGETS[target].name, allocator = allocator),
     )
     if pkg.name != "main" {
-        append(&args, "-no-entry-point")
+        _, _ = append(&args, "-no-entry-point")
     }
     for c in config.collections {
-        append(&args, fmt.aprintf("-collection:%s=%s", c.name, c.path, allocator = allocator))
+        _, _ = append(
+            &args,
+            fmt.aprintf("-collection:%s=%s", c.name, c.path, allocator = allocator),
+        )
     }
     for d in config.defines {
-        append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value, allocator = allocator))
+        _, _ = append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value, allocator = allocator))
     }
     if strict {
-        append(&args, "-vet", "-vet-cast", "-strict-style")
+        _, _ = append(&args, "-vet", "-vet-cast", "-strict-style")
         // The compiler rejects either flag with an empty name before it reads a file.
         if pkg.name != "" {
-            append(
+            _, _ = append(
                 &args,
                 fmt.aprintf("-vet-packages:%s", pkg.name, allocator = allocator),
                 fmt.aprintf("-strict-style-packages:%s", pkg.name, allocator = allocator),
             )
         }
         if semantics_path != "" {
-            append(
+            _, _ = append(
                 &args,
                 "-export-semantics:json",
                 fmt.aprintf("-export-semantics-file:%s", semantics_path, allocator = allocator),
             )
         }
     } else {
-        append(&args, "-ignore-warnings")
+        _, _ = append(&args, "-ignore-warnings")
     }
     return args[:]
 }
@@ -346,7 +349,7 @@ compiler_output_message :: proc(
     if timed_out {
         write_timeout(&b, timeout)
     } else {
-        strings.write_string(&b, u.reason)
+        _, _ = strings.write_string(&b, u.reason)
     }
     if !u.unread {
         write_stderr_tail(&b, u.stderr)
@@ -359,7 +362,7 @@ compiler_output_message :: proc(
 write_stderr_tail :: proc(b: ^strings.Builder, stderr: string) {
     text := strings.trim_right(stderr, "\r\n")
     if text == "" {
-        strings.write_string(b, "; stderr was empty")
+        _, _ = strings.write_string(b, "; stderr was empty")
         return
     }
     start, line_count := 0, 1
@@ -374,7 +377,7 @@ write_stderr_tail :: proc(b: ^strings.Builder, stderr: string) {
     if start > 0 {
         fmt.sbprintf(b, "; the last %d of its %d stderr lines:", STDERR_LINES_SHOWN, line_count)
     } else {
-        strings.write_string(b, "; stderr:")
+        _, _ = strings.write_string(b, "; stderr:")
     }
     for line in strings.split_lines(text[start:], context.temp_allocator) {
         fmt.sbprintf(b, "\n\t%s", line)
@@ -475,7 +478,7 @@ collect_foreign_procedures :: proc(
         }
         for name in s.names {
             line, col := text_position(src, i64(name.pos.offset))
-            append(names, Position{line, col})
+            _, _ = append(names, Position{line, col})
         }
     }
 }

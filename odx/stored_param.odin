@@ -83,7 +83,7 @@ param_is_stored :: proc(
         return false
     }
     work := make([dynamic]Kept_Param, context.temp_allocator)
-    append(&work, Kept_Param{first, name})
+    _, _ = append(&work, Kept_Param{first, name})
     for i := 0; i < len(work) && i < MAX_CALLEES; i += 1 {
         if body_stores(sem, sources, work[i], &work) {
             return true
@@ -237,7 +237,7 @@ body_stores :: proc(
         names   = make([dynamic]string, context.temp_allocator),
         work    = work,
     }
-    append(&search.names, kept.name)
+    _, _ = append(&search.names, kept.name)
     visitor := ast.Visitor {
         visit = find_store,
         data  = &search,
@@ -261,7 +261,7 @@ find_store :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
                 continue
             }
             for name in n.names {
-                append(&search.names, node_text(search.callee.tree, name))
+                _, _ = append(&search.names, node_text(search.callee.tree, name))
             }
             break
         }
@@ -288,7 +288,7 @@ find_assigned :: proc(search: ^Store_Search, n: ^ast.Assign_Stmt) {
         if ident, is_ident := target.derived.(^ast.Ident); !is_ident {
             search.stored = true
         } else if ident.name != "_" {
-            append(&search.names, ident.name)
+            _, _ = append(&search.names, ident.name)
         }
     }
 }
@@ -319,7 +319,7 @@ find_passed :: proc(search: ^Store_Search, call: ^ast.Call_Expr) {
             continue
         }
         if name := param_name(next, u32(i), label); name != "" {
-            append(search.work, Kept_Param{next, name})
+            _, _ = append(search.work, Kept_Param{next, name})
         }
     }
 }
@@ -346,7 +346,7 @@ resolve_callee :: proc(search: ^Store_Search, call: ^ast.Call_Expr) -> (Callee, 
 @(private = "file", require_results)
 holds :: proc(expr: ^ast.Expr, names: []string) -> bool {
     stack := make([dynamic]^ast.Expr, context.temp_allocator)
-    append(&stack, expr)
+    _, _ = append(&stack, expr)
     for len(stack) > 0 {
         e := pop(&stack)
         if e == nil {
@@ -364,7 +364,7 @@ holds :: proc(expr: ^ast.Expr, names: []string) -> bool {
         }
         callee, plain := call.expr.derived.(^ast.Ident)
         if plain && slice.contains(CONVERSIONS[:], callee.name) {
-            append(&stack, ..call.args)
+            _, _ = append(&stack, ..call.args)
         }
     }
     return false

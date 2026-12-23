@@ -34,7 +34,7 @@ select_run_package :: proc(
     candidates := make([dynamic]u32, context.temp_allocator)
     for pkg, i in packages {
         if main_anchor(pkg).path != "" {
-            append(&candidates, u32(i))
+            _, _ = append(&candidates, u32(i))
         }
     }
     if dir != "" {
@@ -53,7 +53,7 @@ select_run_package :: proc(
     }
     dirs := make([dynamic]string, context.temp_allocator)
     for i in candidates {
-        append(&dirs, packages[i].dir)
+        _, _ = append(&dirs, packages[i].dir)
     }
     return 0, fmt.aprintf(
         "odx run found several packages with a public `main`: %s; name one with `odx run DIR`",
@@ -152,7 +152,7 @@ run_build_command :: proc(
 ) -> []string {
     context.allocator = allocator
     args := make([dynamic]string, allocator)
-    append(
+    _, _ = append(
         &args,
         odin,
         "build",
@@ -163,10 +163,13 @@ run_build_command :: proc(
         fmt.aprintf("-collection:%s=%s", USER_COLLECTION, collection_dir, allocator = allocator),
     )
     for c in config.collections {
-        append(&args, fmt.aprintf("-collection:%s=%s", c.name, c.path, allocator = allocator))
+        _, _ = append(
+            &args,
+            fmt.aprintf("-collection:%s=%s", c.name, c.path, allocator = allocator),
+        )
     }
     for d in config.defines {
-        append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value, allocator = allocator))
+        _, _ = append(&args, fmt.aprintf("-define:%s=%s", d.name, d.value, allocator = allocator))
     }
     return args[:]
 }
@@ -208,10 +211,10 @@ with_report_env :: proc(env: []string, path: string, allocator: runtime.Allocato
     prefix := fmt.tprintf("%s=", REPORT_ENV)
     for entry in env {
         if !strings.has_prefix(entry, prefix) {
-            append(&kept, entry)
+            _, _ = append(&kept, entry)
         }
     }
-    append(&kept, fmt.aprintf("%s%s", prefix, path, allocator = allocator))
+    _, _ = append(&kept, fmt.aprintf("%s%s", prefix, path, allocator = allocator))
     return kept[:]
 }
 
@@ -305,7 +308,7 @@ start_program :: proc(
 @(private = "file")
 run_error :: proc(result: ^Result, allocator: runtime.Allocator, format: string, args: ..any) {
     message := fmt.aprintf(format, ..args, allocator = allocator)
-    append(&result.errors, Error{.Compiler_Output, message})
+    _, _ = append(&result.errors, Error{.Compiler_Output, message})
 }
 
 @(private = "file")

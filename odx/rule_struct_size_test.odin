@@ -23,7 +23,7 @@ package_of_sources :: proc(sources: []string) -> Package {
     }
     for src, i in sources {
         path := strings.concatenate({"a/", string([]u8{u8('a' + i)}), ".odin"}, context.allocator)
-        append(
+        _, _ = append(
             &pkg.files,
             file_of_source(
                 path,
@@ -41,7 +41,7 @@ size_findings :: proc(sources: ..string) -> [dynamic]Finding {
     check_struct_size_asserts(packages)
     for f in packages[0].files {
         for finding in f.findings {
-            append(&found, finding)
+            _, _ = append(&found, finding)
         }
     }
     return found

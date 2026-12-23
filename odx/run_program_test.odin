@@ -16,7 +16,7 @@ main_file :: proc(
         parsed  = true,
     }
     file.ir.decls = make([dynamic]IR_Decl, context.temp_allocator)
-    append(
+    _, _ = append(
         &file.ir.decls,
         IR_Decl {
             name = name,
@@ -38,7 +38,7 @@ main_package :: proc(dir, name: string, files: ..Source_File) -> Package {
         compile = Compiled{ALL_TARGETS},
         files   = make([dynamic]Source_File, context.temp_allocator),
     }
-    append(&pkg.files, ..files)
+    _, _ = append(&pkg.files, ..files)
     return pkg
 }
 
@@ -183,8 +183,8 @@ the_build_command_builds_the_wrapper_for_the_host_with_the_config_flags :: proc(
     config: Config
     config.collections = make([dynamic]Collection, context.temp_allocator)
     config.defines = make([dynamic]Define, context.temp_allocator)
-    append(&config.collections, Collection{"shared", "/repo/shared"})
-    append(&config.defines, Define{"MODE", "fast"})
+    _, _ = append(&config.collections, Collection{"shared", "/repo/shared"})
+    _, _ = append(&config.defines, Define{"MODE", "fast"})
     got := run_build_command(
         "/bin/odin",
         "/tmp/run/wrapper",

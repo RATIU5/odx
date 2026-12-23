@@ -24,7 +24,7 @@ check_compiler_reports_a_mismatch_before_support :: proc(t: ^testing.T) {
         check_compiler(&errors, c.running, c.pin, allocator)
         got := make([dynamic]Error_Code, allocator)
         for e in errors {
-            append(&got, e.code)
+            _, _ = append(&got, e.code)
         }
         testing.expectf(t, slice.equal(got[:], c.want), "%v: got %v, want %v", c, got, c.want)
     }

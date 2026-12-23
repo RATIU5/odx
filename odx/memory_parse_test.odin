@@ -213,7 +213,7 @@ events_of :: proc(report: Test_Run_Report, test: string) -> []Test_Event {
     found := make([dynamic]Test_Event, context.temp_allocator)
     for event in report.events {
         if event.test == test {
-            append(&found, event)
+            _, _ = append(&found, event)
         }
     }
     return found[:]

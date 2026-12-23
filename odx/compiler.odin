@@ -26,7 +26,7 @@ check_compiler :: proc(
             running,
             allocator = allocator,
         )
-        append(errors, Error{.Compiler_Mismatch, message})
+        _, _ = append(errors, Error{.Compiler_Mismatch, message})
     } else if running != SUPPORTED_COMPILER {
         message := fmt.aprintf(
             "odin %s is outside the range this release supports: %s",
@@ -34,7 +34,7 @@ check_compiler :: proc(
             SUPPORTED_COMPILER,
             allocator = allocator,
         )
-        append(errors, Error{.Compiler_Unsupported, message})
+        _, _ = append(errors, Error{.Compiler_Unsupported, message})
     }
 }
 

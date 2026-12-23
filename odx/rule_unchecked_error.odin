@@ -126,7 +126,7 @@ add_unchecked_errors :: proc(
                     allocator = context.allocator,
                 ),
             }
-            append(found, finding)
+            _, _ = append(found, finding)
         }
     }
 }

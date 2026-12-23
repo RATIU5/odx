@@ -79,7 +79,7 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
             LINE_LIMIT,
             allocator = findings.allocator,
         )
-        append(
+        _, _ = append(
             findings,
             Finding {
                 path = path,
@@ -135,5 +135,5 @@ record_gap :: proc(layout: ^Layout, src: string, from, to: u32) {
     if to < from + 2 || strings.trim_left(src[from:to], " ") != "" {
         return
     }
-    append(&layout.gaps, Alignment_Gap{from, to - from})
+    _, _ = append(&layout.gaps, Alignment_Gap{from, to - from})
 }

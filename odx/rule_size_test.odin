@@ -83,7 +83,7 @@ package_of :: proc(dir: string, files: u32) -> Package {
             package_col  = 1,
             findings     = make([dynamic]Finding, context.allocator),
         }
-        append(&pkg.files, file)
+        _, _ = append(&pkg.files, file)
     }
     return pkg
 }
@@ -95,7 +95,7 @@ wide_findings :: proc(packages: []Package) -> (found: [dynamic]Finding) {
     for p in packages {
         for f in p.files {
             for finding in f.findings {
-                append(&found, finding)
+                _, _ = append(&found, finding)
             }
         }
     }

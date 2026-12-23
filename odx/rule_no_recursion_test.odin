@@ -27,7 +27,7 @@ package_of_sources :: proc(dir: string, sources: []string) -> Package {
             {dir, "/", string([]u8{u8('a' + i)}), ".odin"},
             context.allocator,
         )
-        append(
+        _, _ = append(
             &pkg.files,
             file_of_source(
                 path,
@@ -54,7 +54,7 @@ recursion_lines :: proc(packages: []Package) -> [dynamic]string {
                     finding.message,
                     allocator = context.allocator,
                 )
-                append(&lines, text)
+                _, _ = append(&lines, text)
             }
         }
     }

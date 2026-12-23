@@ -26,7 +26,7 @@ package_of_sources :: proc(dir: string, sources: []string) -> Package {
             {dir, "/", string([]u8{u8('a' + i)}), ".odin"},
             context.allocator,
         )
-        append(&pkg.files, file_of_source(path, src))
+        _, _ = append(&pkg.files, file_of_source(path, src))
     }
     return pkg
 }
@@ -38,7 +38,7 @@ pass_through_findings :: proc(packages: []Package) -> [dynamic]Finding {
     for p in packages {
         for f in p.files {
             for finding in f.findings {
-                append(&found, finding)
+                _, _ = append(&found, finding)
             }
         }
     }
@@ -201,7 +201,7 @@ pass_through_proc_skips_a_member_of_a_proc_group_in_any_file_of_the_package :: p
         names := make([dynamic]string, context.allocator)
         for f in got {
             name := f.message[1:strings.index_byte(f.message[1:], '`') + 1]
-            append(&names, strings.concatenate({f.path, ":", name}, context.temp_allocator))
+            _, _ = append(&names, strings.concatenate({f.path, ":", name}, context.temp_allocator))
         }
         testing.expectf(t, len(names) == len(c.want), "%s: got %v, want %v", c.name, names, c.want)
         if len(names) == len(c.want) {

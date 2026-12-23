@@ -645,7 +645,7 @@ ERROR_CODES := [Error_Code]string {
 add_rule_finding :: proc(result: ^Result, pkg: ^Package, finding: Finding) {
     info := RULES[finding.rule]
     if pkg == nil {
-        append(&result.findings, finding)
+        _, _ = append(&result.findings, finding)
         return
     }
     if pkg.muted && !info.runs_when_muted {
@@ -667,7 +667,7 @@ add_rule_finding :: proc(result: ^Result, pkg: ^Package, finding: Finding) {
     finding := finding
     finding.owner_dir = pkg.dir
     finding.held_back = held_back
-    append(&result.findings, finding)
+    _, _ = append(&result.findings, finding)
 }
 
 // Notes the packages whose compile errors hid a finding, in the order of `packages`. A pending
@@ -676,7 +676,7 @@ add_rule_finding :: proc(result: ^Result, pkg: ^Package, finding: Finding) {
 note_muted :: proc(packages: []Package, result: ^Result) {
     for p in packages {
         if p.muted_count > 0 {
-            append(
+            _, _ = append(
                 &result.notes,
                 Note {
                     fmt.aprintf(MUTED_LINE, p.dir, allocator = context.allocator),
@@ -698,7 +698,7 @@ note_test_tagged :: proc(packages: []Package, result: ^Result) {
         }
         if files > 0 {
             line := fmt.aprintf(TEST_TAGGED_LINE, p.dir, files, allocator = context.allocator)
-            append(&result.notes, Note{line, p.status == .Pending})
+            _, _ = append(&result.notes, Note{line, p.status == .Pending})
         }
     }
 }

@@ -307,7 +307,7 @@ config_disagreements :: proc(
     value, err := json.parse_string(text, parse_integers = true, allocator = allocator)
     object, is_object := value.(json.Object)
     if err != nil || !is_object {
-        append(&keys, "<not a JSON object>")
+        _, _ = append(&keys, "<not a JSON object>")
         return keys
     }
     config := config
@@ -328,12 +328,12 @@ config_disagreements :: proc(
         case json.Null, json.Float, json.Array, json.Object:
         }
         if !same {
-            append(&keys, name)
+            _, _ = append(&keys, name)
         }
     }
     for key in object {
         if !slice.contains(names, key) {
-            append(&keys, key)
+            _, _ = append(&keys, key)
         }
     }
     return keys

@@ -166,18 +166,18 @@ render_rules_json :: proc(out: ^strings.Builder, rules: bit_set[Rule]) {
     fmt.sbprintf(out, `{{"version":%d,"rules":[`, JSON_VERSION)
     separator := ""
     for rule in rules {
-        strings.write_string(out, separator)
+        _, _ = strings.write_string(out, separator)
         separator = ","
         info := RULES[rule]
-        strings.write_string(out, `{"id":`)
+        _, _ = strings.write_string(out, `{"id":`)
         render_json_string(out, info.id)
         fmt.sbprintf(out, `,"ignorable":%v,"why":`, info.ignore == .With_Reason)
         render_json_string(out, info.why)
-        strings.write_string(out, `,"fix":`)
+        _, _ = strings.write_string(out, `,"fix":`)
         render_json_string(out, info.fix)
-        strings.write_byte(out, '}')
+        _, _ = strings.write_byte(out, '}')
     }
-    strings.write_string(out, "]}\n")
+    _, _ = strings.write_string(out, "]}\n")
 }
 
 // Rules order by ID, not enum position, because the ID is the contract.
@@ -377,7 +377,7 @@ render_text :: proc(
         render_finding_text(out, f)
     }
     if len(held) > 0 {
-        strings.write_string(err, "odx: held-back findings:\n")
+        _, _ = strings.write_string(err, "odx: held-back findings:\n")
         render_finding_notes(err, held, true)
         for f in held {
             render_finding_text(out, f)
@@ -433,10 +433,10 @@ render_json :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, f
             continue
         }
         if written > 0 {
-            strings.write_byte(out, ',')
+            _, _ = strings.write_byte(out, ',')
         }
         written += 1
-        strings.write_string(out, `{"path":`)
+        _, _ = strings.write_string(out, `{"path":`)
         render_json_string(out, f.path)
         fmt.sbprintf(
             out,
@@ -447,18 +447,18 @@ render_json :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, f
         )
         render_json_string(out, f.message)
         if f.held_back {
-            strings.write_string(out, `,"held_back":true`)
+            _, _ = strings.write_string(out, `,"held_back":true`)
         }
-        strings.write_byte(out, '}')
+        _, _ = strings.write_byte(out, '}')
     }
-    strings.write_string(out, `],"errors":[`)
+    _, _ = strings.write_string(out, `],"errors":[`)
     for e, i in result.errors {
         if i > 0 {
-            strings.write_byte(out, ',')
+            _, _ = strings.write_byte(out, ',')
         }
         fmt.sbprintf(out, `{{"code":"%s","message":`, ERROR_CODES[e.code])
         render_json_string(out, e.message)
-        strings.write_byte(out, '}')
+        _, _ = strings.write_byte(out, '}')
     }
     ignored, pending, skipped := result.ignored, result.pending, result.skipped
     if failed {
@@ -476,14 +476,14 @@ render_json :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, f
         RELEASE,
     )
     render_json_string(out, result.odin)
-    strings.write_string(out, `,"targets":[`)
+    _, _ = strings.write_string(out, `,"targets":[`)
     for info, target in TARGETS {
         if target != min(Target) {
-            strings.write_byte(out, ',')
+            _, _ = strings.write_byte(out, ',')
         }
         render_json_string(out, info.name)
     }
-    strings.write_string(out, "]}}\n")
+    _, _ = strings.write_string(out, "]}}\n")
 }
 
 @(private = "file")
@@ -497,17 +497,17 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
     )
     for info, rule in RULES {
         if rule != min(Rule) {
-            strings.write_byte(out, ',')
+            _, _ = strings.write_byte(out, ',')
         }
-        strings.write_string(out, `{"id":`)
+        _, _ = strings.write_string(out, `{"id":`)
         render_json_string(out, info.id)
-        strings.write_string(out, `,"shortDescription":{"text":`)
+        _, _ = strings.write_string(out, `,"shortDescription":{"text":`)
         render_json_string(out, info.why)
-        strings.write_string(out, `},"help":{"text":`)
+        _, _ = strings.write_string(out, `},"help":{"text":`)
         render_json_string(out, info.fix)
-        strings.write_string(out, `}}`)
+        _, _ = strings.write_string(out, `}}`)
     }
-    strings.write_string(out, `]}},"results":[`)
+    _, _ = strings.write_string(out, `]}},"results":[`)
     count := failed ? 0 : count_shown_findings(result.findings[:])
     assert(count <= u32(len(result.findings)))
     written := 0
@@ -516,7 +516,7 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
             continue
         }
         if written > 0 {
-            strings.write_byte(out, ',')
+            _, _ = strings.write_byte(out, ',')
         }
         written += 1
         fmt.sbprintf(
@@ -526,7 +526,10 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
             u32(f.rule),
         )
         render_json_string(out, f.message)
-        strings.write_string(out, `},"locations":[{"physicalLocation":{"artifactLocation":{"uri":`)
+        _, _ = strings.write_string(
+            out,
+            `},"locations":[{"physicalLocation":{"artifactLocation":{"uri":`,
+        )
         render_json_string(out, f.path)
         fmt.sbprintf(
             out,
@@ -536,11 +539,11 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
             f.col,
         )
         render_json_string(out, f.key)
-        strings.write_byte(out, '}')
+        _, _ = strings.write_byte(out, '}')
         if f.held_back {
-            strings.write_string(out, `,"properties":{"held_back":true}`)
+            _, _ = strings.write_string(out, `,"properties":{"held_back":true}`)
         }
-        strings.write_byte(out, '}')
+        _, _ = strings.write_byte(out, '}')
     }
     fmt.sbprintf(
         out,
@@ -549,9 +552,9 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
     )
     for e, i in result.errors {
         if i > 0 {
-            strings.write_byte(out, ',')
+            _, _ = strings.write_byte(out, ',')
         }
-        strings.write_string(out, `{"level":"error","message":{"text":`)
+        _, _ = strings.write_string(out, `{"level":"error","message":{"text":`)
         render_json_string(out, e.message)
         fmt.sbprintf(out, `}},"properties":{{"code":"%s"}}}}`, ERROR_CODES[e.code])
     }
@@ -570,29 +573,29 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
         result.rule_set,
     )
     render_json_string(out, result.odin)
-    strings.write_string(out, "}}]}\n")
+    _, _ = strings.write_string(out, "}}]}\n")
 }
 
 render_json_string :: proc(out: ^strings.Builder, s: string) {
-    strings.write_byte(out, '"')
+    _, _ = strings.write_byte(out, '"')
     for i in 0 ..< len(s) {
         b := s[i]
         switch b {
         case '"':
-            strings.write_string(out, `\"`)
+            _, _ = strings.write_string(out, `\"`)
         case '\\':
-            strings.write_string(out, `\\`)
+            _, _ = strings.write_string(out, `\\`)
         case '\n':
-            strings.write_string(out, `\n`)
+            _, _ = strings.write_string(out, `\n`)
         case '\r':
-            strings.write_string(out, `\r`)
+            _, _ = strings.write_string(out, `\r`)
         case '\t':
-            strings.write_string(out, `\t`)
+            _, _ = strings.write_string(out, `\t`)
         case 0 ..< 0x20:
             fmt.sbprintf(out, `\u%04x`, b)
         case:
-            strings.write_byte(out, b)
+            _, _ = strings.write_byte(out, b)
         }
     }
-    strings.write_byte(out, '"')
+    _, _ = strings.write_byte(out, '"')
 }

@@ -42,7 +42,7 @@ defer_boundary_casts :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
         if !is_raw {
             continue
         }
-        append(
+        _, _ = append(
             w.casts,
             Boundary_Cast {
                 finding = walk_finding(w, .Raw_Int_Width, type.pos, message),
@@ -81,7 +81,7 @@ add_raw_int_casts :: proc(found: ^[dynamic]Finding, pkg: ^Package) {
     for file in pkg.files {
         for c in file.casts {
             if !c.allowed {
-                append(found, c.finding)
+                _, _ = append(found, c.finding)
             }
         }
     }

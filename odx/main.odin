@@ -57,7 +57,7 @@ run :: proc() -> i32 {
     cmd: Check_Command
     switch parsed in parse_args(os.args[1:], context.allocator) {
     case Error:
-        append(&result.errors, parsed)
+        _, _ = append(&result.errors, parsed)
     case Init_Command:
         return run_init()
     case Format_Child_Command:
@@ -143,7 +143,7 @@ check_repo :: proc() -> (result: Result, note_err: os.Error) {
         context.allocator,
     )
     defer delete(stale, context.allocator)
-    append(&result.findings, ..stale)
+    _, _ = append(&result.findings, ..stale)
     sort_and_dedupe_findings(&result.findings)
     assign_finding_keys(result.findings[:], context.allocator)
     return
@@ -205,7 +205,7 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
     }
     index, message := select_run_target(repo.root, cmd.dir, packages[:], context.allocator)
     if message != "" {
-        append(&result.errors, Error{.Usage, message})
+        _, _ = append(&result.errors, Error{.Usage, message})
         return
     }
     args := os.args[u32(len(os.args)) - cmd.arg_count:]
@@ -229,7 +229,7 @@ check :: proc(
 ) {
     if len(packages) > 0 {
         if odin_root.error != "" {
-            append(&result.errors, Error{.Compiler_Output, odin_root.error})
+            _, _ = append(&result.errors, Error{.Compiler_Output, odin_root.error})
             return
         }
         check_paths(packages, root, odin_root.path, config.collections[:], context.allocator)
@@ -281,7 +281,7 @@ check :: proc(
 locate_repo :: proc(result: ^Result) -> Repo {
     cwd, cwd_err := os.get_working_directory(context.allocator)
     if cwd_err != nil {
-        append(
+        _, _ = append(
             &result.errors,
             Error {
                 .Config_Invalid,
@@ -304,7 +304,7 @@ load :: proc(repo: Repo, result: ^Result) -> (config: Config, odin: string) {
     error: Maybe(Error)
     odin, version, error = read_odin_version()
     if e, failed := error.?; failed {
-        append(&result.errors, e)
+        _, _ = append(&result.errors, e)
         return
     }
     result.odin = version
@@ -315,7 +315,7 @@ load :: proc(repo: Repo, result: ^Result) -> (config: Config, odin: string) {
     errors: [dynamic]Error
     config, errors = load_config(repo.root, context.allocator)
     if len(errors) > 0 {
-        append(&result.errors, ..errors[:])
+        _, _ = append(&result.errors, ..errors[:])
         return
     }
     result.rule_set = config.rule_set

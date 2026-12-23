@@ -286,7 +286,7 @@ test_package :: proc(dir: string, files: ..Source_File) -> Package {
         files  = make([dynamic]Source_File, context.temp_allocator),
         status = .Strict,
     }
-    append(&pkg.files, ..files)
+    _, _ = append(&pkg.files, ..files)
     return pkg
 }
 
@@ -605,9 +605,9 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     checked := test_package("tools", Source_File{path = "tools/a.odin"})
     in_scope :: proc(file: string, line: u32, at: ..string) -> Compiler_Entry {
         msgs := make([dynamic]string, context.temp_allocator)
-        append(&msgs, "Redeclaration of 'main' in this scope")
+        _, _ = append(&msgs, "Redeclaration of 'main' in this scope")
         for a in at {
-            append(&msgs, fmt.tprintf("\tat /repo/tools/%s", a))
+            _, _ = append(&msgs, fmt.tprintf("\tat /repo/tools/%s", a))
         }
         return {.Error, fmt.tprintf("/repo/tools/%s", file), line, 1, msgs[:]}
     }
@@ -620,8 +620,8 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     // The compiler ends each entry about a `main` in package main with this line.
     suggested :: proc(entry: Compiler_Entry) -> Compiler_Entry {
         msgs := make([dynamic]string, context.temp_allocator)
-        append(&msgs, ..entry.msgs)
-        append(&msgs, SUGGESTION)
+        _, _ = append(&msgs, ..entry.msgs)
+        _, _ = append(&msgs, SUGGESTION)
         return {entry.kind, entry.file, entry.line, entry.col, msgs[:]}
     }
     // Two orders the compiler may use for one package, plus a local redeclaration.
@@ -650,7 +650,7 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
         for e in entries {
             r, ok := read_redeclaration(e, normalize(e, code, checked, allocator), code, allocator)
             testing.expectf(t, ok, "run %d: not read as a redeclaration: %v", i, e.msgs)
-            append(&records, r)
+            _, _ = append(&records, r)
         }
         got := settle_redeclarations(records[:], allocator)
         testing.expectf(t, slice.equal(got, want), "run %d:\ngot  %#v\nwant %#v", i, got, want)
@@ -785,7 +785,7 @@ settle_duplicate_packages_gives_one_finding_at_the_first_site_whatever_the_order
                 allocator,
             )
             testing.expectf(t, ok, "%s: not read as a duplicate package: %v", c.name, e.msgs)
-            append(&records, d)
+            _, _ = append(&records, d)
         }
         got, of := settle_duplicate_packages(records[:], allocator)
         testing.expectf(t, slice.equal(got, c.want), "%s: got %v", c.name, got)
@@ -835,7 +835,7 @@ settle_duplicate_packages_reports_in_the_repo_then_the_odin_root :: proc(t: ^tes
     }
     for c in cases {
         want := strings.builder_make(context.temp_allocator)
-        strings.write_string(&want, "Duplicate declaration of 'package util'")
+        _, _ = strings.write_string(&want, "Duplicate declaration of 'package util'")
         for site in c.sites[1:] {
             fmt.sbprintf(&want, " %s(1:1) found at previous location", site)
         }
@@ -859,7 +859,7 @@ settle_duplicate_packages_reports_in_the_repo_then_the_odin_root :: proc(t: ^tes
                     allocator,
                 )
                 testing.expectf(t, ok, "%s: not read as a duplicate package", c.name)
-                append(&records, d)
+                _, _ = append(&records, d)
             }
             got, _ := settle_duplicate_packages(records[:], allocator)
             if !testing.expectf(t, len(got) == 1, "%s: %d findings", c.name, len(got)) {

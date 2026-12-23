@@ -88,7 +88,7 @@ add_resource_findings :: proc(
             release := find_release(sem, sources, index, items[i + 1:], item)
             if release != .Done {
                 message := release_message(item, result, release)
-                append(found, item_finding(file, item, .Resource_Defer, message))
+                _, _ = append(found, item_finding(file, item, .Resource_Defer, message))
             }
         }
     }
@@ -238,7 +238,7 @@ find_release :: proc(
 ) -> Release {
     release := Release.Missing
     names := make([dynamic]string, context.temp_allocator)
-    append(&names, local.name)
+    _, _ = append(&names, local.name)
     for item in after {
         if item.offset >= local.scope_end {
             break
@@ -257,7 +257,7 @@ find_release :: proc(
             if !bound {
                 return .Done
             }
-            append(&names, view)
+            _, _ = append(&names, view)
         case .Sent_Ident:
             entity, resolved := resolve_item(sem, file, item)
             if !resolved || entity_kind(sem, entity) != .Procedure {

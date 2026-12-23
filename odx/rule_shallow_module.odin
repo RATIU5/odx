@@ -106,7 +106,7 @@ check_shallow_module :: proc(
         count.working,
         allocator = context.allocator,
     )
-    append(found, package_finding(&pkg.files[0], .Shallow_Module, message))
+    _, _ = append(found, package_finding(&pkg.files[0], .Shallow_Module, message))
 }
 
 @(private = "file", require_results)

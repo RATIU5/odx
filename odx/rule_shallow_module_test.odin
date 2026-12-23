@@ -36,15 +36,15 @@ library :: proc(name: string, parts: ..string) -> Fixture_File {
 @(private = "file")
 program :: proc(imports: []string, parts: ..string) -> Fixture_File {
     b := strings.builder_make(context.temp_allocator)
-    strings.write_string(&b, "package main\n\n")
+    _, _ = strings.write_string(&b, "package main\n\n")
     for name in imports {
         fmt.sbprintf(&b, "import \"../%s\"\n", name)
     }
-    strings.write_string(&b, "\nmain :: proc() {\n")
+    _, _ = strings.write_string(&b, "\nmain :: proc() {\n")
     for part in parts {
-        strings.write_string(&b, part)
+        _, _ = strings.write_string(&b, part)
     }
-    strings.write_string(&b, "}\n")
+    _, _ = strings.write_string(&b, "}\n")
     return {path = "app/main.odin", text = strings.to_string(b)}
 }
 
@@ -60,7 +60,7 @@ shallow_lines :: proc(t: ^testing.T, files: []Fixture_File) -> []string {
     lines := make([dynamic]string, context.temp_allocator)
     for f in result.findings {
         if f.rule == .Shallow_Module {
-            append(&lines, fmt.tprintf("%s:%d:%d %s", f.path, f.line, f.col, f.message))
+            _, _ = append(&lines, fmt.tprintf("%s:%d:%d %s", f.path, f.line, f.col, f.message))
         }
     }
     return lines[:]

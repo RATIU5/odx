@@ -96,7 +96,7 @@ plan_init :: proc() -> (result: Result, root: string, report: Init_Report) {
         return
     }
     if repo.has_config {
-        append(
+        _, _ = append(
             &result.errors,
             Error {
                 .Init_Exists,
@@ -147,7 +147,7 @@ plan_init :: proc() -> (result: Result, root: string, report: Init_Report) {
     defer delete(candidates.pending)
     for p in packages {
         if .Has_Findings in facts[p.dir] {
-            append(&candidates.pending, Pending_Entry{dir = p.dir})
+            _, _ = append(&candidates.pending, Pending_Entry{dir = p.dir})
         }
     }
     findings := &result.findings
@@ -157,7 +157,7 @@ plan_init :: proc() -> (result: Result, root: string, report: Init_Report) {
         rediscovered := discover(root, candidates, &recheck, context.allocator)
         check(odin, odin_root, root, candidates, rediscovered[:], &recheck)
         if len(recheck.errors) > 0 {
-            append(&result.errors, ..recheck.errors[:])
+            _, _ = append(&result.errors, ..recheck.errors[:])
             return
         }
         findings = &recheck.findings
@@ -173,7 +173,7 @@ plan_init :: proc() -> (result: Result, root: string, report: Init_Report) {
         case f.rule == .Odin && .Is_Package in facts[dir]:
             facts[dir] += {.Does_Not_Compile}
         case:
-            append(&shown, f)
+            _, _ = append(&shown, f)
         }
     }
     pending, not_compiling :=
@@ -181,14 +181,14 @@ plan_init :: proc() -> (result: Result, root: string, report: Init_Report) {
     for p in packages {
         switch {
         case .Held_Back in facts[p.dir]:
-            append(&pending, p.dir)
+            _, _ = append(&pending, p.dir)
         case p.compile == Skipped{}:
             report.skipped += 1
         case:
             report.strict += 1
         }
         if .Does_Not_Compile in facts[p.dir] {
-            append(&not_compiling, p.dir)
+            _, _ = append(&not_compiling, p.dir)
         }
     }
     report.pending = pending[:]
@@ -225,7 +225,7 @@ walk_for_vendored :: proc(trees: ^[dynamic]string, abs, rel: string) {
         case !slice.contains(VENDORED_NAMES[:], entry.name):
             walk_for_vendored(trees, entry.fullpath, child)
         case holds_odin_file(entry.fullpath):
-            append(trees, strings.clone(child, trees.allocator))
+            _, _ = append(trees, strings.clone(child, trees.allocator))
         }
     }
 }
@@ -256,30 +256,30 @@ render_config :: proc(report: Init_Report, allocator: runtime.Allocator) -> stri
     fmt.sbprintf(&b, "{{\n\t\"version\": %d,\n\t\"odin\": ", RULE_SET)
     render_json_string(&b, report.odin)
     if len(report.pending) > 0 {
-        strings.write_string(&b, ",\n\t\"pending\": {")
+        _, _ = strings.write_string(&b, ",\n\t\"pending\": {")
         for dir, i in report.pending {
             start_json_item(&b, u32(i))
             render_json_string(&b, dir)
-            strings.write_string(&b, ": ")
+            _, _ = strings.write_string(&b, ": ")
             render_json_string(&b, "odx init")
         }
-        strings.write_string(&b, "\n\t}")
+        _, _ = strings.write_string(&b, "\n\t}")
     }
     if len(report.vendored) > 0 {
-        strings.write_string(&b, ",\n\t\"vendored\": [")
+        _, _ = strings.write_string(&b, ",\n\t\"vendored\": [")
         for dir, i in report.vendored {
             start_json_item(&b, u32(i))
             render_json_string(&b, dir)
         }
-        strings.write_string(&b, "\n\t]")
+        _, _ = strings.write_string(&b, "\n\t]")
     }
-    strings.write_string(&b, "\n}\n")
+    _, _ = strings.write_string(&b, "\n}\n")
     return strings.to_string(b)
 }
 
 @(private = "file")
 start_json_item :: proc(b: ^strings.Builder, index: u32) {
-    strings.write_string(b, ",\n\t\t" if index > 0 else "\n\t\t")
+    _, _ = strings.write_string(b, ",\n\t\t" if index > 0 else "\n\t\t")
 }
 
 // Whether init has to write odinfmt.json at `root`. False when the file is there with the bytes
@@ -293,7 +293,7 @@ needs_odinfmt :: proc(root: string, result: ^Result) -> bool {
             NOT_REGULAR_REASON,
             allocator = context.allocator,
         )
-        append(&result.errors, Error{.Init_Exists, message})
+        _, _ = append(&result.errors, Error{.Init_Exists, message})
         return false
     }
     data, err := os.read_entire_file(path, context.temp_allocator)
@@ -306,9 +306,9 @@ needs_odinfmt :: proc(root: string, result: ^Result) -> bool {
             os.error_string(err),
             allocator = context.allocator,
         )
-        append(&result.errors, Error{.Init_Exists, message})
+        _, _ = append(&result.errors, Error{.Init_Exists, message})
     case string(data) != ODINFMT_JSON:
-        append(
+        _, _ = append(
             &result.errors,
             Error{.Init_Exists, strings.clone(INIT_ODINFMT_DIFFERS, context.allocator)},
         )
@@ -334,7 +334,7 @@ write_init_files :: proc(root, config: string, with_odinfmt: bool, result: ^Resu
             os.error_string(err),
             allocator = context.allocator,
         )
-        append(&result.errors, Error{.Init_Write, message})
+        _, _ = append(&result.errors, Error{.Init_Write, message})
     }
 }
 
@@ -358,7 +358,7 @@ write_new_file :: proc(root, name, text: string, result: ^Result) -> (written: b
     case err == nil:
         return true
     case err == os.General_Error.Exist:
-        append(
+        _, _ = append(
             &result.errors,
             Error{.Init_Exists, fmt.aprintf(INIT_EXISTS, name, allocator = context.allocator)},
         )
@@ -370,7 +370,7 @@ write_new_file :: proc(root, name, text: string, result: ^Result) -> (written: b
             os.error_string(remove_err),
             allocator = context.allocator,
         )
-        append(&result.errors, Error{.Init_Write, message})
+        _, _ = append(&result.errors, Error{.Init_Write, message})
     case:
         message := fmt.aprintf(
             "could not write %s: %s",
@@ -378,7 +378,7 @@ write_new_file :: proc(root, name, text: string, result: ^Result) -> (written: b
             os.error_string(err),
             allocator = context.allocator,
         )
-        append(&result.errors, Error{.Init_Write, message})
+        _, _ = append(&result.errors, Error{.Init_Write, message})
     }
     return false
 }

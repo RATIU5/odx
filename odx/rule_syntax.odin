@@ -192,7 +192,7 @@ collect_clock_call :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         allocator = context.allocator,
     )
     if !slice.contains(calls.callees[:], callee) {
-        append(&calls.callees, callee)
+        _, _ = append(&calls.callees, callee)
     }
     return v
 }
@@ -319,7 +319,7 @@ asserts :: proc(callee: ^ast.Expr) -> bool {
 @(private = "file", require_results)
 is_constant :: proc(expr: ^ast.Expr) -> bool {
     stack := make([dynamic]^ast.Expr, context.temp_allocator)
-    append(&stack, expr)
+    _, _ = append(&stack, expr)
     for len(stack) > 0 {
         e := pop(&stack)
         if e == nil {
@@ -330,16 +330,16 @@ is_constant :: proc(expr: ^ast.Expr) -> bool {
         case ^ast.Basic_Lit:
             continue
         case ^ast.Paren_Expr:
-            append(&stack, v.expr)
+            _, _ = append(&stack, v.expr)
             continue
         case ^ast.Unary_Expr:
             if v.op.kind == .And {
                 return false
             }
-            append(&stack, v.expr)
+            _, _ = append(&stack, v.expr)
             continue
         case ^ast.Binary_Expr:
-            append(&stack, v.left, v.right)
+            _, _ = append(&stack, v.left, v.right)
             continue
         case ^ast.Call_Expr:
             callee, is_ident := v.expr.derived.(^ast.Ident)
@@ -461,7 +461,7 @@ check_file_tags :: proc(
             strings.join(items, ", ", scratch),
             allocator = findings.allocator,
         )
-        append(
+        _, _ = append(
             findings,
             Finding{path = path, line = line, col = col, rule = rule, message = message},
         )
@@ -493,7 +493,7 @@ reported_tag_items :: proc(text: string, rule: Rule, allocator: runtime.Allocato
             name = item[1:]
         }
         if name != "" && !slice.contains(names[:], name) {
-            append(&names, name)
+            _, _ = append(&names, name)
         }
     }
     return names[:]

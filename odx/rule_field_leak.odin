@@ -89,7 +89,7 @@ add_declared_types :: proc(facts: ^Field_Facts, pkg: string, index: u32, file: S
         facts.types[{pkg, d.name}] = key
         facts.type_packages[key] = index
         if d.kind == .Struct {
-            append(&facts.structs, Judged_Struct{key, index, file.path, file.ir, d, u32(i)})
+            _, _ = append(&facts.structs, Judged_Struct{key, index, file.path, file.ir, d, u32(i)})
         }
     }
     for member in file.ir.members {
@@ -139,7 +139,7 @@ add_type_facts :: proc(facts: ^Field_Facts, owners: map[string]File_Owner, sourc
         key := Decl_Key{source.file.path, use.from if use.to > use.from else d.start}
         if use.role == .Held {
             held := facts.holds[key] or_else make([dynamic]Decl_Key, facts.allocator)
-            append(&held, type)
+            _, _ = append(&held, type)
             facts.holds[key] = held
         } else if d.kind == .Proc {
             add_home(facts, key, d.name, use.role, type, source.index)
@@ -168,9 +168,9 @@ add_home :: proc(
             homes.batch = type
         }
     case .Returned:
-        append(&homes.returned, type)
+        _, _ = append(&homes.returned, type)
     case .Cast:
-        append(&homes.cast_to, type)
+        _, _ = append(&homes.cast_to, type)
     }
     facts.procs[key] = homes
 }
@@ -260,7 +260,7 @@ add_use_facts :: proc(facts: ^Field_Facts, owners: map[string]File_Owner, source
         }
         user := Decl_Key{source.file.path, d.start}
         literal := enclosing_literal(ir, source.file.path, item.offset)
-        append(&facts.uses, Field_Use{field, user, literal, written})
+        _, _ = append(&facts.uses, Field_Use{field, user, literal, written})
         if d.kind == .Proc && user not_in facts.procs {
             facts.procs[user] = new_homes(d.name, facts.allocator)
         }
@@ -411,7 +411,7 @@ struct_leaks :: proc(
             ),
             decl    = s.decl.name,
         }
-        append(&findings, finding)
+        _, _ = append(&findings, finding)
     }
     return findings[:]
 }
@@ -433,7 +433,7 @@ is_inside :: proc(
     }
     seen := make(map[Decl_Key]struct{}, 0, scratch)
     open := make([dynamic]Decl_Key, scratch)
-    append(&open, homes.owned)
+    _, _ = append(&open, homes.owned)
     for len(open) > 0 {
         next := pop(&open)
         if next == type {
@@ -444,7 +444,7 @@ is_inside :: proc(
         }
         seen[next] = {}
         for held in facts.holds[next] {
-            append(&open, held)
+            _, _ = append(&open, held)
         }
     }
     return false

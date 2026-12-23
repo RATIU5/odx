@@ -17,7 +17,7 @@ no_using_positions :: proc(src: string) -> [dynamic][2]u32 {
     positions := make([dynamic][2]u32, context.allocator)
     for f in findings {
         if f.rule == .No_Using {
-            append(&positions, [2]u32{f.line, f.col})
+            _, _ = append(&positions, [2]u32{f.line, f.col})
         }
     }
     return positions

@@ -72,12 +72,12 @@ add_assert_findings :: proc(
                         call.name,
                         allocator = context.allocator,
                     )
-                    append(found, item_finding(file, call, .Assert_Pure, message))
+                    _, _ = append(found, item_finding(file, call, .Assert_Pure, message))
                 }
             }
             if tests_error_result(sem, index, args) {
                 message := "`assert` tests an error result; use `ensure` or handle the error"
-                append(found, item_finding(file, item, .Assert_On_Error, message))
+                _, _ = append(found, item_finding(file, item, .Assert_On_Error, message))
             }
         }
     }

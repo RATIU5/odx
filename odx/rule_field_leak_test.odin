@@ -44,7 +44,7 @@ leak_lines :: proc(t: ^testing.T, files: []Fixture_File) -> []string {
     lines := make([dynamic]string, context.temp_allocator)
     for f in result.findings {
         if f.rule == .Field_Leak {
-            append(&lines, fmt.tprintf("%s:%d:%d %s", f.path, f.line, f.col, f.message))
+            _, _ = append(&lines, fmt.tprintf("%s:%d:%d %s", f.path, f.line, f.col, f.message))
         }
     }
     return lines[:]

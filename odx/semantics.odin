@@ -152,7 +152,7 @@ flatten_entities :: proc(
         kind, _ := reflect.enum_from_name(Sem_Kind, e.kind)
         first := u32(len(fields))
         for f in e.fields {
-            append(&fields, Sem_Field{f.name, u32(max(f.offset, 0))})
+            _, _ = append(&fields, Sem_Field{f.name, u32(max(f.offset, 0))})
         }
         sem.entities[i] = {e.name, e.pkg, file, offset, type, first, u32(len(e.fields)), kind}
     }
@@ -183,7 +183,7 @@ flatten_refs :: proc(
                 if !offset_ok || !entity_ok || offset == NO_SEMANTIC || entity == NO_SEMANTIC {
                     return false
                 }
-                append(&refs, Sem_Ref{file, offset, entity})
+                _, _ = append(&refs, Sem_Ref{file, offset, entity})
             }
         }
     }
@@ -225,7 +225,7 @@ parse_results :: proc(text: string, results: ^[dynamic]string) {
     }
     rest = strings.trim_space(rest[2:])
     if !strings.has_prefix(rest, "(") || closing_index(rest, 0) != i64(len(rest) - 1) {
-        append(results, rest)
+        _, _ = append(results, rest)
         return
     }
     assert(len(rest) >= 2)
@@ -246,12 +246,12 @@ split_top_level :: proc(text: string, parts: ^[dynamic]string) {
             depth -= i32(!quoted)
         case ',':
             if depth == 0 && !quoted {
-                append(parts, strings.trim_space(text[start:i]))
+                _, _ = append(parts, strings.trim_space(text[start:i]))
                 start = i + 1
             }
         }
     }
-    append(parts, strings.trim_space(text[start:]))
+    _, _ = append(parts, strings.trim_space(text[start:]))
 }
 
 @(require_results)

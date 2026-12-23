@@ -57,7 +57,7 @@ add_nodes :: proc(graph: ^Tangle_Graph, package_index: u32, file: Source_File) {
         nominal := d.kind == .Struct || d.kind == .Union || d.kind == .Enum || d.is_distinct
         of_decl[i] = i32(len(graph.decls))
         graph.declared[{file.path, d.name_offset}] = u32(len(graph.decls))
-        append(
+        _, _ = append(
             &graph.decls,
             Tangle_Decl {
                 name = d.name,
@@ -165,7 +165,7 @@ find_tangles :: proc(
         assert(edge.y < count)
         from, to := tangles.node_of[edge.x], tangles.node_of[edge.y]
         if from != to {
-            append(&lists[from], to)
+            _, _ = append(&lists[from], to)
         }
     }
     adj := make([][]u32, count, allocator)
@@ -214,7 +214,7 @@ add_tangle_findings :: proc(
             continue
         }
         list := members[comp] or_else make([dynamic]Tangle_Decl, scratch)
-        append(&list, d)
+        _, _ = append(&list, d)
         members[comp] = list
     }
     for _, list in members {
@@ -239,7 +239,7 @@ tangle_message :: proc(members: []Tangle_Decl, scratch: runtime.Allocator) -> st
     names := strings.builder_make(scratch)
     for member, i in members {
         if i > 0 {
-            strings.write_string(&names, ", ")
+            _, _ = strings.write_string(&names, ", ")
         }
         fmt.sbprintf(&names, "`%s`", member.name)
     }

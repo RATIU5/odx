@@ -59,7 +59,10 @@ test_file :: proc(path: string, is_test: bool) -> Source_File {
         parsed  = true,
     }
     file.ir.decls = make([dynamic]IR_Decl, context.temp_allocator)
-    append(&file.ir.decls, IR_Decl{name = "a_test" if is_test else "helper", is_test = is_test})
+    _, _ = append(
+        &file.ir.decls,
+        IR_Decl{name = "a_test" if is_test else "helper", is_test = is_test},
+    )
     return file
 }
 
@@ -70,7 +73,7 @@ package_of :: proc(dir: string, files: ..Source_File) -> Package {
         compile = Compiled{ALL_TARGETS},
         files   = make([dynamic]Source_File, context.temp_allocator),
     }
-    append(&pkg.files, ..files)
+    _, _ = append(&pkg.files, ..files)
     return pkg
 }
 
@@ -107,8 +110,8 @@ the_test_command_runs_odin_test_for_the_host_with_the_memory_flags :: proc(t: ^t
     config: Config
     config.collections = make([dynamic]Collection, context.temp_allocator)
     config.defines = make([dynamic]Define, context.temp_allocator)
-    append(&config.collections, Collection{"shared", "/repo/shared"})
-    append(&config.defines, Define{"MODE", "fast"})
+    _, _ = append(&config.collections, Collection{"shared", "/repo/shared"})
+    _, _ = append(&config.defines, Define{"MODE", "fast"})
     got := test_command(
         "/bin/odin",
         "/repo/lib",
@@ -303,7 +306,10 @@ an_ignore_covers_a_test_timeout_and_a_sanitizer_abort :: proc(t: ^testing.T) {
     covers := []Line_Run{{1, max(type_of(Line_Run{}.last))}}
     file := test_file("lib/probe_test.odin", true)
     file.ignores = make([dynamic]Ignore, context.temp_allocator)
-    append(&file.ignores, Ignore{rules = {.Test_Timeout, .Address_Sanitizer}, covers = covers})
+    _, _ = append(
+        &file.ignores,
+        Ignore{rules = {.Test_Timeout, .Address_Sanitizer}, covers = covers},
+    )
     pkg := package_of("lib", file)
     timed_out := new_result()
     run := Test_Run {
