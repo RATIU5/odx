@@ -45,7 +45,7 @@ init_child_budget :: proc(budget: ^Child_Budget, limit: u32) {
 // there are gigabytes of RAM.
 worker_count :: proc() -> u32 {
     n := i64(os.get_processor_core_count())
-    if total, ok := total_ram(); ok {
+    if total, ok := ram_total(); ok {
         n = min(n, total / (1 << 30))
     }
     return u32(max(n, 1))

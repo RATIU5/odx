@@ -468,8 +468,8 @@ run_captured_kills_the_whole_group_of_a_child_that_leads_one :: proc(t: ^testing
     testing.expect_value(t, ran, true)
     testing.expect_value(t, end.timed_out, true)
 
-    buf: [1]u8
-    n, read_err := os.read(reader, buf[:])
+    buffer: [1]u8
+    n, read_err := os.read(reader, buffer[:])
     testing.expect_value(t, n, 0)
     testing.expect_value(t, read_err, os.Error(io.Error.EOF))
 }

@@ -208,16 +208,16 @@ run_case :: proc(
         env = apply_env(env, string(env_text), tests_dir)
     }
 
-    tmp, tmp_err := os.make_directory_temp("", "odx-golden-*", ta)
-    if tmp_err != nil {
-        return "", fmt.tprintf("temp dir: %v", tmp_err)
+    temporary_dir, temporary_error := os.make_directory_temp("", "odx-golden-*", ta)
+    if temporary_error != nil {
+        return "", fmt.tprintf("temp dir: %v", temporary_error)
     }
-    defer os.remove_all(tmp)
+    defer os.remove_all(temporary_dir)
     placeholders := placeholders
-    if real_tmp, err := os.get_absolute_path(tmp, ta); err == nil {
-        placeholders.temp_dir = real_tmp
+    if real_temporary_dir, err := os.get_absolute_path(temporary_dir, ta); err == nil {
+        placeholders.temp_dir = real_temporary_dir
     }
-    repo := fmt.tprintf("%s/repo", tmp)
+    repo := fmt.tprintf("%s/repo", temporary_dir)
     if err := copy_tree(repo, fmt.tprintf("%s/repo", dir)); err != nil {
         return "", fmt.tprintf("copy repo: %v", err)
     }
@@ -311,12 +311,12 @@ run_command :: proc(
 // them and fails on a dangling one.
 // odx:ignore no-recursion directory tree copy, depth bounded by the fixture tree
 @(require_results)
-copy_tree :: proc(dst, src: string) -> os.Error {
+copy_tree :: proc(destination, source: string) -> os.Error {
     ta := context.temp_allocator
-    os.make_directory(dst) or_return
-    entries := os.read_directory_by_path(src, -1, ta) or_return
+    os.make_directory(destination) or_return
+    entries := os.read_directory_by_path(source, -1, ta) or_return
     for entry in entries {
-        to := fmt.tprintf("%s/%s", dst, entry.name)
+        to := fmt.tprintf("%s/%s", destination, entry.name)
         #partial switch entry.type {
         case .Directory:
             copy_tree(to, entry.fullpath) or_return

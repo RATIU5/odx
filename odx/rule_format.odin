@@ -108,23 +108,27 @@ Format_Outcome :: union {
     Run_Failed,
 }
 
+// TODO-UPDATE-COMMENT: `src` is now named `source`
+// ---
 // Allocates `out` with `context.allocator`. `ok` is false when the printer can't read `src`.
-Print_Proc :: #type proc(src: string) -> (out: string, ok: bool)
+Print_Proc :: #type proc(source: string) -> (out: string, ok: bool)
 
+// TODO-UPDATE-COMMENT: `src` is now named `source`
+// ---
 // Prints `src` once and compares. Its memory stays with `context.allocator` for bulk freeing.
-print_result :: proc(src: string, print: Print_Proc) -> Print_Result {
-    out, ok := print(src)
+print_result :: proc(source: string, print: Print_Proc) -> Print_Result {
+    out, ok := print(source)
     switch {
     case !ok:
         return Refused{}
-    case out == src:
+    case out == source:
         return Formatted{}
     }
     same := 0
-    for same < len(src) && same < len(out) && src[same] == out[same] {
+    for same < len(source) && same < len(out) && source[same] == out[same] {
         same += 1
     }
-    return Differs{u32(1 + strings.count(src[:same], "\n"))}
+    return Differs{u32(1 + strings.count(source[:same], "\n"))}
 }
 
 write_print_result :: proc(b: ^strings.Builder, result: Print_Result) {
@@ -163,22 +167,24 @@ read_print_result :: proc(text: string) -> Print_Result {
     return nil
 }
 
+// TODO-UPDATE-COMMENT: `src` is now named `source`
+// ---
 // Prints `src` with the vendored printer and `FORMAT_CONFIG`, the way OLS's `format` does,
 // except that any parser or tokenizer error refuses the print and none reaches stderr. Allocates
 // the AST, the printer's state and `out` with `context.allocator`, which suits an arena.
 @(require_results)
-print_source :: proc(src: string) -> (out: string, ok: bool) {
+print_source :: proc(source: string) -> (out: string, ok: bool) {
     pkg := ast.Package {
         kind = .Normal,
     }
     file := ast.File {
         pkg = &pkg,
-        src = src,
+        src = source,
     }
     p := parser.default_parser({.Optional_Semicolons})
     p.warn = nil
     // The handler gets no user data, so the count travels in the context.
-    p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {
+    p.err = proc(pos: tokenizer.Pos, message: string, args: ..any) {
         (^u32)(context.user_ptr)^ += 1
     }
     errors := u32(0)
@@ -473,19 +479,19 @@ read_format_end :: proc(
 format_printer :: proc() -> Print_Proc {
     switch debug_env("ODX_FAKE_PRINTER") {
     case "slow":
-        return proc(src: string) -> (out: string, ok: bool) {
+        return proc(source: string) -> (out: string, ok: bool) {
                 time.sleep(2 * time.Second)
-                return print_source(src)
+                return print_source(source)
             }
     case "hang":
-        return proc(src: string) -> (out: string, ok: bool) {
+        return proc(source: string) -> (out: string, ok: bool) {
                 // odx:ignore loop-bound the fixture hangs on purpose so the timeout path is tested
                 for {
                     time.sleep(time.Second)
                 }
             }
     case "crash":
-        return proc(src: string) -> (out: string, ok: bool) {
+        return proc(source: string) -> (out: string, ok: bool) {
                 intrinsics.trap()
             }
     }

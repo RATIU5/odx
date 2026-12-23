@@ -112,7 +112,7 @@ add_unchecked_errors :: proc(
                 offset = int(item.offset),
                 line   = int(item.line),
             }
-            line, col := source_position(file.ir.src, pos)
+            line, col := source_position(file.ir.source, pos)
             kind := "an allocator error" if rule == .Unchecked_Allocator_Error else "an error"
             finding := Finding {
                 path    = file.path,
@@ -165,11 +165,11 @@ dropped_error_rule :: proc(
 SIGNATURE_CAP :: 600
 
 @(require_results)
-has_optional_allocator_error :: proc(src: string, offset: u32) -> bool {
-    if u64(offset) >= u64(len(src)) {
+has_optional_allocator_error :: proc(source: string, offset: u32) -> bool {
+    if u64(offset) >= u64(len(source)) {
         return false
     }
-    head := src[offset:]
+    head := source[offset:]
     head = head[:min(len(head), SIGNATURE_CAP)]
     end := body_brace(head)
     if dashes := strings.index(head[:end], "---"); dashes >= 0 {

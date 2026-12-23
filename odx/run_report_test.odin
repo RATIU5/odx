@@ -93,12 +93,12 @@ report_text :: proc(kind, tail: string) -> string {
     for part in parts {
         total += len(part)
     }
-    buf := make([]byte, total, context.temp_allocator)
+    buffer := make([]byte, total, context.temp_allocator)
     at := 0
     for part in parts {
-        at += copy(buf[at:], part)
+        at += copy(buffer[at:], part)
     }
-    return string(buf)
+    return string(buffer)
 }
 
 @(test)

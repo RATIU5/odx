@@ -5,8 +5,8 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-no_using_positions :: proc(src: string) -> [dynamic][2]u32 {
-    file, parse_error := parse_source(src, context.temp_allocator)
+no_using_positions :: proc(source: string) -> [dynamic][2]u32 {
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
@@ -27,9 +27,9 @@ no_using_positions :: proc(src: string) -> [dynamic][2]u32 {
 no_using_reports_using_on_a_field_or_parameter :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     cases := []struct {
-        name: string,
-        src:  string,
-        want: [][2]u32,
+        name:   string,
+        source: string,
+        want:   [][2]u32,
     } {
         {"field", "S :: struct {\n    using a: A,\n}", {{4, 11}}},
         {
@@ -43,8 +43,8 @@ no_using_reports_using_on_a_field_or_parameter :: proc(t: ^testing.T) {
         {"no using", "S :: struct {\n    a: A,\n}\n\nf :: proc(a: A) {}", {}},
     }
     for c in cases {
-        src := strings.concatenate({"package a\n\n", c.src, "\n"}, context.temp_allocator)
-        got := no_using_positions(src)
+        source := strings.concatenate({"package a\n\n", c.source, "\n"}, context.temp_allocator)
+        got := no_using_positions(source)
         testing.expectf(t, slice.equal(got[:], c.want), "%s: got %v, want %v", c.name, got, c.want)
     }
 }

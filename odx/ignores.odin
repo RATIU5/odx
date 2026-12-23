@@ -55,22 +55,22 @@ UNUSED :: "this ignore suppressed no finding"
 
 read_ignores :: proc(
     file: ^Source_File,
-    src: string,
+    source: string,
     tree: ^ast.File,
     package_offset: i64,
     allocator, scratch: runtime.Allocator,
 ) {
-    line_starts := make_line_starts(src, scratch)
+    line_starts := make_line_starts(source, scratch)
     binder: Maybe(Binder)
     t: tokenizer.Tokenizer
-    tokenizer.init(&t, src, "", nil)
+    tokenizer.init(&t, source, "", nil)
     for token := tokenizer.scan(&t); token.kind != .EOF; token = tokenizer.scan(&t) {
         if token.kind != .Comment || !is_odx_directive(token.text) {
             continue
         }
         offset := u32(token.pos.offset)
         line := line_of(line_starts, offset)
-        before := strings.trim_prefix(src[line_starts[line - 1]:offset], BOM)
+        before := strings.trim_prefix(source[line_starts[line - 1]:offset], BOM)
         ignore, problem := parse_ignore(token.text, allocator)
         ignore.line = line
         ignore.col = u32(1 + utf8.rune_count_in_string(before))
@@ -84,7 +84,7 @@ read_ignores :: proc(
             problem = UNPARSABLE
         case:
             if binder == nil {
-                binder = make_binder(src, line_starts, tree, scratch)
+                binder = make_binder(source, line_starts, tree, scratch)
             }
             bound: bool
             ignore.covers, bound = bind(binder.?, offset, allocator, scratch)
@@ -230,25 +230,27 @@ Node_Span :: struct {
 }
 
 Binder :: struct {
-    src:         string,
+    source:      string,
     line_starts: []u32,
     preorder:    [dynamic]Node_Span,
 }
 
+// TODO-UPDATE-COMMENT: `src` is now named `source`
+// ---
 // The caller owns the binder's `preorder`, allocated with `allocator`. The binder borrows `src`,
 // `line_starts` and `tree`, so it must not outlive them.
 //
 // Skips comment groups: core:odin puts consecutive comments in one `Comment_Group` node, so a
 // stacked ignore would otherwise bind inside its own group.
 make_binder :: proc(
-    src: string,
+    source: string,
     line_starts: []u32,
     tree: ^ast.File,
     allocator: runtime.Allocator,
 ) -> Binder {
     walk := Node_Walk {
         binder = {
-            src = src,
+            source = source,
             line_starts = line_starts,
             preorder = make([dynamic]Node_Span, allocator),
         },
@@ -421,7 +423,7 @@ body_hole :: proc(b: Binder, node: ^ast.Node) -> (hole: Line_Run, is_body: bool)
             n.max_field_align,
             last_where(n.where_clauses),
         }
-        open = open_brace_after(b.src, u32(n.pos.offset), header[:])
+        open = open_brace_after(b.source, u32(n.pos.offset), header[:])
         close = u32(n.end.offset - 1)
     case ^ast.Enum_Type:
         open, close = u32(n.open.offset), u32(n.close.offset)
@@ -429,7 +431,7 @@ body_hole :: proc(b: Binder, node: ^ast.Node) -> (hole: Line_Run, is_body: bool)
         open, close = u32(n.open.offset), u32(n.close.offset)
     case ^ast.Union_Type:
         header := [?]^ast.Node{n.poly_params, n.align, last_where(n.where_clauses)}
-        open = open_brace_after(b.src, u32(n.pos.offset), header[:])
+        open = open_brace_after(b.source, u32(n.pos.offset), header[:])
         close = u32(n.end.offset - 1)
     case:
         return {}, false
@@ -440,7 +442,7 @@ body_hole :: proc(b: Binder, node: ^ast.Node) -> (hole: Line_Run, is_body: bool)
 // The parser doesn't record where a struct's or union's `{` is, so this finds the first one after
 // the last part of its header.
 @(private = "file")
-open_brace_after :: proc(src: string, keyword: u32, header: []^ast.Node) -> u32 {
+open_brace_after :: proc(source: string, keyword: u32, header: []^ast.Node) -> u32 {
     from := keyword
     for part in header {
         if part != nil {
@@ -448,13 +450,13 @@ open_brace_after :: proc(src: string, keyword: u32, header: []^ast.Node) -> u32 
         }
     }
     t: tokenizer.Tokenizer
-    tokenizer.init(&t, src[from:], "", nil)
+    tokenizer.init(&t, source[from:], "", nil)
     for token := tokenizer.scan(&t); token.kind != .EOF; token = tokenizer.scan(&t) {
         if token.kind == .Open_Brace {
             return from + u32(token.pos.offset)
         }
     }
-    return u32(len(src))
+    return u32(len(source))
 }
 
 @(private = "file")
@@ -462,11 +464,11 @@ last_where :: proc(clauses: []^ast.Expr) -> ^ast.Expr {
     return clauses[len(clauses) - 1] if len(clauses) > 0 else nil
 }
 
-make_line_starts :: proc(src: string, allocator: runtime.Allocator) -> []u32 {
+make_line_starts :: proc(source: string, allocator: runtime.Allocator) -> []u32 {
     starts := make([dynamic]u32, allocator)
     _, _ = append(&starts, 0)
-    for i in 0 ..< len(src) {
-        if src[i] == '\n' {
+    for i in 0 ..< len(source) {
+        if source[i] == '\n' {
             _, _ = append(&starts, u32(i + 1))
         }
     }

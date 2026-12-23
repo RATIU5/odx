@@ -327,9 +327,9 @@ check_enum_member_names :: proc(w: ^File_Walk, fields: []^ast.Expr) {
     }
 }
 
-check_range_names :: proc(w: ^File_Walk, vals: []^ast.Expr) {
-    for val in vals {
-        check_name_expr(w, val, .Loop_Variable)
+check_range_names :: proc(w: ^File_Walk, values: []^ast.Expr) {
+    for value in values {
+        check_name_expr(w, value, .Loop_Variable)
     }
 }
 

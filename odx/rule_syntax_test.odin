@@ -6,8 +6,8 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-assert_split_positions :: proc(src: string) -> [dynamic][2]u32 {
-    file, parse_error := parse_source(src, context.temp_allocator)
+assert_split_positions :: proc(source: string) -> [dynamic][2]u32 {
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
@@ -46,11 +46,11 @@ assert_split_reports_a_top_level_and_in_assert_or_ensure :: proc(t: ^testing.T) 
         {"no arguments", "assert()", {}},
     }
     for c in cases {
-        src := strings.concatenate(
+        source := strings.concatenate(
             {"package a\n\nf :: proc(a, b, c: bool) {\n    ", c.body, "\n}\n"},
             context.temp_allocator,
         )
-        got := assert_split_positions(src)
+        got := assert_split_positions(source)
         testing.expectf(t, len(got) == len(c.want), "%s: got %v, want %v", c.name, got, c.want)
         if len(got) == len(c.want) {
             for want, i in c.want {
@@ -205,8 +205,8 @@ TIME_IN_TEST_CASES := [?]Time_In_Test_Case {
 }
 
 @(private = "file")
-time_in_test_findings :: proc(src: string) -> [dynamic]Finding {
-    file, parse_error := parse_source(src, context.temp_allocator)
+time_in_test_findings :: proc(source: string) -> [dynamic]Finding {
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
@@ -227,12 +227,12 @@ time_in_test_findings :: proc(src: string) -> [dynamic]Finding {
 time_in_test_reports_one_finding_per_test_that_uses_the_real_clock :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     for c in TIME_IN_TEST_CASES {
-        src := strings.concatenate(
+        source := strings.concatenate(
             {"package a\n\n", c.imports, "\n\n", c.body},
             context.temp_allocator,
         )
         first_body_line := 5 + u32(strings.count(c.imports, "\n"))
-        got := time_in_test_findings(src)
+        got := time_in_test_findings(source)
         testing.expectf(t, len(got) == len(c.want), "%s: got %v, want %v", c.name, got, c.want)
         if len(got) == len(c.want) {
             for want, i in c.want {
@@ -255,8 +255,8 @@ time_in_test_reports_one_finding_per_test_that_uses_the_real_clock :: proc(t: ^t
 }
 
 @(private = "file")
-condition_findings :: proc(src: string) -> [dynamic]Finding {
-    file, parse_error := parse_source(src, context.temp_allocator)
+condition_findings :: proc(source: string) -> [dynamic]Finding {
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
@@ -274,7 +274,7 @@ condition_findings :: proc(src: string) -> [dynamic]Finding {
 }
 
 @(private = "file")
-CONDITION_SRC_HEAD ::
+CONDITION_SOURCE_HEAD ::
     "package a\n\ng :: proc(a: bool) -> bool {\n    return a\n}\n\n" +
     "f :: proc(a, b, c, d, e: bool, n: int) -> bool {\n    "
 
@@ -321,11 +321,11 @@ condition_complexity_reports_a_tree_of_more_than_four_operands_at_its_root :: pr
         },
     }
     for c in cases {
-        src := strings.concatenate(
-            {CONDITION_SRC_HEAD, c.body, "\n    return a\n}\n"},
+        source := strings.concatenate(
+            {CONDITION_SOURCE_HEAD, c.body, "\n    return a\n}\n"},
             context.temp_allocator,
         )
-        got := condition_findings(src)
+        got := condition_findings(source)
         testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
         if len(got) == len(c.wants) {
             for want, i in c.wants {
@@ -377,8 +377,8 @@ count_condition_operands_counts_the_leaves_of_an_and_or_tree :: proc(t: ^testing
 }
 
 @(private = "file")
-loop_bound_positions :: proc(t: ^testing.T, src: string) -> [dynamic][2]u32 {
-    file, parse_error := parse_source(src, context.temp_allocator)
+loop_bound_positions :: proc(t: ^testing.T, source: string) -> [dynamic][2]u32 {
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
@@ -453,8 +453,8 @@ Density_Want :: struct {
 }
 
 @(private = "file")
-density_findings :: proc(src, path: string) -> [dynamic]Density_Want {
-    file, parse_error := parse_source(src, context.temp_allocator)
+density_findings :: proc(source, path: string) -> [dynamic]Density_Want {
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
@@ -483,10 +483,10 @@ density_message :: proc(subject: string, ops: u32) -> string {
 
 @(private = "file")
 Density_Case :: struct {
-    name:  string,
-    src:   string,
-    path:  string,
-    wants: []Density_Want,
+    name:   string,
+    source: string,
+    path:   string,
+    wants:  []Density_Want,
 }
 
 @(private = "file")
@@ -495,7 +495,7 @@ SIX_OPERATIONS :: "    x := a[0] + a[1] + a[2] + 1\n    _ = x\n"
 @(private = "file")
 expect_density :: proc(t: ^testing.T, cases: []Density_Case) {
     for c in cases {
-        got := density_findings(c.src, c.path)
+        got := density_findings(c.source, c.path)
         testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
         if len(got) == len(c.wants) {
             for want, i in c.wants {

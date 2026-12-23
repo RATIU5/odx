@@ -8,7 +8,7 @@ code_line_prefix_sums_counts_only_lines_that_hold_code :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     cases := []struct {
         name:     string,
-        src:      string,
+        source:   string,
         has_code: []bool,
     } {
         {"a line with only a brace", "package a\nf :: proc() {\n}\n", {true, true, true}},
@@ -34,12 +34,12 @@ code_line_prefix_sums_counts_only_lines_that_hold_code :: proc(t: ^testing.T) {
         },
     }
     for c in cases {
-        file, parse_error := parse_source(c.src, context.allocator)
+        file, parse_error := parse_source(c.source, context.allocator)
         if _, failed := parse_error.?; failed {
             testing.expectf(t, false, "%s: the source doesn't parse", c.name)
             continue
         }
-        sums := code_line_prefix_sums(c.src, file.comments[:])
+        sums := code_line_prefix_sums(c.source, file.comments[:])
         if !testing.expectf(t, len(sums) > len(c.has_code), "%s: %d sums", c.name, len(sums)) {
             continue
         }
@@ -54,8 +54,8 @@ code_line_prefix_sums_counts_only_lines_that_hold_code :: proc(t: ^testing.T) {
 @(test)
 open_proc_reports_a_literal_with_no_parent_at_its_proc_token :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    SRC :: "package a\nf :: proc() {\n}\n"
-    file, _ := parse_source(SRC, context.allocator)
+    SOURCE :: "package a\nf :: proc() {\n}\n"
+    file, _ := parse_source(SOURCE, context.allocator)
     decl := file.decls[0].derived.(^ast.Value_Decl)
     lit := decl.values[0].derived.(^ast.Proc_Lit)
     w := File_Walk {

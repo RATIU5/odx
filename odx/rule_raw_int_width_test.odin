@@ -5,8 +5,8 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-raw_int_positions :: proc(src: string) -> [dynamic][2]u32 {
-    file, parse_error := parse_source(src, context.temp_allocator)
+raw_int_positions :: proc(source: string) -> [dynamic][2]u32 {
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
@@ -28,16 +28,16 @@ raw_int_positions :: proc(src: string) -> [dynamic][2]u32 {
 
 @(private = "file")
 Position_Case :: struct {
-    name: string,
-    src:  string,
-    want: []([2]u32),
+    name:   string,
+    source: string,
+    want:   []([2]u32),
 }
 
 @(private = "file")
 expect_positions :: proc(t: ^testing.T, cases: []Position_Case) {
     for c in cases {
-        src := strings.concatenate({"package a\n\n", c.src, "\n"}, context.temp_allocator)
-        got := raw_int_positions(src)
+        source := strings.concatenate({"package a\n\n", c.source, "\n"}, context.temp_allocator)
+        got := raw_int_positions(source)
         testing.expectf(t, slice.equal(got[:], c.want), "%s: got %v, want %v", c.name, got, c.want)
     }
 }
@@ -137,7 +137,7 @@ raw_int_width_skips_foreign_blocks :: proc(t: ^testing.T) {
 @(test)
 raw_int_width_leaves_a_cast_passed_straight_to_a_call_to_the_semantic_pass :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src := `package a
+    source := `package a
 
 f :: proc(x: i64) {
     g(int(x))
@@ -147,7 +147,7 @@ f :: proc(x: i64) {
     g(transmute(int)x)
 }
 `
-    file, parse_error := parse_source(src, context.temp_allocator)
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     casts := make([dynamic]Boundary_Cast, context.temp_allocator)

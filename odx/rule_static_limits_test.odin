@@ -4,8 +4,8 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-file_of_source :: proc(path, src: string) -> Source_File {
-    tree, parse_error := parse_source(src, context.allocator)
+file_of_source :: proc(path, source: string) -> Source_File {
+    tree, parse_error := parse_source(source, context.allocator)
     assert(parse_error == nil)
     return Source_File {
         path = path,
@@ -21,13 +21,13 @@ package_of_sources :: proc(sources: []string) -> Package {
         dir   = "a",
         files = make([dynamic]Source_File, context.allocator),
     }
-    for src, i in sources {
+    for source, i in sources {
         path := strings.concatenate({"a/", string([]u8{u8('a' + i)}), ".odin"}, context.allocator)
         _, _ = append(
             &pkg.files,
             file_of_source(
                 path,
-                strings.concatenate({"package a\n\n", src, "\n"}, context.allocator),
+                strings.concatenate({"package a\n\n", source, "\n"}, context.allocator),
             ),
         )
     }

@@ -159,10 +159,10 @@ parse_config_reports_every_schema_problem_in_source_order :: proc(t: ^testing.T)
 parse_config_rejects_a_collection_symlinked_outside_the_repo :: proc(t: ^testing.T) {
     allocator := context.temp_allocator
 
-    tmp, tmp_err := os.make_directory_temp("", "odx-config-*", allocator)
-    testing.expect_value(t, tmp_err, nil)
-    defer os.remove_all(tmp)
-    root := fmt.aprintf("%s/repo", tmp, allocator = allocator)
+    temporary_dir, temporary_error := os.make_directory_temp("", "odx-config-*", allocator)
+    testing.expect_value(t, temporary_error, nil)
+    defer os.remove_all(temporary_dir)
+    root := fmt.aprintf("%s/repo", temporary_dir, allocator = allocator)
     testing.expect_value(
         t,
         os.make_directory_all(fmt.aprintf("%s/inside", root, allocator = allocator)),
@@ -170,7 +170,7 @@ parse_config_rejects_a_collection_symlinked_outside_the_repo :: proc(t: ^testing
     )
     testing.expect_value(
         t,
-        os.make_directory(fmt.aprintf("%s/outside", tmp, allocator = allocator)),
+        os.make_directory(fmt.aprintf("%s/outside", temporary_dir, allocator = allocator)),
         nil,
     )
     testing.expect_value(
@@ -209,22 +209,22 @@ parse_config_rejects_a_collection_symlinked_outside_the_repo :: proc(t: ^testing
 find_repo_prefers_the_nearest_odx_json_then_git_then_cwd :: proc(t: ^testing.T) {
     allocator := context.temp_allocator
 
-    tmp_raw, tmp_err := os.make_directory_temp("", "odx-root-*", allocator)
-    testing.expect_value(t, tmp_err, nil)
-    defer os.remove_all(tmp_raw)
-    tmp, _ := os.get_absolute_path(tmp_raw, allocator)
-    path :: proc(tmp, rel: string, allocator := context.allocator) -> string {
-        return fmt.aprintf("%s/%s", tmp, rel, allocator = allocator)
+    raw_temporary_dir, temporary_error := os.make_directory_temp("", "odx-root-*", allocator)
+    testing.expect_value(t, temporary_error, nil)
+    defer os.remove_all(raw_temporary_dir)
+    temporary_dir, _ := os.get_absolute_path(raw_temporary_dir, allocator)
+    path :: proc(temporary_dir, rel: string, allocator := context.allocator) -> string {
+        return fmt.aprintf("%s/%s", temporary_dir, rel, allocator = allocator)
     }
     for dir in ([]string{"top/.git", "top/a/b/.git", "top/a/b/c", "plain/x", "bare/y"}) {
-        testing.expect_value(t, os.make_directory_all(path(tmp, dir, allocator)), nil)
+        testing.expect_value(t, os.make_directory_all(path(temporary_dir, dir, allocator)), nil)
     }
     testing.expect_value(
         t,
-        os.write_entire_file(path(tmp, "top/a/odx.json", allocator), "{}"),
+        os.write_entire_file(path(temporary_dir, "top/a/odx.json", allocator), "{}"),
         nil,
     )
-    testing.expect_value(t, os.make_directory(path(tmp, "plain/.git", allocator)), nil)
+    testing.expect_value(t, os.make_directory(path(temporary_dir, "plain/.git", allocator)), nil)
 
     cases := []struct {
         cwd, root:  string,
@@ -237,10 +237,10 @@ find_repo_prefers_the_nearest_odx_json_then_git_then_cwd :: proc(t: ^testing.T) 
         {"bare/y", "bare/y", false},
     }
     for c in cases {
-        repo := find_repo(path(tmp, c.cwd, allocator), allocator)
+        repo := find_repo(path(temporary_dir, c.cwd, allocator), allocator)
         testing.expectf(
             t,
-            repo.root == path(tmp, c.root, allocator),
+            repo.root == path(temporary_dir, c.root, allocator),
             "%s: root %s",
             c.cwd,
             repo.root,

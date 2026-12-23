@@ -105,7 +105,7 @@ check_import_order :: proc(w: ^File_Walk, decls: []^ast.Stmt) {
         }
         group := import_group(path)
         if prev != nil {
-            blanks, non_blanks := gap_lines(w.src, u32(prev.end.offset), import_start(next))
+            blanks, non_blanks := gap_lines(w.source, u32(prev.end.offset), import_start(next))
             was, now := IMPORT_GROUP_LABELS[prev_group], IMPORT_GROUP_LABELS[group]
             allocator := w.findings.allocator
             message: string
@@ -152,14 +152,14 @@ import_start :: proc(decl: ^ast.Import_Decl) -> u32 {
 // Counts the lines between two imports, without the `//` lines directly above the second one, which
 // belong to it.
 @(private = "file")
-gap_lines :: proc(src: string, from, to: u32) -> (blanks, non_blanks: u32) {
+gap_lines :: proc(source: string, from, to: u32) -> (blanks, non_blanks: u32) {
     assert(from <= to)
-    assert(to <= u32(len(src)))
-    first := strings.index_byte(src[from:to], '\n')
+    assert(to <= u32(len(source)))
+    first := strings.index_byte(source[from:to], '\n')
     if first < 0 {
         return
     }
-    between := src[from + u32(first) + 1:strings.last_index_byte(src[:to], '\n') + 1]
+    between := source[from + u32(first) + 1:strings.last_index_byte(source[:to], '\n') + 1]
     comments := u32(0)
     for line in strings.split_lines_iterator(&between) {
         text := strings.trim_space(line)

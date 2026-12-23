@@ -23,12 +23,14 @@ Header :: struct {
     package_offset: i64,
 }
 
+// TODO-UPDATE-COMMENT: `src` is now named `source`
+// ---
 // The tags and name borrow from `src`. Allocates the tag list with `allocator`.
-scan_header :: proc(src: string, allocator: runtime.Allocator) -> (header: Header) {
+scan_header :: proc(source: string, allocator: runtime.Allocator) -> (header: Header) {
     header.tags = make([dynamic]File_Tag, allocator)
     header.package_offset = -1
     t: tokenizer.Tokenizer
-    tokenizer.init(&t, src, "", nil)
+    tokenizer.init(&t, source, "", nil)
     // odx:ignore loop-bound each pass consumes a token and it ends at EOF
     for {
         token := tokenizer.scan(&t)
@@ -60,6 +62,8 @@ Parse_Error :: struct {
 
 NO_PACKAGE_MESSAGE :: "Expected a package declaration at the start of the file"
 
+// TODO-UPDATE-COMMENT: `src` is now named `source`
+// ---
 // Parses `src` with `core:odin/parser` and returns its AST, or the error at the smallest offset
 // that the parser or its tokenizer reports. `parse_file` returns true even when it reports errors
 // (probe P5), and reports none for a 0-byte file, which has the error of a file without a package
@@ -68,7 +72,7 @@ NO_PACKAGE_MESSAGE :: "Expected a package declaration at the start of the file"
 // suits a scratch arena, and the error's message with `allocator`.
 @(require_results)
 parse_source :: proc(
-    src: string,
+    source: string,
     allocator: runtime.Allocator,
 ) -> (
     file: ^ast.File,
@@ -78,18 +82,18 @@ parse_source :: proc(
     p := parser.default_parser()
     p.warn = nil
     // The handler gets no user data, so the capture travels in the context.
-    p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {
+    p.err = proc(pos: tokenizer.Pos, message: string, args: ..any) {
         first := (^Maybe(Parse_Error))(context.user_ptr)
         if e, found := first^.?; found && e.offset <= u32(pos.offset) {
             return
         }
         first^ = Parse_Error {
             u32(pos.offset),
-            fmt.aprintf(msg, ..args, allocator = context.allocator),
+            fmt.aprintf(message, ..args, allocator = context.allocator),
         }
     }
     file = new(ast.File, context.allocator)
-    file.src = src
+    file.src = source
     context.user_ptr = &first
     parser.parse_file(&p, file)
     e, found := first.?

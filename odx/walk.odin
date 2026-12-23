@@ -13,7 +13,7 @@ Ancestor :: struct {
 
 File_Walk :: struct {
     path:           string,
-    src:            string,
+    source:         string,
     findings:       ^[dynamic]Finding,
     layout:         ^Layout,
     ancestors:      [dynamic]Ancestor,
@@ -39,7 +39,7 @@ walk_file :: proc(
 ) {
     w := File_Walk {
         path           = path,
-        src            = file.src,
+        source         = file.src,
         findings       = findings,
         layout         = layout,
         ancestors      = make([dynamic]Ancestor, context.allocator),
@@ -206,23 +206,23 @@ visit_bit_field_type :: proc(w: ^File_Walk, n: ^ast.Bit_Field_Type) {
 @(private = "file")
 visit_unroll_range_stmt :: proc(w: ^File_Walk, n: ^ast.Unroll_Range_Stmt) {
     check_name_expr(w, n.label, .Label)
-    vals := [2]^ast.Expr{n.val0, n.val1}
-    check_range_names(w, vals[:1 if n.val1 == nil else 2])
+    values := [2]^ast.Expr{n.val0, n.val1}
+    check_range_names(w, values[:1 if n.val1 == nil else 2])
 }
 
 @(private = "file")
 record_layout :: proc(w: ^File_Walk, node: ^ast.Node) {
     #partial switch n in node.derived {
     case ^ast.Struct_Type:
-        record_struct_gaps(w.layout, w.src, n.fields)
+        record_struct_gaps(w.layout, w.source, n.fields)
     case ^ast.Bit_Field_Type:
-        record_bit_field_gaps(w.layout, w.src, n.fields)
+        record_bit_field_gaps(w.layout, w.source, n.fields)
     case ^ast.Enum_Type:
-        record_value_gaps(w.layout, w.src, n.fields)
+        record_value_gaps(w.layout, w.source, n.fields)
     case ^ast.Comp_Lit:
-        record_value_gaps(w.layout, w.src, n.elems)
+        record_value_gaps(w.layout, w.source, n.elems)
     case ^ast.Value_Decl:
-        if in_foreign_block(w) && strings.has_suffix(w.src[n.pos.offset:n.end.offset], "---") {
+        if in_foreign_block(w) && strings.has_suffix(w.source[n.pos.offset:n.end.offset], "---") {
             _, _ = append(&w.layout.foreign_decl_lines, Line_Run{u32(n.pos.line), u32(n.end.line)})
         }
     }
@@ -256,7 +256,7 @@ report :: proc(w: ^File_Walk, rule: Rule, pos: tokenizer.Pos, message: string) {
 }
 
 walk_finding :: proc(w: ^File_Walk, rule: Rule, pos: tokenizer.Pos, message: string) -> Finding {
-    line, col := source_position(w.src, pos)
+    line, col := source_position(w.source, pos)
     return {
         path = w.path,
         line = line,
@@ -296,8 +296,8 @@ enclosing_decl_path :: proc(w: ^File_Walk) -> string {
 }
 
 // The tokenizer's column counts bytes, and a finding's counts code points.
-source_position :: proc(src: string, pos: tokenizer.Pos) -> (line, col: u32) {
-    before := src[:pos.offset]
+source_position :: proc(source: string, pos: tokenizer.Pos) -> (line, col: u32) {
+    before := source[:pos.offset]
     line_start := strings.last_index_byte(before, '\n') + 1
     line = u32(pos.line)
     col = u32(1 + utf8.rune_count_in_string(strings.trim_prefix(before[line_start:], BOM)))

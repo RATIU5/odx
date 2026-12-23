@@ -89,7 +89,7 @@ item_finding :: proc(file: Source_File, item: IR_Item, rule: Rule, message: stri
         offset = int(item.offset),
         line   = int(item.line),
     }
-    line, col := source_position(file.ir.src, pos)
+    line, col := source_position(file.ir.source, pos)
     return Finding{path = file.path, line = line, col = col, rule = rule, message = message}
 }
 

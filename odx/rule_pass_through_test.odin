@@ -4,8 +4,8 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-file_of_source :: proc(path, src: string) -> Source_File {
-    tree, parse_error := parse_source(src, context.allocator)
+file_of_source :: proc(path, source: string) -> Source_File {
+    tree, parse_error := parse_source(source, context.allocator)
     assert(parse_error == nil)
     return Source_File {
         path = path,
@@ -21,12 +21,12 @@ package_of_sources :: proc(dir: string, sources: []string) -> Package {
         dir   = dir,
         files = make([dynamic]Source_File, context.allocator),
     }
-    for src, i in sources {
+    for source, i in sources {
         path := strings.concatenate(
             {dir, "/", string([]u8{u8('a' + i)}), ".odin"},
             context.allocator,
         )
-        _, _ = append(&pkg.files, file_of_source(path, src))
+        _, _ = append(&pkg.files, file_of_source(path, source))
     }
     return pkg
 }
@@ -47,8 +47,8 @@ pass_through_findings :: proc(packages: []Package) -> [dynamic]Finding {
 
 @(private = "file")
 findings_of :: proc(decls: string) -> [dynamic]Finding {
-    src := strings.concatenate({"package a\n\n", decls, "\n"}, context.allocator)
-    return pass_through_findings({package_of_sources("a", {src})})
+    source := strings.concatenate({"package a\n\n", decls, "\n"}, context.allocator)
+    return pass_through_findings({package_of_sources("a", {source})})
 }
 
 @(test)
@@ -231,12 +231,12 @@ pass_through_proc_skips_a_file_odx_could_not_read_whole_and_still_reads_its_grou
     t: ^testing.T,
 ) {
     context.allocator = context.temp_allocator
-    src := "package a\n\nf :: proc(a: int) { g(a) }\n"
-    unparsed := package_of_sources("a", {src})
+    source := "package a\n\nf :: proc(a: int) { g(a) }\n"
+    unparsed := package_of_sources("a", {source})
     unparsed.files[0].parsed = false
-    degraded := package_of_sources("a", {src})
+    degraded := package_of_sources("a", {source})
     degraded.files[0].ir.degraded = true
-    grouped := package_of_sources("a", {src, "package a\n\nG :: proc{f}\n"})
+    grouped := package_of_sources("a", {source, "package a\n\nG :: proc{f}\n"})
     grouped.files[1].ir.degraded = true
     for pkg, i in ([]Package{unparsed, degraded, grouped}) {
         got := pass_through_findings({pkg})

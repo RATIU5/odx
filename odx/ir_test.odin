@@ -12,25 +12,25 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-parse_unchecked :: proc(src: string) -> ^ast.File {
+parse_unchecked :: proc(source: string) -> ^ast.File {
     file := new(ast.File, context.allocator)
-    file.src = src
+    file.src = source
     p := parser.default_parser()
     p.warn = nil
-    p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {}
+    p.err = proc(pos: tokenizer.Pos, message: string, args: ..any) {}
     parser.parse_file(&p, file)
     return file
 }
 
 @(private = "file")
-parse_in :: proc(arena: ^virtual.Arena, src: string) -> ^ast.File {
+parse_in :: proc(arena: ^virtual.Arena, source: string) -> ^ast.File {
     context.allocator = virtual.arena_allocator(arena)
-    return parse_unchecked(src)
+    return parse_unchecked(source)
 }
 
 @(private = "file")
-lower_source :: proc(src: string) -> IR_File {
-    return lower_file(parse_unchecked(src), context.allocator)
+lower_source :: proc(source: string) -> IR_File {
+    return lower_file(parse_unchecked(source), context.allocator)
 }
 
 @(private = "file")
@@ -66,16 +66,16 @@ members_of :: proc(ir: IR_File, owner: u32) -> []IR_Member {
 
 @(private = "file")
 decl_text :: proc(ir: IR_File, d: IR_Decl) -> string {
-    return ir.src[d.start:d.end]
+    return ir.source[d.start:d.end]
 }
 
 @(private = "file")
-borrows :: proc(src, s: string) -> bool {
+borrows :: proc(source, s: string) -> bool {
     if len(s) == 0 {
         return true
     }
-    offset := mem.ptr_sub(raw_data(s), raw_data(src))
-    return offset >= 0 && offset + len(s) <= len(src)
+    offset := mem.ptr_sub(raw_data(s), raw_data(source))
+    return offset >= 0 && offset + len(s) <= len(source)
 }
 
 @(test)
@@ -235,7 +235,7 @@ B :: bit_field u8 {
         return
     }
     type_of :: proc(ir: IR_File, m: IR_Member) -> string {
-        return ir.src[m.type_start:m.type_end]
+        return ir.source[m.type_start:m.type_end]
     }
 
     fields := members_of(ir, 0)
@@ -313,8 +313,8 @@ foreign import "system:m"
         testing.expectf(t, got.aliased == w.aliased, "import %d aliased is %v", i, got.aliased)
         testing.expectf(
             t,
-            ir.src[got.offset:got.offset + 6] == "import" ||
-            ir.src[got.offset:got.offset + 7] == "foreign",
+            ir.source[got.offset:got.offset + 6] == "import" ||
+            ir.source[got.offset:got.offset + 7] == "foreign",
             "import %d starts at %d",
             i,
             got.offset,
@@ -613,11 +613,11 @@ a_call_or_selector_item_records_the_offset_of_the_identifier_it_names :: proc(t:
         } else if testing.expectf(t, got != NO_OFFSET, "%s: no offset", c.stmt) {
             testing.expectf(
                 t,
-                strings.has_prefix(ir.src[got:], c.ident),
+                strings.has_prefix(ir.source[got:], c.ident),
                 "%s: offset %d starts %q",
                 c.stmt,
                 got,
-                ir.src[got:][:min(4, len(ir.src[got:]))],
+                ir.source[got:][:min(4, len(ir.source[got:]))],
             )
         }
     }
@@ -856,8 +856,8 @@ proc_decls_record_the_signature_and_attribute_facts_that_make_a_proc_more_than_a
         param_flags:         bit_set[IR_Item_Flag],
     }
     cases := []struct {
-        src:  string,
-        want: Facts,
+        source: string,
+        want:   Facts,
     } {
         {"f :: proc(a: int) {}", {}},
         {"@(private)\nf :: proc(a: int) {}", {}},
@@ -882,9 +882,15 @@ proc_decls_record_the_signature_and_attribute_facts_that_make_a_proc_more_than_a
     }
     for c in cases {
         ir := lower_source(
-            strings.concatenate({"package a\n\n", c.src, "\n"}, context.temp_allocator),
+            strings.concatenate({"package a\n\n", c.source, "\n"}, context.temp_allocator),
         )
-        if !testing.expectf(t, len(ir.decls) == 1, "%q lowers to %d decls", c.src, len(ir.decls)) {
+        if !testing.expectf(
+            t,
+            len(ir.decls) == 1,
+            "%q lowers to %d decls",
+            c.source,
+            len(ir.decls),
+        ) {
             continue
         }
         d := ir.decls[0]
@@ -898,7 +904,7 @@ proc_decls_record_the_signature_and_attribute_facts_that_make_a_proc_more_than_a
         if len(params) > 0 {
             got.param_flags = params[0].flags
         }
-        testing.expectf(t, got == c.want, "%q: got %v, want %v", c.src, got, c.want)
+        testing.expectf(t, got == c.want, "%q: got %v, want %v", c.source, got, c.want)
     }
 }
 
@@ -939,7 +945,7 @@ Poly :: struct($T: typeid) #packed {x: T}
 @(test)
 an_assert_directive_statement_lowers_to_an_item_with_its_expression :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src := `package a
+    source := `package a
 
 #assert(size_of(T) == 8)
 #assert(size_of( U )  == 2 * 4, "message")
@@ -947,7 +953,7 @@ f :: proc() {
     #assert(size_of(V) == 1)
 }
 `
-    ir := lower_source(src)
+    ir := lower_source(source)
     found := items_of(ir, .Assert)
     if !testing.expect_value(t, len(found), 2) {
         return
@@ -957,7 +963,7 @@ f :: proc() {
     testing.expect_value(t, found[1].text, "size_of( U )  == 2 * 4")
     testing.expect_value(t, found[1].line, 4)
     for item in found {
-        testing.expect(t, borrows(src, item.text))
+        testing.expect(t, borrows(source, item.text))
         testing.expect(t, ir.decls[item.owner].parent == NO_DECL)
     }
 }
@@ -965,7 +971,7 @@ f :: proc() {
 @(test)
 items_inside_an_assert_call_carry_its_offset_and_idents_are_recorded :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src := `package a
+    source := `package a
 
 f :: proc(x: int) {
     assert(g(x) > 0, "m")
@@ -973,8 +979,8 @@ f :: proc(x: int) {
     k(x)
 }
 `
-    ir := lower_source(src)
-    assert_at := strings.index(src, "assert(")
+    ir := lower_source(source)
+    assert_at := strings.index(source, "assert(")
     calls := items_of(ir, .Call)
     if !testing.expect_value(t, len(calls), 5) {
         return
@@ -1022,8 +1028,8 @@ a_syntax_error_degrades_the_file_and_valid_code_does_not :: proc(t: ^testing.T) 
 @(test)
 comments_are_a_flat_list_of_lines_columns_and_offsets :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src := "package a\n// one\nA :: 1 // two\n\t/* three */\n"
-    ir := lower_source(src)
+    source := "package a\n// one\nA :: 1 // two\n\t/* three */\n"
+    ir := lower_source(source)
     want := []struct {
         line, col: u32,
         text:      string,
@@ -1037,10 +1043,10 @@ comments_are_a_flat_list_of_lines_columns_and_offsets :: proc(t: ^testing.T) {
         testing.expectf(t, c.col == w.col, "comment %d is at column %d", i, c.col)
         testing.expectf(
             t,
-            src[c.offset:c.end] == w.text,
+            source[c.offset:c.end] == w.text,
             "comment %d is %q",
             i,
-            src[c.offset:c.end],
+            source[c.offset:c.end],
         )
     }
 }
@@ -1048,7 +1054,7 @@ comments_are_a_flat_list_of_lines_columns_and_offsets :: proc(t: ^testing.T) {
 @(test)
 strings_borrow_the_source_without_copying :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src := `package a
+    source := `package a
 
 import str "core:strings"
 
@@ -1060,25 +1066,25 @@ f :: proc(p: Point) -> int {
     return len(str.to_lower(p.name))
 }
 `
-    ir := lower_source(src)
-    at := strings.index(src, "Point")
+    ir := lower_source(source)
+    at := strings.index(source, "Point")
     testing.expect_value(t, ir.decls[0].name, "Point")
-    testing.expect(t, raw_data(ir.decls[0].name) == raw_data(src[at:]))
+    testing.expect(t, raw_data(ir.decls[0].name) == raw_data(source[at:]))
 
     for imp in ir.imports {
-        testing.expect(t, borrows(src, imp.name) && borrows(src, imp.path))
+        testing.expect(t, borrows(source, imp.name) && borrows(source, imp.path))
     }
     for d in ir.decls {
-        testing.expect(t, borrows(src, d.name))
+        testing.expect(t, borrows(source, d.name))
     }
     for m in ir.members {
-        testing.expect(t, borrows(src, m.name))
+        testing.expect(t, borrows(source, m.name))
     }
     testing.expect(t, len(ir.items) > 0)
     for item in ir.items {
         testing.expectf(
             t,
-            borrows(src, item.name) && borrows(src, item.text),
+            borrows(source, item.name) && borrows(source, item.text),
             "item %q",
             item.name,
         )
@@ -1087,12 +1093,12 @@ f :: proc(p: Point) -> int {
 
 @(test)
 the_ir_stays_valid_after_the_ast_is_freed :: proc(t: ^testing.T) {
-    src := "package a\n\nP :: struct {\n    x: int,\n}\n\nf :: proc(p: P) {\n    g(p.x)\n}\n"
+    source := "package a\n\nP :: struct {\n    x: int,\n}\n\nf :: proc(p: P) {\n    g(p.x)\n}\n"
     arena: virtual.Arena
     if !testing.expect(t, virtual.arena_init_growing(&arena) == nil) {
         return
     }
-    file := parse_in(&arena, src)
+    file := parse_in(&arena, source)
     ir := lower_file(file, context.allocator)
     defer destroy_ir_file(&ir)
     virtual.arena_destroy(&arena)
@@ -1145,15 +1151,15 @@ truncated_sources_lower_without_a_panic :: proc(t: ^testing.T) {
     if err != nil {
         return
     }
-    src := string(data)
-    step := max(len(src) / 150, 1)
-    for cut := 0; cut <= len(src); cut += step {
+    source := string(data)
+    step := max(len(source) / 150, 1)
+    for cut := 0; cut <= len(source); cut += step {
         arena: virtual.Arena
         if !testing.expect(t, virtual.arena_init_growing(&arena) == nil) {
             return
         }
-        ir := lower_file(parse_in(&arena, src[:cut]), virtual.arena_allocator(&arena))
-        testing.expect(t, ir.src == src[:cut])
+        ir := lower_file(parse_in(&arena, source[:cut]), virtual.arena_allocator(&arena))
+        testing.expect(t, ir.source == source[:cut])
         virtual.arena_destroy(&arena)
     }
 }
@@ -1261,15 +1267,15 @@ a_proc_belongs_to_the_package_type_of_its_first_parameter :: proc(t: ^testing.T)
 @(test)
 selector_writes_record_the_field_the_base_and_the_builtin :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src :=
+    source :=
         "package a\n\nf :: proc(x: ^T) {\n    x.a = 1\n    x.b.c[0] += 1\n    append(&x.d, 1)\n" +
         "    delete(x.e)\n    look(&x.g)\n    _ = x.h\n    x.i^ = 1\n    make_it().j = 1\n}\n"
-    ir := lower_source(src)
+    ir := lower_source(source)
     got := make([dynamic]string, context.allocator)
     for w in ir.writes {
-        base := "-" if w.base == NO_OFFSET else src[w.base:][:1]
-        callee := "" if w.callee == NO_OFFSET else src[w.callee:][:1]
-        _, _ = append(&got, fmt.tprintf("%s %s %s", src[w.field:][:1], base, callee))
+        base := "-" if w.base == NO_OFFSET else source[w.base:][:1]
+        callee := "" if w.callee == NO_OFFSET else source[w.callee:][:1]
+        _, _ = append(&got, fmt.tprintf("%s %s %s", source[w.field:][:1], base, callee))
     }
     want := []string{"a x ", "c x ", "d x a", "e x d", "j - "}
     testing.expectf(t, slice.equal(got[:], want), "got %v", got[:])
@@ -1278,15 +1284,15 @@ selector_writes_record_the_field_the_base_and_the_builtin :: proc(t: ^testing.T)
 @(test)
 locals_a_proc_makes_are_recorded_with_what_they_borrow_from :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src :=
+    source :=
         "package a\n\nf :: proc() -> (r: T, p: ^T) {\n    a: T\n    b: ^T\n    c := T{}\n" +
         "    d := new(T) or_return\n    e := find()\n    g := &a\n    for &h in c.items[1:] {}\n" +
         "    i := e\n}\n"
-    ir := lower_source(src)
+    ir := lower_source(source)
     got := make([dynamic]string, context.allocator)
     for m in ir.made {
-        from := "" if m.from == NO_OFFSET else src[m.from:][:1]
-        _, _ = append(&got, fmt.tprintf("%s%s", src[m.name:][:1], from))
+        from := "" if m.from == NO_OFFSET else source[m.from:][:1]
+        _, _ = append(&got, fmt.tprintf("%s%s", source[m.name:][:1], from))
     }
     want := []string{"r", "a", "c", "d", "ga", "hc"}
     testing.expectf(t, slice.equal(got[:], want), "got %v", got[:])
@@ -1295,18 +1301,18 @@ locals_a_proc_makes_are_recorded_with_what_they_borrow_from :: proc(t: ^testing.
 @(test)
 type_uses_record_what_a_type_holds_and_a_proc_takes_returns_and_casts_to :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src :=
+    source :=
         "package a\n\nS :: struct {\n    a: ^A,\n    b: map[B]p.C,\n    c: proc(d: D),\n" +
         "    e: [dynamic]E(F),\n}\n" +
         "f :: proc(l: []^$L/List($V), y: Y) -> (r: ^R, ok: bool) {\n" +
         "    _ = (^G)(nil)\n    _ = cast(^p.H)nil\n    _ = I(1)\n    _ = proc(j: ^J) {}\n}\n"
-    ir := lower_source(src)
+    ir := lower_source(source)
     got := make([dynamic]string, context.allocator)
     for u in ir.type_uses {
         dot := "." if u.qualified else ""
         nested := " in literal" if u.to > u.from else ""
         _, _ = append(&got, fmt.tprintf("%v %s%s%s", u.role, dot, u.name, nested))
-        testing.expect_value(t, src[u.offset:][:len(u.name)], u.name)
+        testing.expect_value(t, source[u.offset:][:len(u.name)], u.name)
     }
     slice.sort(got[:])
     want := []string {
@@ -1328,19 +1334,19 @@ type_uses_record_what_a_type_holds_and_a_proc_takes_returns_and_casts_to :: proc
 @(test)
 every_name_is_recorded_under_the_declaration_that_writes_it :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src :=
+    source :=
         "package a\n\nS :: struct {\n    a: A,\n}\n" +
         "f :: proc(s: ^S) -> R {\n    x: T\n    x.b = .C\n    return g(x)\n}\n"
-    ir := lower_source(src)
+    ir := lower_source(source)
     got := make([dynamic]string, context.allocator)
     for n in ir.names {
         word := n.offset
-        for word < u32(len(src)) && src[word] >= 'A' && src[word] <= 'z' {
+        for word < u32(len(source)) && source[word] >= 'A' && source[word] <= 'z' {
             word += 1
         }
         owner := ir.decls[n.owner]
-        testing.expect_value(t, src[owner.name_offset:][:len(owner.name)], owner.name)
-        _, _ = append(&got, fmt.tprintf("%s %s", owner.name, src[n.offset:word]))
+        testing.expect_value(t, source[owner.name_offset:][:len(owner.name)], owner.name)
+        _, _ = append(&got, fmt.tprintf("%s %s", owner.name, source[n.offset:word]))
     }
     for want in ([]string{"S A", "f S", "f R", "f T", "f x", "f b", "f C", "f g"}) {
         testing.expectf(t, slice.contains(got[:], want), "no %s in %v", want, got[:])

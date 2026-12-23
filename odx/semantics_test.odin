@@ -285,14 +285,22 @@ a_field_and_a_proc_typed_field_resolve_with_their_types :: proc(t: ^testing.T) {
     }
     pkg := package_in(fx, ".")
     items, items_index, items_found := resolved(t, fx, sem, pkg, "main.odin", .Selector, "items")
-    cb, cb_index, cb_found := resolved(t, fx, sem, pkg, "main.odin", .Call, "h.cb")
-    if !testing.expect(t, items_found && cb_found, "a use didn't resolve") {
+    callback, callback_index, callback_found := resolved(
+        t,
+        fx,
+        sem,
+        pkg,
+        "main.odin",
+        .Call,
+        "h.cb",
+    )
+    if !testing.expect(t, items_found && callback_found, "a use didn't resolve") {
         return
     }
     testing.expect_value(t, items.kind, Sem_Kind.Field)
     testing.expect_value(t, items.name, "items")
-    testing.expect_value(t, cb.kind, Sem_Kind.Field)
-    results := proc_results(sem, cb_index)
+    testing.expect_value(t, callback.kind, Sem_Kind.Field)
+    results := proc_results(sem, callback_index)
     testing.expect(t, slice.equal(results, []string{"bool"}), fmt.tprintf("%v", results))
     testing.expect_value(t, len(proc_results(sem, items_index)), 0)
 
@@ -330,7 +338,7 @@ an_identifier_in_an_untaken_when_branch_is_not_found :: proc(t: ^testing.T) {
 @(test)
 a_type_error_still_leaves_semantics_that_resolve :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    src := `package fx
+    source := `package fx
 
 f :: proc() -> int {
     return 1
@@ -341,7 +349,7 @@ main :: proc() {
     _ = f()
 }
 `
-    fx, _ := checked_fixture(t, {{path = "main.odin", text = src}})
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = source}})
     sem, loaded := semantics_of(fx, ".")
     if !testing.expect(t, loaded, "the semantics didn't load") {
         return
@@ -562,9 +570,9 @@ most_calls_in_the_odx_package_resolve :: proc(t: ^testing.T) {
         if !strings.has_suffix(entry.name, ".odin") {
             continue
         }
-        src, read_err := os.read_entire_file(entry.fullpath, allocator)
+        source, read_err := os.read_entire_file(entry.fullpath, allocator)
         testing.expect_value(t, read_err, nil)
-        tree, parse_error := parse_source(string(src), allocator)
+        tree, parse_error := parse_source(string(source), allocator)
         if parse_error != nil {
             continue
         }

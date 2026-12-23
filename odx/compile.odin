@@ -12,7 +12,7 @@ import "core:time"
 
 CHECK_TIMEOUT :: 120 * time.Second
 
-MAX_ERROR_COUNT :: 10000
+ERROR_COUNT_MAX :: 10000
 
 // A message that quotes a child's stderr shows at most this much of its end, where a crash leaves
 // its assertion.
@@ -226,7 +226,7 @@ odin_finding :: proc(placed: Placed, allocator: runtime.Allocator) -> Finding {
 // filesystems, so odx keeps only its own finding at the first disagreeing file in path order.
 @(private = "file")
 reports_name_conflict :: proc(entry: Compiler_Entry, placed: Placed, packages: []Package) -> bool {
-    if !strings.has_prefix(entry.msgs[0], "Syntax Error: Different package name") {
+    if !strings.has_prefix(entry.messages[0], "Syntax Error: Different package name") {
         return false
     }
     dir := package_dir(placed.located.path)
@@ -266,7 +266,7 @@ check_command :: proc(
         "check",
         dir,
         "-json-errors",
-        fmt.aprintf("-max-error-count:%d", MAX_ERROR_COUNT, allocator = allocator),
+        fmt.aprintf("-max-error-count:%d", ERROR_COUNT_MAX, allocator = allocator),
         "-thread-count:1",
         "-ignore-unused-defineables",
         fmt.aprintf("-target:%s", TARGETS[target].name, allocator = allocator),
@@ -398,10 +398,10 @@ clashes_with_foreign_procedure :: proc(
     foreign_decls: ^map[string][]Position,
     allocator: runtime.Allocator,
 ) -> bool {
-    if entry.kind != .Error || !strings.has_prefix(entry.msgs[0], "Non-unique linking name") {
+    if entry.kind != .Error || !strings.has_prefix(entry.messages[0], "Non-unique linking name") {
         return false
     }
-    for m in entry.msgs[1:] {
+    for m in entry.messages[1:] {
         line := strings.trim_space(m)
         other, ok := split_located(strings.trim_prefix(line, "other at "))
         if !ok || !strings.has_prefix(line, "other at ") {
@@ -438,7 +438,7 @@ foreign_procedure_names :: proc(path: string, allocator: runtime.Allocator) -> [
         fullpath = path,
     }
     p := parser.default_parser()
-    p.err = proc(pos: tokenizer.Pos, msg: string, args: ..any) {}
+    p.err = proc(pos: tokenizer.Pos, message: string, args: ..any) {}
     p.warn = nil
     parser.parse_file(&p, &file)
 
@@ -454,7 +454,7 @@ foreign_procedure_names :: proc(path: string, allocator: runtime.Allocator) -> [
 @(private = "file")
 collect_foreign_procedures :: proc(
     stmt: ^ast.Stmt,
-    src: string,
+    source: string,
     in_foreign: bool,
     names: ^[dynamic]Position,
 ) {
@@ -463,21 +463,21 @@ collect_foreign_procedures :: proc(
     }
     #partial switch s in stmt.derived_stmt {
     case ^ast.Foreign_Block_Decl:
-        collect_foreign_procedures(s.body, src, true, names)
+        collect_foreign_procedures(s.body, source, true, names)
     case ^ast.Block_Stmt:
         for inner in s.stmts {
-            collect_foreign_procedures(inner, src, in_foreign, names)
+            collect_foreign_procedures(inner, source, in_foreign, names)
         }
     case ^ast.When_Stmt:
-        collect_foreign_procedures(s.body, src, in_foreign, names)
-        collect_foreign_procedures(s.else_stmt, src, in_foreign, names)
+        collect_foreign_procedures(s.body, source, in_foreign, names)
+        collect_foreign_procedures(s.else_stmt, source, in_foreign, names)
     case ^ast.Value_Decl:
         // In a foreign block, only a procedure declaration has a value.
         if !in_foreign || len(s.values) == 0 {
             return
         }
         for name in s.names {
-            line, col := text_position(src, i64(name.pos.offset))
+            line, col := text_position(source, i64(name.pos.offset))
             _, _ = append(names, Position{line, col})
         }
     }

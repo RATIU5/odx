@@ -4,8 +4,8 @@ import "core:slice"
 import "core:testing"
 
 @(private = "file")
-keys_of :: proc(src: string) -> []string {
-    file, parse_error := parse_source(src, context.temp_allocator)
+keys_of :: proc(source: string) -> []string {
+    file, parse_error := parse_source(source, context.temp_allocator)
     assert(parse_error == nil)
     findings := make([dynamic]Finding, context.temp_allocator)
     layout := Layout {
@@ -131,11 +131,11 @@ keys_of_syntax_rules_ignore_order_blank_lines_comments_and_local_names :: proc(t
 @(test)
 keys_name_the_enclosing_decl_and_count_repeats_from_zero :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    SRC ::
+    SOURCE ::
         "package a\n\nouter :: proc() {\n    a := transmute(i64)1.0\n" +
         "    inner := proc() {\n        b := transmute(i64)2.0\n    }\n    _ = inner\n}\n"
 
-    keys := keys_of(SRC)
+    keys := keys_of(SOURCE)
 
     testing.expect_value(t, len(keys), 2)
     if len(keys) == 2 {

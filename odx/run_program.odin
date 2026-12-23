@@ -266,13 +266,13 @@ read_sanitizer_log :: proc(dir: string, allocator: runtime.Allocator) -> string 
 
 @(private = "file", require_results)
 write_wrapper :: proc(
-    tmp, name: string,
+    temporary_dir, name: string,
     allocator: runtime.Allocator,
 ) -> (
     wrapper_dir: string,
     err: os.Error,
 ) {
-    wrapper_dir = fmt.aprintf("%s/wrapper", tmp, allocator = allocator)
+    wrapper_dir = fmt.aprintf("%s/wrapper", temporary_dir, allocator = allocator)
     os.make_directory(wrapper_dir) or_return
     file := fmt.tprintf("%s/odx_run.odin", wrapper_dir)
     os.write_entire_file(file, wrapper_source(name, context.temp_allocator)) or_return
@@ -425,24 +425,24 @@ run_program :: proc(
         )
         return
     }
-    tmp, tmp_err := os.make_directory_temp("", "odx-run-*", allocator)
-    if tmp_err != nil {
-        message := os.error_string(tmp_err)
+    temporary_dir, temporary_error := os.make_directory_temp("", "odx-run-*", allocator)
+    if temporary_error != nil {
+        message := os.error_string(temporary_error)
         run_error(result, allocator, "odx can't make a directory for the program: %s", message)
         return
     }
-    defer os.remove_all(tmp)
+    defer os.remove_all(temporary_dir)
     user_dir := root
     if pkg.dir != "." {
         user_dir = fmt.aprintf("%s/%s", root, pkg.dir, allocator = allocator)
     }
-    wrapper_dir, wrapper_err := write_wrapper(tmp, os.base(user_dir), allocator)
+    wrapper_dir, wrapper_err := write_wrapper(temporary_dir, os.base(user_dir), allocator)
     if wrapper_err != nil {
         message := os.error_string(wrapper_err)
         run_error(result, allocator, "odx can't write the program's wrapper: %s", message)
         return
     }
-    plan := plan_sanitizer(odin, odx_path, tmp, allocator, "the program runs")
+    plan := plan_sanitizer(odin, odx_path, temporary_dir, allocator, "the program runs")
     if plan.error != "" {
         run_error(result, allocator, "%s", plan.error)
         return
@@ -452,14 +452,14 @@ run_program :: proc(
     }
     sanitizer_dir := ""
     if plan.enabled {
-        sanitizer_dir = fmt.aprintf("%s/asan", tmp, allocator = allocator)
+        sanitizer_dir = fmt.aprintf("%s/asan", temporary_dir, allocator = allocator)
         if err := os.make_directory(sanitizer_dir); err != nil {
             message := os.error_string(err)
             run_error(result, allocator, "odx can't make a directory for the program: %s", message)
             return
         }
     }
-    program := fmt.aprintf("%s/program", tmp, allocator = allocator)
+    program := fmt.aprintf("%s/program", temporary_dir, allocator = allocator)
     build := run_build_command(
         odin,
         wrapper_dir,
@@ -473,7 +473,7 @@ run_program :: proc(
         run_error(result, allocator, "building '%s' %s", pkg.dir, message)
         return
     }
-    report := fmt.aprintf("%s/report", tmp, allocator = allocator)
+    report := fmt.aprintf("%s/report", temporary_dir, allocator = allocator)
     end := start_program(odx_path, program, report, sanitizer_dir, args, allocator)
     sanitizer_log := ""
     if sanitizer_dir != "" {

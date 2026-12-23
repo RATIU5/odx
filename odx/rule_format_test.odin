@@ -18,7 +18,7 @@ fake_ok: bool
 fake_calls: u32
 
 @(private = "file")
-fake_print :: proc(src: string) -> (out: string, ok: bool) {
+fake_print :: proc(source: string) -> (out: string, ok: bool) {
     out = fake_outs[fake_calls % u32(len(fake_outs))]
     fake_calls += 1
     return out, fake_ok
@@ -26,24 +26,24 @@ fake_print :: proc(src: string) -> (out: string, ok: bool) {
 
 @(test)
 print_result_prints_once_and_names_the_first_differing_line :: proc(t: ^testing.T) {
-    SRC :: "package a\n\nA :: 1\nB :: 2\n"
+    SOURCE :: "package a\n\nA :: 1\nB :: 2\n"
     cases := []struct {
-        name: string,
-        src:  string,
-        outs: []string,
-        ok:   bool,
-        want: Print_Result,
+        name:   string,
+        source: string,
+        outs:   []string,
+        ok:     bool,
+        want:   Print_Result,
     } {
-        {"the print equals the file", SRC, {SRC}, true, Formatted{}},
-        {"the print changes line 3", SRC, {"package a\n\nA  :: 1\nB :: 2\n"}, true, Differs{3}},
+        {"the print equals the file", SOURCE, {SOURCE}, true, Formatted{}},
+        {"the print changes line 3", SOURCE, {"package a\n\nA  :: 1\nB :: 2\n"}, true, Differs{3}},
         {
             "a second print would give the file back",
-            SRC,
-            {"package a\n\nA :: 1\nB  :: 2\n", SRC},
+            SOURCE,
+            {"package a\n\nA :: 1\nB  :: 2\n", SOURCE},
             true,
             Differs{4},
         },
-        {"the printer refuses", SRC, {""}, false, Refused{}},
+        {"the printer refuses", SOURCE, {""}, false, Refused{}},
         {
             "CRLF line ends differ at line 1",
             "package a\r\n\r\nA :: 1\r\n",
@@ -69,7 +69,7 @@ print_result_prints_once_and_names_the_first_differing_line :: proc(t: ^testing.
     }
     for c in cases {
         fake_outs, fake_ok, fake_calls = c.outs, c.ok, 0
-        got := print_result(c.src, fake_print)
+        got := print_result(c.source, fake_print)
         testing.expectf(t, got == c.want, "%s: got %v, want %v", c.name, got, c.want)
         testing.expectf(t, fake_calls == 1, "%s: printed %d times, want 1", c.name, fake_calls)
     }

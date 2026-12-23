@@ -6,8 +6,8 @@ import "core:slice"
 import "core:strings"
 
 @(private = "file")
-MAX_PATH_HOPS :: 6
-#assert(MAX_PATH_HOPS >= 2)
+PATH_HOPS_MAX :: 6
+#assert(PATH_HOPS_MAX >= 2)
 
 @(private = "file")
 Call_Frame :: struct {
@@ -228,10 +228,10 @@ cycle_text :: proc(
         }
     }
     text := strings.builder_make(allocator)
-    for frame in frames[:min(len(frames), MAX_PATH_HOPS + 1)] {
+    for frame in frames[:min(len(frames), PATH_HOPS_MAX + 1)] {
         _, _ = strings.write_string(&text, names[frame.node])
         _, _ = strings.write_string(&text, " -> ")
     }
-    _, _ = strings.write_string(&text, "..." if len(frames) > MAX_PATH_HOPS else names[start])
+    _, _ = strings.write_string(&text, "..." if len(frames) > PATH_HOPS_MAX else names[start])
     return strings.to_string(text)
 }

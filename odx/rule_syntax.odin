@@ -127,10 +127,10 @@ check_time_in_test :: proc(w: ^File_Walk, decl: ^ast.Value_Decl) {
             continue
         }
         listed := min(len(calls.callees), TIME_IN_TEST_LISTED)
-        assert(decl.names[i].end.offset <= len(w.src))
+        assert(decl.names[i].end.offset <= len(w.source))
         message := fmt.aprintf(
             "`%s` uses the real clock: %s",
-            w.src[decl.names[i].pos.offset:decl.names[i].end.offset],
+            w.source[decl.names[i].pos.offset:decl.names[i].end.offset],
             strings.join(calls.callees[:listed], ", ", context.allocator),
             allocator = w.findings.allocator,
         )
@@ -384,7 +384,7 @@ check_assert_density :: proc(w: ^File_Walk, lit: ^ast.Proc_Lit, parent: ^ast.Nod
         pos = name.pos
         subject = fmt.aprintf(
             "`%s`",
-            w.src[name.pos.offset:name.end.offset],
+            w.source[name.pos.offset:name.end.offset],
             allocator = w.findings.allocator,
         )
     }
@@ -435,7 +435,7 @@ check_bounds_check :: proc(w: ^File_Walk, pos: tokenizer.Pos, on, off: bool) {
 // borrow `path`. `scratch` holds the working lists.
 check_file_tags :: proc(
     findings: ^[dynamic]Finding,
-    path, src: string,
+    path, source: string,
     tags: []File_Tag,
     scratch: runtime.Allocator,
 ) {
@@ -455,7 +455,7 @@ check_file_tags :: proc(
         if len(items) == 0 {
             continue
         }
-        line, col := source_position(src, tag.pos)
+        line, col := source_position(source, tag.pos)
         message := fmt.aprintf(
             format,
             strings.join(items, ", ", scratch),

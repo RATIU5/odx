@@ -193,7 +193,7 @@ IR_Type_Use :: struct {
 }
 
 IR_File :: struct {
-    src:       string,
+    source:    string,
     decls:     [dynamic]IR_Decl,
     members:   [dynamic]IR_Member,
     items:     [dynamic]IR_Item,
@@ -225,7 +225,7 @@ destroy_ir_file :: proc(ir: ^IR_File) {
 
 lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_File) {
     assert(u64(len(file.src)) < u64(NO_OFFSET))
-    ir.src = file.src
+    ir.source = file.src
     ir.degraded = file.syntax_error_count > 0
     ir.decls = make([dynamic]IR_Decl, allocator)
     ir.members = make([dynamic]IR_Member, allocator)
@@ -333,15 +333,15 @@ add_assert :: proc(low: ^Lowering, stmt: ^ast.Stmt) {
     }
     directive, is_directive := call.expr.derived.(^ast.Basic_Directive)
     if is_directive && directive.name == "assert" {
-        add_item(low, .Assert, call.args[0], "", text_of(low.ir.src, call.args[0]))
+        add_item(low, .Assert, call.args[0], "", text_of(low.ir.source, call.args[0]))
     }
 }
 
 // odx:ignore no-recursion AST lowering follows the source nesting, which the parser bounds
 @(private = "file")
 lower_foreign_block :: proc(low: ^Lowering, n: ^ast.Foreign_Block_Decl) {
-    src := low.ir.src
-    d := new_decl(n, text_of(src, n.foreign_library), read_attributes(n.attributes[:]), NO_DECL)
+    source := low.ir.source
+    d := new_decl(n, text_of(source, n.foreign_library), read_attributes(n.attributes[:]), NO_DECL)
     d.kind = .Foreign_Block
     index := add_decl(low.ir, d)
     block := as_block(n.body)
@@ -357,7 +357,7 @@ lower_foreign_block :: proc(low: ^Lowering, n: ^ast.Foreign_Block_Decl) {
 
 @(private = "file")
 lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
-    src := low.ir.src
+    source := low.ir.source
     attrs := read_attributes(n.attributes[:])
     paired := len(n.values) == len(n.names)
     add_constants(low, n)
@@ -367,7 +367,7 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
             value = n.values[i]
         }
         inner := unwrap_distinct(value)
-        d := new_decl(n, text_of(src, name), attrs, parent)
+        d := new_decl(n, text_of(source, name), attrs, parent)
         d.name_offset = u32(name.pos.offset)
         d.kind = classify_value(value, inner, n.is_mutable)
         d.is_distinct = inner != value
@@ -376,7 +376,7 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
             d.is_packed = struct_type.is_packed
             d.is_generic = struct_type.poly_params != nil
         }
-        _, col := source_position(src, name.pos)
+        _, col := source_position(source, name.pos)
         d.col = u32(col)
         d.first_item = u32(len(low.ir.items))
         low.owner = add_decl(low.ir, d)
@@ -446,10 +446,10 @@ add_body_call :: proc(low: ^Lowering, stmt: ^ast.Stmt) {
     if !is_call || call.ellipsis.kind != .Invalid || call.inlining != .None {
         return
     }
-    src := low.ir.src
-    add_item(low, .Body_Call, call, text_of(src, call.expr), "", u32(len(call.args)))
+    source := low.ir.source
+    add_item(low, .Body_Call, call, text_of(source, call.expr), "", u32(len(call.args)))
     for arg in call.args {
-        add_item(low, .Arg, arg, text_of(src, arg), "")
+        add_item(low, .Arg, arg, text_of(source, arg), "")
     }
 }
 
@@ -596,12 +596,12 @@ lower_members :: proc(low: ^Lowering, expr: ^ast.Expr) {
         }
     case ^ast.Proc_Group:
         for member in t.args {
-            add_member(low, member, text_of(low.ir.src, member), nil, false)
+            add_member(low, member, text_of(low.ir.source, member), nil, false)
         }
     case ^ast.Bit_Field_Type:
         for field in t.fields {
             if field != nil {
-                add_member(low, field, text_of(low.ir.src, field.name), field.type, false)
+                add_member(low, field, text_of(low.ir.source, field.name), field.type, false)
             }
         }
     }
@@ -617,7 +617,7 @@ add_field_members :: proc(low: ^Lowering, field: ^ast.Field) {
         add_member(low, field, "", field.type, is_using)
     }
     for name in field.names {
-        add_member(low, name, text_of(low.ir.src, name), field.type, is_using)
+        add_member(low, name, text_of(low.ir.source, name), field.type, is_using)
     }
 }
 
@@ -630,7 +630,7 @@ add_enum_member :: proc(low: ^Lowering, value: ^ast.Expr) {
     if pair, is_pair := value.derived.(^ast.Field_Value); is_pair && pair.field != nil {
         target = pair.field
     }
-    add_member(low, value, text_of(low.ir.src, target), nil, false)
+    add_member(low, value, text_of(low.ir.source, target), nil, false)
 }
 
 @(private = "file")
@@ -640,7 +640,7 @@ add_member :: proc(low: ^Lowering, at: ^ast.Node, name: string, type: ^ast.Expr,
     }
     start, end := i64(at.pos.offset), i64(at.pos.offset)
     if type != nil {
-        start, end = clamp_range(low.ir.src, i64(type.pos.offset), i64(type.end.offset))
+        start, end = clamp_range(low.ir.source, i64(type.pos.offset), i64(type.end.offset))
     }
     _, _ = append(
         &low.ir.members,
@@ -686,7 +686,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         return nil
     }
     _, _ = append(&low.open, node)
-    src := low.ir.src
+    source := low.ir.source
     #partial switch n in node.derived {
     case ^ast.Proc_Lit:
         low.depth += 1
@@ -721,7 +721,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             add_key_handoffs(low, n)
         }
         if n.op.kind == .Eq && sets_context_allocator(n) {
-            add_item(low, .Context_Allocator, node, "", text_of(src, n.rhs[0]))
+            add_item(low, .Context_Allocator, node, "", text_of(source, n.rhs[0]))
         }
     case ^ast.Expr_Stmt:
         low.stmt = n.expr
@@ -736,8 +736,8 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         if names_allocator_arg(n.args) {
             flags += {.Allocator_Named}
         }
-        text := text_of(src, node) if low.assert_call != nil else ""
-        add_item(low, .Call, node, text_of(src, n.expr), text, u32(len(n.args)), flags)
+        text := text_of(source, node) if low.assert_call != nil else ""
+        add_item(low, .Call, node, text_of(source, n.expr), text, u32(len(n.args)), flags)
         if low.assert_call == nil && is_assert_callee(n.expr) {
             low.assert_call = node
         }
@@ -757,7 +757,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         }
     case ^ast.Selector_Expr:
         name := n.field.name if n.field != nil else ""
-        add_item(low, .Selector, node, name, text_of(src, n.expr))
+        add_item(low, .Selector, node, name, text_of(source, n.expr))
     }
     return v
 }
@@ -775,7 +775,7 @@ add_constants :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
         c := IR_Const {
             name = ident.name,
         }
-        c.line, c.col = source_position(low.ir.src, ident.pos)
+        c.line, c.col = source_position(low.ir.source, ident.pos)
         c.is_number, c.ref = classify_number(n.values[i])
         _, _ = append(&low.ir.constants, c)
     }
@@ -996,7 +996,7 @@ add_sent :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
     for arg, i in call.args {
         value, label := arg, ""
         if pair, named := arg.derived.(^ast.Field_Value); named {
-            value, label = pair.value, text_of(low.ir.src, pair.field)
+            value, label = pair.value, text_of(low.ir.source, pair.field)
         }
         clear(&low.stack)
         _, _ = append(&low.stack, value)
@@ -1115,20 +1115,20 @@ add_locals :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
         if len(n.values) != len(n.names) && i > 0 {
             continue
         }
-        src := low.ir.src
+        source := low.ir.source
         call := unwrap_call(n.values[i])
         if call == nil {
             if is_name(n.values[i]) {
-                add_item(low, .Alias, n.values[i], ident.name, text_of(src, n.values[i]))
+                add_item(low, .Alias, n.values[i], ident.name, text_of(source, n.values[i]))
             }
             continue
         }
-        add_item(low, .Local, call, ident.name, text_of(src, call.expr), u32(len(call.args)))
+        add_item(low, .Local, call, ident.name, text_of(source, call.expr), u32(len(call.args)))
         for arg in call.args {
             if pair, named := arg.derived.(^ast.Field_Value); named {
-                add_item(low, .Arg, arg, text_of(src, pair.field), text_of(src, pair.value))
+                add_item(low, .Arg, arg, text_of(source, pair.field), text_of(source, pair.value))
             } else {
-                add_item(low, .Arg, arg, "", text_of(src, arg))
+                add_item(low, .Arg, arg, "", text_of(source, arg))
             }
         }
     }
@@ -1592,19 +1592,19 @@ add_fields :: proc(low: ^Lowering, kind: IR_Item_Kind, list: ^ast.Field_List) ->
     if list == nil {
         return 0
     }
-    src := low.ir.src
+    source := low.ir.source
     for field in list.list {
         if field == nil {
             continue
         }
-        type := text_of(src, field.type)
+        type := text_of(source, field.type)
         flags := field_flags(field)
         if len(field.names) == 0 {
             add_item(low, kind, field, "", type, flags = flags)
             count += 1
         }
         for name in field.names {
-            label := text_of(src, name)
+            label := text_of(source, name)
             if name != nil && field.type != nil && name.pos.offset == field.type.pos.offset {
                 label = ""
             }
@@ -1690,7 +1690,7 @@ lower_foreign_import :: proc(low: ^Lowering, n: ^ast.Foreign_Import_Decl) {
         if path_expr == nil {
             continue
         }
-        path := unquote(text_of(low.ir.src, path_expr))
+        path := unquote(text_of(low.ir.source, path_expr))
         _, _ = append(
             &low.ir.imports,
             IR_Import {
@@ -1733,8 +1733,12 @@ lower_comments :: proc(ir: ^IR_File, file: ^ast.File) {
         }
         for token in group.list {
             offset := token.pos.offset
-            line_start, _ := clamp_range(ir.src, i64(offset - (token.pos.column - 1)), i64(offset))
-            before := strings.trim_prefix(ir.src[line_start:min(offset, len(ir.src))], BOM)
+            line_start, _ := clamp_range(
+                ir.source,
+                i64(offset - (token.pos.column - 1)),
+                i64(offset),
+            )
+            before := strings.trim_prefix(ir.source[line_start:min(offset, len(ir.source))], BOM)
             _, _ = append(
                 &ir.comments,
                 IR_Comment {
@@ -1775,18 +1779,18 @@ named_ident_offset :: proc(node: ^ast.Node) -> u32 {
 }
 
 @(private = "file")
-text_of :: proc(src: string, node: ^ast.Node) -> string {
+text_of :: proc(source: string, node: ^ast.Node) -> string {
     if node == nil {
         return ""
     }
-    start, end := clamp_range(src, i64(node.pos.offset), i64(node.end.offset))
-    return src[start:end]
+    start, end := clamp_range(source, i64(node.pos.offset), i64(node.end.offset))
+    return source[start:end]
 }
 
 @(private = "file")
-clamp_range :: proc(src: string, start, end: i64) -> (i64, i64) {
-    lo := clamp(start, 0, i64(len(src)))
-    return lo, clamp(end, lo, i64(len(src)))
+clamp_range :: proc(source: string, start, end: i64) -> (i64, i64) {
+    lo := clamp(start, 0, i64(len(source)))
+    return lo, clamp(end, lo, i64(len(source)))
 }
 
 @(private = "file")

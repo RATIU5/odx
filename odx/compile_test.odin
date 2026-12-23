@@ -218,13 +218,13 @@ finish_compile_records_where_a_strict_check_wrote_the_semantics :: proc(t: ^test
     defer os.remove_all(semantics_dir)
     for d in ([]string{"good", "broken", "loose"}) {
         testing.expect_value(t, os.make_directory(fmt.tprintf("%s/%s", root, d)), nil)
-        src := fmt.tprintf("package %s\n\nx :: 1\n", d)
+        source := fmt.tprintf("package %s\n\nx :: 1\n", d)
         if d == "broken" {
-            src = "package broken\n\nx :: proc( {\n"
+            source = "package broken\n\nx :: proc( {\n"
         }
         testing.expect_value(
             t,
-            os.write_entire_file(fmt.tprintf("%s/%s/a.odin", root, d), src),
+            os.write_entire_file(fmt.tprintf("%s/%s/a.odin", root, d), source),
             nil,
         )
     }
@@ -272,7 +272,7 @@ link_name_clash_drops_only_a_foreign_procedure_at_the_other_position :: proc(t: 
     testing.expect_value(t, err, nil)
     defer os.remove_all(dir)
     path := fmt.aprintf("%s/decls.odin", dir, allocator = allocator)
-    src := `package decls
+    source := `package decls
 
 foreign import libc "system:c"
 
@@ -294,7 +294,7 @@ when ODIN_OS == .Darwin {
 @(export, link_name="defined")
 defined :: proc "c" () {}
 `
-    testing.expect_value(t, os.write_entire_file(path, src), nil)
+    testing.expect_value(t, os.write_entire_file(path, source), nil)
     foreign_decls := make(map[string][]Position, 0, allocator)
 
     cases := []struct {
@@ -311,11 +311,11 @@ defined :: proc "c" () {}
     }
     for c in cases {
         entry := Compiler_Entry {
-            kind = .Error,
-            file = "/elsewhere/a.odin",
-            line = 1,
-            col  = 1,
-            msgs = {
+            kind     = .Error,
+            file     = "/elsewhere/a.odin",
+            line     = 1,
+            col      = 1,
+            messages = {
                 "Non-unique linking name for procedure 'x'",
                 fmt.tprintf("\tother at %s%s", path, c.other_at),
             },
@@ -324,11 +324,11 @@ defined :: proc "c" () {}
         testing.expectf(t, got == c.want, "%s: got %v, want %v", c.name, got, c.want)
     }
     other := Compiler_Entry {
-        kind = .Error,
-        file = "/elsewhere/a.odin",
-        line = 1,
-        col  = 1,
-        msgs = {"Cannot convert", fmt.tprintf("\tother at %s(6:2)", path)},
+        kind     = .Error,
+        file     = "/elsewhere/a.odin",
+        line     = 1,
+        col      = 1,
+        messages = {"Cannot convert", fmt.tprintf("\tother at %s(6:2)", path)},
     }
     testing.expect(t, !clashes_with_foreign_procedure(other, &foreign_decls, allocator))
 }

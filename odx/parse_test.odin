@@ -25,17 +25,17 @@ NESTING_SHAPES := [?]Nesting_Shape {
     {"procedure literals", "f :: proc() {\n", "p := proc() {\n", "", "}\n", "}\n", 1479},
     {"binary operators", "X :: ", "1 + ", "1", "", "\n", 4750},
     {"array types", "X :: ", "[1]", "int", "", "\n", 3871},
-    {"250 pointers per parenthesis", "x: ", PTR250 + "(", "int", ")", "\n", 65},
+    {"250 pointers per parenthesis", "x: ", POINTERS250 + "(", "int", ")", "\n", 65},
     {"map types", "x: ", "map[int]", "int", "", "\n", 3871},
     {"distinct types", "X :: ", "distinct ", "int", "", "\n", 3578},
     {"procedure results", "x: ", "proc() -> ", "int", "", "\n", 3236},
 }
 
 @(private = "file")
-PTR250 :: PTR50 + PTR50 + PTR50 + PTR50 + PTR50
+POINTERS250 :: POINTERS50 + POINTERS50 + POINTERS50 + POINTERS50 + POINTERS50
 
 @(private = "file")
-PTR50 :: "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+POINTERS50 :: "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
 
 // odx must never end on a file the compiler accepts, so the work stack has to carry the parser
 // well past the depth that ends the compiler. Twice that depth is the margin the stack was sized
@@ -50,7 +50,7 @@ the_work_stack_carries_the_parser_twice_as_deep_as_the_compiler_goes :: proc(t: 
         failed: i32
         for shape, i in NESTING_SHAPES {
             depth := 2 * shape.compiler_dies_at
-            src := strings.concatenate(
+            source := strings.concatenate(
                 {
                     "package a\n\n",
                     shape.head,
@@ -61,7 +61,7 @@ the_work_stack_carries_the_parser_twice_as_deep_as_the_compiler_goes :: proc(t: 
                 },
                 context.allocator,
             )
-            if _, parse_error := parse_source(src, context.allocator); parse_error != nil {
+            if _, parse_error := parse_source(source, context.allocator); parse_error != nil {
                 failed |= 1 << u32(i)
             }
             virtual.arena_free_all(&arena)
@@ -83,15 +83,15 @@ parse_source_reports_a_file_without_a_package_clause :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
 
     cases := []struct {
-        name, src: string,
-        offset:    u32,
+        name, source: string,
+        offset:       u32,
     } {
         {"a 0-byte file, for which the parser reports nothing", "", 0},
         {"a file of blank lines", "\n\n", 2},
         {"a comment-only file", "// note\n", 8},
     }
     for c in cases {
-        _, parse_error := parse_source(c.src, context.allocator)
+        _, parse_error := parse_source(c.source, context.allocator)
         e, found := parse_error.?
         testing.expectf(
             t,

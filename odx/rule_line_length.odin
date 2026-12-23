@@ -25,14 +25,14 @@ Layout :: struct {
 // Measures a tab as `TAB_WIDTH` columns, each of `layout`'s gaps as one column and every other code
 // point as one, and skips `layout`'s `foreign` declaration lines. Each message is allocated with
 // `findings`' allocator, and the findings borrow `path`.
-check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout: Layout) {
+check_line_length :: proc(findings: ^[dynamic]Finding, path, source: string, layout: Layout) {
     assert(findings != nil)
     // The walk records a literal's own gaps before the gaps of the literals nested in it.
     gaps := layout.gaps[:]
     slice.sort_by(gaps, proc(a, b: Alignment_Gap) -> bool {return a.byte_offset < b.byte_offset})
     skipped := layout.foreign_decl_lines[:]
 
-    rest := strings.trim_prefix(src, BOM)
+    rest := strings.trim_prefix(source, BOM)
     line_number: u32
     for len(rest) > 0 {
         line := rest
@@ -40,7 +40,7 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
         if end := strings.index_byte(rest, '\n'); end >= 0 {
             line, next = rest[:end], end + 1
         }
-        start := len(src) - len(rest)
+        start := len(source) - len(rest)
         rest = rest[next:]
         line = strings.trim_suffix(line, "\r")
         line_number += 1
@@ -92,47 +92,47 @@ check_line_length :: proc(findings: ^[dynamic]Finding, path, src: string, layout
     }
 }
 
-record_struct_gaps :: proc(layout: ^Layout, src: string, fields: ^ast.Field_List) {
+record_struct_gaps :: proc(layout: ^Layout, source: string, fields: ^ast.Field_List) {
     for field in fields.list {
-        record_gap_after_colon(layout, src, u32(field.type.pos.offset))
+        record_gap_after_colon(layout, source, u32(field.type.pos.offset))
     }
 }
 
-record_bit_field_gaps :: proc(layout: ^Layout, src: string, fields: []^ast.Bit_Field_Field) {
+record_bit_field_gaps :: proc(layout: ^Layout, source: string, fields: []^ast.Bit_Field_Field) {
     for field in fields {
-        record_gap_after_colon(layout, src, u32(field.type.pos.offset))
+        record_gap_after_colon(layout, source, u32(field.type.pos.offset))
         pipe := field.bit_size.pos.offset - 1
-        for src[pipe] == ' ' {
+        for source[pipe] == ' ' {
             pipe -= 1
         }
-        if src[pipe] == '|' {
-            record_gap(layout, src, u32(field.type.end.offset), u32(pipe))
+        if source[pipe] == '|' {
+            record_gap(layout, source, u32(field.type.end.offset), u32(pipe))
         }
     }
 }
 
-record_value_gaps :: proc(layout: ^Layout, src: string, elems: []^ast.Expr) {
+record_value_gaps :: proc(layout: ^Layout, source: string, elems: []^ast.Expr) {
     for elem in elems {
         if value, named := elem.derived.(^ast.Field_Value); named {
-            record_gap(layout, src, u32(value.field.end.offset), u32(value.sep.offset))
+            record_gap(layout, source, u32(value.field.end.offset), u32(value.sep.offset))
         }
     }
 }
 
 @(private = "file")
-record_gap_after_colon :: proc(layout: ^Layout, src: string, type_offset: u32) {
+record_gap_after_colon :: proc(layout: ^Layout, source: string, type_offset: u32) {
     colon := type_offset - 1
-    for src[colon] == ' ' {
+    for source[colon] == ' ' {
         colon -= 1
     }
-    if src[colon] == ':' {
-        record_gap(layout, src, colon + 1, type_offset)
+    if source[colon] == ':' {
+        record_gap(layout, source, colon + 1, type_offset)
     }
 }
 
 @(private = "file")
-record_gap :: proc(layout: ^Layout, src: string, from, to: u32) {
-    if to < from + 2 || strings.trim_left(src[from:to], " ") != "" {
+record_gap :: proc(layout: ^Layout, source: string, from, to: u32) {
+    if to < from + 2 || strings.trim_left(source[from:to], " ") != "" {
         return
     }
     _, _ = append(&layout.gaps, Alignment_Gap{from, to - from})

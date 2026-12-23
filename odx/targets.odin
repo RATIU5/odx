@@ -154,17 +154,17 @@ file_name_targets :: proc(name: string) -> (targets: Targets) {
     stem := remove_extension(name)
     n := strings.last_index_byte(stem, '_') + 1
     assert(n <= len(stem))
-    str1 := stem[n:]
-    if str1 == stem {
+    last_part := stem[n:]
+    if last_part == stem {
         return ALL_TARGETS
     }
-    str2 := stem[:max(n - 1, 0)]
-    str2 = str2[strings.last_index_byte(str2, '_') + 1:]
+    previous_part := stem[:max(n - 1, 0)]
+    previous_part = previous_part[strings.last_index_byte(previous_part, '_') + 1:]
 
-    os1, _, _ := os_from_string(str1)
-    arch1 := arch_from_string(str1)
-    os2, _, _ := os_from_string(str2)
-    arch2 := arch_from_string(str2)
+    os1, _, _ := os_from_string(last_part)
+    arch1 := arch_from_string(last_part)
+    os2, _, _ := os_from_string(previous_part)
+    arch2 := arch_from_string(previous_part)
     for t in Target {
         info := TARGETS[t]
         excluded: bool
@@ -225,7 +225,7 @@ parse_build_tag :: proc(tag: string, target: Target) -> bool {
         this_kind_correct := true
         this_kind_os_seen := false
         this_kind_arch_seen := false
-        num_tokens := 0
+        token_count := 0
         // odx:ignore loop-bound each pass consumes a tag token and it ends with the tag
         for {
             p: string
@@ -251,17 +251,17 @@ parse_build_tag :: proc(tag: string, target: Target) -> bool {
                 continue
             }
 
-            os, subtarget, subtarget_str := os_from_string(p)
+            os, subtarget, subtarget_text := os_from_string(p)
             arch := arch_from_string(p)
-            num_tokens += 1
+            token_count += 1
             os_repeated := this_kind_os_seen && os != .Invalid
             arch_repeated := this_kind_arch_seen && arch != .Invalid
-            if num_tokens > 2 || os_repeated || arch_repeated {
+            if token_count > 2 || os_repeated || arch_repeated {
                 break
             }
             is_ios_subtarget := false
             if subtarget == .Invalid {
-                if !equal_ignore_case(subtarget_str, "ios") {
+                if !equal_ignore_case(subtarget_text, "ios") {
                     break
                 }
                 is_ios_subtarget = true
@@ -269,7 +269,7 @@ parse_build_tag :: proc(tag: string, target: Target) -> bool {
 
             if os != .Invalid {
                 this_kind_os_seen = true
-                is_explicit_default_subtarget := equal_ignore_case(subtarget_str, "default")
+                is_explicit_default_subtarget := equal_ignore_case(subtarget_text, "default")
                 same_subtarget :=
                     (subtarget == .Default && !is_explicit_default_subtarget) ||
                     subtarget == SELECTED_SUBTARGET
@@ -372,15 +372,15 @@ tag_get_token :: proc(text, token_bytes: string) -> (token, rest: string) {
 // `get_target_os_from_string` in build_settings.cpp:954. The subtarget follows the first `:`.
 @(private = "file")
 os_from_string :: proc(
-    str: string,
+    text: string,
 ) -> (
     os: Target_Os,
     subtarget: Subtarget,
-    subtarget_str: string,
+    subtarget_text: string,
 ) {
-    os_name := str
-    if i := strings.index_byte(str, ':'); i >= 0 {
-        os_name, subtarget_str = str[:i], str[i + 1:]
+    os_name := text
+    if i := strings.index_byte(text, ':'); i >= 0 {
+        os_name, subtarget_text = text[:i], text[i + 1:]
     }
     for name, kind in TARGET_OS_NAMES {
         if equal_ignore_case(name, os_name) {
@@ -389,14 +389,15 @@ os_from_string :: proc(
         }
     }
     switch {
-    case len(subtarget_str) == 0:
+    case len(subtarget_text) == 0:
         subtarget = .Default
-    case equal_ignore_case(subtarget_str, "generic"), equal_ignore_case(subtarget_str, "default"):
+    case equal_ignore_case(subtarget_text, "generic"),
+         equal_ignore_case(subtarget_text, "default"):
         subtarget = .Default
     case:
         subtarget = .Invalid
         for name, kind in SUBTARGET_NAMES {
-            if kind != .Default && kind != .Invalid && equal_ignore_case(name, subtarget_str) {
+            if kind != .Default && kind != .Invalid && equal_ignore_case(name, subtarget_text) {
                 subtarget = kind
                 break
             }
@@ -407,9 +408,9 @@ os_from_string :: proc(
 
 // `get_target_arch_from_string` in build_settings.cpp:997.
 @(private = "file")
-arch_from_string :: proc(str: string) -> Target_Arch {
+arch_from_string :: proc(text: string) -> Target_Arch {
     for name, kind in TARGET_ARCH_NAMES {
-        if equal_ignore_case(name, str) {
+        if equal_ignore_case(name, text) {
             return kind
         }
     }

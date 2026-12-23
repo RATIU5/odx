@@ -5,14 +5,14 @@ import "core:strings"
 import "core:testing"
 
 @(private = "file")
-file_of_text :: proc(src: string, package_line, package_col: u32) -> Source_File {
+file_of_text :: proc(source: string, package_line, package_col: u32) -> Source_File {
     file := Source_File {
         path         = "a.odin",
         package_line = package_line,
         package_col  = package_col,
         findings     = make([dynamic]Finding, context.allocator),
     }
-    check_long_file(&file, src)
+    check_long_file(&file, source)
     return file
 }
 
@@ -32,11 +32,11 @@ long_file_reports_more_than_the_limit_at_the_package_clause :: proc(t: ^testing.
         {"one over without a final newline", LONG_FILE_LIMIT + 1, false, true},
     }
     for c in cases {
-        src := strings.repeat("//\n", int(c.lines), context.temp_allocator)
+        source := strings.repeat("//\n", int(c.lines), context.temp_allocator)
         if !c.final_newline {
-            src = strings.trim_suffix(src, "\n")
+            source = strings.trim_suffix(source, "\n")
         }
-        file := file_of_text(src, 3, 1)
+        file := file_of_text(source, 3, 1)
         if !c.want {
             testing.expectf(t, len(file.findings) == 0, "%s: got %v", c.name, file.findings)
             continue

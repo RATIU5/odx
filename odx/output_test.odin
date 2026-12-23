@@ -643,16 +643,16 @@ max_findings_caps_the_finding_lines_and_keeps_the_true_summary :: proc(t: ^testi
         want_out: string,
         want_err: string,
     } {
-        {{max_findings = 2}, A + B + SUMMARY, "odx: showing 2 of 3 findings\n"},
-        {{max_findings = 3}, A + B + C + SUMMARY, ""},
-        {{max_findings = 9}, A + B + C + SUMMARY, ""},
-        {{pending = true, max_findings = 2}, A + B + SUMMARY, "odx: showing 2 of 5 findings\n"},
+        {{findings_max = 2}, A + B + SUMMARY, "odx: showing 2 of 3 findings\n"},
+        {{findings_max = 3}, A + B + C + SUMMARY, ""},
+        {{findings_max = 9}, A + B + C + SUMMARY, ""},
+        {{pending = true, findings_max = 2}, A + B + SUMMARY, "odx: showing 2 of 5 findings\n"},
         {
-            {pending = true, max_findings = 4},
+            {pending = true, findings_max = 4},
             A + B + C + P + SUMMARY,
             "odx: showing 4 of 5 findings\n" + HEADER,
         },
-        {{pending = true, max_findings = 5}, A + B + C + P + Q + SUMMARY, HEADER},
+        {{pending = true, findings_max = 5}, A + B + C + P + Q + SUMMARY, HEADER},
     }
     for c in cases {
         result := five_findings()
@@ -687,7 +687,7 @@ max_findings_note_follows_the_run_notes_and_hides_the_notes_of_cut_findings :: p
 
     w: Written
     defer destroy_written(&w)
-    write_to_builders(t, &w, result, {pending = true, max_findings = 1})
+    write_to_builders(t, &w, result, {pending = true, findings_max = 1})
 
     testing.expect_value(
         t,

@@ -15,12 +15,12 @@ Entry_Kind :: enum u8 {
 
 // One error or warning as the compiler reported it.
 Compiler_Entry :: struct {
-    kind: Entry_Kind,
+    kind:     Entry_Kind,
     // The compiler's absolute path, or "" for a null `pos`.
-    file: string,
-    line: u32,
-    col:  u32,
-    msgs: []string,
+    file:     string,
+    line:     u32,
+    col:      u32,
+    messages: []string,
 }
 
 Clean :: struct {}
@@ -148,14 +148,14 @@ read_entry :: proc(item: json.Value) -> (entry: Compiler_Entry, ok: bool) {
     if len(list) == 0 {
         return
     }
-    msgs := make([]string, len(list), context.allocator)
-    assert(len(msgs) > 0)
+    messages := make([]string, len(list), context.allocator)
+    assert(len(messages) > 0)
     for m, i in list {
-        msgs[i] = m.(json.String) or_return
+        messages[i] = m.(json.String) or_return
     }
-    entry.msgs = msgs
+    entry.messages = messages
     entry.kind =
-        .Error if kind == "error" || strings.has_prefix(msgs[0], "Syntax Error:") else .Warning
+        .Error if kind == "error" || strings.has_prefix(messages[0], "Syntax Error:") else .Warning
     #partial switch pos in object["pos"] {
     case json.Null:
     case json.Object:
@@ -236,7 +236,7 @@ normalize :: proc(
     placed: Placed,
 ) {
     context.allocator = allocator
-    message := join_msgs(entry.msgs)
+    message := join_messages(entry.messages)
     message = delete_ids(message)
     message = rewrite_roots(message, code)
 
@@ -252,7 +252,7 @@ normalize :: proc(
     }
 
     if in_odin_root_or_vendored(placed.located.path, code) {
-        if caller, found := last_owned_caller(entry.msgs, code); found {
+        if caller, found := last_owned_caller(entry.messages, code); found {
             message = fmt.aprintf(
                 "%s (reported at %s:%d:%d)",
                 message,
@@ -277,9 +277,9 @@ normalize :: proc(
 }
 
 @(private = "file")
-join_msgs :: proc(msgs: []string) -> string {
+join_messages :: proc(messages: []string) -> string {
     b := strings.builder_make(context.allocator)
-    for m in msgs {
+    for m in messages {
         line := strings.trim_space(m)
         if line == "" {
             continue
@@ -406,8 +406,8 @@ Located :: struct {
 // The last `<path>(<line>:<col>) at caller location` line that lies in a strict or pending package.
 // It is read from the lines, before they are joined, so a path with spaces still parses.
 @(private = "file", require_results)
-last_owned_caller :: proc(msgs: []string, code: Code_Map) -> (caller: Located, found: bool) {
-    #reverse for m in msgs {
+last_owned_caller :: proc(messages: []string, code: Code_Map) -> (caller: Located, found: bool) {
+    #reverse for m in messages {
         line := strings.trim_space(m)
         located := strings.trim_suffix(line, " at caller location")
         if len(located) == len(line) {
@@ -499,8 +499,8 @@ read_redeclaration :: proc(
     IN_SCOPE :: "' in this scope"
     ENTRY_POINT :: "Redeclaration of the entry point procedure '"
     context.allocator = allocator
-    assert(len(entry.msgs) > 0)
-    first := entry.msgs[0]
+    assert(len(entry.messages) > 0)
+    first := entry.messages[0]
     switch {
     case len(first) > len(ENTRY_POINT) &&
          strings.has_prefix(first, ENTRY_POINT) &&
@@ -514,7 +514,7 @@ read_redeclaration :: proc(
         return
     }
     others := make([dynamic]Located, allocator)
-    for m in entry.msgs[1:] {
+    for m in entry.messages[1:] {
         line := strings.trim_space(m)
         // The compiler ends an entry about a `main` in package main with this line.
         if strings.has_prefix(line, "Suggestion: ") {
@@ -597,17 +597,17 @@ read_duplicate_package :: proc(
 ) {
     PREVIOUS :: " found at previous location"
     context.allocator = allocator
-    last := len(entry.msgs) - 1
-    if last < 1 || !strings.has_prefix(entry.msgs[0], "Duplicate declaration of 'package ") {
+    last := len(entry.messages) - 1
+    if last < 1 || !strings.has_prefix(entry.messages[0], "Duplicate declaration of 'package ") {
         return
     }
-    line := strings.trim_space(entry.msgs[last])
+    line := strings.trim_space(entry.messages[last])
     located := strings.trim_suffix(line, PREVIOUS)
     if len(located) == len(line) {
         return
     }
     d.other = read_located(located, code) or_return
-    d.text = rewrite_roots(delete_ids(join_msgs(entry.msgs[:last])), code)
+    d.text = rewrite_roots(delete_ids(join_messages(entry.messages[:last])), code)
     d.placed = placed
     return d, true
 }

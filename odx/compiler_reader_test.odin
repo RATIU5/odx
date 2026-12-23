@@ -22,7 +22,7 @@ SYNTAX_ENTRY ::
     `"end_column": 0}, "msgs": ["Syntax Error: Expected '}', got 'EOF'"]}`
 
 @(private = "file")
-NO_MSGS_ENTRY :: `{"type": "error", "pos": null, "msgs": []}`
+NO_MESSAGES_ENTRY :: `{"type": "error", "pos": null, "msgs": []}`
 
 // The compiler's own layout: one pretty-printed document and a trailing newline.
 @(private = "file")
@@ -181,7 +181,7 @@ read_check_distrusts_every_other_run :: proc(t: ^testing.T) {
             "exit 1, an entry without messages",
             1,
             false,
-            document(1, NO_MSGS_ENTRY),
+            document(1, NO_MESSAGES_ENTRY),
             "untrusted",
             0,
         },
@@ -255,8 +255,8 @@ read_check_types_each_entry_and_keeps_its_position :: proc(t: ^testing.T) {
     testing.expect_value(t, d.entries[0].file, "/r/a.odin")
     testing.expect_value(t, d.entries[0].line, 3)
     testing.expect_value(t, d.entries[0].col, 5)
-    testing.expect_value(t, len(d.entries[0].msgs), 1)
-    testing.expect_value(t, d.entries[0].msgs[0], `Cannot convert '"s"' to 'int'`)
+    testing.expect_value(t, len(d.entries[0].messages), 1)
+    testing.expect_value(t, d.entries[0].messages[0], `Cannot convert '"s"' to 'int'`)
     testing.expect_value(t, d.entries[1].kind, Entry_Kind.Warning)
     testing.expect_value(t, d.entries[2].kind, Entry_Kind.Error)
     testing.expect_value(t, d.entries[2].col, 0)
@@ -297,11 +297,11 @@ normalize_joins_msgs_and_relocates_an_odin_root_location_to_the_repo_caller :: p
     packages := make(map[string]Package_Status, context.temp_allocator)
     packages["core1"] = .Strict
     entry := Compiler_Entry {
-        kind = .Error,
-        file = "/odin/core/slice/slice.odin",
-        line = 727,
-        col  = 68,
-        msgs = {
+        kind     = .Error,
+        file     = "/odin/core/slice/slice.odin",
+        line     = 727,
+        col      = 68,
+        messages = {
             "'where' clause evaluated to false:",
             "\tintrinsics.type_is_ordered(T)",
             "",
@@ -337,22 +337,22 @@ normalize_keeps_a_location_with_no_caller_in_a_strict_or_pending_package :: proc
     allocator := context.temp_allocator
 
     in_vendored := Compiler_Entry {
-        kind = .Error,
-        file = "/repo/third_party/dep/dep.odin",
-        line = 4,
-        col  = 9,
-        msgs = {"Cannot convert '\"s\"' to 'int'"},
+        kind     = .Error,
+        file     = "/repo/third_party/dep/dep.odin",
+        line     = 4,
+        col      = 9,
+        messages = {"Cannot convert '\"s\"' to 'int'"},
     }
     got := normalize(in_vendored, code, checked, allocator)
     testing.expect_value(t, got.located.path, "third_party/dep/dep.odin")
     testing.expect_value(t, got.relocated, false)
 
     caller_outside := Compiler_Entry {
-        kind = .Error,
-        file = "/odin/core/slice/slice.odin",
-        line = 727,
-        col  = 68,
-        msgs = {
+        kind     = .Error,
+        file     = "/odin/core/slice/slice.odin",
+        line     = 727,
+        col      = 68,
+        messages = {
             "'where' clause evaluated to false:",
             "/odin/core/x/x.odin(3:2) at caller location",
         },
@@ -375,11 +375,11 @@ normalize_relocates_to_the_last_caller_in_a_strict_or_pending_package :: proc(t:
     packages["wrap"] = .Pending
     checked := test_package("app", Source_File{path = "app/app.odin"})
     entry := Compiler_Entry {
-        kind = .Error,
-        file = "/odin/core/slice/slice.odin",
-        line = 727,
-        col  = 68,
-        msgs = {
+        kind     = .Error,
+        file     = "/odin/core/slice/slice.odin",
+        line     = 727,
+        col      = 68,
+        messages = {
             "'where' clause evaluated to false:",
             "/repo/app/app.odin(10:9) at caller location",
             "/repo/wrap/wrap.odin(6:9) at caller location",
@@ -403,11 +403,11 @@ normalize_deletes_internal_ids :: proc(t: ^testing.T) {
     messages: [2]string
     for id, i in ([]string{"s1:a.odin!85", "s1:b c.odin!121"}) {
         entry := Compiler_Entry {
-            kind = .Error,
-            file = "/repo/s1/a.odin",
-            line = 7,
-            col  = 19,
-            msgs = {
+            kind     = .Error,
+            file     = "/repo/s1/a.odin",
+            line     = 7,
+            col      = 19,
+            messages = {
                 fmt.tprintf(
                     "Cannot assign value 'proc(a: string, b: int) -> bool {{...}} /* %s */' " +
                     "of type 'proc(string, int) -> bool'",
@@ -515,11 +515,11 @@ normalize_maps_a_real_path_back_to_the_checked_packages_link :: proc(t: ^testing
 code_map_realpaths_a_symlinked_repo_root :: proc(t: ^testing.T) {
     allocator := context.temp_allocator
 
-    tmp, err := os.make_directory_temp("", "odx-code-map-*", allocator)
+    temporary_dir, err := os.make_directory_temp("", "odx-code-map-*", allocator)
     testing.expect_value(t, err, nil)
-    defer os.remove_all(tmp)
-    real_dir := fmt.aprintf("%s/real", tmp, allocator = allocator)
-    link_dir := fmt.aprintf("%s/link", tmp, allocator = allocator)
+    defer os.remove_all(temporary_dir)
+    real_dir := fmt.aprintf("%s/real", temporary_dir, allocator = allocator)
+    link_dir := fmt.aprintf("%s/link", temporary_dir, allocator = allocator)
     testing.expect_value(t, os.make_directory(real_dir), nil)
     testing.expect_value(t, os.make_directory(fmt.tprintf("%s/app", real_dir)), nil)
     testing.expect_value(t, os.symlink(real_dir, link_dir), nil)
@@ -604,25 +604,25 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     code := test_code_map(packages)
     checked := test_package("tools", Source_File{path = "tools/a.odin"})
     in_scope :: proc(file: string, line: u32, at: ..string) -> Compiler_Entry {
-        msgs := make([dynamic]string, context.temp_allocator)
-        _, _ = append(&msgs, "Redeclaration of 'main' in this scope")
+        messages := make([dynamic]string, context.temp_allocator)
+        _, _ = append(&messages, "Redeclaration of 'main' in this scope")
         for a in at {
-            _, _ = append(&msgs, fmt.tprintf("\tat /repo/tools/%s", a))
+            _, _ = append(&messages, fmt.tprintf("\tat /repo/tools/%s", a))
         }
-        return {.Error, fmt.tprintf("/repo/tools/%s", file), line, 1, msgs[:]}
+        return {.Error, fmt.tprintf("/repo/tools/%s", file), line, 1, messages[:]}
     }
     entry_point :: proc(file: string, line: u32) -> Compiler_Entry {
-        msgs := make([]string, 2, context.temp_allocator)
-        msgs[0] = "Redeclaration of the entry point procedure 'main'"
-        msgs[1] = SUGGESTION
-        return {.Error, fmt.tprintf("/repo/tools/%s", file), line, 1, msgs}
+        messages := make([]string, 2, context.temp_allocator)
+        messages[0] = "Redeclaration of the entry point procedure 'main'"
+        messages[1] = SUGGESTION
+        return {.Error, fmt.tprintf("/repo/tools/%s", file), line, 1, messages}
     }
     // The compiler ends each entry about a `main` in package main with this line.
     suggested :: proc(entry: Compiler_Entry) -> Compiler_Entry {
-        msgs := make([dynamic]string, context.temp_allocator)
-        _, _ = append(&msgs, ..entry.msgs)
-        _, _ = append(&msgs, SUGGESTION)
-        return {entry.kind, entry.file, entry.line, entry.col, msgs[:]}
+        messages := make([dynamic]string, context.temp_allocator)
+        _, _ = append(&messages, ..entry.messages)
+        _, _ = append(&messages, SUGGESTION)
+        return {entry.kind, entry.file, entry.line, entry.col, messages[:]}
     }
     // Two orders the compiler may use for one package, plus a local redeclaration.
     runs := [][]Compiler_Entry {
@@ -649,7 +649,7 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
         records := make([dynamic]Redeclaration, context.temp_allocator)
         for e in entries {
             r, ok := read_redeclaration(e, normalize(e, code, checked, allocator), code, allocator)
-            testing.expectf(t, ok, "run %d: not read as a redeclaration: %v", i, e.msgs)
+            testing.expectf(t, ok, "run %d: not read as a redeclaration: %v", i, e.messages)
             _, _ = append(&records, r)
         }
         got := settle_redeclarations(records[:], allocator)
@@ -717,12 +717,13 @@ settle_duplicate_packages_gives_one_finding_at_the_first_site_whatever_the_order
     checked := test_package("app", Source_File{path = "app/a.odin"})
     // The compiler's entry for a `util` at `at` that it read after the one at `named`.
     duplicate :: proc(at, named: string) -> Compiler_Entry {
-        msgs := make([]string, 4, context.temp_allocator)
-        msgs[0] = "Duplicate declaration of 'package util'"
-        msgs[1] = "\tA package name must be unique"
-        msgs[2] = "\tA package name is required for link name prefixing to have a consistent ABI"
-        msgs[3] = fmt.tprintf("/repo/%s/util/f0.odin(1:1) found at previous location", named)
-        return {.Error, fmt.tprintf("/repo/%s/util/f0.odin", at), 1, 1, msgs}
+        messages := make([]string, 4, context.temp_allocator)
+        messages[0] = "Duplicate declaration of 'package util'"
+        messages[1] = "\tA package name must be unique"
+        messages[2] =
+            "\tA package name is required for link name prefixing " + "to have a consistent ABI"
+        messages[3] = fmt.tprintf("/repo/%s/util/f0.odin(1:1) found at previous location", named)
+        return {.Error, fmt.tprintf("/repo/%s/util/f0.odin", at), 1, 1, messages}
     }
     TEXT ::
         "Duplicate declaration of 'package util' A package name must be unique " +
@@ -784,7 +785,7 @@ settle_duplicate_packages_gives_one_finding_at_the_first_site_whatever_the_order
                 code,
                 allocator,
             )
-            testing.expectf(t, ok, "%s: not read as a duplicate package: %v", c.name, e.msgs)
+            testing.expectf(t, ok, "%s: not read as a duplicate package: %v", c.name, e.messages)
             _, _ = append(&records, d)
         }
         got, of := settle_duplicate_packages(records[:], allocator)
@@ -848,10 +849,10 @@ settle_duplicate_packages_reports_in_the_repo_then_the_odin_root :: proc(t: ^tes
                 if !forward {
                     at, named = named, at
                 }
-                msgs := make([]string, 2, context.temp_allocator)
-                msgs[0] = "Duplicate declaration of 'package util'"
-                msgs[1] = fmt.tprintf("%s(1:1) found at previous location", absolute(named))
-                e := Compiler_Entry{.Error, absolute(at), 1, 1, msgs}
+                messages := make([]string, 2, context.temp_allocator)
+                messages[0] = "Duplicate declaration of 'package util'"
+                messages[1] = fmt.tprintf("%s(1:1) found at previous location", absolute(named))
+                e := Compiler_Entry{.Error, absolute(at), 1, 1, messages}
                 d, ok := read_duplicate_package(
                     e,
                     normalize(e, code, checked, allocator),
@@ -893,8 +894,8 @@ read_duplicate_package_takes_only_the_compilers_duplicate_package_entry :: proc(
     code := test_code_map(packages)
     checked := test_package("app", Source_File{path = "app/a.odin"})
     cases := []struct {
-        name: string,
-        msgs: []string,
+        name:     string,
+        messages: []string,
     } {
         {
             "a redeclared name",
@@ -915,7 +916,7 @@ read_duplicate_package_takes_only_the_compilers_duplicate_package_entry :: proc(
         },
     }
     for c in cases {
-        entry := Compiler_Entry{.Error, "/repo/app/a.odin", 1, 1, c.msgs}
+        entry := Compiler_Entry{.Error, "/repo/app/a.odin", 1, 1, c.messages}
         _, ok := read_duplicate_package(
             entry,
             normalize(entry, code, checked, allocator),

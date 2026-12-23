@@ -7,8 +7,8 @@ import "core:slice"
 import "core:strings"
 
 @(private = "file")
-MAX_CALLEES :: 8
-#assert(MAX_CALLEES > 1)
+CALLEES_MAX :: 8
+#assert(CALLEES_MAX > 1)
 
 @(private = "file", rodata)
 APPENDERS := [?]string{"append", "append_elem", "inject_at", "assign_at", "map_insert"}
@@ -84,7 +84,7 @@ param_is_stored :: proc(
     }
     work := make([dynamic]Kept_Param, context.temp_allocator)
     _, _ = append(&work, Kept_Param{first, name})
-    for i := 0; i < len(work) && i < MAX_CALLEES; i += 1 {
+    for i := 0; i < len(work) && i < CALLEES_MAX; i += 1 {
         if body_stores(sem, sources, work[i], &work) {
             return true
         }

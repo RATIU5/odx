@@ -239,8 +239,8 @@ discovery_lowers_each_parsed_file_into_ir_that_outlives_its_scratch :: proc(t: ^
         testing.expect_value(t, files[0].ir.decls[0].name, "answer")
         testing.expect_value(t, files[0].ir.decls[0].kind, IR_Decl_Kind.Proc)
     }
-    testing.expect_value(t, files[0].ir.src, "package pkg\n\nanswer :: proc() {}\n")
+    testing.expect_value(t, files[0].ir.source, "package pkg\n\nanswer :: proc() {}\n")
     testing.expect_value(t, files[1].parsed, false)
     testing.expect_value(t, len(files[1].ir.decls), 0)
-    testing.expect_value(t, files[1].ir.src, "")
+    testing.expect_value(t, files[1].ir.source, "")
 }

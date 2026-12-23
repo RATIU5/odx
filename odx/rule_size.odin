@@ -10,9 +10,9 @@ WIDE_DIRECTORY_LIMIT :: 15
 
 // The finding sits on the file's `package` clause, or at 1:1 when it has none. Its message is
 // allocated with the findings' allocator.
-check_long_file :: proc(file: ^Source_File, src: string) {
-    lines := strings.count(src, "\n")
-    if len(src) > 0 && src[len(src) - 1] != '\n' {
+check_long_file :: proc(file: ^Source_File, source: string) {
+    lines := strings.count(source, "\n")
+    if len(source) > 0 && source[len(source) - 1] != '\n' {
         lines += 1
     }
     if lines <= LONG_FILE_LIMIT {

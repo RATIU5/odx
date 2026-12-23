@@ -19,17 +19,17 @@ binding_covers_the_lines_each_fixture_expects :: proc(t: ^testing.T) {
         if !testing.expectf(t, read_err == nil, "%s: %v", path, read_err) {
             continue
         }
-        src := string(data)
-        tree, parse_error := parse_source(src, context.allocator)
+        source := string(data)
+        tree, parse_error := parse_source(source, context.allocator)
         if !testing.expectf(t, parse_error == nil, "%s doesn't parse: %v", path, parse_error) {
             continue
         }
-        line_starts := make_line_starts(src, context.allocator)
-        b := make_binder(src, line_starts, tree, context.allocator)
+        line_starts := make_line_starts(source, context.allocator)
+        b := make_binder(source, line_starts, tree, context.allocator)
         checked := 0
         for start, i in line_starts {
-            end := line_starts[i + 1] if i + 1 < len(line_starts) else u32(len(src))
-            line := src[start:end]
+            end := line_starts[i + 1] if i + 1 < len(line_starts) else u32(len(source))
+            line := source[start:end]
             marker := strings.index(line, "// odx:ignore")
             if marker < 0 {
                 continue
@@ -71,16 +71,16 @@ format_runs :: proc(runs: []Line_Run) -> string {
 }
 
 @(private = "file")
-read_source :: proc(t: ^testing.T, src: string) -> Source_File {
+read_source :: proc(t: ^testing.T, source: string) -> Source_File {
     file := Source_File {
         path   = "p.odin",
         parsed = true,
     }
-    tree, parse_error := parse_source(src, context.allocator)
+    tree, parse_error := parse_source(source, context.allocator)
     defer free(tree, context.allocator)
-    testing.expectf(t, parse_error == nil, "%q doesn't parse: %v", src, parse_error)
-    package_offset := i64(strings.index(src, "package p"))
-    read_ignores(&file, src, tree, package_offset, context.allocator, context.allocator)
+    testing.expectf(t, parse_error == nil, "%q doesn't parse: %v", source, parse_error)
+    package_offset := i64(strings.index(source, "package p"))
+    read_ignores(&file, source, tree, package_offset, context.allocator, context.allocator)
     return file
 }
 
@@ -111,10 +111,10 @@ file_ignore_needs_a_reason_and_its_own_line :: proc(t: ^testing.T) {
         "package p\n// odx:ignore-file   \n",
         "package p\nA :: 1 // odx:ignore-file r\n",
     }
-    for src in sources {
-        file := read_source(t, src)
-        testing.expectf(t, len(file.ignores) == 0, "%q: ignores %v", src, file.ignores)
-        if testing.expectf(t, len(file.findings) == 1, "%q: %v", src, file.findings) {
+    for source in sources {
+        file := read_source(t, source)
+        testing.expectf(t, len(file.ignores) == 0, "%q: ignores %v", source, file.ignores)
+        if testing.expectf(t, len(file.findings) == 1, "%q: %v", source, file.findings) {
             testing.expect_value(t, file.findings[0].rule, Rule.Ignore_Invalid)
         }
     }
@@ -129,13 +129,13 @@ line_ignore_wins_over_a_file_ignore :: proc(t: ^testing.T) {
         file_unused: bool,
     }
     for c in ([]Case{{{4}, true}, {{4, 1}, false}, {{4, 6}, false}}) {
-        src :=
+        source :=
             "package p\n\n// odx:ignore line-length a URL\nA :: 1\n" +
             "// odx:ignore-file r\nB :: 2\n"
         pkg := Package {
             files = make([dynamic]Source_File, context.allocator),
         }
-        _, _ = append(&pkg.files, read_source(t, src))
+        _, _ = append(&pkg.files, read_source(t, source))
         result: Result
         for line in c.lines {
             _, _ = append(

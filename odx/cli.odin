@@ -9,7 +9,7 @@ Check_Command :: struct {
     sarif:        bool,
     pending:      bool,
     // How many finding lines the text output prints, and 0 for all of them.
-    max_findings: i64,
+    findings_max: i64,
     summary_line: bool,
 }
 
@@ -48,7 +48,7 @@ FORMAT_COMMAND :: "__format"
 GROUP_COMMAND :: "__group"
 HELP_FLAG :: "--help"
 VERSION_FLAG :: "--version"
-MAX_FINDINGS_FLAG :: "--max-findings"
+FINDINGS_MAX_FLAG :: "--max-findings"
 SUMMARY_LINE_FLAG :: "--summary-line"
 
 // Exactly one command, or the `usage` error that explains why there is none.
@@ -115,12 +115,12 @@ parse_check :: proc(
             cmd.pending = true
         case SUMMARY_LINE_FLAG:
             cmd.summary_line = true
-        case MAX_FINDINGS_FLAG:
-            if cmd.max_findings > 0 {
-                return usage(allocator, "'%s' given twice for '%s'", MAX_FINDINGS_FLAG, name)
+        case FINDINGS_MAX_FLAG:
+            if cmd.findings_max > 0 {
+                return usage(allocator, "'%s' given twice for '%s'", FINDINGS_MAX_FLAG, name)
             }
             if i + 1 == len(rest) {
-                return usage(allocator, "'%s' for '%s' needs a number", MAX_FINDINGS_FLAG, name)
+                return usage(allocator, "'%s' for '%s' needs a number", FINDINGS_MAX_FLAG, name)
             }
             i += 1
             assert(i < len(rest))
@@ -129,12 +129,12 @@ parse_check :: proc(
                 return usage(
                     allocator,
                     "'%s' for '%s' needs a positive number, not '%s'",
-                    MAX_FINDINGS_FLAG,
+                    FINDINGS_MAX_FLAG,
                     name,
                     rest[i],
                 )
             }
-            cmd.max_findings = n
+            cmd.findings_max = n
         case:
             if dir == nil || dir^ != "" || strings.has_prefix(rest[i], "-") {
                 return bad_arg(allocator, name, rest[i])
@@ -143,8 +143,8 @@ parse_check :: proc(
         }
     }
     // A capped JSON document would leave out findings its schema promises.
-    if cmd.json && cmd.max_findings > 0 {
-        return usage(allocator, "'%s' can't be combined with '--json'", MAX_FINDINGS_FLAG)
+    if cmd.json && cmd.findings_max > 0 {
+        return usage(allocator, "'%s' can't be combined with '--json'", FINDINGS_MAX_FLAG)
     }
     if cmd.json && cmd.summary_line {
         return usage(allocator, "'%s' can't be combined with '--json'", SUMMARY_LINE_FLAG)
@@ -152,8 +152,8 @@ parse_check :: proc(
     if cmd.sarif && cmd.json {
         return usage(allocator, "'--sarif' can't be combined with '--json'")
     }
-    if cmd.sarif && cmd.max_findings > 0 {
-        return usage(allocator, "'%s' can't be combined with '--sarif'", MAX_FINDINGS_FLAG)
+    if cmd.sarif && cmd.findings_max > 0 {
+        return usage(allocator, "'%s' can't be combined with '--sarif'", FINDINGS_MAX_FLAG)
     }
     if cmd.sarif && cmd.summary_line {
         return usage(allocator, "'%s' can't be combined with '--sarif'", SUMMARY_LINE_FLAG)

@@ -17,19 +17,19 @@ Proc_Frame :: struct {
 }
 
 // The caller owns the slice, allocated with `context.allocator`.
-code_line_prefix_sums :: proc(src: string, comments: []^ast.Comment_Group) -> []u32 {
+code_line_prefix_sums :: proc(source: string, comments: []^ast.Comment_Group) -> []u32 {
     counter := Line_Counter {
         counts = make([dynamic]u32, 1, context.allocator),
     }
     offset := 0
     for group in comments {
         for comment in group.list {
-            count_span(&counter, src[offset:comment.pos.offset], true)
+            count_span(&counter, source[offset:comment.pos.offset], true)
             offset = comment.pos.offset + len(comment.text)
-            count_span(&counter, src[comment.pos.offset:offset], false)
+            count_span(&counter, source[comment.pos.offset:offset], false)
         }
     }
-    count_span(&counter, src[offset:], true)
+    count_span(&counter, source[offset:], true)
     end_line(&counter)
     return counter.counts[:]
 }

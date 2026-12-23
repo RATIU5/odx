@@ -276,11 +276,11 @@ a_link_name_clash_at_a_fifo_is_no_foreign_procedure :: proc(t: ^testing.T) {
 
     foreign_decls := make(map[string][]Position, context.allocator)
     entry := Compiler_Entry {
-        kind = .Error,
-        file = "/elsewhere/a.odin",
-        line = 1,
-        col  = 1,
-        msgs = {
+        kind     = .Error,
+        file     = "/elsewhere/a.odin",
+        line     = 1,
+        col      = 1,
+        messages = {
             "Non-unique linking name for procedure 'x'",
             fmt.aprintf("\tother at %s(6:2)", at(&repo, "x.odin"), allocator = context.allocator),
         },

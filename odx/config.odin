@@ -274,12 +274,12 @@ decode_key :: proc(
 }
 
 @(private = "file", require_results)
-decode_strings :: proc(value: Json_Value) -> (strs: [dynamic]string, ok: bool) {
+decode_strings :: proc(value: Json_Value) -> (texts: [dynamic]string, ok: bool) {
     array := value.(Json_Array) or_return
     for element in array {
-        _, _ = append(&strs, element.(string) or_return)
+        _, _ = append(&texts, element.(string) or_return)
     }
-    return strs, true
+    return texts, true
 }
 
 // The compiler rejects an empty name or path, a name that starts with a digit, a name already in

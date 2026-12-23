@@ -102,8 +102,8 @@ collect_path_refs :: proc(file: ^ast.File, refs: ^[dynamic]Path_Ref) {
 
 @(private = "file")
 Path_Collector :: struct {
-    src:  string,
-    refs: ^[dynamic]Path_Ref,
+    source: string,
+    refs:   ^[dynamic]Path_Ref,
 }
 
 @(private = "file")
@@ -165,8 +165,8 @@ add_path_ref :: proc(
         kind    = kind,
         written = strings.clone(written, allocator),
     }
-    line, col := text_position(c.src, i64(offset))
-    path_line, path_col := text_position(c.src, i64(path_offset))
+    line, col := text_position(c.source, i64(offset))
+    path_line, path_col := text_position(c.source, i64(path_offset))
     ref.line, ref.col = u32(line), u32(col)
     ref.path_line, ref.path_col = u32(path_line), u32(path_col)
     _, _ = append(c.refs, ref)
@@ -279,8 +279,8 @@ check_paths :: proc(
 }
 
 @(private = "file")
-MAX_LINKS :: 40
-#assert(MAX_LINKS >= posix._POSIX_SYMLOOP_MAX)
+LINKS_MAX :: 40
+#assert(LINKS_MAX >= posix._POSIX_SYMLOOP_MAX)
 
 // Returns the path with every symlink followed, or nil for a `system:` library or a collection odx
 // doesn't know, which name no path, and the first spelled component whose case differs from the
@@ -358,7 +358,7 @@ resolve_path :: proc(
         }
         links += 1
         target, err := os.read_link(current, r.allocator)
-        if err != nil || links > MAX_LINKS {
+        if err != nil || links > LINKS_MAX {
             missing_depth += 1
             continue
         }
