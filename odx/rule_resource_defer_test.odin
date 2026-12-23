@@ -7,6 +7,7 @@ import "core:testing"
 @(private = "file")
 RESOURCE_SOURCE :: `package fx
 
+import "core:fmt"
 import "core:mem"
 import "core:strings"
 
@@ -175,6 +176,103 @@ returns_only_a_length :: proc(a: string) -> int {
 Reader :: struct {
     allocator: mem.Allocator,
 }
+
+Wrapped :: struct {
+    name:      string,
+    all:       []string,
+    allocator: mem.Allocator,
+}
+
+wrap :: proc(s: string) -> Wrapped {
+    return Wrapped{name = s}
+}
+
+take :: proc(p: rawptr) {}
+
+passed_to_a_stored_call :: proc(h: ^Wrapped, a: string) {
+    s := strings.clone(a, context.allocator)
+    h^ = wrap(s)
+}
+
+passed_to_an_appended_call :: proc(xs: ^[dynamic]Wrapped, a: string) {
+    s := strings.clone(a, context.allocator)
+    append(xs, wrap(s))
+}
+
+passed_to_a_bound_call :: proc(a: string) {
+    s := strings.clone(a, context.allocator)
+    w := wrap(s)
+    _ = w
+}
+
+converted_to_rawptr :: proc(a: string) {
+    s := strings.clone_to_cstring(a, context.allocator)
+    take(rawptr(s))
+}
+
+stored_as_a_slice :: proc(h: ^Wrapped) {
+    xs := make([dynamic]string, context.allocator)
+    h.all = xs[:]
+}
+
+temp_alias :: proc(a: string) {
+    ta := context.temp_allocator
+    s := strings.clone(a, ta)
+    _ = borrow(s)
+}
+
+arena_alias :: proc(a: string, backing: ^mem.Arena) {
+    work := mem.arena_allocator(backing)
+    s := strings.clone(a, work)
+    _ = borrow(s)
+}
+
+installs_an_alias :: proc(a: string) {
+    ta := context.temp_allocator
+    context.allocator = ta
+    s := strings.clone(a, context.allocator)
+    _ = borrow(s)
+}
+
+bound_to_a_scalar_result :: proc(a: string) {
+    s := strings.clone(a, context.allocator)
+    n := borrow(s)
+    _ = n
+}
+
+bound_to_a_length :: proc(a: string) {
+    s := strings.clone(a, context.allocator)
+    n := len(s)
+    _ = n
+}
+
+passed_to_a_statement_call :: proc(a: string) {
+    s := strings.clone_to_cstring(a, context.allocator)
+    take(&s)
+}
+
+heap_alias :: proc(a: string) {
+    ha := context.allocator
+    s := strings.clone(a, ha)
+    _ = borrow(s)
+}
+
+nested_in_a_scalar_result :: proc(a: string) {
+    s := strings.clone(a, context.allocator)
+    n := borrow(strings.trim_space(s))
+    _ = n
+}
+
+copied_into_a_stored_value :: proc(h: ^Wrapped, a: string) {
+    s := strings.clone(a, context.allocator)
+    h^ = Wrapped{name = strings.clone(s, h.allocator)}
+}
+
+formatted_into_a_new_local :: proc(a: string) {
+    s := strings.clone(a, context.allocator)
+    w := fmt.tprintf("%s", s)
+    _ = w
+}
 `
 
 @(private = "file")
@@ -207,13 +305,20 @@ resource_line :: proc(line, col: int, name, callee: string, held: bool = false) 
 @(private = "file")
 resource_wants :: proc(held: bool = false) -> []string {
     want := make([dynamic]string, context.temp_allocator)
-    append(&want, resource_line(21, 10, "s", "strings.clone", held))
-    append(&want, resource_line(26, 10, "p", "new", held))
-    append(&want, resource_line(32, 14, "b", "make", held))
-    append(&want, resource_line(38, 10, "b", "strings.builder_make", held))
-    append(&want, resource_line(43, 15, "s", "strings.clone", held))
-    append(&want, resource_line(49, 14, "s", "strings.clone", held))
-    append(&want, resource_line(164, 10, "s", "strings.clone", held))
+    append(&want, resource_line(22, 10, "s", "strings.clone", held))
+    append(&want, resource_line(27, 10, "p", "new", held))
+    append(&want, resource_line(33, 14, "b", "make", held))
+    append(&want, resource_line(39, 10, "b", "strings.builder_make", held))
+    append(&want, resource_line(44, 15, "s", "strings.clone", held))
+    append(&want, resource_line(50, 14, "s", "strings.clone", held))
+    append(&want, resource_line(165, 10, "s", "strings.clone", held))
+    append(&want, resource_line(231, 10, "s", "strings.clone", held))
+    append(&want, resource_line(237, 10, "s", "strings.clone", held))
+    append(&want, resource_line(243, 10, "s", "strings.clone_to_cstring", held))
+    append(&want, resource_line(249, 10, "s", "strings.clone", held))
+    append(&want, resource_line(254, 10, "s", "strings.clone", held))
+    append(&want, resource_line(260, 10, "s", "strings.clone", held))
+    append(&want, resource_line(265, 10, "s", "strings.clone", held))
     return want[:]
 }
 

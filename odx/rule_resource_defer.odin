@@ -1,6 +1,7 @@
 package odx
 
 import "core:fmt"
+import "core:slice"
 import "core:strings"
 
 @(private = "file", rodata)
@@ -8,6 +9,34 @@ SCRATCH_NAMES := [?]string{"temp", "arena", "scratch"}
 
 @(private = "file", rodata)
 OWNING_PREFIXES := [?]string{"$", "^", "[]", "[^]", "[dynamic]", "map["}
+
+@(private = "file", rodata)
+SCALAR_RESULTS := [?]string {
+    "bool",
+    "b8",
+    "b16",
+    "b32",
+    "b64",
+    "int",
+    "uint",
+    "uintptr",
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "i128",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "u128",
+    "f16",
+    "f32",
+    "f64",
+    "rune",
+    "byte",
+    "typeid",
+}
 
 add_resource_findings :: proc(
     found: ^[dynamic]Finding,
@@ -38,10 +67,12 @@ add_resource_findings :: proc(
                 at,
                 variadic_before,
             )
-            if !supplied || is_scratch(allocator) || is_caller_owned(allocator) {
+            if !supplied || is_caller_owned(allocator) {
                 continue
             }
-            if installs_scratch_context(items[:i], item) || is_released(items[i + 1:], item) {
+            if names_scratch(items[:i], item, allocator) ||
+               installs_scratch_context(items[:i], item) ||
+               is_released(sem, index, items[i + 1:], item) {
                 continue
             }
             message := fmt.aprintf(
@@ -127,6 +158,22 @@ is_scratch :: proc(allocator: string) -> bool {
 }
 
 @(private = "file", require_results)
+names_scratch :: proc(before: []IR_Item, at: IR_Item, allocator: string) -> bool {
+    if is_scratch(allocator) {
+        return true
+    }
+    #reverse for item in before {
+        if item.kind != .Alias && item.kind != .Local {
+            continue
+        }
+        if item.name == allocator && at.offset < item.scope_end {
+            return is_scratch(item.text)
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
 is_caller_owned :: proc(allocator: string) -> bool {
     if allocator == "context.allocator" || strings.contains_any(allocator, "()[]") {
         return false
@@ -138,7 +185,8 @@ is_caller_owned :: proc(allocator: string) -> bool {
 @(private = "file", require_results)
 installs_scratch_context :: proc(before: []IR_Item, local: IR_Item) -> bool {
     for i := len(before) - 1; i >= 0 && before[i].owner == local.owner; i -= 1 {
-        if before[i].kind == .Context_Allocator && is_scratch(before[i].text) {
+        if before[i].kind == .Context_Allocator &&
+           names_scratch(before[:i], before[i], before[i].text) {
             return true
         }
     }
@@ -146,17 +194,32 @@ installs_scratch_context :: proc(before: []IR_Item, local: IR_Item) -> bool {
 }
 
 @(private = "file", require_results)
-is_released :: proc(after: []IR_Item, local: IR_Item) -> bool {
+is_released :: proc(sem: Semantics, file: u32, after: []IR_Item, local: IR_Item) -> bool {
     for item in after {
         if item.offset >= local.scope_end {
             break
         }
+        if item.name != local.name || item.offset <= local.offset {
+            continue
+        }
         #partial switch item.kind {
         case .Defer_Ident, .Return_Ident, .Handoff_Ident:
-            if item.name == local.name && item.offset > local.offset {
+            return true
+        case .Passed_Ident:
+            if keeps_argument(sem, file, item) {
                 return true
             }
         }
     }
     return false
+}
+
+@(private = "file", require_results)
+keeps_argument :: proc(sem: Semantics, file: u32, passed: IR_Item) -> bool {
+    entity, resolved := resolve_item(sem, file, passed)
+    if !resolved || entity_kind(sem, entity) != .Procedure {
+        return true
+    }
+    results := proc_results(sem, entity)
+    return len(results) > 0 && !slice.contains(SCALAR_RESULTS[:], results[0])
 }
