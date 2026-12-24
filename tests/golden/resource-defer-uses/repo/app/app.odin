@@ -1,5 +1,6 @@
 package app
 
+import "core:bytes"
 import "core:fmt"
 import "core:strings"
 
@@ -84,4 +85,27 @@ assigned_after_the_defer :: proc(a: string) {
 assigned_to_a_result :: proc(a: string) -> (result: string) {
     result = strings.clone(a, context.allocator)
     return
+}
+
+copied_to_upper :: proc() -> string {
+    name := strings.clone("abc", context.allocator)
+    return strings.to_upper(name, context.temp_allocator)
+}
+
+copied_reversed :: proc() {
+    data := make([]u8, 8, context.allocator)
+    back := bytes.reverse(data, context.temp_allocator)
+    _ = len(back)
+}
+
+split_into_views :: proc() -> []string {
+    name := strings.clone("a,b", context.allocator)
+    parts := strings.split(name, ",", context.temp_allocator)
+    return parts
+}
+
+replaced_may_be_the_same :: proc() -> string {
+    name := strings.clone("abc", context.allocator)
+    out, _ := strings.replace(name, "x", "y", 1, context.temp_allocator)
+    return out
 }
