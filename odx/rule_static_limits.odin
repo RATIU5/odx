@@ -151,6 +151,13 @@ add_uses_by_name :: proc(facts: ^Static_Limits, pkg: Package, mention: Limit_Men
     assert(mention.file < u32(len(pkg.files)))
     ir := pkg.files[mention.file].ir
     m := ir.mentions[mention.at]
+    is_markable := false
+    for node in facts.named[m.name] {
+        is_markable ||= !mention.resolved || !facts.constants[node].is_defined
+    }
+    if !is_markable {
+        return
+    }
     seen, found := find_constant(pkg, facts^, m.name, mention.file)
     local := IR_Item {
         name   = m.name,

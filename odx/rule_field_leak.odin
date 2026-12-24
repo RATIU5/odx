@@ -61,9 +61,8 @@ File_Facts :: struct {
 
 @(private = "file")
 Reach :: struct {
-    seen:  map[Decl_Key]struct{},
-    open:  [dynamic]Decl_Key,
-    known: map[[2]Decl_Key]bool,
+    seen: map[Decl_Key]struct{},
+    open: [dynamic]Decl_Key,
 }
 
 @(require_results)
@@ -351,11 +350,7 @@ add_field_leak_findings :: proc(
     writers := make(map[Decl_Key]string, 0, scratch)
     seen_outside := make(map[Decl_Key]struct{}, 0, scratch)
     used_by_own := make(map[Decl_Key]struct{}, 0, scratch)
-    reach := Reach {
-        seen  = make(map[Decl_Key]struct{}, 0, scratch),
-        open  = make([dynamic]Decl_Key, scratch),
-        known = make(map[[2]Decl_Key]bool, 0, scratch),
-    }
+    reaches := make(map[Decl_Key]Reach, 0, scratch)
     for use in facts.uses {
         type, known := facts.field_structs[use.field]
         if !known {
@@ -366,8 +361,8 @@ add_field_leak_findings :: proc(
         if is_own_proc(homes, type) || is_own_proc(literal, type) {
             used_by_own[type] = {}
         }
-        if is_inside(facts, homes, type, &reach) ||
-           is_inside(facts, literal, type, &reach) ||
+        if is_inside(facts, homes, type, &reaches) ||
+           is_inside(facts, literal, type, &reaches) ||
            shares_a_tangle(tangled, homes.owned, type) ||
            shares_a_tangle(tangled, literal.owned, type) {
             continue
@@ -447,7 +442,12 @@ struct_leaks :: proc(
 }
 
 @(private = "file", require_results)
-is_inside :: proc(facts: Field_Facts, homes: Proc_Homes, type: Decl_Key, reach: ^Reach) -> bool {
+is_inside :: proc(
+    facts: Field_Facts,
+    homes: Proc_Homes,
+    type: Decl_Key,
+    reaches: ^map[Decl_Key]Reach,
+) -> bool {
     if homes.batch == type ||
        slice.contains(homes.returned[:], type) ||
        slice.contains(homes.cast_to[:], type) {
@@ -456,35 +456,34 @@ is_inside :: proc(facts: Field_Facts, homes: Proc_Homes, type: Decl_Key, reach: 
     if homes.owned == {} {
         return false
     }
-    pair := [2]Decl_Key{homes.owned, type}
-    found, known := reach.known[pair]
-    if !known {
-        found = holds_type(facts.holds, homes.owned, type, reach)
-        reach.known[pair] = found
+    if homes.owned not_in reaches {
+        allocator := reaches.allocator
+        reach := Reach {
+            seen = make(map[Decl_Key]struct{}, 0, allocator),
+            open = make([dynamic]Decl_Key, allocator),
+        }
+        _, _ = append(&reach.open, homes.owned)
+        reaches[homes.owned] = reach
     }
-    return found
+    return holds_type(facts.holds, &reaches[homes.owned], type)
 }
 
 @(private = "file", require_results)
-holds_type :: proc(
-    holds: map[Decl_Key][dynamic]Decl_Key,
-    owner, type: Decl_Key,
-    reach: ^Reach,
-) -> bool {
-    clear(&reach.seen)
-    clear(&reach.open)
-    _, _ = append(&reach.open, owner)
+holds_type :: proc(holds: map[Decl_Key][dynamic]Decl_Key, reach: ^Reach, type: Decl_Key) -> bool {
+    if type in reach.seen {
+        return true
+    }
     for len(reach.open) > 0 {
         next := pop(&reach.open)
-        if next == type {
-            return true
-        }
         if next in reach.seen {
             continue
         }
         reach.seen[next] = {}
         for held in holds[next] {
             _, _ = append(&reach.open, held)
+        }
+        if next == type {
+            return true
         }
     }
     return false

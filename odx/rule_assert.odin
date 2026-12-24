@@ -90,11 +90,21 @@ assert_callee_kind :: proc(scope: Assert_Scope, callee: ^ast.Expr) -> Assert_Kin
         }
     case ^ast.Selector_Expr:
         base, is_ident := c.expr.derived.(^ast.Ident)
-        if is_ident && c.field != nil {
+        if is_ident && c.field != nil && is_assert_name(c.field.name) {
             return assert_proc_kind(imported_package(scope.imports, base.name), c.field.name)
         }
     }
     return .None
+}
+
+@(private = "file", require_results)
+is_assert_name :: proc(name: string) -> bool {
+    for p in ASSERT_PROCS {
+        if p.name == name {
+            return true
+        }
+    }
+    return false
 }
 
 @(private = "file", require_results)
