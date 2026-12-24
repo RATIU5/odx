@@ -107,6 +107,8 @@ Result :: struct {
     ignored:          u32,
     pending:          u32,
     skipped:          u32,
+    // TODO-UPDATE-COMMENT: `odx test` appends skipped-package notes after these.
+    // ---
     // In print order: the skipped packages, those with `#+test` files, then those with dropped
     // findings.
     notes:            [dynamic]Note,

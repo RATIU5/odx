@@ -204,6 +204,55 @@ when true {
 }
 
 @(test)
+decls_in_every_branch_of_a_file_level_when_are_file_level_decls :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(
+        `package a
+
+when A {
+    @(test)
+    f :: proc(t: ^T) {}
+} else when B {
+    when C {
+        S :: struct {}
+    }
+} else {
+    f :: proc(t: ^T) {}
+}
+`,
+    )
+    want := []struct {
+        name:    string,
+        kind:    IR_Decl_Kind,
+        is_test: bool,
+    } {
+        {"", .Other, false},
+        {"f", .Proc, true},
+        {"", .Other, false},
+        {"", .Other, false},
+        {"S", .Struct, false},
+        {"f", .Proc, false},
+    }
+    if !testing.expect_value(t, len(ir.decls), len(want)) {
+        return
+    }
+    for w, i in want {
+        d := ir.decls[i]
+        testing.expectf(t, d.name == w.name, "decl %d is named %q", i, d.name)
+        testing.expectf(t, d.kind == w.kind, "decl %d is %v", i, d.kind)
+        testing.expectf(t, d.is_test == w.is_test, "decl %d is_test is %v", i, d.is_test)
+        testing.expectf(t, d.parent == NO_DECL, "decl %d has parent %d", i, d.parent)
+    }
+    conditions := joined_names(items_of(ir, .Ident))
+    testing.expect_value(t, conditions, "")
+    mentioned := make([dynamic]string, context.temp_allocator)
+    for m in ir.mentions {
+        _, _ = append(&mentioned, m.name)
+    }
+    testing.expect_value(t, strings.join(mentioned[:], " ", context.temp_allocator), "A B C")
+}
+
+@(test)
 struct_fields_union_variants_enum_values_and_bit_fields_become_members :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     ir := lower_source(

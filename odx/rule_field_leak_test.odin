@@ -641,7 +641,7 @@ steal :: proc(l: ^list.List(int)) {
 }
 
 @(test)
-a_field_resolves_to_its_own_struct_and_a_when_block_proc_is_not_judged :: proc(t: ^testing.T) {
+a_field_resolves_to_its_own_struct_and_a_when_block_proc_is_judged :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     other := `
 Other :: struct {
@@ -659,7 +659,7 @@ when size_of(int) > 0 {
 }
 `
     got := leak_lines(t, {with_account(other)})
-    expect_leaks(t, got, {})
+    expect_leaks(t, got, {leak("bank.odin", 3, "Account", "balance", "guarded")})
 }
 
 @(test)

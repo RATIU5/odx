@@ -113,6 +113,22 @@ selection_takes_each_compiled_package_with_a_parsed_test_proc :: proc(t: ^testin
 }
 
 @(test)
+selection_finds_a_test_proc_inside_a_file_level_when :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    source := "package a\n\nwhen ODIN_DEBUG {\n} else {\n    @(test)\n    f :: proc(t: ^T) {}\n}\n"
+    tree, parse_error := parse_source(source, context.allocator)
+    assert(parse_error == nil)
+    file := Source_File {
+        path    = "a/a_test.odin",
+        targets = ALL_TARGETS,
+        parsed  = true,
+        ir      = lower_file(tree, context.allocator),
+    }
+    got := select_test_packages({package_of("a", file)}, context.temp_allocator)
+    testing.expect_value(t, len(got), 1)
+}
+
+@(test)
 the_test_command_runs_odin_test_for_the_host_with_the_memory_flags :: proc(t: ^testing.T) {
     config: Config
     config.collections = make([dynamic]Collection, context.temp_allocator)
@@ -710,6 +726,52 @@ settling_adds_only_an_error_when_a_run_has_no_result :: proc(t: ^testing.T) {
         )
     }
     testing.expect_value(t, exit_code(result), 2)
+}
+
+@(test)
+a_run_with_no_test_procs_for_the_host_is_not_an_error :: proc(t: ^testing.T) {
+    NONE :: "Cannot test package; no procedures with @(test) attribute found.\n"
+    warned := "/r/a/a.odin(4:5) Warning: g is deprecated \n" + NONE
+    for output in ([]string{NONE, warned}) {
+        run, _ := read_test_end(ended(Exited{1}, "", output), context.temp_allocator)
+        testing.expect_value(t, run.error, "")
+        testing.expect_value(t, run.no_test_procs, true)
+    }
+    ends := []Child_End {
+        ended(Exited{2}, "", NONE),
+        ended(Signaled{9}, "", NONE),
+        ended(Exited{1}, "", NONE + "a.odin(1:1) Error: broken\n"),
+    }
+    for end in ends {
+        run, _ := read_test_end(end, context.temp_allocator)
+        testing.expect(t, run.error != "")
+        testing.expect_value(t, run.no_test_procs, false)
+    }
+}
+
+@(test)
+settling_skips_a_run_with_no_test_procs_and_keeps_the_other_results :: proc(t: ^testing.T) {
+    packages := []Package {
+        package_of("a", test_file("a/a_test.odin", true)),
+        package_of("b", test_file("b/b_test.odin", true)),
+    }
+    runs := []Test_Run {
+        {no_test_procs = true},
+        {report = parse_test_run(FAILURE_OUTPUT, context.temp_allocator)},
+    }
+    result := new_result()
+    settle_test_runs(packages, {0, 1}, runs, "/repo", 0, &result, context.temp_allocator)
+
+    testing.expect_value(t, len(result.errors), 0)
+    testing.expect_value(t, len(result.findings), 3)
+    testing.expect_value(t, result.skipped, 1)
+    if testing.expect(t, len(result.notes) > 0) {
+        testing.expect_value(
+            t,
+            result.notes[0].text,
+            "odx: skipped a: no @(test) procedure compiles on this host",
+        )
+    }
 }
 
 @(test)

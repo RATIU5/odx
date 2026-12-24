@@ -11,10 +11,14 @@ TEST_TIMEOUT :: 120 * time.Second
 
 NO_TESTS_LINE :: "odx: no package has tests"
 
+@(private = "file")
+NO_TEST_PROCS_OUTPUT :: "Cannot test package; no procedures with @(test) attribute found."
+
 Test_Run :: struct {
-    report:    Test_Run_Report,
-    error:     string,
-    timed_out: bool,
+    report:        Test_Run_Report,
+    error:         string,
+    timed_out:     bool,
+    no_test_procs: bool,
 }
 
 @(require_results)
@@ -113,6 +117,11 @@ read_test_end :: proc(
                 status.code,
                 allocator = allocator,
             )
+            return
+        }
+        output := strings.trim_right(run.report.text, "\r\n")
+        if status.code == 1 && strings.has_suffix(output, NO_TEST_PROCS_OUTPUT) {
+            run.no_test_procs = true
             return
         }
         b := strings.builder_make(allocator)
@@ -445,6 +454,16 @@ settle_test_runs :: proc(
     }
     for run, i in runs {
         pkg := &packages[selected[i]]
+        if run.no_test_procs {
+            result.skipped += 1
+            text := fmt.aprintf(
+                "odx: skipped %s: no @(test) procedure compiles on this host",
+                pkg.dir,
+                allocator = allocator,
+            )
+            _, _ = append(&result.notes, Note{text = text})
+            continue
+        }
         add_test_findings(result, packages, pkg, run, root, timeout, allocator)
     }
 }

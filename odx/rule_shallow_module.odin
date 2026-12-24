@@ -124,14 +124,16 @@ count_shown :: proc(
         }
     }
     count.by_type = make(map[string]u32, 0, scratch)
+    counted := make(map[Proc_Ref]struct{}, 0, scratch)
     for file in pkg.files {
         if !is_source_to_judge(file) {
             continue
         }
         for d in file.ir.decls {
-            if !is_working_proc(file.ir, d) {
+            if !is_working_proc(file.ir, d) || (Proc_Ref{file.path, d.name}) in counted {
                 continue
             }
+            counted[{file.path, d.name}] = {}
             count.working += 1
             if (Proc_Ref{file.path, d.name}) not_in shown {
                 continue

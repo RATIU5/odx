@@ -205,3 +205,26 @@ generic_procs_and_group_members_are_shown_by_a_call :: proc(t: ^testing.T) {
     want := []string{"mixed/mixed.odin:1:1 package `mixed` is shallow: it shows 8 of its 9 procs"}
     testing.expectf(t, slice.equal(got, want), "got %v", got)
 }
+
+@(test)
+a_proc_declared_in_both_branches_of_a_when_is_counted_once :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    branch := declarations("a", 8)
+    got := shallow_lines(
+        t,
+        {
+            library(
+                "twice",
+                "when ODIN_DEBUG {\n",
+                branch,
+                "} else {\n",
+                branch,
+                "}\n",
+                declarations("h", 8),
+            ),
+            program({"twice"}, calls("twice", "a", 8)),
+        },
+    )
+    want := []string{"twice/twice.odin:1:1 package `twice` is shallow: it shows 8 of its 16 procs"}
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}

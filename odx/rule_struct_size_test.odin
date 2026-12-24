@@ -200,3 +200,12 @@ struct_size_assert_skips_a_file_odx_could_not_read_whole_and_still_reads_its_ass
     check_struct_size_asserts(packages)
     testing.expect_value(t, len(packages[0].files[0].findings), 0)
 }
+
+@(test)
+struct_size_assert_judges_a_packed_struct_and_its_assert_inside_a_when :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    pinned := "when A {\n    H :: struct #packed {x: u8}\n    #assert(size_of(H) == 1)\n}"
+    testing.expect_value(t, len(size_findings(pinned)), 0)
+    unpinned := "when A {\n} else {\n    H :: struct #packed {x: u8}\n}"
+    testing.expect_value(t, len(size_findings(unpinned)), 1)
+}

@@ -243,3 +243,16 @@ pass_through_proc_skips_a_file_odx_could_not_read_whole_and_still_reads_its_grou
         testing.expectf(t, len(got) == 0, "case %d: got %v", i, got)
     }
 }
+
+@(test)
+pass_through_proc_reports_each_branch_of_a_file_level_when_once :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    got := findings_of(
+        "when A {\n    f :: proc(a: int) { g(a) }\n} else {\n    f :: proc(a: int) { h(a) }\n}",
+    )
+    if !testing.expect_value(t, len(got), 2) {
+        return
+    }
+    testing.expect_value(t, got[0].line, 4)
+    testing.expect_value(t, got[1].line, 6)
+}

@@ -417,6 +417,14 @@ a_call_without_compiler_data_finds_the_proc_the_name_can_reach :: proc(t: ^testi
             {"when true {\n    f :: proc() { f() }\n}"},
             {"a/a.odin:4:5 `f` is recursive: f -> f"},
         },
+        {
+            "the same names in both branches of a file level when",
+            {
+                "when true {\n    f :: proc() { g() }\n    g :: proc() {}\n} else {\n" +
+                "    g :: proc() {}\n    f :: proc() { g() }\n}",
+            },
+            {},
+        },
     }
     for c in cases {
         got := recursion_lines({package_of_sources("a", c.sources)})

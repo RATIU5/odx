@@ -350,9 +350,33 @@ lower_stmt :: proc(low: ^Lowering, stmt: ^ast.Stmt, parent: u32) {
         lower_foreign_import(low, n)
     case ^ast.Foreign_Block_Decl:
         lower_foreign_block(low, n)
+    case ^ast.When_Stmt:
+        lower_when_condition(low, n, parent)
+        for branch in ([]^ast.Stmt{n.body, n.else_stmt}) {
+            if branch != nil {
+                lower_stmt(low, branch, parent)
+            }
+        }
+    case ^ast.Block_Stmt:
+        for inner in n.stmts {
+            if inner != nil {
+                lower_stmt(low, inner, parent)
+            }
+        }
     case:
         lower_other(low, stmt, parent)
     }
+}
+
+@(private = "file")
+lower_when_condition :: proc(low: ^Lowering, n: ^ast.When_Stmt, parent: u32) {
+    d := new_decl(n, "", {}, parent)
+    d.kind = .Other
+    low.owner = add_decl(low.ir, d)
+    low.depth = 0
+    _, _ = append(&low.open, &n.node)
+    walk_node(low, n.cond)
+    _ = pop(&low.open)
 }
 
 @(private = "file")

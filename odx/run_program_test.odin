@@ -55,6 +55,24 @@ the_one_package_with_a_public_main_is_the_program :: proc(t: ^testing.T) {
 }
 
 @(test)
+a_main_inside_a_file_level_when_is_found :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    tree, parse_error := parse_source(
+        "package main\n\nwhen ODIN_DEBUG {\n    main :: proc() {}\n}\n",
+        context.allocator,
+    )
+    assert(parse_error == nil)
+    file := Source_File {
+        path    = "app/main.odin",
+        targets = ALL_TARGETS,
+        parsed  = true,
+        ir      = lower_file(tree, context.allocator),
+    }
+    pkg := main_package("app", "main", file)
+    testing.expect_value(t, main_anchor(pkg), Run_Anchor{"app/main.odin", 4, 5})
+}
+
+@(test)
 a_package_named_other_than_main_is_not_a_candidate :: proc(t: ^testing.T) {
     packages := []Package{main_package("lib", "lib", main_file("lib/lib.odin", .Public))}
     _, message := select_run_package(packages, "", context.temp_allocator)
