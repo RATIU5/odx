@@ -13,6 +13,9 @@ OWNING_PREFIXES := [?]string{"$", "^", "[]", "[^]", "[dynamic]", "map["}
 @(private = "file", rodata)
 VIEW_PACKAGES := [?]string{"strings", "bytes"}
 
+@(private = "file", rodata)
+COPIED_RESULTS := [?]string{"string", "cstring", "[]u8", "[]byte"}
+
 @(private = "file")
 Release :: enum u8 {
     Missing,
@@ -261,7 +264,13 @@ find_release :: proc(
             _, _ = append(&names, view)
         case .Sent_Ident:
             entity, resolved := resolve_item(sem, file, item)
-            if !resolved || entity_kind(sem, entity) != .Procedure {
+            if !resolved {
+                continue
+            }
+            if stores_argument(sem.entities[entity], item.arg_count) {
+                return .Done
+            }
+            if entity_kind(sem, entity) != .Procedure {
                 continue
             }
             if item.arg_count == 0 && frees(sem.entities[entity]) {
@@ -390,6 +399,23 @@ keeps_argument :: proc(sem: Semantics, file: u32, passed: IR_Item) -> bool {
     return(
         len(results) > 0 &&
         !slice.contains(SCALAR_RESULTS[:], results[0]) &&
-        !is_error_result(results[0]) \
+        !is_error_result(results[0]) &&
+        !returns_copy(sem, entity, results) \
     )
+}
+
+@(private = "file", require_results)
+returns_copy :: proc(sem: Semantics, entity: u32, results: []string) -> bool {
+    assert(len(results) > 0)
+    type, typed := entity_type(sem, entity)
+    if !typed || !slice.contains(VIEW_PACKAGES[:], sem.entities[entity].pkg) {
+        return false
+    }
+    may_return_input := len(results) > 1 && results[1] == "bool"
+    if may_return_input || !slice.contains(COPIED_RESULTS[:], results[0]) {
+        return false
+    }
+    params := make([dynamic]string, context.temp_allocator)
+    _, _, takes_allocator := allocator_param(sem.types[type].text, &params)
+    return takes_allocator
 }

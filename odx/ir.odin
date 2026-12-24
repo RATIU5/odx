@@ -1073,7 +1073,29 @@ hands_off_args :: proc(call: ^ast.Call_Expr) -> bool {
     if callee == nil || len(call.args) < 2 {
         return false
     }
-    return callee.name == "append" || callee.name == "inject_at" || callee.name == "assign_at"
+    return(
+        callee.name == "append" ||
+        callee.name == "inject_at" ||
+        callee.name == "assign_at" ||
+        callee.name == "map_insert" \
+    )
+}
+
+@(require_results)
+copied_value :: proc(call: ^ast.Call_Expr) -> ^ast.Expr {
+    name := callee_name(call.expr)
+    if name != "copy" && name != "copy_non_overlapping" || len(call.args) < 2 {
+        return nil
+    }
+    #partial switch source in call.args[1].derived {
+    case ^ast.Comp_Lit:
+        return call.args[1]
+    case ^ast.Unary_Expr:
+        if source.op.kind == .And && as_ident(source.expr) != nil {
+            return source.expr
+        }
+    }
+    return nil
 }
 
 @(private = "file")
@@ -1113,6 +1135,9 @@ add_key_handoffs :: proc(low: ^Lowering, n: ^ast.Assign_Stmt) {
 @(private = "file")
 add_call_handoffs :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
     add_sent(low, call)
+    if value := copied_value(call); value != nil {
+        add_handoffs(low, {value})
+    }
     if hands_off_args(call) {
         add_handoffs(
             low,

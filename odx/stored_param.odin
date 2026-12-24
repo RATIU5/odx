@@ -353,9 +353,13 @@ find_passed :: proc(search: ^Store_Search, call: ^ast.Call_Expr) {
         }
         return
     }
+    if source := copied_value(call); source != nil {
+        search.stored ||= holds(source, search.names[:])
+    }
     if search.releasing && measures(call) {
         return
     }
+    entity, resolved := resolve_at(search.sem, search.callee.file, named_ident_offset(call))
     for arg, i in call.args {
         value, label := arg, ""
         if pair, named := arg.derived.(^ast.Field_Value); named {
@@ -363,6 +367,10 @@ find_passed :: proc(search: ^Store_Search, call: ^ast.Call_Expr) {
         }
         if !holds(value, search.names[:]) &&
            !(search.releasing && roots_in(value, search.names[:])) {
+            continue
+        }
+        if resolved && stores_argument(search.sem.entities[entity], u32(i)) {
+            search.stored = true
             continue
         }
         if search.releasing && releases_here(search, call, u32(i)) {
@@ -373,12 +381,29 @@ find_passed :: proc(search: ^Store_Search, call: ^ast.Call_Expr) {
             search.stored ||= search.releasing
             continue
         }
-        if name := param_name(next, u32(i), label); name != "" {
-            _, _ = append(search.work, Kept_Param{next, name})
-        } else {
+        if name := param_name(next, u32(i), label); name == "" {
             search.stored ||= search.releasing
+        } else if !slice.contains(search.work[:], Kept_Param{next, name}) {
+            _, _ = append(search.work, Kept_Param{next, name})
         }
     }
+}
+
+@(require_results)
+stores_argument :: proc(e: Sem_Entity, at: u32) -> bool {
+    switch e.pkg {
+    case "sync", "":
+        if strings.has_prefix(e.name, "atomic_compare_exchange") {
+            return at == 2
+        }
+        writes :=
+            strings.has_prefix(e.name, "atomic_store") ||
+            strings.has_prefix(e.name, "atomic_exchange")
+        return writes && at == 1
+    case "sync_chan":
+        return (e.name == "send" || e.name == "try_send") && at == 1
+    }
+    return false
 }
 
 @(private = "file", require_results)
