@@ -488,31 +488,14 @@ render_json :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, f
 }
 
 @(private = "file")
-render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, failed: bool) {
-    fmt.sbprintf(
-        out,
-        `{{"$schema":"%s","version":"2.1.0","runs":[{{"tool":{{"driver":` +
-        `{{"name":"odx","version":"%s","rules":[`,
-        SARIF_SCHEMA,
-        RELEASE,
-    )
-    for info, rule in RULES {
-        if rule != min(Rule) {
-            _, _ = strings.write_byte(out, ',')
-        }
-        _, _ = strings.write_string(out, `{"id":`)
-        render_json_string(out, info.id)
-        _, _ = strings.write_string(out, `,"shortDescription":{"text":`)
-        render_json_string(out, info.why)
-        _, _ = strings.write_string(out, `},"help":{"text":`)
-        render_json_string(out, info.fix)
-        _, _ = strings.write_string(out, `}}`)
-    }
-    _, _ = strings.write_string(out, `]}},"results":[`)
-    count := failed ? 0 : count_shown_findings(result.findings[:])
-    assert(count <= u32(len(result.findings)))
+render_sarif_results :: proc(
+    out: ^strings.Builder,
+    findings: []Finding,
+    cmd: Check_Command,
+    failed: bool,
+) {
     written := 0
-    for f in result.findings {
+    for f in findings {
         if failed || (f.held_back && !cmd.pending) {
             continue
         }
@@ -546,6 +529,33 @@ render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, 
         }
         _, _ = strings.write_byte(out, '}')
     }
+}
+
+@(private = "file")
+render_sarif :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, failed: bool) {
+    fmt.sbprintf(
+        out,
+        `{{"$schema":"%s","version":"2.1.0","runs":[{{"tool":{{"driver":` +
+        `{{"name":"odx","version":"%s","rules":[`,
+        SARIF_SCHEMA,
+        RELEASE,
+    )
+    for info, rule in RULES {
+        if rule != min(Rule) {
+            _, _ = strings.write_byte(out, ',')
+        }
+        _, _ = strings.write_string(out, `{"id":`)
+        render_json_string(out, info.id)
+        _, _ = strings.write_string(out, `,"shortDescription":{"text":`)
+        render_json_string(out, info.why)
+        _, _ = strings.write_string(out, `},"help":{"text":`)
+        render_json_string(out, info.fix)
+        _, _ = strings.write_string(out, `}}`)
+    }
+    _, _ = strings.write_string(out, `]}},"results":[`)
+    count := failed ? 0 : count_shown_findings(result.findings[:])
+    assert(count <= u32(len(result.findings)))
+    render_sarif_results(out, result.findings[:], cmd, failed)
     fmt.sbprintf(
         out,
         `],"invocations":[{{"executionSuccessful":%v,"toolExecutionNotifications":[`,

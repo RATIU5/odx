@@ -189,6 +189,58 @@ Path_Resolver :: struct {
     allocator:   runtime.Allocator,
 }
 
+@(private = "file")
+check_ref :: proc(
+    r: ^Path_Resolver,
+    file: ^Source_File,
+    ref: Path_Ref,
+    pkg_dir, odin_code_reach: string,
+    allocator: runtime.Allocator,
+) {
+    info := PATH_KINDS[ref.kind]
+    real, difference := resolve_path(r, ref, pkg_dir)
+    if real, named := real.?; named && escapes(ref.kind, real, r.roots) {
+        reach := odin_code_reach if info.allows_odin_code else "the repo"
+        message := fmt.aprintf(
+            "%s '%s' resolves outside %s",
+            info.name,
+            ref.written,
+            reach,
+            allocator = allocator,
+        )
+        add_file_finding(
+            file,
+            Finding {
+                path = file.path,
+                line = ref.line,
+                col = ref.col,
+                rule = .Import_Escape,
+                message = message,
+            },
+        )
+    }
+    if d, differs := difference.?; differs {
+        message := fmt.aprintf(
+            "%s '%s' names '%s', which is '%s' on disk",
+            info.name,
+            ref.written,
+            d.written,
+            d.on_disk,
+            allocator = allocator,
+        )
+        add_file_finding(
+            file,
+            Finding {
+                path = file.path,
+                line = ref.path_line,
+                col = ref.path_col,
+                rule = .Path_Case,
+                message = message,
+            },
+        )
+    }
+}
+
 // Adds `import-escape` and `path-case` to the findings of each file that names an
 // escaping or miscased path. `repo_root` and `odin_root` need not be real paths. Allocates what it
 // adds with `allocator`.
@@ -231,48 +283,7 @@ check_paths :: proc(
         }
         for &file in pkg.files {
             for ref in file.paths {
-                info := PATH_KINDS[ref.kind]
-                real, difference := resolve_path(&r, ref, pkg_dir)
-                if real, named := real.?; named && escapes(ref.kind, real, r.roots) {
-                    reach := odin_code_reach if info.allows_odin_code else "the repo"
-                    message := fmt.aprintf(
-                        "%s '%s' resolves outside %s",
-                        info.name,
-                        ref.written,
-                        reach,
-                        allocator = allocator,
-                    )
-                    add_file_finding(
-                        &file,
-                        Finding {
-                            path = file.path,
-                            line = ref.line,
-                            col = ref.col,
-                            rule = .Import_Escape,
-                            message = message,
-                        },
-                    )
-                }
-                if d, differs := difference.?; differs {
-                    message := fmt.aprintf(
-                        "%s '%s' names '%s', which is '%s' on disk",
-                        info.name,
-                        ref.written,
-                        d.written,
-                        d.on_disk,
-                        allocator = allocator,
-                    )
-                    add_file_finding(
-                        &file,
-                        Finding {
-                            path = file.path,
-                            line = ref.path_line,
-                            col = ref.path_col,
-                            rule = .Path_Case,
-                            message = message,
-                        },
-                    )
-                }
+                check_ref(&r, &file, ref, pkg_dir, odin_code_reach, allocator)
             }
         }
     }

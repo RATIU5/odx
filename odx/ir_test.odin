@@ -734,13 +734,8 @@ foreign lib {
     testing.expect(t, !ir.decls[5].has_body)
 }
 
-@(test)
-the_first_statement_that_is_a_plain_call_or_returns_one_records_its_callee_and_arguments :: proc(
-    t: ^testing.T,
-) {
-    context.allocator = context.temp_allocator
-    ir := lower_source(
-        `package a
+@(private = "file")
+BODY_CALL_SOURCE :: `package a
 
 f :: proc(a: int, b: int) -> int {
     return g(a, b)
@@ -772,8 +767,14 @@ r :: proc(a: int) {
         g(a)
     }
 }
-`,
-    )
+`
+
+@(test)
+the_first_statement_that_is_a_plain_call_or_returns_one_records_its_callee_and_arguments :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(BODY_CALL_SOURCE)
     want := []struct {
         name:   string,
         callee: string,

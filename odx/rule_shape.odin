@@ -4,7 +4,7 @@ import "core:fmt"
 import "core:odin/ast"
 import "core:odin/tokenizer"
 
-PROC_LINE_LIMIT :: 100
+PROC_LINE_LIMIT :: 70
 #assert(PROC_LINE_LIMIT < LONG_FILE_LIMIT)
 NESTING_LIMIT :: 6
 #assert(NESTING_LIMIT < max(u32))

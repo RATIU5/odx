@@ -126,6 +126,15 @@ Retry_Run :: struct {
     retried:   bool,
 }
 
+@(private = "file")
+Retry_Case :: struct {
+    name:   string,
+    script: string,
+    retry:  bool,
+    want:   Retry_Run,
+    runs:   u32,
+}
+
 // Each command appends a line to its own file every time it runs, so the file counts its runs.
 @(test)
 a_pool_runs_a_command_once_more_only_when_a_signal_ended_it_on_its_own :: proc(t: ^testing.T) {
@@ -133,13 +142,7 @@ a_pool_runs_a_command_once_more_only_when_a_signal_ended_it_on_its_own :: proc(t
     testing.expect_value(t, err, nil)
     defer _ = os.remove_all(dir)
 
-    cases := []struct {
-        name:   string,
-        script: string,
-        retry:  bool,
-        want:   Retry_Run,
-        runs:   u32,
-    } {
+    cases := []Retry_Case {
         {
             "a crash, then a clean run",
             `ulimit -c 0; echo x >> "$0"; [ "$(wc -l < "$0")" -eq 2 ] || kill -SEGV $$`,

@@ -151,6 +151,30 @@ write_output_head :: proc(b: ^strings.Builder, output: string) {
     }
 }
 
+@(private = "file")
+add_test_timeout :: proc(
+    result: ^Result,
+    pkg: ^Package,
+    fallback: string,
+    timeout: time.Duration,
+    allocator: runtime.Allocator,
+) {
+    b := strings.builder_make(allocator)
+    _, _ = strings.write_string(&b, "the package's tests ")
+    write_timeout(&b, timeout)
+    add_rule_finding(
+        result,
+        pkg,
+        Finding {
+            path = fallback,
+            line = 1,
+            col = 1,
+            rule = .Test_Timeout,
+            message = strings.to_string(b),
+        },
+    )
+}
+
 add_test_findings :: proc(
     result: ^Result,
     pkg: ^Package,
@@ -161,20 +185,7 @@ add_test_findings :: proc(
 ) {
     fallback := first_test_file(pkg^)
     if run.timed_out {
-        b := strings.builder_make(allocator)
-        _, _ = strings.write_string(&b, "the package's tests ")
-        write_timeout(&b, timeout)
-        add_rule_finding(
-            result,
-            pkg,
-            Finding {
-                path = fallback,
-                line = 1,
-                col = 1,
-                rule = .Test_Timeout,
-                message = strings.to_string(b),
-            },
-        )
+        add_test_timeout(result, pkg, fallback, timeout, allocator)
         return
     }
     report := run.report

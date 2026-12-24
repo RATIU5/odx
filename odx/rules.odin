@@ -253,7 +253,7 @@ RULES := [Rule]Rule_Info {
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
-        why = "A procedure body of over 100 counted lines is too long to read as one unit.",
+        why = "A procedure body of over 70 counted lines is too long to read as one unit.",
         fix = "Split the procedure into smaller ones; an ignore with a reason is the exception.",
     },
     .Nesting_Depth = {

@@ -68,6 +68,46 @@ walk_file :: proc(
 }
 
 @(private = "file")
+visit_named_node :: proc(w: ^File_Walk, node, parent: ^ast.Node) {
+    #partial switch n in node.derived {
+    case ^ast.Struct_Type:
+        check_field_names(w, n.poly_params)
+        check_field_names(w, n.fields, .Field)
+        check_using(w, n.fields)
+    case ^ast.Union_Type:
+        check_field_names(w, n.poly_params)
+    case ^ast.Bit_Field_Type:
+        visit_bit_field_type(w, n)
+    case ^ast.Enum_Type:
+        check_enum_member_names(w, n.fields)
+    case ^ast.Poly_Type:
+        check_poly_name(w, n, parent)
+    case ^ast.Import_Decl:
+        check_import_names(w, n)
+    case ^ast.Foreign_Import_Decl:
+        check_name_expr(w, n.name, .Foreign_Import)
+    case ^ast.If_Stmt:
+        check_name_expr(w, n.label, .Label)
+    case ^ast.For_Stmt:
+        check_name_expr(w, n.label, .Label)
+        check_loop_bound(w, n)
+    case ^ast.Switch_Stmt:
+        check_name_expr(w, n.label, .Label)
+    case ^ast.Type_Switch_Stmt:
+        check_name_expr(w, n.label, .Label)
+        check_type_switch_names(w, n.tag)
+    case ^ast.Range_Stmt:
+        check_name_expr(w, n.label, .Label)
+        check_range_names(w, n.vals)
+    case ^ast.Unroll_Range_Stmt:
+        visit_unroll_range_stmt(w, n)
+    case ^ast.Value_Decl:
+        check_value_decl_names(w, n)
+        check_time_in_test(w, n)
+    }
+}
+
+@(private = "file")
 visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     w := (^File_Walk)(v.data)
     if node == nil {
@@ -123,40 +163,8 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         if n.tok.kind == .Fallthrough {
             report(w, .Fallthrough, n.tok.pos, FALLTHROUGH_MESSAGE)
         }
-    case ^ast.Struct_Type:
-        check_field_names(w, n.poly_params)
-        check_field_names(w, n.fields, .Field)
-        check_using(w, n.fields)
-    case ^ast.Union_Type:
-        check_field_names(w, n.poly_params)
-    case ^ast.Bit_Field_Type:
-        visit_bit_field_type(w, n)
-    case ^ast.Enum_Type:
-        check_enum_member_names(w, n.fields)
-    case ^ast.Poly_Type:
-        check_poly_name(w, n, parent)
-    case ^ast.Import_Decl:
-        check_import_names(w, n)
-    case ^ast.Foreign_Import_Decl:
-        check_name_expr(w, n.name, .Foreign_Import)
-    case ^ast.If_Stmt:
-        check_name_expr(w, n.label, .Label)
-    case ^ast.For_Stmt:
-        check_name_expr(w, n.label, .Label)
-        check_loop_bound(w, n)
-    case ^ast.Switch_Stmt:
-        check_name_expr(w, n.label, .Label)
-    case ^ast.Type_Switch_Stmt:
-        check_name_expr(w, n.label, .Label)
-        check_type_switch_names(w, n.tag)
-    case ^ast.Range_Stmt:
-        check_name_expr(w, n.label, .Label)
-        check_range_names(w, n.vals)
-    case ^ast.Unroll_Range_Stmt:
-        visit_unroll_range_stmt(w, n)
-    case ^ast.Value_Decl:
-        check_value_decl_names(w, n)
-        check_time_in_test(w, n)
+    case:
+        visit_named_node(w, node, parent)
     }
     _, _ = append(&w.ancestors, Ancestor{node, depth, opens_proc_frame})
     return v

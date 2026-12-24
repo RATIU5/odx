@@ -392,6 +392,28 @@ settle_program :: proc(
     add_run_notes(result, parsed, end.status, allocator)
 }
 
+@(private = "file", require_results)
+make_sanitizer_dir :: proc(
+    temporary_dir: string,
+    enabled: bool,
+    result: ^Result,
+    allocator: runtime.Allocator,
+) -> (
+    dir: string,
+    ok: bool,
+) {
+    if !enabled {
+        return "", true
+    }
+    dir = fmt.aprintf("%s/asan", temporary_dir, allocator = allocator)
+    if err := os.make_directory(dir); err != nil {
+        message := os.error_string(err)
+        run_error(result, allocator, "odx can't make a directory for the program: %s", message)
+        return
+    }
+    return dir, true
+}
+
 run_program :: proc(
     odin, root: string,
     config: Config,
@@ -438,14 +460,9 @@ run_program :: proc(
     if plan.note != "" {
         _ = os.write_string(os.stderr, plan.note) or_return
     }
-    sanitizer_dir := ""
-    if plan.enabled {
-        sanitizer_dir = fmt.aprintf("%s/asan", temporary_dir, allocator = allocator)
-        if err := os.make_directory(sanitizer_dir); err != nil {
-            message := os.error_string(err)
-            run_error(result, allocator, "odx can't make a directory for the program: %s", message)
-            return
-        }
+    sanitizer_dir, made := make_sanitizer_dir(temporary_dir, plan.enabled, result, allocator)
+    if !made {
+        return
     }
     program := fmt.aprintf("%s/program", temporary_dir, allocator = allocator)
     build := run_build_command(

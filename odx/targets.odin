@@ -203,6 +203,98 @@ remove_extension :: proc(s: string) -> string {
     return s
 }
 
+// odx never builds for bedrock, and both targets select the default subtarget.
+@(private = "file")
+BEDROCK :: false
+@(private = "file")
+SELECTED_SUBTARGET :: Subtarget.Default
+
+@(private = "file", require_results)
+selects_subtarget :: proc(subtarget: Subtarget, subtarget_text: string, is_ios: bool) -> bool {
+    is_explicit_default_subtarget := equal_ignore_case(subtarget_text, "default")
+    same_subtarget :=
+        (subtarget == .Default && !is_explicit_default_subtarget) ||
+        subtarget == SELECTED_SUBTARGET
+    if is_ios && (SELECTED_SUBTARGET == .Iphone || SELECTED_SUBTARGET == .Iphonesimulator) {
+        same_subtarget = true
+    }
+    return same_subtarget
+}
+
+@(private = "file", require_results)
+parse_build_kind :: proc(s: string, info: Target_Info) -> (this_kind_correct: bool, rest: string) {
+    this_kind_correct = true
+    this_kind_os_seen := false
+    this_kind_arch_seen := false
+    token_count := 0
+    rest = s
+    // odx:ignore loop-bound each pass consumes a tag token and it ends with the tag
+    for {
+        p: string
+        p, rest = tag_get_token(rest, ":")
+        p = trim_tag_space(p)
+        if len(p) == 0 || p == "," {
+            break
+        }
+        is_notted := false
+        if p[0] == '!' {
+            is_notted = true
+            p = p[1:]
+            if len(p) == 0 {
+                break
+            }
+        }
+        if p == "ignore" {
+            this_kind_correct = false
+            continue
+        }
+        if p == "bedrock" {
+            this_kind_correct = BEDROCK == !is_notted
+            continue
+        }
+
+        os, subtarget, subtarget_text := os_from_string(p)
+        arch := arch_from_string(p)
+        token_count += 1
+        os_repeated := this_kind_os_seen && os != .Invalid
+        arch_repeated := this_kind_arch_seen && arch != .Invalid
+        if token_count > 2 || os_repeated || arch_repeated {
+            break
+        }
+        is_ios_subtarget := false
+        if subtarget == .Invalid {
+            if !equal_ignore_case(subtarget_text, "ios") {
+                break
+            }
+            is_ios_subtarget = true
+        }
+
+        if os != .Invalid {
+            this_kind_os_seen = true
+            same_subtarget := selects_subtarget(subtarget, subtarget_text, is_ios_subtarget)
+            if is_notted {
+                this_kind_correct = this_kind_correct && (os != info.os || !same_subtarget)
+            } else {
+                this_kind_correct = this_kind_correct && (os == info.os && same_subtarget)
+            }
+        } else if arch != .Invalid {
+            this_kind_arch_seen = true
+            if is_notted {
+                this_kind_correct = this_kind_correct && arch != info.arch
+            } else {
+                this_kind_correct = this_kind_correct && arch == info.arch
+            }
+        }
+        if os == .Invalid && arch == .Invalid {
+            break
+        }
+        if len(rest) == 0 {
+            break
+        }
+    }
+    return
+}
+
 // `parse_build_tag` in parser.cpp:6998. A tag the compiler calls a syntax error gets the compiler's
 // verdict all the same, and the compiler's check reports the error.
 @(private = "file")
@@ -216,87 +308,11 @@ parse_build_tag :: proc(tag: string, target: Target) -> bool {
         return true
     }
     info := TARGETS[target]
-    // odx never builds for bedrock, and both targets select the default subtarget.
-    BEDROCK :: false
-    SELECTED_SUBTARGET :: Subtarget.Default
 
     any_correct := false
     for len(s) > 0 {
-        this_kind_correct := true
-        this_kind_os_seen := false
-        this_kind_arch_seen := false
-        token_count := 0
-        // odx:ignore loop-bound each pass consumes a tag token and it ends with the tag
-        for {
-            p: string
-            p, s = tag_get_token(s, ":")
-            p = trim_tag_space(p)
-            if len(p) == 0 || p == "," {
-                break
-            }
-            is_notted := false
-            if p[0] == '!' {
-                is_notted = true
-                p = p[1:]
-                if len(p) == 0 {
-                    break
-                }
-            }
-            if p == "ignore" {
-                this_kind_correct = false
-                continue
-            }
-            if p == "bedrock" {
-                this_kind_correct = BEDROCK == !is_notted
-                continue
-            }
-
-            os, subtarget, subtarget_text := os_from_string(p)
-            arch := arch_from_string(p)
-            token_count += 1
-            os_repeated := this_kind_os_seen && os != .Invalid
-            arch_repeated := this_kind_arch_seen && arch != .Invalid
-            if token_count > 2 || os_repeated || arch_repeated {
-                break
-            }
-            is_ios_subtarget := false
-            if subtarget == .Invalid {
-                if !equal_ignore_case(subtarget_text, "ios") {
-                    break
-                }
-                is_ios_subtarget = true
-            }
-
-            if os != .Invalid {
-                this_kind_os_seen = true
-                is_explicit_default_subtarget := equal_ignore_case(subtarget_text, "default")
-                same_subtarget :=
-                    (subtarget == .Default && !is_explicit_default_subtarget) ||
-                    subtarget == SELECTED_SUBTARGET
-                if is_ios_subtarget &&
-                   (SELECTED_SUBTARGET == .Iphone || SELECTED_SUBTARGET == .Iphonesimulator) {
-                    same_subtarget = true
-                }
-                if is_notted {
-                    this_kind_correct = this_kind_correct && (os != info.os || !same_subtarget)
-                } else {
-                    this_kind_correct = this_kind_correct && (os == info.os && same_subtarget)
-                }
-            } else if arch != .Invalid {
-                this_kind_arch_seen = true
-                if is_notted {
-                    this_kind_correct = this_kind_correct && arch != info.arch
-                } else {
-                    this_kind_correct = this_kind_correct && arch == info.arch
-                }
-            }
-            if os == .Invalid && arch == .Invalid {
-                break
-            }
-            if len(s) == 0 {
-                break
-            }
-        }
+        this_kind_correct: bool
+        this_kind_correct, s = parse_build_kind(s, info)
         any_correct = any_correct || this_kind_correct
     }
     return any_correct

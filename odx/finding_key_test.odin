@@ -43,65 +43,68 @@ keys_do_not_change_when_lines_are_added_above_or_decls_are_reordered :: proc(t: 
     }
 }
 
+@(private = "file")
+Variance :: struct {
+    rule:    string,
+    base:    string,
+    variant: string,
+}
+
+@(private = "file")
+VARIANCE_CASES := [?]Variance {
+    {
+        "loop-bound",
+        "package a\n\nfirst :: proc() {\n    n := 0\n    for {\n        n += 1\n    }\n}\n\n" +
+        "second :: proc() {\n    m := 0\n    for {\n        m += 1\n    }\n}\n",
+        "package a\n\n// a comment\n\n" +
+        "\nsecond :: proc() {\n    k := 0\n    for {\n        k += 1\n    }\n}\n\n" +
+        "first :: proc() {\n    j := 0\n    for {\n        j += 1\n    }\n}\n",
+    },
+    {
+        "condition-complexity",
+        "package a\n\n" +
+        "first :: proc(a, b, c, d, e: bool) -> bool {\n" +
+        "    return a && b && c && d && e\n}\n\n" +
+        "second :: proc(a, b, c, d, e: bool) -> bool {\n" +
+        "    return a || b || c || d || e\n}\n",
+        "package a\n\n// a comment\n\n" +
+        "\nsecond :: proc(v, w, x, y, z: bool) -> bool {\n" +
+        "    return v || w || x || y || z\n}\n\n" +
+        "first :: proc(p, q, r, s, u: bool) -> bool {\n" +
+        "    return p && q && r && s && u\n}\n",
+    },
+    {
+        "assert-split",
+        "package a\n\nfirst :: proc(a, b: bool) {\n    assert(a && b)\n}\n\n" +
+        "second :: proc(a, b: bool) {\n    assert(a && b)\n}\n",
+        "package a\n\n// a comment\n\n" +
+        "\nsecond :: proc(x, y: bool) {\n    assert(x && y)\n}\n\n" +
+        "first :: proc(p, q: bool) {\n    assert(p && q)\n}\n",
+    },
+    {
+        "assert-density",
+        "package a\n\nfirst :: proc(a: []i64) {\n    x := a[0] + a[1] + a[2] + 1\n" +
+        "    _ = x\n}\n\n" +
+        "second :: proc(a: []i64) {\n    y := a[0] + a[1] + a[2] + 1\n    _ = y\n}\n",
+        "package a\n\n// a comment\n\n" +
+        "\nsecond :: proc(a: []i64) {\n    k := a[0] + a[1] + a[2] + 1\n    _ = k\n}\n\n" +
+        "first :: proc(a: []i64) {\n    j := a[0] + a[1] + a[2] + 1\n    _ = j\n}\n",
+    },
+    {
+        "time-in-test",
+        "package a\n\nimport \"core:time\"\n\n" +
+        "@(test)\nfirst :: proc(t: ^i64) {\n    a := time.now()\n    _ = a\n}\n\n" +
+        "@(test)\nsecond :: proc(t: ^i64) {\n    b := time.now()\n    _ = b\n}\n",
+        "package a\n\n// a comment\n\nimport \"core:time\"\n\n" +
+        "\n@(test)\nsecond :: proc(t: ^i64) {\n    c := time.now()\n    _ = c\n}\n\n" +
+        "@(test)\nfirst :: proc(t: ^i64) {\n    d := time.now()\n    _ = d\n}\n",
+    },
+}
+
 @(test)
 keys_of_syntax_rules_ignore_order_blank_lines_comments_and_local_names :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    Variance :: struct {
-        rule:    string,
-        base:    string,
-        variant: string,
-    }
-    cases := [?]Variance {
-        {
-            "loop-bound",
-            "package a\n\nfirst :: proc() {\n    n := 0\n    for {\n        n += 1\n    }\n}\n\n" +
-            "second :: proc() {\n    m := 0\n    for {\n        m += 1\n    }\n}\n",
-            "package a\n\n// a comment\n\n" +
-            "\nsecond :: proc() {\n    k := 0\n    for {\n        k += 1\n    }\n}\n\n" +
-            "first :: proc() {\n    j := 0\n    for {\n        j += 1\n    }\n}\n",
-        },
-        {
-            "condition-complexity",
-            "package a\n\n" +
-            "first :: proc(a, b, c, d, e: bool) -> bool {\n" +
-            "    return a && b && c && d && e\n}\n\n" +
-            "second :: proc(a, b, c, d, e: bool) -> bool {\n" +
-            "    return a || b || c || d || e\n}\n",
-            "package a\n\n// a comment\n\n" +
-            "\nsecond :: proc(v, w, x, y, z: bool) -> bool {\n" +
-            "    return v || w || x || y || z\n}\n\n" +
-            "first :: proc(p, q, r, s, u: bool) -> bool {\n" +
-            "    return p && q && r && s && u\n}\n",
-        },
-        {
-            "assert-split",
-            "package a\n\nfirst :: proc(a, b: bool) {\n    assert(a && b)\n}\n\n" +
-            "second :: proc(a, b: bool) {\n    assert(a && b)\n}\n",
-            "package a\n\n// a comment\n\n" +
-            "\nsecond :: proc(x, y: bool) {\n    assert(x && y)\n}\n\n" +
-            "first :: proc(p, q: bool) {\n    assert(p && q)\n}\n",
-        },
-        {
-            "assert-density",
-            "package a\n\nfirst :: proc(a: []i64) {\n    x := a[0] + a[1] + a[2] + 1\n" +
-            "    _ = x\n}\n\n" +
-            "second :: proc(a: []i64) {\n    y := a[0] + a[1] + a[2] + 1\n    _ = y\n}\n",
-            "package a\n\n// a comment\n\n" +
-            "\nsecond :: proc(a: []i64) {\n    k := a[0] + a[1] + a[2] + 1\n    _ = k\n}\n\n" +
-            "first :: proc(a: []i64) {\n    j := a[0] + a[1] + a[2] + 1\n    _ = j\n}\n",
-        },
-        {
-            "time-in-test",
-            "package a\n\nimport \"core:time\"\n\n" +
-            "@(test)\nfirst :: proc(t: ^i64) {\n    a := time.now()\n    _ = a\n}\n\n" +
-            "@(test)\nsecond :: proc(t: ^i64) {\n    b := time.now()\n    _ = b\n}\n",
-            "package a\n\n// a comment\n\nimport \"core:time\"\n\n" +
-            "\n@(test)\nsecond :: proc(t: ^i64) {\n    c := time.now()\n    _ = c\n}\n\n" +
-            "@(test)\nfirst :: proc(t: ^i64) {\n    d := time.now()\n    _ = d\n}\n",
-        },
-    }
-
-    for c in cases {
+    for c in VARIANCE_CASES {
         base := keys_of(c.base)
         variant := keys_of(c.variant)
 

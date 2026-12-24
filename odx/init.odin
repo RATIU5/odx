@@ -85,6 +85,48 @@ run_init :: proc() -> i32 {
     return 0
 }
 
+@(private = "file")
+fill_report :: proc(
+    report: ^Init_Report,
+    packages: []Package,
+    findings: ^[dynamic]Finding,
+    facts: ^map[string]bit_set[Dir_Fact],
+) {
+    assert(report.skipped == 0)
+    sort_and_dedupe_findings(findings)
+
+    shown := make([dynamic]Finding, context.allocator)
+    for f in findings^ {
+        dir := package_dir(f.path)
+        switch {
+        case f.held_back:
+            facts[dir] += {.Held_Back}
+        case f.rule == .Odin && .Is_Package in facts[dir]:
+            facts[dir] += {.Does_Not_Compile}
+        case:
+            _, _ = append(&shown, f)
+        }
+    }
+    pending, not_compiling :=
+        make([dynamic]string, context.allocator), make([dynamic]string, context.allocator)
+    for p in packages {
+        switch {
+        case .Held_Back in facts[p.dir]:
+            _, _ = append(&pending, p.dir)
+        case p.compile == Skipped{}:
+            report.skipped += 1
+        case:
+            report.strict += 1
+        }
+        if .Does_Not_Compile in facts[p.dir] {
+            _, _ = append(&not_compiling, p.dir)
+        }
+    }
+    report.pending = pending[:]
+    report.not_compiling = not_compiling[:]
+    report.shown = shown[:]
+}
+
 // Allocates the root and the report's slices with `context.allocator`. The report's findings borrow
 // their strings from the packages of both passes, which are also allocated with `context.allocator`
 // and never freed, so all of it lives until the process exits.
@@ -162,38 +204,7 @@ plan_init :: proc() -> (result: Result, root: string, report: Init_Report) {
         }
         findings = &recheck.findings
     }
-    sort_and_dedupe_findings(findings)
-
-    shown := make([dynamic]Finding, context.allocator)
-    for f in findings^ {
-        dir := package_dir(f.path)
-        switch {
-        case f.held_back:
-            facts[dir] += {.Held_Back}
-        case f.rule == .Odin && .Is_Package in facts[dir]:
-            facts[dir] += {.Does_Not_Compile}
-        case:
-            _, _ = append(&shown, f)
-        }
-    }
-    pending, not_compiling :=
-        make([dynamic]string, context.allocator), make([dynamic]string, context.allocator)
-    for p in packages {
-        switch {
-        case .Held_Back in facts[p.dir]:
-            _, _ = append(&pending, p.dir)
-        case p.compile == Skipped{}:
-            report.skipped += 1
-        case:
-            report.strict += 1
-        }
-        if .Does_Not_Compile in facts[p.dir] {
-            _, _ = append(&not_compiling, p.dir)
-        }
-    }
-    report.pending = pending[:]
-    report.not_compiling = not_compiling[:]
-    report.shown = shown[:]
+    fill_report(&report, packages[:], findings, &facts)
     return
 }
 

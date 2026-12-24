@@ -21,6 +21,38 @@ STRICT_FLAGS := [?]string {
     "-strict-style-packages:bar",
 }
 
+@(private = "file")
+Check_Case :: struct {
+    name:   string,
+    pkg:    Package,
+    strict: bool,
+    target: Target,
+    want:   []string,
+}
+
+@(private = "file")
+expect_check_command :: proc(t: ^testing.T, config: Config, base: []string, c: Check_Case) {
+    got := check_command(
+        "/bin/odin",
+        "/repo/foo",
+        c.pkg,
+        c.target,
+        c.strict,
+        config,
+        "",
+        context.temp_allocator,
+    )
+    want := slice.concatenate([][]string{base, c.want}, context.temp_allocator)
+    testing.expectf(
+        t,
+        slice.equal(got, want),
+        "%s:\ngot  %s\nwant %s",
+        c.name,
+        strings.join(got, " ", context.temp_allocator),
+        strings.join(want, " ", context.temp_allocator),
+    )
+}
+
 @(test)
 check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
     config: Config
@@ -38,13 +70,7 @@ check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
         "-ignore-unused-defineables",
     }
 
-    cases := []struct {
-        name:   string,
-        pkg:    Package,
-        strict: bool,
-        target: Target,
-        want:   []string,
-    } {
+    cases := []Check_Case {
         {
             "strict, named by its package clause",
             Package{dir = "foo", name = "bar", status = .Strict},
@@ -92,25 +118,7 @@ check_command_scopes_strict_flags_by_package_name :: proc(t: ^testing.T) {
         },
     }
     for c in cases {
-        got := check_command(
-            "/bin/odin",
-            "/repo/foo",
-            c.pkg,
-            c.target,
-            c.strict,
-            config,
-            "",
-            context.temp_allocator,
-        )
-        want := slice.concatenate([][]string{base, c.want}, context.temp_allocator)
-        testing.expectf(
-            t,
-            slice.equal(got, want),
-            "%s:\ngot  %s\nwant %s",
-            c.name,
-            strings.join(got, " ", context.temp_allocator),
-            strings.join(want, " ", context.temp_allocator),
-        )
+        expect_check_command(t, config, base, c)
     }
 }
 

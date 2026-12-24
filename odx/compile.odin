@@ -117,7 +117,7 @@ finish_compile :: proc(
         destroy_pool(&checks.pool)
         virtual.arena_destroy(&checks.work)
     }
-    jobs, code, pool := checks.jobs, checks.code, &checks.pool
+    jobs, pool := checks.jobs, &checks.pool
     scratch := virtual.arena_allocator(&checks.work)
     assert(len(pool.runs) == len(jobs))
 
@@ -155,12 +155,23 @@ finish_compile :: proc(
         }
     }
 
+    add_compiler_findings(checks, packages, result, allocator, scratch)
+}
+
+@(private = "file")
+add_compiler_findings :: proc(
+    checks: ^Check_Jobs,
+    packages: []Package,
+    result: ^Result,
+    allocator, scratch: runtime.Allocator,
+) {
+    jobs, code := checks.jobs, checks.code
     foreign_decls := make(map[string][]Position, 0, scratch)
     redeclarations := make([dynamic]Redeclaration, scratch)
     duplicates := make([dynamic]Duplicate_Package, scratch)
     // The package whose check gave each of `duplicates`.
     duplicate_checks := make([dynamic]u32, scratch)
-    for run, i in pool.runs {
+    for run, i in checks.pool.runs {
         outcome, has := run.outcome.(Entries)
         if !has {
             continue

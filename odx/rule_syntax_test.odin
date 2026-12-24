@@ -578,42 +578,13 @@ assert_density_counts_index_arithmetic_and_dereference_operations :: proc(t: ^te
     )
 }
 
-@(test)
-assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testing.T) {
-    context.allocator = context.temp_allocator
-    head := "package a\n\nf :: proc(a: []int, p: ^int, i: int) {\n"
+@(private = "file")
+expect_literal_density :: proc(t: ^testing.T, head: string) {
     f := "`f`"
     literal := "this proc literal"
     expect_density(
         t,
         {
-            {
-                "an assert",
-                strings.concatenate(
-                    {head, "    assert(i > 0)\n", SIX_OPERATIONS, "}\n"},
-                    context.temp_allocator,
-                ),
-                "a.odin",
-                {},
-            },
-            {
-                "an ensure",
-                strings.concatenate(
-                    {head, SIX_OPERATIONS, "    ensure(i > 0)\n}\n"},
-                    context.temp_allocator,
-                ),
-                "a.odin",
-                {},
-            },
-            {
-                "an #assert",
-                strings.concatenate(
-                    {head, "    #assert(size_of(int) == 8)\n", SIX_OPERATIONS, "}\n"},
-                    context.temp_allocator,
-                ),
-                "a.odin",
-                {},
-            },
             {
                 "a literal bound to a local is named by it",
                 "package a\n\nf :: proc(a: []int) {\n    g := proc(a: []int) {\n" +
@@ -664,6 +635,45 @@ assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testi
             },
         },
     )
+}
+
+@(test)
+assert_density_is_satisfied_by_an_assert_in_the_procs_own_body :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    head := "package a\n\nf :: proc(a: []int, p: ^int, i: int) {\n"
+    expect_density(
+        t,
+        {
+            {
+                "an assert",
+                strings.concatenate(
+                    {head, "    assert(i > 0)\n", SIX_OPERATIONS, "}\n"},
+                    context.temp_allocator,
+                ),
+                "a.odin",
+                {},
+            },
+            {
+                "an ensure",
+                strings.concatenate(
+                    {head, SIX_OPERATIONS, "    ensure(i > 0)\n}\n"},
+                    context.temp_allocator,
+                ),
+                "a.odin",
+                {},
+            },
+            {
+                "an #assert",
+                strings.concatenate(
+                    {head, "    #assert(size_of(int) == 8)\n", SIX_OPERATIONS, "}\n"},
+                    context.temp_allocator,
+                ),
+                "a.odin",
+                {},
+            },
+        },
+    )
+    expect_literal_density(t, head)
 }
 
 @(test)

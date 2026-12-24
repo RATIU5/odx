@@ -116,50 +116,26 @@ read_check_trusts_a_run_whose_exit_code_fits_its_document :: proc(t: ^testing.T)
 @(test)
 read_check_distrusts_every_other_run :: proc(t: ^testing.T) {
     one_error := document(1, ERROR_ENTRY)
+    asserted := strings.concatenate(
+        {one_error, "src/check_expr.cpp(5933): Assertion Failure: `x`\n"},
+        context.temp_allocator,
+    )
+    trailed := strings.concatenate({one_error, "trailing text\n"}, context.temp_allocator)
+    doubled := strings.concatenate({one_error, one_error}, context.temp_allocator)
+    preambled := strings.concatenate({"note: starting\n", one_error}, context.temp_allocator)
     cases := []Read_Case {
-        {
-            "exit 5, a document then an assertion line",
-            5,
-            false,
-            strings.concatenate(
-                {one_error, "src/check_expr.cpp(5933): Assertion Failure: `x`\n"},
-                context.temp_allocator,
-            ),
-            "untrusted",
-            0,
-        },
+        {"exit 5, a document then an assertion line", 5, false, asserted, "untrusted", 0},
         {"exit 11, empty stderr", 11, false, "", "untrusted", 0},
         {"exit 2, one valid document", 2, false, one_error, "untrusted", 0},
         {"a timeout after a clean exit", 0, true, "", "untrusted", 0},
         {"a timeout after a valid document", 1, true, one_error, "untrusted", 0},
-        {
-            "exit 1, a document then a text line",
-            1,
-            false,
-            strings.concatenate({one_error, "trailing text\n"}, context.temp_allocator),
-            "untrusted",
-            0,
-        },
-        {
-            "exit 1, two documents",
-            1,
-            false,
-            strings.concatenate({one_error, one_error}, context.temp_allocator),
-            "untrusted",
-            0,
-        },
+        {"exit 1, a document then a text line", 1, false, trailed, "untrusted", 0},
+        {"exit 1, two documents", 1, false, doubled, "untrusted", 0},
         {"exit 1, empty stderr", 1, false, "", "untrusted", 0},
         {"exit 0, an error entry", 0, false, one_error, "untrusted", 0},
         {"exit 0, a syntax error entry", 0, false, document(1, SYNTAX_ENTRY), "untrusted", 0},
         {"exit 1, only warnings", 1, false, document(1, WARNING_ENTRY), "untrusted", 0},
-        {
-            "exit 1, a preamble line",
-            1,
-            false,
-            strings.concatenate({"note: starting\n", one_error}, context.temp_allocator),
-            "untrusted",
-            0,
-        },
+        {"exit 1, a preamble line", 1, false, preambled, "untrusted", 0},
         {
             "exit 1, error_count above the entry count",
             1,
@@ -592,6 +568,21 @@ mutes_only_on_an_unrelocated_error_in_the_checked_packages_own_files :: proc(t: 
     testing.expect(t, !mutes(.Error, elsewhere, checked))
 }
 
+@(private = "file")
+settle_one :: proc(
+    t: ^testing.T,
+    entry: Compiler_Entry,
+    code: Code_Map,
+    checked: Package,
+) -> []Placed {
+    allocator := context.temp_allocator
+    r, ok := read_redeclaration(entry, normalize(entry, code, checked, allocator), code, allocator)
+    testing.expect(t, ok)
+    got := settle_redeclarations({r}, allocator)
+    testing.expect_value(t, len(got), 1)
+    return got
+}
+
 @(test)
 settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(t: ^testing.T) {
     SUGGESTION ::
@@ -657,10 +648,7 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     }
 
     local := in_scope("a.odin", 9, "a.odin(8:2)")
-    r, ok := read_redeclaration(local, normalize(local, code, checked, allocator), code, allocator)
-    testing.expect(t, ok)
-    got := settle_redeclarations({r}, allocator)
-    testing.expect_value(t, len(got), 1)
+    got := settle_one(t, local, code, checked)
     if len(got) == 1 {
         testing.expect_value(t, got[0].located.path, "tools/a.odin")
         testing.expect_value(t, got[0].located.line, 9)
@@ -672,10 +660,7 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     }
 
     alone := entry_point("a.odin", 24)
-    r, ok = read_redeclaration(alone, normalize(alone, code, checked, allocator), code, allocator)
-    testing.expect(t, ok)
-    got = settle_redeclarations({r}, allocator)
-    testing.expect_value(t, len(got), 1)
+    got = settle_one(t, alone, code, checked)
     if len(got) == 1 {
         testing.expect_value(
             t,
@@ -685,7 +670,7 @@ settle_redeclarations_gives_one_report_whatever_order_the_compiler_used :: proc(
     }
 
     other := Compiler_Entry{.Error, "/repo/tools/a.odin", 3, 1, {"Cannot convert"}}
-    _, ok = read_redeclaration(other, normalize(other, code, checked, allocator), code, allocator)
+    _, ok := read_redeclaration(other, normalize(other, code, checked, allocator), code, allocator)
     testing.expect(t, !ok)
 }
 
@@ -705,12 +690,36 @@ read_redeclaration_rejects_a_message_that_is_only_the_prefix_and_suffix :: proc(
     }
 }
 
+@(private = "file")
+Duplicate_Case :: struct {
+    name:    string,
+    entries: []Compiler_Entry,
+    want:    []Placed,
+}
+
+@(private = "file")
+expect_duplicates :: proc(t: ^testing.T, c: Duplicate_Case, code: Code_Map, checked: Package) {
+    allocator := context.temp_allocator
+    records := make([dynamic]Duplicate_Package, context.temp_allocator)
+    for e in c.entries {
+        d, ok := read_duplicate_package(e, normalize(e, code, checked, allocator), code, allocator)
+        testing.expectf(t, ok, "%s: not read as a duplicate package: %v", c.name, e.messages)
+        _, _ = append(&records, d)
+    }
+    got, of := settle_duplicate_packages(records[:], allocator)
+    testing.expectf(t, slice.equal(got, c.want), "%s: got %v", c.name, got)
+    testing.expectf(t, len(of) == len(records), "%s: %d records in %v", c.name, len(records), of)
+    for g, i in of {
+        site := records[i].placed.located.path
+        linked := site == got[g].located.path || strings.contains(got[g].message, site)
+        testing.expectf(t, linked, "%s: record %d at %s is in finding %d", c.name, i, site, g)
+    }
+}
+
 @(test)
 settle_duplicate_packages_gives_one_finding_at_the_first_site_whatever_the_order :: proc(
     t: ^testing.T,
 ) {
-    allocator := context.temp_allocator
-
     packages := make(map[string]Package_Status, context.temp_allocator)
     packages["app"] = .Strict
     code := test_code_map(packages)
@@ -731,11 +740,7 @@ settle_duplicate_packages_gives_one_finding_at_the_first_site_whatever_the_order
     PAIR :: TEXT + " b/util/f0.odin(1:1) found at previous location"
     TRIPLE :: PAIR + " c/util/f0.odin(1:1) found at previous location"
     OTHER_PAIR :: TEXT + " y/util/f0.odin(1:1) found at previous location"
-    cases := []struct {
-        name:    string,
-        entries: []Compiler_Entry,
-        want:    []Placed,
-    } {
+    cases := []Duplicate_Case {
         {
             "a pair, reported at the second in path order",
             {duplicate("b", "a")},
@@ -777,32 +782,7 @@ settle_duplicate_packages_gives_one_finding_at_the_first_site_whatever_the_order
         {"no entry", {}, {}},
     }
     for c in cases {
-        records := make([dynamic]Duplicate_Package, context.temp_allocator)
-        for e in c.entries {
-            d, ok := read_duplicate_package(
-                e,
-                normalize(e, code, checked, allocator),
-                code,
-                allocator,
-            )
-            testing.expectf(t, ok, "%s: not read as a duplicate package: %v", c.name, e.messages)
-            _, _ = append(&records, d)
-        }
-        got, of := settle_duplicate_packages(records[:], allocator)
-        testing.expectf(t, slice.equal(got, c.want), "%s: got %v", c.name, got)
-        testing.expectf(
-            t,
-            len(of) == len(records),
-            "%s: %d records in %v",
-            c.name,
-            len(records),
-            of,
-        )
-        for g, i in of {
-            site := records[i].placed.located.path
-            linked := site == got[g].located.path || strings.contains(got[g].message, site)
-            testing.expectf(t, linked, "%s: record %d at %s is in finding %d", c.name, i, site, g)
-        }
+        expect_duplicates(t, c, code, checked)
     }
 }
 

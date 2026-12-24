@@ -1,6 +1,8 @@
 package odx
 
 import "core:odin/ast"
+import "core:slice"
+import "core:strings"
 import "core:testing"
 
 @(test)
@@ -66,4 +68,35 @@ open_proc_reports_a_literal_with_no_parent_at_its_proc_token :: proc(t: ^testing
     pop(&w.procs)
     open_proc(&w, lit, decl)
     testing.expect_value(t, w.procs[0].finding_pos, decl.names[0].pos)
+}
+
+@(test)
+close_proc_reports_a_procedure_from_71_counted_lines :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        lines: u32,
+        want:  []string,
+    }{{70, {}}, {71, {"this procedure has 71 counted lines, over the limit of 70"}}}
+    for c in cases {
+        body := strings.repeat("    _ = 0\n", int(c.lines), context.allocator)
+        source := strings.concatenate(
+            {"package a\nf :: proc() {\n", body, "}\n"},
+            context.allocator,
+        )
+        file, parse_error := parse_source(source, context.allocator)
+        assert(parse_error == nil)
+        findings := make([dynamic]Finding, context.allocator)
+        layout := Layout {
+            gaps               = make([dynamic]Alignment_Gap, context.allocator),
+            foreign_decl_lines = make([dynamic]Line_Run, context.allocator),
+        }
+        walk_file(file, "a.odin", &findings, &layout)
+        got := make([dynamic]string, context.allocator)
+        for f in findings {
+            if f.rule == .Proc_Length {
+                _, _ = append(&got, f.message)
+            }
+        }
+        testing.expectf(t, slice.equal(got[:], c.want), "%d lines: got %v", c.lines, got)
+    }
 }

@@ -311,6 +311,20 @@ special_file :: proc(w: ^Walker, path: string) -> (file: Source_File) {
     return
 }
 
+@(private = "file")
+add_unsupported :: proc(file: ^Source_File, line, col: u32, message: string) {
+    _, _ = append(
+        &file.findings,
+        Finding {
+            path = file.path,
+            line = line,
+            col = col,
+            rule = .Parse_Unsupported,
+            message = message,
+        },
+    )
+}
+
 // `read` is false for a file odx doesn't read.
 @(private = "file", require_results)
 read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_File, read: bool) {
@@ -330,16 +344,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
             os.error_string(err),
             allocator = w.allocator,
         )
-        _, _ = append(
-            &file.findings,
-            Finding {
-                path = file.path,
-                line = 1,
-                col = 1,
-                rule = .Parse_Unsupported,
-                message = message,
-            },
-        )
+        add_unsupported(&file, 1, 1, message)
         return file, true
     }
     source := string(data)
@@ -378,16 +383,7 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
     if e, failed := parse_error.?; failed {
         line, col := text_position(source, i64(e.offset))
         message := fmt.aprintf("odx can't parse this file: %s", e.message, allocator = w.allocator)
-        _, _ = append(
-            &file.findings,
-            Finding {
-                path = file.path,
-                line = line,
-                col = col,
-                rule = .Parse_Unsupported,
-                message = message,
-            },
-        )
+        add_unsupported(&file, line, col, message)
     } else {
         file.parsed = true
     }

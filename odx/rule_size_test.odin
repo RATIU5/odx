@@ -102,14 +102,44 @@ wide_findings :: proc(packages: []Package) -> (found: [dynamic]Finding) {
     return
 }
 
+@(private = "file")
+Wide_Case :: struct {
+    name:     string,
+    packages: []Package,
+    want:     u32,
+}
+
+@(private = "file")
+expect_wide :: proc(t: ^testing.T, c: Wide_Case) {
+    for &p in c.packages {
+        for &f in p.files {
+            clear(&f.findings)
+        }
+    }
+    got := wide_findings(c.packages)
+    if c.want == 0 {
+        testing.expectf(t, len(got) == 0, "%s: got %v", c.name, got)
+        return
+    }
+    if !testing.expectf(t, len(got) >= 1, "%s: got none", c.name) {
+        return
+    }
+    message := fmt.tprintf(
+        "this directory holds %d files and directories, more than %d",
+        c.want,
+        WIDE_DIRECTORY_LIMIT,
+    )
+    first := c.packages[0].files[0]
+    testing.expectf(t, got[0].rule == .Wide_Directory, "%s: rule %v", c.name, got[0].rule)
+    testing.expectf(t, got[0].path == first.path, "%s: path %q", c.name, got[0].path)
+    testing.expectf(t, got[0].line == 2 && got[0].col == 1, "%s: at %v", c.name, got[0])
+    testing.expectf(t, got[0].message == message, "%s: message %q", c.name, got[0].message)
+}
+
 @(test)
 wide_directory_counts_files_and_subdirectories_that_hold_source :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    cases := []struct {
-        name:     string,
-        packages: []Package,
-        want:     u32,
-    } {
+    cases := []Wide_Case {
         {"15 files", {package_of("a", WIDE_DIRECTORY_LIMIT)}, 0},
         {"16 files", {package_of("a", WIDE_DIRECTORY_LIMIT + 1)}, 16},
         {
@@ -156,29 +186,7 @@ wide_directory_counts_files_and_subdirectories_that_hold_source :: proc(t: ^test
         {"the root counts its subdirectories", {package_of(".", 15), package_of("x", 1)}, 16},
     }
     for c in cases {
-        for &p in c.packages {
-            for &f in p.files {
-                clear(&f.findings)
-            }
-        }
-        got := wide_findings(c.packages)
-        if c.want == 0 {
-            testing.expectf(t, len(got) == 0, "%s: got %v", c.name, got)
-            continue
-        }
-        if !testing.expectf(t, len(got) >= 1, "%s: got none", c.name) {
-            continue
-        }
-        message := fmt.tprintf(
-            "this directory holds %d files and directories, more than %d",
-            c.want,
-            WIDE_DIRECTORY_LIMIT,
-        )
-        first := c.packages[0].files[0]
-        testing.expectf(t, got[0].rule == .Wide_Directory, "%s: rule %v", c.name, got[0].rule)
-        testing.expectf(t, got[0].path == first.path, "%s: path %q", c.name, got[0].path)
-        testing.expectf(t, got[0].line == 2 && got[0].col == 1, "%s: at %v", c.name, got[0])
-        testing.expectf(t, got[0].message == message, "%s: message %q", c.name, got[0].message)
+        expect_wide(t, c)
     }
 }
 

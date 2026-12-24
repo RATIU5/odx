@@ -287,50 +287,16 @@ run_captured :: proc(
     end: Child_End,
     ended: bool,
 ) {
-    close_all :: proc(files: ^[Stream]^os.File) {
-        for &file in files {
-            if file != nil {
-                _ = os.close(file)
-                file = nil
-            }
-        }
-    }
     assert(stream_cap > 0)
     if stop_requested() {
         return
     }
     ended = true
-    desc := desc
-    readers, writers: [Stream]^os.File
+    readers: [Stream]^os.File
     defer close_all(&readers)
-    for stream in captured {
-        pipe_err: os.Error
-        readers[stream], writers[stream], pipe_err = os.pipe()
-        if pipe_err != nil {
-            close_all(&writers)
-            end.error = fmt.aprintf(
-                "couldn't capture its %s: %s",
-                STREAM_NAMES[stream],
-                os.error_string(pipe_err),
-                allocator = allocator,
-            )
-            return
-        }
-    }
-    if .Stdout in captured {
-        desc.stdout = writers[.Stdout]
-    }
-    if .Stderr in captured {
-        desc.stderr = writers[.Stderr]
-    }
-    process, start_err := os.process_start(desc)
-    close_all(&writers)
-    if start_err != nil {
-        end.error = fmt.aprintf(
-            "couldn't start: %s",
-            os.error_string(start_err),
-            allocator = allocator,
-        )
+    process, start_error := start_captured(desc, captured, &readers, allocator)
+    if start_error != "" {
+        end.error = start_error
         return
     }
 
@@ -342,34 +308,16 @@ run_captured :: proc(
         fd.fd = posix.FD(os.fd(readers[stream])) if stream in captured else -1
         fd.events = {.IN}
     }
-    // Only this thread reaps the child, so the pid stays the child's until `os.process_wait` below.
-    pid := posix.pid_t(process.pid)
     wait_errno, read_errno: posix.Errno
-    left := limit
-    polled := time.tick_now()
-    sleep := END_POLL
-    for child_ended := false; !child_ended; {
-        ended = !stop_requested() && (killed == nil || !sync.atomic_load(killed))
-        end.timed_out = left <= 0
-        _, over_cap := pipes.over.?
-        errored := read_errno != nil || wait_errno != nil
-        if !ended || end.timed_out || over_cap || errored {
-            kill_child(pid, group)
-            end.status, _, wait_errno = child_ending(pid, true)
-            break
-        }
-        wait := min(left, KILL_POLL)
-        if pipes_open(pipes) {
-            _, read_errno = drain_pipes(&pipes, wait, stream_cap)
-        } else {
-            time.sleep(min(wait, sleep))
-            sleep = min(2 * sleep, KILL_POLL)
-        }
-        end.status, child_ended, wait_errno = child_ending(pid, false)
-        now := time.tick_now()
-        left = charge_poll(left, time.tick_diff(polled, now), KILL_POLL)
-        polled = now
-    }
+    ended, wait_errno, read_errno = watch_child(
+        &end,
+        process,
+        &pipes,
+        limit,
+        killed,
+        stream_cap,
+        group,
+    )
     // Reaps the child and frees what `core:os` holds for it.
     _, _ = os.process_wait(process)
     if !ended {
@@ -393,6 +341,107 @@ run_captured :: proc(
         for stream in captured {
             end.captured[stream] = strings.clone(string(pipes.texts[stream][:]), allocator)
         }
+    }
+    return
+}
+
+@(private = "file")
+close_all :: proc(files: ^[Stream]^os.File) {
+    for &file in files {
+        if file != nil {
+            _ = os.close(file)
+            file = nil
+        }
+    }
+}
+
+@(private = "file", require_results)
+start_captured :: proc(
+    desc: os.Process_Desc,
+    captured: Streams,
+    readers: ^[Stream]^os.File,
+    allocator: runtime.Allocator,
+) -> (
+    process: os.Process,
+    error: string,
+) {
+    desc := desc
+    writers: [Stream]^os.File
+    for stream in captured {
+        pipe_err: os.Error
+        readers[stream], writers[stream], pipe_err = os.pipe()
+        if pipe_err != nil {
+            close_all(&writers)
+            error = fmt.aprintf(
+                "couldn't capture its %s: %s",
+                STREAM_NAMES[stream],
+                os.error_string(pipe_err),
+                allocator = allocator,
+            )
+            return
+        }
+    }
+    if .Stdout in captured {
+        desc.stdout = writers[.Stdout]
+    }
+    if .Stderr in captured {
+        desc.stderr = writers[.Stderr]
+    }
+    start_err: os.Error
+    process, start_err = os.process_start(desc)
+    close_all(&writers)
+    if start_err != nil {
+        error = fmt.aprintf(
+            "couldn't start: %s",
+            os.error_string(start_err),
+            allocator = allocator,
+        )
+        return
+    }
+    return
+}
+
+@(private = "file", require_results)
+watch_child :: proc(
+    end: ^Child_End,
+    process: os.Process,
+    pipes: ^Pipes,
+    limit: time.Duration,
+    killed: ^bool,
+    stream_cap: i64,
+    group: bool,
+) -> (
+    ended: bool,
+    wait_errno, read_errno: posix.Errno,
+) {
+    // TODO-UPDATE-COMMENT: `os.process_wait` is now in `run_captured`, not below
+    // ---
+    // Only this thread reaps the child, so the pid stays the child's until `os.process_wait` below.
+    pid := posix.pid_t(process.pid)
+    left := limit
+    polled := time.tick_now()
+    sleep := END_POLL
+    for child_ended := false; !child_ended; {
+        ended = !stop_requested() && (killed == nil || !sync.atomic_load(killed))
+        end.timed_out = left <= 0
+        _, over_cap := pipes.over.?
+        errored := read_errno != nil || wait_errno != nil
+        if !ended || end.timed_out || over_cap || errored {
+            kill_child(pid, group)
+            end.status, _, wait_errno = child_ending(pid, true)
+            break
+        }
+        wait := min(left, KILL_POLL)
+        if pipes_open(pipes^) {
+            _, read_errno = drain_pipes(pipes, wait, stream_cap)
+        } else {
+            time.sleep(min(wait, sleep))
+            sleep = min(2 * sleep, KILL_POLL)
+        }
+        end.status, child_ended, wait_errno = child_ending(pid, false)
+        now := time.tick_now()
+        left = charge_poll(left, time.tick_diff(polled, now), KILL_POLL)
+        polled = now
     }
     return
 }

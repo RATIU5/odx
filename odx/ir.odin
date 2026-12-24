@@ -666,23 +666,51 @@ walk_node :: proc(low: ^Lowering, node: ^ast.Node) {
 }
 
 @(private = "file")
+close_item :: proc(low: ^Lowering) {
+    closed := pop(&low.open)
+    #partial switch _ in closed.derived {
+    case ^ast.Proc_Lit:
+        low.depth -= 1
+    case ^ast.Defer_Stmt:
+        low.defers -= 1
+    case ^ast.Return_Stmt:
+        low.returns -= 1
+    case ^ast.Block_Stmt, ^ast.Case_Clause:
+        pop(&low.scopes)
+    }
+    if closed == low.assert_call {
+        low.assert_call = nil
+    }
+}
+
+@(private = "file")
+visit_call :: proc(low: ^Lowering, node: ^ast.Node, n: ^ast.Call_Expr) {
+    source := low.ir.source
+    flags: bit_set[IR_Item_Flag]
+    if node == low.stmt {
+        flags += {.Statement}
+    }
+    if low.defers > 0 {
+        flags += {.Deferred}
+    }
+    if names_allocator_arg(n.args) {
+        flags += {.Allocator_Named}
+    }
+    text := text_of(source, node) if low.assert_call != nil else ""
+    add_item(low, .Call, node, text_of(source, n.expr), text, u32(len(n.args)), flags)
+    if low.assert_call == nil && is_assert_callee(n.expr) {
+        low.assert_call = node
+    }
+    add_call_handoffs(low, n)
+    add_builtin_write(low, n)
+    add_cast_type(low, n.expr)
+}
+
+@(private = "file")
 visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     low := (^Lowering)(v.data)
     if node == nil {
-        closed := pop(&low.open)
-        #partial switch _ in closed.derived {
-        case ^ast.Proc_Lit:
-            low.depth -= 1
-        case ^ast.Defer_Stmt:
-            low.defers -= 1
-        case ^ast.Return_Stmt:
-            low.returns -= 1
-        case ^ast.Block_Stmt, ^ast.Case_Clause:
-            pop(&low.scopes)
-        }
-        if closed == low.assert_call {
-            low.assert_call = nil
-        }
+        close_item(low)
         return nil
     }
     _, _ = append(&low.open, node)
@@ -726,24 +754,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Expr_Stmt:
         low.stmt = n.expr
     case ^ast.Call_Expr:
-        flags: bit_set[IR_Item_Flag]
-        if node == low.stmt {
-            flags += {.Statement}
-        }
-        if low.defers > 0 {
-            flags += {.Deferred}
-        }
-        if names_allocator_arg(n.args) {
-            flags += {.Allocator_Named}
-        }
-        text := text_of(source, node) if low.assert_call != nil else ""
-        add_item(low, .Call, node, text_of(source, n.expr), text, u32(len(n.args)), flags)
-        if low.assert_call == nil && is_assert_callee(n.expr) {
-            low.assert_call = node
-        }
-        add_call_handoffs(low, n)
-        add_builtin_write(low, n)
-        add_cast_type(low, n.expr)
+        visit_call(low, node, n)
     case ^ast.Ident:
         add_name(low, n)
         add_mention(low, n)

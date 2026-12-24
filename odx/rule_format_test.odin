@@ -138,84 +138,89 @@ read_print_result_wants_one_whole_line :: proc(t: ^testing.T) {
     }
 }
 
+@(private = "file")
+Format_End_Case :: struct {
+    name: string,
+    end:  Child_End,
+    want: Format_Outcome,
+    stop: bool,
+}
+
+@(private = "file")
+FORMAT_END_CASES := [?]Format_End_Case {
+    {
+        "a child that never started",
+        {error = "couldn't start: Permission denied"},
+        Run_Failed{"couldn't start: Permission denied"},
+        true,
+    },
+    {
+        "a child odx couldn't wait for",
+        {error = "couldn't be waited for: No child processes"},
+        Run_Failed{"couldn't be waited for: No child processes"},
+        true,
+    },
+    {"a child that SIGKILL ended", {status = Signaled{9}}, Crashed{}, false},
+    {
+        "a child that wrote half a line",
+        {captured = #partial [Stream]string{.Stdout = "differs 1"}},
+        Crashed{},
+        false,
+    },
+    {"a child that wrote nothing and exited 0", {}, Crashed{}, false},
+    {
+        "a child that outran the timeout",
+        {timed_out = true, status = Signaled{9}},
+        Timed_Out{},
+        true,
+    },
+    {"a child that its own limit ended", {status = Signaled{14}}, Timed_Out{}, true},
+    {"a child that exited 14", {status = Exited{14}}, Crashed{}, false},
+    {
+        "a child whose stream odx couldn't read",
+        {error = "started, but odx couldn't read its output: Input/output error"},
+        Run_Failed{"started, but odx couldn't read its output: Input/output error"},
+        true,
+    },
+    {
+        "a whole result line",
+        {captured = #partial [Stream]string{.Stdout = "differs 3\n"}},
+        Differs{3},
+        false,
+    },
+    {
+        "a whole result line, then a failing exit",
+        {status = Exited{2}, captured = #partial [Stream]string{.Stdout = "differs 3\n"}},
+        Differs{3},
+        false,
+    },
+    {
+        "a whole result line, then a signal",
+        {status = Signaled{11}, captured = #partial [Stream]string{.Stdout = "formatted\n"}},
+        Formatted{},
+        false,
+    },
+    {
+        "a whole result line from a child killed at the timeout",
+        {
+            timed_out = true,
+            status = Signaled{9},
+            captured = #partial [Stream]string{.Stdout = "refused\n"},
+        },
+        Refused{},
+        false,
+    },
+    {
+        "a file the child couldn't read",
+        {captured = #partial [Stream]string{.Stdout = "unreadable file does not exist\n"}},
+        Unreadable{"file does not exist"},
+        true,
+    },
+}
+
 @(test)
 read_format_end_takes_a_whole_result_line_however_the_child_ended :: proc(t: ^testing.T) {
-    cases := []struct {
-        name: string,
-        end:  Child_End,
-        want: Format_Outcome,
-        stop: bool,
-    } {
-        {
-            "a child that never started",
-            {error = "couldn't start: Permission denied"},
-            Run_Failed{"couldn't start: Permission denied"},
-            true,
-        },
-        {
-            "a child odx couldn't wait for",
-            {error = "couldn't be waited for: No child processes"},
-            Run_Failed{"couldn't be waited for: No child processes"},
-            true,
-        },
-        {"a child that SIGKILL ended", {status = Signaled{9}}, Crashed{}, false},
-        {
-            "a child that wrote half a line",
-            {captured = #partial [Stream]string{.Stdout = "differs 1"}},
-            Crashed{},
-            false,
-        },
-        {"a child that wrote nothing and exited 0", {}, Crashed{}, false},
-        {
-            "a child that outran the timeout",
-            {timed_out = true, status = Signaled{9}},
-            Timed_Out{},
-            true,
-        },
-        {"a child that its own limit ended", {status = Signaled{14}}, Timed_Out{}, true},
-        {"a child that exited 14", {status = Exited{14}}, Crashed{}, false},
-        {
-            "a child whose stream odx couldn't read",
-            {error = "started, but odx couldn't read its output: Input/output error"},
-            Run_Failed{"started, but odx couldn't read its output: Input/output error"},
-            true,
-        },
-        {
-            "a whole result line",
-            {captured = #partial [Stream]string{.Stdout = "differs 3\n"}},
-            Differs{3},
-            false,
-        },
-        {
-            "a whole result line, then a failing exit",
-            {status = Exited{2}, captured = #partial [Stream]string{.Stdout = "differs 3\n"}},
-            Differs{3},
-            false,
-        },
-        {
-            "a whole result line, then a signal",
-            {status = Signaled{11}, captured = #partial [Stream]string{.Stdout = "formatted\n"}},
-            Formatted{},
-            false,
-        },
-        {
-            "a whole result line from a child killed at the timeout",
-            {
-                timed_out = true,
-                status = Signaled{9},
-                captured = #partial [Stream]string{.Stdout = "refused\n"},
-            },
-            Refused{},
-            false,
-        },
-        {
-            "a file the child couldn't read",
-            {captured = #partial [Stream]string{.Stdout = "unreadable file does not exist\n"}},
-            Unreadable{"file does not exist"},
-            true,
-        },
-    }
-    for c in cases {
+    for c in FORMAT_END_CASES {
         got, stop := read_format_end(c.end, context.temp_allocator)
         testing.expectf(t, got == c.want, "%s: got %v, want %v", c.name, got, c.want)
         testing.expectf(t, stop == c.stop, "%s: stop is %v", c.name, stop)

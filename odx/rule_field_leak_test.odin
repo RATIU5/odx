@@ -83,10 +83,8 @@ a_field_written_by_a_proc_outside_the_type_is_reported_once_at_the_struct :: pro
     expect_leaks(t, got, {leak("bank.odin", 3, "Account", "balance", "fee")})
 }
 
-@(test)
-assignments_and_mutating_builtins_count_as_writes :: proc(t: ^testing.T) {
-    context.allocator = context.temp_allocator
-    source := `package fx
+@(private = "file")
+WRITES_SOURCE :: `package fx
 
 Box :: struct {
     set:          int,
@@ -137,7 +135,11 @@ poke :: proc(n: int, b: ^Box) {
     append(array = &b.dotted, arg = n)
 }
 `
-    got := leak_lines(t, {{path = "box.odin", text = source}})
+
+@(test)
+assignments_and_mutating_builtins_count_as_writes :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    got := leak_lines(t, {{path = "box.odin", text = WRITES_SOURCE}})
     fields := []string {
         "added",
         "appended",
@@ -381,10 +383,8 @@ leaky :: proc(a: ^int, account: ^Account) {
     expect_leaks(t, got, {leak("bank.odin", 3, "Account", "notes", "leaky")})
 }
 
-@(test)
-casts_to_the_type_and_locals_it_made_are_inside :: proc(t: ^testing.T) {
-    context.allocator = context.temp_allocator
-    fresh := `
+@(private = "file")
+OWN_LOCALS_SOURCE :: `
 visit :: proc(data: rawptr) {
     a := (^Account)(data)
     a.balance = 1
@@ -464,7 +464,11 @@ pointer_first :: proc(n: int) {
     a.seal = n
 }
 `
-    got := leak_lines(t, {with_account(fresh)})
+
+@(test)
+casts_to_the_type_and_locals_it_made_are_inside :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    got := leak_lines(t, {with_account(OWN_LOCALS_SOURCE)})
     want := []string {
         leak("bank.odin", 3, "Account", "notes", "borrowed"),
         leak("bank.odin", 3, "Account", "seal", "pointer_first"),

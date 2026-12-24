@@ -43,47 +43,18 @@ stale_pending :: proc(
             first_with_dir[dir] = i32(i)
         }
         on_disk := dir if dir in package_dirs else package_dir_ignoring_case(packages, dir)
-        message: string
-        switch {
-        case dir == ".." ||
-             strings.has_prefix(dir, "../") ||
-             (os.is_absolute_path(dir) && !is_within(dir, repo_root)):
-            message = fmt.aprintf("'%s' is outside the repo", entry.dir, allocator = allocator)
-        case os.is_absolute_path(dir):
-            message = fmt.aprintf("'%s' is an absolute path", entry.dir, allocator = allocator)
-        case earlier >= 0:
-            message = fmt.aprintf(
-                "'%s' names the same directory as '%s'",
-                entry.dir,
-                entries[earlier].dir,
-                allocator = allocator,
-            )
-        case disk_kind(fmt.aprintf("%s/%s", repo_root, dir, allocator = temp)) in NOT_A_DIRECTORY:
-            message = fmt.aprintf(
-                "'%s' is a file, not a directory",
-                entry.dir,
-                allocator = allocator,
-            )
-        case on_disk == "":
-            message = fmt.aprintf(
-                "'%s' is not a package odx checks",
-                entry.dir,
-                allocator = allocator,
-            )
-        case on_disk != dir:
-            message = fmt.aprintf(
-                "'%s' differs in case from the directory '%s'",
-                entry.dir,
-                on_disk,
-                allocator = allocator,
-            )
-        case !owners[dir]:
-            message = fmt.aprintf(
-                "'%s' has no findings as strict",
-                entry.dir,
-                allocator = allocator,
-            )
-        case:
+        message := stale_reason(
+            repo_root,
+            entries,
+            entry,
+            dir,
+            on_disk,
+            earlier,
+            owners[dir],
+            allocator,
+            temp,
+        )
+        if message == "" {
             continue
         }
         _, _ = append(
@@ -112,4 +83,47 @@ package_dir_ignoring_case :: proc(packages: []Package, dir: string) -> string {
         }
     }
     return found
+}
+
+@(private = "file")
+stale_reason :: proc(
+    repo_root: string,
+    entries: []Pending_Entry,
+    entry: Pending_Entry,
+    dir, on_disk: string,
+    earlier: i32,
+    owned: bool,
+    allocator, temp: runtime.Allocator,
+) -> (
+    message: string,
+) {
+    switch {
+    case dir == ".." ||
+         strings.has_prefix(dir, "../") ||
+         (os.is_absolute_path(dir) && !is_within(dir, repo_root)):
+        message = fmt.aprintf("'%s' is outside the repo", entry.dir, allocator = allocator)
+    case os.is_absolute_path(dir):
+        message = fmt.aprintf("'%s' is an absolute path", entry.dir, allocator = allocator)
+    case earlier >= 0:
+        message = fmt.aprintf(
+            "'%s' names the same directory as '%s'",
+            entry.dir,
+            entries[earlier].dir,
+            allocator = allocator,
+        )
+    case disk_kind(fmt.aprintf("%s/%s", repo_root, dir, allocator = temp)) in NOT_A_DIRECTORY:
+        message = fmt.aprintf("'%s' is a file, not a directory", entry.dir, allocator = allocator)
+    case on_disk == "":
+        message = fmt.aprintf("'%s' is not a package odx checks", entry.dir, allocator = allocator)
+    case on_disk != dir:
+        message = fmt.aprintf(
+            "'%s' differs in case from the directory '%s'",
+            entry.dir,
+            on_disk,
+            allocator = allocator,
+        )
+    case !owned:
+        message = fmt.aprintf("'%s' has no findings as strict", entry.dir, allocator = allocator)
+    }
+    return
 }

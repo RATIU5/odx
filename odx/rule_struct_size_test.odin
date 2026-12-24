@@ -47,62 +47,67 @@ size_findings :: proc(sources: ..string) -> [dynamic]Finding {
     return found
 }
 
+@(private = "file")
+Packed_Struct_Case :: struct {
+    name:  string,
+    decls: string,
+    line:  u32,
+    col:   u32,
+    type:  string,
+}
+
+@(private = "file")
+PACKED_STRUCT_CASES := [?]Packed_Struct_Case {
+    {"a packed struct", "Header :: struct #packed {x: u8}", 3, 1, "Header"},
+    {"a distinct struct", "Header :: distinct struct #packed {x: u8}", 3, 1, "Header"},
+    {
+        "the second name of a declaration",
+        "é, Header :: 1, struct #packed {x: u8}",
+        3,
+        4,
+        "Header",
+    },
+    {
+        "an assert for another type",
+        "Header :: struct #packed {x: u8}\n#assert(size_of(Other) == 1)",
+        3,
+        1,
+        "Header",
+    },
+    {
+        "an assert for a longer name",
+        "Header :: struct #packed {x: u8}\n#assert(size_of(Header2) == 1)",
+        3,
+        1,
+        "Header",
+    },
+    {
+        "an assert for a qualified name",
+        "Header :: struct #packed {x: u8}\n#assert(size_of(pkg.Header) == 1)",
+        3,
+        1,
+        "Header",
+    },
+    {
+        "a size_of suffix",
+        "Header :: struct #packed {x: u8}\n#assert(my_size_of(Header) == 1)",
+        3,
+        1,
+        "Header",
+    },
+    {
+        "an assert in a proc",
+        "Header :: struct #packed {x: u8}\nf :: proc() {\n    #assert(size_of(Header) == 1)\n}",
+        3,
+        1,
+        "Header",
+    },
+}
+
 @(test)
 struct_size_assert_reports_a_packed_struct_with_no_assert :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    cases := []struct {
-        name:  string,
-        decls: string,
-        line:  u32,
-        col:   u32,
-        type:  string,
-    } {
-        {"a packed struct", "Header :: struct #packed {x: u8}", 3, 1, "Header"},
-        {"a distinct struct", "Header :: distinct struct #packed {x: u8}", 3, 1, "Header"},
-        {
-            "the second name of a declaration",
-            "é, Header :: 1, struct #packed {x: u8}",
-            3,
-            4,
-            "Header",
-        },
-        {
-            "an assert for another type",
-            "Header :: struct #packed {x: u8}\n#assert(size_of(Other) == 1)",
-            3,
-            1,
-            "Header",
-        },
-        {
-            "an assert for a longer name",
-            "Header :: struct #packed {x: u8}\n#assert(size_of(Header2) == 1)",
-            3,
-            1,
-            "Header",
-        },
-        {
-            "an assert for a qualified name",
-            "Header :: struct #packed {x: u8}\n#assert(size_of(pkg.Header) == 1)",
-            3,
-            1,
-            "Header",
-        },
-        {
-            "a size_of suffix",
-            "Header :: struct #packed {x: u8}\n#assert(my_size_of(Header) == 1)",
-            3,
-            1,
-            "Header",
-        },
-        {
-            "an assert in a proc",
-            "Header :: struct #packed {x: u8}\nf :: proc() {\n    #assert(size_of(Header) == 1)\n}",
-            3,
-            1,
-            "Header",
-        },
-    }
-    for c in cases {
+    for c in PACKED_STRUCT_CASES {
         got := size_findings(c.decls)
         if !testing.expectf(t, len(got) == 1, "%s: got %v", c.name, got) {
             continue
