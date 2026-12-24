@@ -152,6 +152,96 @@ ALIAS_CASES := [?]Own_Case {
     {"another name", "x :: check", nil, 0},
 }
 
+@(private = "file", rodata)
+VALUE_CASES := [?]Own_Case {
+    {"an argument", "f :: proc() {\n    run(assert)\n}", nil, 1},
+    {"a named argument", "f :: proc() {\n    run(cb = assert)\n}", nil, 1},
+    {"a named argument of its own name", "f :: proc() {\n    run(assert = assert)\n}", nil, 1},
+    {"a struct field value", "x := S{cb = assert}", nil, 1},
+    {"a positional literal", "x := S{assert, ensure}", nil, 2},
+    {"an array element", "x := [2]P{assert, assert}", nil, 2},
+    {"an indexed array element", "x := [2]P{0 = assert}", nil, 1},
+    {"a map value", "x := map[int]P{1 = assert}", nil, 1},
+    {"a map key", "x := map[P]int{assert = 1}", nil, 1},
+    {"a result", "f :: proc() -> P {\n    return assert\n}", nil, 1},
+    {"a ternary", "f :: proc(a: bool) {\n    x := assert if a else ensure\n}", nil, 2},
+    {"a ternary when", "x := assert when ODIN_DEBUG else ensure", nil, 2},
+    {"an or_else", "f :: proc(m: Maybe(P)) {\n    x := m.? or_else assert\n}", nil, 1},
+    {"a parenthesized argument", "f :: proc() {\n    run(((assert)))\n}", nil, 1},
+    {"a cast call", "x := rawptr(assert)", nil, 1},
+    {"a cast operator", "x := cast(rawptr)assert", nil, 1},
+    {"a transmute", "x := transmute(rawptr)assert", nil, 1},
+    {"a procedure group", "x :: proc{assert, ensure}", nil, 2},
+    {"a comparison", "f :: proc(x: P) {\n    if x == assert {\n    }\n}", nil, 1},
+    {"a case", "f :: proc(x: P) {\n    switch x {\n    case assert:\n    }\n}", nil, 1},
+    {"an index", "f :: proc(m: map[P]int) {\n    m[assert] = 1\n}", nil, 1},
+    {"a selector argument", "import \"core:fmt\"\nf :: proc() {\n    run(fmt.assertf)\n}", nil, 1},
+    {"after a field of its name", "S :: struct {\n    assert: int,\n}\nx := assert", nil, 1},
+}
+
+@(private = "file", rodata)
+NON_VALUE_CASES := [?]Own_Case {
+    {"a call", "f :: proc(a: bool) {\n    assert(a)\n}", nil, 0},
+    {"a parenthesized call", "f :: proc(a: bool) {\n    ((assert))(a)\n}", nil, 0},
+    {
+        "a package call",
+        "import \"base:runtime\"\nf :: proc(a: bool) {\n    (runtime.assert)(a)\n" +
+        "    runtime.ensure(a)\n}",
+        nil,
+        0,
+    },
+    {"a directive", "#assert(size_of(int) == 8)", nil, 0},
+    {"a struct field", "S :: struct {\n    assert, ensure: int,\n}", nil, 0},
+    {"a bit field", "S :: bit_field u8 {\n    assert: u8 | 1,\n}", nil, 0},
+    {"an enum member", "E :: enum {\n    assert,\n    ensure = 3,\n}", nil, 0},
+    {"an implicit selector", "x: E = .assert", nil, 0},
+    {"a field access", "f :: proc(s: ^S) {\n    s.assert = s.ensure\n}", nil, 0},
+    {"a struct literal key", "x := S{assert = 1, ensure = 2}", nil, 0},
+    {"a parameter", "f :: proc(assert: int, ensure := 1) {}", nil, 0},
+    {"a result name", "P :: proc() -> (assert: bool)", nil, 0},
+    {"a type parameter", "P :: proc(assert: int)", nil, 0},
+    {"a polymorphic name", "f :: proc($assert: int) {\n    x := assert\n}", nil, 0},
+    {"an attribute key", "@(assert)\nx: int", nil, 0},
+    {"an attribute key with a value", "@(assert = \"file\")\nx: int", nil, 0},
+    {"a label", "f :: proc() {\n    assert: for {\n        break assert\n    }\n}", nil, 0},
+    {
+        "a loop value",
+        "f :: proc() {\n    for assert in 0 ..< 2 {\n        run(assert)\n    }\n}",
+        nil,
+        0,
+    },
+    {
+        "a loop index",
+        "f :: proc(a: []int) {\n    for &x, assert in a {\n        run(assert)\n    }\n}",
+        nil,
+        0,
+    },
+    {
+        "an unrolled loop value",
+        "f :: proc() {\n    #unroll for assert in 0 ..< 2 {\n        run(assert)\n    }\n}",
+        nil,
+        0,
+    },
+    {
+        "a type switch value",
+        "f :: proc(v: any) {\n    switch assert in v {\n    case int:\n" +
+        "        run(assert)\n    }\n}",
+        nil,
+        0,
+    },
+    {
+        "a loop value's loop ends",
+        "f :: proc() {\n    for assert in 0 ..< 2 {\n    }\n    run(assert)\n}",
+        nil,
+        1,
+    },
+    {"an imported package of its name", "import assert \"core:testing\"\nx: assert.T", nil, 0},
+    {"the user's own as a value", "assert" + OWN + "f :: proc() {\n    run(assert)\n}", nil, 0},
+    {"the user's own from another file", "x := S{cb = assert}", {"assert"}, 0},
+    {"the user's package as a value", "import \"../log\"\nx := S{log.assert}", nil, 0},
+    {"another name as a value", "f :: proc() {\n    run(check)\n}", nil, 0},
+}
+
 @(private = "file", require_results)
 count_rule :: proc(source: string, rule: Rule, package_asserts: []string = nil) -> (count: u32) {
     file, parse_error := parse_source(source, context.temp_allocator)
@@ -243,4 +333,16 @@ assert_alias_reports_every_real_assert_bound_to_a_name :: proc(t: ^testing.T) {
 assert_alias_reads_each_way_of_binding_a_name :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     expect_counts(t, .Assert_Alias, ALIAS_CASES[:])
+}
+
+@(test)
+assert_alias_reports_every_use_of_a_real_assert_as_a_value :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    expect_counts(t, .Assert_Alias, VALUE_CASES[:])
+}
+
+@(test)
+assert_alias_skips_calls_and_declared_names :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    expect_counts(t, .Assert_Alias, NON_VALUE_CASES[:])
 }

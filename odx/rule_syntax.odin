@@ -71,22 +71,96 @@ check_assert_split :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
     }
 }
 
-check_assert_alias :: proc(w: ^File_Walk, values: []^ast.Expr) {
-    for value in values {
-        if value == nil {
-            continue
-        }
-        expr := ast.unparen_expr(value)
-        if assert_callee_kind(w.asserts, expr) == .None {
-            continue
-        }
-        message := fmt.aprintf(
-            ASSERT_ALIAS_MESSAGE,
-            w.source[expr.pos.offset:expr.end.offset],
-            allocator = w.findings.allocator,
-        )
-        report(w, .Assert_Alias, expr.pos, message)
+check_assert_alias :: proc(w: ^File_Walk, node, parent: ^ast.Node) {
+    record_non_values(w, node, parent)
+    expr: ^ast.Expr
+    #partial switch n in node.derived {
+    case ^ast.Ident:
+        expr = n
+    case ^ast.Selector_Expr:
+        expr = n
     }
+    if node in w.non_values || assert_callee_kind(w.asserts, expr) == .None {
+        return
+    }
+    message := fmt.aprintf(
+        ASSERT_ALIAS_MESSAGE,
+        w.source[expr.pos.offset:expr.end.offset],
+        allocator = w.findings.allocator,
+    )
+    report(w, .Assert_Alias, expr.pos, message)
+}
+
+@(private = "file")
+record_non_values :: proc(w: ^File_Walk, node, parent: ^ast.Node) {
+    #partial switch n in node.derived {
+    case ^ast.Call_Expr:
+        record_non_value(w, ast.unparen_expr(n.expr))
+    case ^ast.Selector_Expr:
+        record_non_value(w, n.expr)
+        record_non_value(w, n.field)
+    case ^ast.Implicit_Selector_Expr:
+        record_non_value(w, n.field)
+    case ^ast.Value_Decl:
+        record_non_value_list(w, n.names)
+    case ^ast.Field:
+        record_non_value_list(w, n.names)
+    case ^ast.Bit_Field_Field:
+        record_non_value(w, n.name)
+    case ^ast.Poly_Type:
+        record_non_value(w, n.type)
+    case ^ast.Enum_Type:
+        record_non_value_list(w, n.fields)
+    case ^ast.Attribute:
+        record_non_value_list(w, n.elems)
+    case ^ast.Field_Value:
+        if !is_map_literal(parent) {
+            record_non_value(w, n.field)
+        }
+    case ^ast.For_Stmt:
+        record_non_value(w, n.label)
+    case ^ast.Range_Stmt:
+        record_non_value(w, n.label)
+    case ^ast.Unroll_Range_Stmt:
+        record_non_value(w, n.label)
+    case ^ast.If_Stmt:
+        record_non_value(w, n.label)
+    case ^ast.Switch_Stmt:
+        record_non_value(w, n.label)
+    case ^ast.Type_Switch_Stmt:
+        record_non_value(w, n.label)
+    case ^ast.Block_Stmt:
+        record_non_value(w, n.label)
+    case ^ast.Branch_Stmt:
+        record_non_value(w, n.label)
+    }
+}
+
+@(private = "file")
+record_non_value_list :: proc(w: ^File_Walk, exprs: []^ast.Expr) {
+    for expr in exprs {
+        record_non_value(w, expr)
+    }
+}
+
+@(private = "file")
+record_non_value :: proc(w: ^File_Walk, expr: ^ast.Expr) {
+    if assert_callee_kind(w.asserts, expr) != .None {
+        w.non_values[expr] = {}
+    }
+}
+
+@(private = "file", require_results)
+is_map_literal :: proc(node: ^ast.Node) -> bool {
+    if node == nil {
+        return false
+    }
+    literal, is_literal := node.derived.(^ast.Comp_Lit)
+    if !is_literal || literal.type == nil {
+        return false
+    }
+    _, is_map := literal.type.derived.(^ast.Map_Type)
+    return is_map
 }
 
 @(private = "file", rodata)

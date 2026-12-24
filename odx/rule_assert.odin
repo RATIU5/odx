@@ -144,7 +144,8 @@ may_declare_assert :: proc(source: string) -> bool {
         for at := strings.index(rest, p.name); at >= 0; at = strings.index(rest, p.name) {
             rest = rest[at + len(p.name):]
             after := strings.trim_left_space(rest)
-            if len(after) > 0 && (after[0] == ':' || after[0] == ',') {
+            is_loop_value := strings.has_prefix(after, "in ")
+            if is_loop_value || (len(after) > 0 && (after[0] == ':' || after[0] == ',')) {
                 return true
             }
         }
@@ -266,11 +267,26 @@ bind_fields :: proc(w: ^Shadow_Walk, list: ^ast.Field_List) {
         return
     }
     for field in list.list {
-        for name in field.names {
-            ident, is_ident := name.derived.(^ast.Ident)
-            if is_ident && assert_proc_kind("runtime", ident.name) != .None {
-                _, _ = append(&w.bound, Binding{ident.name, w.proc_depth, false})
-            }
+        bind_exprs(w, field.names)
+    }
+}
+
+@(private = "file")
+bind_exprs :: proc(w: ^Shadow_Walk, exprs: []^ast.Expr) {
+    for expr in exprs {
+        if expr == nil {
+            continue
+        }
+        name := expr
+        #partial switch n in expr.derived {
+        case ^ast.Unary_Expr:
+            name = n.expr
+        case ^ast.Poly_Type:
+            name = n.type
+        }
+        ident, is_ident := name.derived.(^ast.Ident)
+        if is_ident && assert_proc_kind("runtime", ident.name) != .None {
+            _, _ = append(&w.bound, Binding{ident.name, w.proc_depth, false})
         }
     }
 }
@@ -306,6 +322,17 @@ visit_shadow :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         }
     case ^ast.Case_Clause:
         bind_hoisted(w, n.body, false)
+    case ^ast.Range_Stmt:
+        bind_exprs(w, n.vals)
+    case ^ast.Unroll_Range_Stmt:
+        bind_exprs(w, {n.val0, n.val1})
+    case ^ast.Type_Switch_Stmt:
+        if n.tag != nil {
+            tag, is_assign := n.tag.derived.(^ast.Assign_Stmt)
+            if is_assign {
+                bind_exprs(w, tag.lhs)
+            }
+        }
     case ^ast.Ident:
         if is_bound(w, n.name) {
             w.shadowed[u32(n.pos.offset)] = {}
@@ -330,7 +357,13 @@ close_shadow_node :: proc(w: ^Shadow_Walk) {
         if !is_transparent_block(w.open[:]) {
             resize(&w.bound, int(closed.mark))
         }
-    case ^ast.Case_Clause, ^ast.If_Stmt, ^ast.For_Stmt, ^ast.Switch_Stmt:
+    case ^ast.Case_Clause,
+         ^ast.If_Stmt,
+         ^ast.For_Stmt,
+         ^ast.Switch_Stmt,
+         ^ast.Range_Stmt,
+         ^ast.Unroll_Range_Stmt,
+         ^ast.Type_Switch_Stmt:
         resize(&w.bound, int(closed.mark))
     }
 }

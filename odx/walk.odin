@@ -24,6 +24,7 @@ File_Walk :: struct {
     sync_alias:     string,
     casts:          ^[dynamic]Boundary_Cast,
     boundary_casts: map[u32]struct{},
+    non_values:     map[^ast.Node]struct{},
 }
 
 // Runs every rule that reads the AST on `file`, and records in `layout` what `line-length` needs
@@ -52,12 +53,14 @@ walk_file :: proc(
         sync_alias     = import_local_name(file.decls[:], "core:sync"),
         casts          = casts,
         boundary_casts = make(map[u32]struct{}, context.allocator),
+        non_values     = make(map[^ast.Node]struct{}, context.allocator),
     }
     defer {
         delete(w.ancestors)
         delete(w.procs)
         delete(w.code_line_sums, context.allocator)
         delete(w.boundary_casts)
+        delete(w.non_values)
         delete(w.asserts.shadowed)
     }
     check_block_comments(&w, file.comments[:])
@@ -108,9 +111,6 @@ visit_named_node :: proc(w: ^File_Walk, node, parent: ^ast.Node) {
     case ^ast.Value_Decl:
         check_value_decl_names(w, n)
         check_time_in_test(w, n)
-        check_assert_alias(w, n.values)
-    case ^ast.Field:
-        check_assert_alias(w, {n.default_value})
     }
 }
 
@@ -140,6 +140,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         report_no_type_assert(w, node.pos)
     }
     record_layout(w, node)
+    check_assert_alias(w, node, parent)
     #partial switch n in node.derived {
     case ^ast.Block_Stmt:
         depth = visit_block(w, n, parent, depth)
@@ -156,9 +157,6 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         defer_literal_casts(w, n)
     case ^ast.Assign_Stmt:
         defer_assign_casts(w, n)
-        if n.op.kind == .Eq {
-            check_assert_alias(w, n.rhs)
-        }
     case ^ast.Ident:
         if !in_foreign_block(w) {
             check_raw_int_name(w, n, parent)
