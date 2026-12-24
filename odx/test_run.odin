@@ -475,9 +475,8 @@ settle_test_runs :: proc(
     for run, i in runs {
         pkg := &packages[selected[i]]
         if run.no_test_procs {
-            result.skipped += 1
             text := fmt.aprintf(
-                "odx: skipped %s: no @(test) procedure compiles on this host",
+                "odx: not tested %s: no @(test) procedure compiles on this host",
                 pkg.dir,
                 allocator = allocator,
             )

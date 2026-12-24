@@ -792,12 +792,12 @@ settling_skips_a_run_with_no_test_procs_and_keeps_the_other_results :: proc(t: ^
 
     testing.expect_value(t, len(result.errors), 0)
     testing.expect_value(t, len(result.findings), 3)
-    testing.expect_value(t, result.skipped, 1)
+    testing.expect_value(t, result.skipped, 0)
     if testing.expect(t, len(result.notes) > 0) {
         testing.expect_value(
             t,
             result.notes[0].text,
-            "odx: skipped a: no @(test) procedure compiles on this host",
+            "odx: not tested a: no @(test) procedure compiles on this host",
         )
     }
 }
