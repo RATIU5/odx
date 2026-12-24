@@ -200,10 +200,12 @@ add_test_findings :: proc(
     }
     report := run.report
     added := 0
-    for event in report.events {
+    for rest := report.events[:]; len(rest) > 0; {
+        event, count := sum_leaks_at_site(rest)
         finding, owner := test_event_finding(packages, root, event, fallback, allocator)
         add_rule_finding(result, pkg if owner == nil else owner, finding)
         added += 1
+        rest = rest[count:]
     }
     for failed in report.failing {
         if !has_event_for(report.events[:], failed) {
@@ -257,6 +259,24 @@ add_test_findings :: proc(
 }
 
 @(private = "file")
+sum_leaks_at_site :: proc(events: []Test_Event) -> (sum: Test_Event, count: u32) {
+    assert(len(events) > 0)
+    sum, count = events[0], 1
+    if sum.kind != .Leak {
+        return
+    }
+    for next in events[1:] {
+        if next.kind != .Leak || next.test != sum.test || next.site != sum.site {
+            break
+        }
+        sum.bytes += next.bytes
+        count += 1
+    }
+    sum.rounded = events[count - 1].bytes >= 1 << 10
+    return
+}
+
+@(private = "file")
 has_event_for :: proc(events: []Test_Event, failed: Test_Failed) -> bool {
     for e in events {
         if e.test == failed.name || (e.test == "" && e.message == failed.reason) {
@@ -282,7 +302,7 @@ test_event_message :: proc(
     label := test_label(event.test)
     switch event.kind {
     case .Leak:
-        about := "about " if event.bytes >= 1 << 10 else ""
+        about := "about " if event.rounded else ""
         message = fmt.aprintf(
             "%s%dB leaked in %s",
             about,

@@ -28,6 +28,7 @@ Test_Event :: struct {
     message: string,
     name:    string,
     fatal:   bool,
+    rounded: bool,
 }
 
 Test_Failed :: struct {

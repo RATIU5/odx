@@ -290,6 +290,34 @@ a_site_file_the_repo_lacks_is_named_in_the_message_at_line_1 :: proc(t: ^testing
     )
 }
 
+@(test)
+leaks_of_one_test_and_site_are_one_finding_with_the_total :: proc(t: ^testing.T) {
+    output :=
+        "[WARN ] --- <       40B/       40B> <       40B> (    0/    6) :: p.one\n" +
+        "        +++ leak         8B @ 0x1 [h.odin:4:make_thing()]\n" +
+        "        +++ leak    2.00KiB @ 0x2 [h.odin:5:make_thing()]\n" +
+        "        +++ leak        16B @ 0x3 [h.odin:4:make_thing()]\n" +
+        "        +++ leak         8B @ 0x4 [h.odin:4:make_thing()]\n" +
+        "        +++ leak        16B @ 0x5 [h.odin:5:make_thing()]\n" +
+        "[WARN ] --- <        8B/        8B> <        8B> (    0/    1) :: p.two\n" +
+        "        +++ leak         8B @ 0x6 [h.odin:4:make_thing()]\n" +
+        "\nFinished 2 tests in 98µs. All tests failed.\n"
+    packages := []Package {
+        package_of("p", test_file("p/p_test.odin", true)),
+        package_of("h", test_file("h/h.odin", false, "make_thing")),
+    }
+    result := outside_findings(packages, output)
+    expect_findings(
+        t,
+        result.findings[:],
+        {
+            {.Memory_Leak, "h/h.odin", 4, "32B leaked in test `p.one`"},
+            {.Memory_Leak, "h/h.odin", 4, "8B leaked in test `p.two`"},
+            {.Memory_Leak, "h/h.odin", 5, "about 2064B leaked in test `p.one`"},
+        },
+    )
+}
+
 @(private = "file")
 OUTSIDE_OUTPUT ::
     "[WARN ] --- <       16B/       16B> <       16B> (    0/    2) :: p.leaks\n" +
