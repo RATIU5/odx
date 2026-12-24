@@ -25,7 +25,7 @@ add_deferred :: proc(low: ^Lowering, ident: ^ast.Ident) {
         }
         child := low.open[i + 1]
         if child == call.expr {
-            add_item(low, .Defer_Ident, ident, ident.name, "")
+            add_defer_item(low, ident, ident.name, "")
             return
         }
         if is_conversion(call) {
@@ -39,10 +39,82 @@ add_deferred :: proc(low: ^Lowering, ident: ^ast.Ident) {
             if pair, named := arg.derived.(^ast.Field_Value); named {
                 label = text_of(low.ir.source, pair.field)
             }
-            add_item(low, .Defer_Ident, call, ident.name, label, u32(at))
+            add_defer_item(low, call, ident.name, label, u32(at))
         }
         return
     }
+}
+
+@(private = "file")
+add_defer_item :: proc(low: ^Lowering, at: ^ast.Node, name, label: string, arg: u32 = 0) {
+    add_item(low, .Defer_Ident, at, name, label, arg)
+    item := &low.ir.items[len(low.ir.items) - 1]
+    for node, i in low.open {
+        if _, is_defer := node.derived.(^ast.Defer_Stmt); is_defer {
+            item.block_start, item.scope_end = defer_block(low.open[:i])
+            return
+        }
+    }
+}
+
+@(private = "file", require_results)
+defer_block :: proc(above: []^ast.Node) -> (start, end: u32) {
+    #reverse for node, i in above {
+        #partial switch n in node.derived {
+        case ^ast.Block_Stmt:
+            if !is_when_body(above[:i]) {
+                return header_start(above[:i], node), u32(n.end.offset)
+            }
+        case ^ast.Case_Clause:
+            return header_start(above[:i], node), u32(n.end.offset)
+        }
+    }
+    return 0, NO_OFFSET
+}
+
+@(private = "file", require_results)
+header_start :: proc(above: []^ast.Node, block: ^ast.Node) -> u32 {
+    start := u32(block.pos.offset)
+    _, is_case := block.derived.(^ast.Case_Clause)
+    owners: #reverse for node in above {
+        #partial switch n in node.derived {
+        case ^ast.If_Stmt:
+            if n.init != nil {
+                start = u32(n.pos.offset)
+            }
+            continue
+        case ^ast.Switch_Stmt:
+            if n.init != nil {
+                start = u32(n.pos.offset)
+            }
+        case ^ast.Block_Stmt:
+            if is_case {
+                continue
+            }
+        }
+        break owners
+    }
+    return start
+}
+
+@(require_results)
+is_when_body :: proc(above: []^ast.Node) -> bool {
+    if len(above) == 0 {
+        return false
+    }
+    _, is_when := above[len(above) - 1].derived.(^ast.When_Stmt)
+    return is_when
+}
+
+@(private = "file", require_results)
+is_in_when_after :: proc(open: []^ast.Node, offset: u32) -> bool {
+    for node in open {
+        if when_stmt, ok := node.derived.(^ast.When_Stmt);
+           ok && u32(when_stmt.pos.offset) >= offset {
+            return true
+        }
+    }
+    return false
 }
 
 @(private = "file", require_results)
@@ -163,33 +235,35 @@ add_assigned :: proc(low: ^Lowering, n: ^ast.Assign_Stmt) {
         if call == nil {
             continue
         }
-        scope_end, declared := declared_scope(low, ident.name, u32(n.pos.offset))
-        if !declared {
+        declared, found := declared_item(low, ident.name, u32(n.pos.offset))
+        if !found {
             continue
         }
         flags: bit_set[IR_Item_Flag]
-        direct := low.defers == 0 && low.scopes[len(low.scopes) - 1] == scope_end
-        if direct && !names_ident(n.rhs, ident.name) {
+        direct := low.defers == 0 && low.scopes[len(low.scopes) - 1] == declared.scope_end
+        if direct &&
+           !is_in_when_after(low.open[:], declared.offset) &&
+           !names_ident(n.rhs, ident.name) {
             flags = {.Overwrites}
         }
         at := len(low.ir.items)
         add_local(low, ident.name, call, flags)
-        low.ir.items[at].scope_end = scope_end
+        low.ir.items[at].scope_end = declared.scope_end
     }
 }
 
 @(private = "file", require_results)
-declared_scope :: proc(low: ^Lowering, name: string, at: u32) -> (scope_end: u32, found: bool) {
+declared_item :: proc(low: ^Lowering, name: string, at: u32) -> (declared: IR_Item, found: bool) {
     #reverse for item in low.ir.items {
         if item.owner != low.owner {
             break
         }
         matches := item.kind == .Declared && item.name == name && item.proc_depth == low.depth
         if matches && item.offset <= at && at < item.scope_end {
-            return item.scope_end, true
+            return item, true
         }
     }
-    return NO_OFFSET, false
+    return {}, false
 }
 
 @(private = "file", require_results)

@@ -222,6 +222,7 @@ find_release :: proc(
 ) -> Release {
     local := items[at]
     release := Release.Missing
+    freed_in_defer := false
     names := make([dynamic]string, context.temp_allocator)
     _, _ = append(&names, local.name)
     stop := overwritten_at(items, at)
@@ -241,7 +242,8 @@ find_release :: proc(
         case .Handoff_Ident:
             return .Done
         case .Defer_Ident:
-            if releases_deferred(sem, sources, file, item) {
+            covers := item.block_start <= local.offset && local.offset < item.scope_end
+            if covers && releases_deferred(sem, sources, file, item) {
                 return .Done
             }
         case .Return_Ident:
@@ -263,14 +265,19 @@ find_release :: proc(
                 continue
             }
             if item.arg_count == 0 && frees(sem.entities[entity]) {
-                release = .Not_Deferred
+                if .Deferred in item.flags {
+                    freed_in_defer = true
+                } else {
+                    release = .Not_Deferred
+                }
             } else if param_is_stored(sem, sources, entity, item.arg_count, item.text) {
                 return .Done
             }
         }
     }
     overwritten := stop < u32(len(items))
-    return .Done if overwritten && release == .Not_Deferred else release
+    freed := release == .Not_Deferred || freed_in_defer
+    return .Done if overwritten && freed else release
 }
 
 @(private = "file", require_results)

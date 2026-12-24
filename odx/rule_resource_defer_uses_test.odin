@@ -299,10 +299,6 @@ freed_in_a_deferred_block :: proc() {
 freed_conditionally :: proc(flag: bool) {
     l := make([]u8, 8, context.allocator)
     defer if flag do delete(l, context.allocator)
-    m := make([]u8, 8, context.allocator)
-    if flag {
-        defer delete(m, context.allocator)
-    }
 }
 
 stored_by_element_address :: proc(out: ^^u8, h: ^Holder) {
@@ -392,7 +388,7 @@ assigned_temporary :: proc(a: string) {
 }
 `
 
-@(private = "file", require_results)
+@(require_results)
 held_locals :: proc(t: ^testing.T, source: string) -> []string {
     fx, _ := checked_fixture(t, {{path = "main.odin", text = source}})
     for p in fx.packages {

@@ -126,6 +126,7 @@ IR_Item :: struct {
     arg_count:    u32,
     in_assert:    u32,
     scope_end:    u32,
+    block_start:  u32,
     kind:         IR_Item_Kind,
     flags:        bit_set[IR_Item_Flag],
 }
@@ -748,7 +749,11 @@ close_item :: proc(low: ^Lowering) {
         low.defers -= 1
     case ^ast.Return_Stmt:
         low.returns -= 1
-    case ^ast.Block_Stmt, ^ast.Case_Clause:
+    case ^ast.Block_Stmt:
+        if !is_when_body(low.open[:]) {
+            pop(&low.scopes)
+        }
+    case ^ast.Case_Clause:
         pop(&low.scopes)
     }
     if closed == low.assert_call {
@@ -782,6 +787,13 @@ visit_call :: proc(low: ^Lowering, node: ^ast.Node, n: ^ast.Call_Expr) {
 }
 
 @(private = "file")
+open_block :: proc(low: ^Lowering, n: ^ast.Block_Stmt) {
+    if !is_when_body(low.open[:len(low.open) - 1]) {
+        _, _ = append(&low.scopes, u32(n.end.offset))
+    }
+}
+
+@(private = "file")
 visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     low := (^Lowering)(v.data)
     if node == nil {
@@ -801,7 +813,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Return_Stmt:
         low.returns += 1
     case ^ast.Block_Stmt:
-        _, _ = append(&low.scopes, u32(n.end.offset))
+        open_block(low, n)
     case ^ast.Case_Clause:
         _, _ = append(&low.scopes, u32(n.end.offset))
     case ^ast.Value_Decl:
@@ -1042,6 +1054,7 @@ hands_off_args :: proc(call: ^ast.Call_Expr) -> bool {
 
 @(private = "file")
 add_sent :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
+    flags: bit_set[IR_Item_Flag] = {.Deferred} if low.defers > 0 else {}
     for arg, i in call.args {
         value, label := arg, ""
         if pair, named := arg.derived.(^ast.Field_Value); named {
@@ -1055,7 +1068,7 @@ add_sent :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
                 continue
             }
             if ident := push_parts(&low.stack, e); ident != nil {
-                add_item(low, .Sent_Ident, call, ident.name, label, u32(i))
+                add_item(low, .Sent_Ident, call, ident.name, label, u32(i), flags)
             }
         }
     }
