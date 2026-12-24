@@ -137,7 +137,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         .No_Bounds_Check in node.state_flags,
     )
     if .No_Type_Assert in node.state_flags {
-        report_no_type_assert(w, node.pos)
+        report(w, .Bounds_Check_Directive, node.pos, NO_TYPE_ASSERT_MESSAGE)
     }
     record_layout(w, node)
     check_assert_alias(w, node, parent)
@@ -204,7 +204,7 @@ visit_proc_lit :: proc(
         check_assert_density(w, n, parent)
         opens_proc_frame = true
         if has_no_type_assert_tag(w.source[n.type.end.offset:n.body.pos.offset]) {
-            report_no_type_assert(w, n.type.pos)
+            report(w, .Bounds_Check_Directive, n.type.pos, NO_TYPE_ASSERT_MESSAGE)
         }
     }
     return

@@ -860,7 +860,6 @@ a_tag_that_stops_the_divide_by_zero_trap_is_vet_disabled :: proc(t: ^testing.T) 
         got := ""
         for f in findings {
             if f.rule == .Vet_Disabled {
-                testing.expectf(t, !f.unignorable, "%s: unignorable", c.name)
                 got = f.message
             }
         }

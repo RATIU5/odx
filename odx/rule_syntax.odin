@@ -531,12 +531,6 @@ check_bounds_check :: proc(w: ^File_Walk, pos: tokenizer.Pos, on, off: bool) {
     }
 }
 
-report_no_type_assert :: proc(w: ^File_Walk, pos: tokenizer.Pos) {
-    finding := walk_finding(w, .Bounds_Check_Directive, pos, NO_TYPE_ASSERT_MESSAGE)
-    finding.unignorable = true
-    _, _ = append(w.findings, finding)
-}
-
 has_no_type_assert_tag :: proc(source: string) -> bool {
     t: tokenizer.Tokenizer
     tokenizer.init(&t, source, "", nil)

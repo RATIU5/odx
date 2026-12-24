@@ -599,7 +599,7 @@ RULES := [Rule]Rule_Info {
     },
     .Name_Qualifier_Order = {
         id = "name-qualifier-order",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
@@ -609,7 +609,7 @@ RULES := [Rule]Rule_Info {
     },
     .Name_Abbreviation = {
         id = "name-abbreviation",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,

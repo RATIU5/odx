@@ -528,7 +528,7 @@ mark_resolved :: proc(pkg: ^Package, sem: Semantics, root: string) {
 
 // The ignore in `pkg` that would suppress `f`, or nil.
 ignore_covering :: proc(pkg: ^Package, f: Finding) -> ^Ignore {
-    if RULES[f.rule].ignore == .Never || f.unignorable {
+    if RULES[f.rule].ignore == .Never {
         return nil
     }
     for &file in pkg.files {

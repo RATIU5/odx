@@ -464,14 +464,14 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
     },
     .Name_Qualifier_Order = {
         id = "name-qualifier-order",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
     },
     .Name_Abbreviation = {
         id = "name-abbreviation",
-        ignore = .Never,
+        ignore = .With_Reason,
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
