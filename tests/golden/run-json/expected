@@ -1,7 +1,7 @@
 --- stdout
-leaky
 {"version":1,"findings":[{"path":"app/main.odin","line":7,"col":16,"rule":"memory-leak","message":"32 bytes leaked by `main` when the program ended"}],"errors":[],"summary":{"findings":1,"ignored":0,"pending":0,"skipped":0,"rules":3,"release":"<release>","odin":"<odin>","targets":["darwin_arm64","linux_amd64"]}}
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict
+leaky
 odx: peak 32 bytes, 1 allocations
 --- exit 1

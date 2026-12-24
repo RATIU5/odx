@@ -1,0 +1,7 @@
+--- stdout
+dep/dep.odin:3:16: odin: Syntax Error: Expected a type, got '{'
+dep/dep.odin:3:16: parse-unsupported: odx can't parse this file: expected a type
+dep/dep.odin:4:1: odin: Syntax Error: Expected a statement, got '}'
+odx: 3 findings, 0 ignored, 1 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+--- exit 1

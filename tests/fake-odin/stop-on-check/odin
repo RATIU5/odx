@@ -1,0 +1,9 @@
+#!/bin/sh
+# On `check`, stops odx with SIGTERM and waits to be killed.
+if [ "${1-}" != check ]; then
+	. "$(dirname "$0")/../pass-through.sh"
+	echo "fake-odin: only check was expected to get past the probes" >&2
+	exit 1
+fi
+kill -TERM "$PPID"
+exec perl -e sleep fake-odin-hang
