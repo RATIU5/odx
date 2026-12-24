@@ -1,0 +1,4 @@
+--- stdout
+--- stderr
+odx: error: compiler-mismatch: odx.json pins odin <odin>, but the running compiler is dev-2025-01-nightly:0000000
+--- exit 2

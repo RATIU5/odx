@@ -1,0 +1,11 @@
+=== odx check
+--- stdout
+odx: 0 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+--- exit 0
+=== odx run
+--- stdout
+odx: 0 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: peak 0 bytes, 0 allocations
+--- exit 0

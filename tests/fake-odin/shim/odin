@@ -1,0 +1,7 @@
+#!/bin/sh
+if [ "${1-}" = version ] && [ -e other-compiler ]; then
+	echo "$0 version dev-2025-01-nightly:0000000"
+	exit 0
+fi
+. "$(dirname "$0")/../pass-through.sh"
+exec "$real" "$@"
