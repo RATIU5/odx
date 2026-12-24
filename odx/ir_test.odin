@@ -515,7 +515,7 @@ f :: proc() {
 }
 
 @(test)
-a_call_item_records_whether_an_argument_is_named_allocator :: proc(t: ^testing.T) {
+a_call_is_followed_by_the_names_of_its_named_arguments :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     ir := lower_source(
         `package a
@@ -529,24 +529,26 @@ f :: proc() {
 }
 `,
     )
-    want := []struct {
-        callee: string,
-        named:  bool,
-    }{{"a", true}, {"b", false}, {"c", true}, {"d", false}, {"e", false}, {"f", true}}
-    calls := items_of(ir, .Call)
-    if !testing.expect_value(t, len(calls), len(want)) {
-        return
+    got := make([dynamic]string, context.temp_allocator)
+    for item in ir.items {
+        if item.kind == .Call || item.kind == .Named_Arg {
+            _, _ = append(&got, item.name)
+        }
     }
-    for w, i in want {
-        testing.expectf(t, calls[i].name == w.callee, "call %d is %q", i, calls[i].name)
-        testing.expectf(
-            t,
-            (.Allocator_Named in calls[i].flags) == w.named,
-            "%q has flags %v",
-            w.callee,
-            calls[i].flags,
-        )
+    want := []string {
+        "a",
+        "allocator",
+        "b",
+        "c",
+        "allocator",
+        "loc",
+        "d",
+        "alloc",
+        "e",
+        "f",
+        "allocator",
     }
+    testing.expectf(t, slice.equal(got[:], want), "got %v\nwant %v", got, want)
 }
 
 @(test)
@@ -1401,4 +1403,25 @@ every_name_is_recorded_under_the_declaration_that_writes_it :: proc(t: ^testing.
     for want in ([]string{"S A", "f S", "f R", "f T", "f x", "f b", "f C", "f g"}) {
         testing.expectf(t, slice.contains(got[:], want), "no %s in %v", want, got[:])
     }
+}
+
+@(test)
+a_named_argument_of_an_assert_does_not_cut_off_what_it_asserts :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    ir := lower_source(`package a
+
+f :: proc() {
+    assert(g(), message = "m")
+}
+`)
+    found := false
+    for item, i in ir.items {
+        if item.kind != .Call || item.name != "assert" {
+            continue
+        }
+        for arg in assert_args(ir.items[:], u32(i)) {
+            found ||= arg.kind == .Call && arg.name == "g"
+        }
+    }
+    testing.expect(t, found)
 }

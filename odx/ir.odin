@@ -64,6 +64,7 @@ IR_Item_Kind :: enum u8 {
     Alias,
     Declared,
     Sent_Ident,
+    Named_Arg,
 }
 
 IR_Item_Flag :: enum u8 {
@@ -72,7 +73,6 @@ IR_Item_Flag :: enum u8 {
     Flagged,
     Statement,
     Deferred,
-    Allocator_Named,
     In_Condition,
     Overwrites,
 }
@@ -795,9 +795,6 @@ visit_call :: proc(low: ^Lowering, node: ^ast.Node, n: ^ast.Call_Expr) {
     if low.defers > 0 {
         flags += {.Deferred}
     }
-    if names_allocator_arg(n.args) {
-        flags += {.Allocator_Named}
-    }
     text := text_of(source, node) if low.assert_call != nil else ""
     add_item(low, .Call, node, text_of(source, n.expr), text, u32(len(n.args)), flags)
     is_first := low.assert_call == nil && len(n.args) > 0
@@ -805,6 +802,7 @@ visit_call :: proc(low: ^Lowering, node: ^ast.Node, n: ^ast.Call_Expr) {
         low.assert_call = node
         low.condition = n.args[0]
     }
+    add_named_args(low, n.args)
     add_call_handoffs(low, n)
     add_builtin_write(low, n)
     add_cast_type(low, n.expr)
@@ -1684,17 +1682,13 @@ add_name :: proc(low: ^Lowering, ident: ^ast.Ident) {
     _, _ = append(&low.ir.names, IR_Name{u32(ident.pos.offset), low.owner})
 }
 
-@(private = "file", require_results)
-names_allocator_arg :: proc(args: []^ast.Expr) -> bool {
+@(private = "file")
+add_named_args :: proc(low: ^Lowering, args: []^ast.Expr) {
     for arg in args {
-        if value, named := arg.derived.(^ast.Field_Value); named {
-            ident := as_ident(value.field)
-            if ident != nil && ident.name == "allocator" {
-                return true
-            }
+        if pair, named := arg.derived.(^ast.Field_Value); named {
+            add_item(low, .Named_Arg, arg, text_of(low.ir.source, pair.field), "")
         }
     }
-    return false
 }
 
 @(private = "file")

@@ -183,3 +183,58 @@ the_message_names_the_default_the_call_falls_back_to :: proc(t: ^testing.T) {
     }
     testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
 }
+
+@(private = "file")
+NAMED_SOURCE :: `package fx
+
+import "core:mem"
+
+load :: proc(path: string, flags: u32 = 0, heap := context.allocator) {}
+
+two :: proc(n: int, keep := context.allocator, scratch := context.temp_allocator) {}
+
+decoy :: proc(allocator: int = 0, heap := context.allocator) {}
+
+need :: proc(path: string, heap: mem.Allocator) {}
+
+pair :: proc() -> (string, mem.Allocator) {
+    return "x", context.allocator
+}
+
+uses :: proc(a: mem.Allocator) {
+    load("x", heap = a)
+    load(path = "x", heap = a)
+    load("x", 1, a)
+    two(1, keep = a, scratch = a)
+    two(1, scratch = a, keep = a)
+    two(1, a, scratch = a)
+    two(1, a, a)
+    decoy(heap = a)
+    need(pair())
+    load("x")
+    load("x", flags = 1)
+    two(1, keep = a)
+    two(1, scratch = a)
+    two(1, a)
+    two(1)
+    decoy(allocator = 1)
+}
+`
+
+@(test)
+every_allocator_parameter_is_matched_by_its_own_name_or_position :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = NAMED_SOURCE}})
+    got := rule_lines(&fx, .Implicit_Allocator)
+    head := "takes an allocator that this call leaves out, so it uses context."
+    want := []string {
+        fmt.tprintf("main.odin:27:5 `load` %sallocator", head),
+        fmt.tprintf("main.odin:28:5 `load` %sallocator", head),
+        fmt.tprintf("main.odin:29:5 `two` %stemp_allocator", head),
+        fmt.tprintf("main.odin:30:5 `two` %sallocator", head),
+        fmt.tprintf("main.odin:31:5 `two` %stemp_allocator", head),
+        fmt.tprintf("main.odin:32:5 `two` %sallocator", head),
+        fmt.tprintf("main.odin:33:5 `decoy` %sallocator", head),
+    }
+    testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
+}

@@ -114,20 +114,22 @@ follow_param :: proc(
 }
 
 @(require_results)
-param_default :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, at: u32) -> string {
-    callee, found := find_callee(sem, sources, entity)
-    if !found || callee.lit.type.params == nil {
-        return ""
+declared_param :: proc(callee: Callee, at: u32) -> (name: string, fallback: string) {
+    if callee.lit.type.params == nil {
+        return "", ""
     }
     index := u32(0)
     for field in callee.lit.type.params.list {
         count := u32(max(len(field.names), 1))
         if at < index + count {
-            return node_text(callee.tree, field.default_value)
+            if len(field.names) > 0 {
+                name = node_text(callee.tree, field.names[at - index])
+            }
+            return name, node_text(callee.tree, field.default_value)
         }
         index += count
     }
-    return ""
+    return "", ""
 }
 
 @(private = "file", require_results)

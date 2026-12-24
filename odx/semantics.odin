@@ -267,16 +267,23 @@ allocator_param :: proc(
         return 0, false, false
     }
     for param, i in params {
-        type := param
-        if colon := strings.index_byte(param, ':'); colon >= 0 {
-            type = strings.trim_space(param[colon + 1:])
-        }
-        if type == "Allocator" || strings.has_suffix(type, ".Allocator") {
+        allocator, variadic := param_kind(param)
+        if allocator {
             return u32(i), variadic_before, true
         }
-        variadic_before ||= strings.has_prefix(strings.trim_prefix(type, "#c_vararg "), "..")
+        variadic_before ||= variadic
     }
     return 0, false, false
+}
+
+@(require_results)
+param_kind :: proc(param: string) -> (allocator: bool, variadic: bool) {
+    type := param
+    if colon := strings.index_byte(param, ':'); colon >= 0 {
+        type = strings.trim_space(param[colon + 1:])
+    }
+    allocator = type == "Allocator" || strings.has_suffix(type, ".Allocator")
+    return allocator, strings.has_prefix(strings.trim_prefix(type, "#c_vararg "), "..")
 }
 
 @(require_results)
