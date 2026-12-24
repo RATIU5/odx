@@ -96,13 +96,25 @@ read_test_end :: proc(
     }
     text := strings.concatenate({end.captured[.Stdout], end.captured[.Stderr]}, allocator)
     run.report = parse_test_run(text, allocator)
-    if run.report.finished || run.report.no_tests || has_sanitizer_event(run.report) {
+    if has_sanitizer_event(run.report) {
         return
     }
+    reported := run.report.finished || run.report.no_tests
     switch status in end.status {
     case Signaled:
         run.error = fmt.aprintf("died by signal %d", status.signal, allocator = allocator)
     case Exited:
+        if reported && (status.code == 0 || status.code == 1 && run.report.tests_failed > 0) {
+            return
+        }
+        if reported {
+            run.error = fmt.aprintf(
+                "exited %d after its test result",
+                status.code,
+                allocator = allocator,
+            )
+            return
+        }
         b := strings.builder_make(allocator)
         fmt.sbprintf(&b, "exited %d without a test result", status.code)
         write_output_head(&b, run.report.text)

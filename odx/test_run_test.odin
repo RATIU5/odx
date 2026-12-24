@@ -502,6 +502,28 @@ a_run_with_a_finish_line_is_a_report_and_one_without_is_an_error :: proc(t: ^tes
 }
 
 @(test)
+a_bad_end_after_a_test_result_is_an_error :: proc(t: ^testing.T) {
+    ends := []Child_End {
+        ended(Exited{134}, "", CLEAN_OUTPUT),
+        ended(Exited{1}, "", CLEAN_OUTPUT),
+        ended(Exited{134}, "", FAILURE_OUTPUT),
+        ended(Exited{3}, "No tests to run.\n", ""),
+        ended(Signaled{9}, "", CLEAN_OUTPUT),
+    }
+    errors := []string {
+        "exited 134 after its test result",
+        "exited 1 after its test result",
+        "exited 134 after its test result",
+        "exited 3 after its test result",
+        "died by signal 9",
+    }
+    for end, i in ends {
+        run, _ := read_test_end(end, context.temp_allocator)
+        testing.expect_value(t, run.error, errors[i])
+    }
+}
+
+@(test)
 stdout_comes_before_stderr_in_the_text_that_is_parsed :: proc(t: ^testing.T) {
     run, _ := read_test_end(
         ended(Exited{0}, "out\n", "Finished 1 test in 99µs. The test was successful.\n"),
