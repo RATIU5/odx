@@ -1,0 +1,31 @@
+--- stdout
+app/app.odin:39:12: assert-pure: `assert` calls `pop_one`, which may change state, so turning asserts off changes the program
+app/app.odin:40:24: assert-pure: `assert_contextless` calls `pop_one`, which may change state, so turning asserts off changes the program
+app/app.odin:41:17: assert-pure: `fmt.assertf` calls `pop_one`, which may change state, so turning asserts off changes the program
+app/app.odin:42:15: assert-pure: `f.assertf` calls `pop_one`, which may change state, so turning asserts off changes the program
+app/app.odin:43:16: assert-pure: `log.assert` calls `pop_one`, which may change state, so turning asserts off changes the program
+app/app.odin:44:17: assert-pure: `log.assertf` calls `pop_one`, which may change state, so turning asserts off changes the program
+app/app.odin:45:15: assert-pure: `rt.assert` calls `pop_one`, which may change state, so turning asserts off changes the program
+app/app.odin:52:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:53:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:54:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:55:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:56:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:57:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:71:5: assert-on-error: `assert` tests an error result; use `ensure` or handle the error
+app/app.odin:71:12: assert-pure: `assert` calls `fail`, which may change state, so turning asserts off changes the program
+app/app.odin:72:5: assert-on-error: `assert_contextless` tests an error result; use `ensure` or handle the error
+app/app.odin:72:24: assert-pure: `assert_contextless` calls `fail`, which may change state, so turning asserts off changes the program
+app/app.odin:73:5: assert-on-error: `fmt.assertf` tests an error result; use `ensure` or handle the error
+app/app.odin:73:17: assert-pure: `fmt.assertf` calls `fail`, which may change state, so turning asserts off changes the program
+app/app.odin:74:5: assert-on-error: `log.assert` tests an error result; use `ensure` or handle the error
+app/app.odin:74:16: assert-pure: `log.assert` calls `fail`, which may change state, so turning asserts off changes the program
+app/app.odin:75:5: assert-on-error: `log.assertf` tests an error result; use `ensure` or handle the error
+app/app.odin:75:17: assert-pure: `log.assertf` calls `fail`, which may change state, so turning asserts off changes the program
+app/app.odin:76:5: assert-on-error: `rt.assert` tests an error result; use `ensure` or handle the error
+app/app.odin:76:15: assert-pure: `rt.assert` calls `fail`, which may change state, so turning asserts off changes the program
+app/app.odin:77:41: assert-pure: `fmt.assertf` calls `fail`, which may change state, so turning asserts off changes the program
+odx: 26 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1
