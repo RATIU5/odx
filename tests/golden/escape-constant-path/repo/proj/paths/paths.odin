@@ -1,3 +1,4 @@
 package paths
 
 UP :: "../../"
+HERE :: "."

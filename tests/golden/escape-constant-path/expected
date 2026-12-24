@@ -1,7 +1,13 @@
 --- stdout
-app/app.odin:9:18: import-escape: #load '../../outside.txt' resolves outside the repo and the Odin root's base, core and vendor
-app/app.odin:10:11: import-escape: #load '../../outside.txt' resolves outside the repo and the Odin root's base, core and vendor
-app/app.odin:11:13: import-escape: #load '../../outside.txt' resolves outside the repo and the Odin root's base, core and vendor
-odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+app/app.odin:7:1: import-escape: foreign import path must be a string literal
+app/app.odin:26:18: import-escape: #load path must be a string literal
+app/app.odin:27:11: import-escape: #load path must be a string literal
+app/app.odin:28:13: import-escape: #load path must be a string literal
+app/app.odin:29:9: import-escape: #load path must be a string literal
+app/app.odin:30:9: import-escape: #load path must be a string literal
+app/app.odin:31:11: import-escape: #load_hash path must be a string literal
+app/app.odin:32:11: import-escape: #load_directory path must be a string literal
+app/app.odin:35:16: import-escape: #load '../../outside.txt' resolves outside the repo and the Odin root's base, core and vendor
+odx: 9 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 --- exit 1
