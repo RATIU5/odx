@@ -177,6 +177,7 @@ add_test_timeout :: proc(
 
 add_test_findings :: proc(
     result: ^Result,
+    packages: []Package,
     pkg: ^Package,
     run: Test_Run,
     root: string,
@@ -191,10 +192,9 @@ add_test_findings :: proc(
     report := run.report
     added := 0
     for event in report.events {
-        if finding, ok := test_event_finding(pkg^, event, fallback, allocator); ok {
-            add_rule_finding(result, pkg, finding)
-            added += 1
-        }
+        finding, owner := test_event_finding(packages, root, event, fallback, allocator)
+        add_rule_finding(result, pkg if owner == nil else owner, finding)
+        added += 1
     }
     for failed in report.failing {
         if !has_event_for(report.events[:], failed) {
@@ -263,18 +263,14 @@ test_label :: proc(name: string) -> string {
 }
 
 @(private = "file")
-test_event_finding :: proc(
-    pkg: Package,
+test_event_message :: proc(
     event: Test_Event,
-    fallback: string,
     allocator: runtime.Allocator,
 ) -> (
-    finding: Finding,
-    ok: bool,
+    rule: Rule,
+    message: string,
 ) {
     label := test_label(event.test)
-    message: string
-    rule: Rule
     switch event.kind {
     case .Leak:
         about := "about " if event.bytes >= 1 << 10 else ""
@@ -308,11 +304,90 @@ test_event_finding :: proc(
         )
         rule = .Address_Sanitizer
     }
+    return
+}
+
+@(private = "file")
+test_event_finding :: proc(
+    packages: []Package,
+    root: string,
+    event: Test_Event,
+    fallback: string,
+    allocator: runtime.Allocator,
+) -> (
+    finding: Finding,
+    owner: ^Package,
+) {
+    rule, message := test_event_message(event, allocator)
     path, line := fallback, u32(1)
     if event.site.file != "" {
-        path, line = site_path(pkg, event.site.file, fallback), event.site.line
+        found, found_path := locate_site(packages, root, event.site)
+        if found != nil {
+            owner, path, line = found, found_path, event.site.line
+        } else {
+            message = fmt.aprintf(
+                "%s (%s %s:%d)",
+                message,
+                "allocated at" if rule == .Memory_Leak else "at",
+                event.site.file,
+                event.site.line,
+                allocator = allocator,
+            )
+        }
     }
-    return Finding{path = path, line = line, col = 1, rule = rule, message = message}, true
+    return Finding{path = path, line = line, col = 1, rule = rule, message = message}, owner
+}
+
+@(private = "file")
+locate_site :: proc(
+    packages: []Package,
+    root: string,
+    site: Test_Site,
+) -> (
+    owner: ^Package,
+    path: string,
+) {
+    full := strings.contains_rune(site.file, '/')
+    relative := strings.trim_prefix(site.file, fmt.tprintf("%s/", root))
+    matches := 0
+    for &pkg in packages {
+        for file in pkg.files {
+            named := file.path == relative if full else os.base(file.path) == site.file
+            if named && file.targets != {} && proc_spans_site(file, site) {
+                owner, path = &pkg, file.path
+                matches += 1
+            }
+        }
+    }
+    if matches != 1 {
+        return nil, ""
+    }
+    return
+}
+
+@(private = "file")
+proc_spans_site :: proc(file: Source_File, site: Test_Site) -> bool {
+    outer, _, _ := strings.partition(site.proc_name, "$")
+    name := outer[strings.last_index_byte(outer, ':') + 1:]
+    for decl in file.ir.decls {
+        if decl.kind != .Proc || site.line < decl.first_line || site.line > decl.last_line {
+            continue
+        }
+        if name == "" || decl.name == name || decl_declares(file.ir, decl, name) {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file")
+decl_declares :: proc(ir: IR_File, decl: IR_Decl, name: string) -> bool {
+    for item in ir.items[decl.first_item:][:decl.item_count] {
+        if item.kind == .Declared && item.name == name {
+            return true
+        }
+    }
+    return false
 }
 
 sanitizer_what :: proc(event: Test_Event, allocator: runtime.Allocator) -> string {
@@ -369,7 +444,8 @@ settle_test_runs :: proc(
         }
     }
     for run, i in runs {
-        add_test_findings(result, &packages[selected[i]], run, root, timeout, allocator)
+        pkg := &packages[selected[i]]
+        add_test_findings(result, packages, pkg, run, root, timeout, allocator)
     }
 }
 

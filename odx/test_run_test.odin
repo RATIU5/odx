@@ -1,5 +1,6 @@
 package odx
 
+import "core:slice"
 import "core:testing"
 import "core:time"
 
@@ -52,7 +53,7 @@ CLEAN_OUTPUT ::
     "\nFinished 1 test in 99µs. The test was successful.\n\n"
 
 @(private = "file")
-test_file :: proc(path: string, is_test: bool) -> Source_File {
+test_file :: proc(path: string, is_test: bool, procs: ..string) -> Source_File {
     file := Source_File {
         path    = path,
         targets = ALL_TARGETS,
@@ -63,6 +64,12 @@ test_file :: proc(path: string, is_test: bool) -> Source_File {
         &file.ir.decls,
         IR_Decl{name = "a_test" if is_test else "helper", is_test = is_test},
     )
+    for name in procs {
+        _, _ = append(
+            &file.ir.decls,
+            IR_Decl{name = name, kind = .Proc, first_line = 1, last_line = 99},
+        )
+    }
     return file
 }
 
@@ -199,7 +206,15 @@ settled_findings :: proc(pkg: ^Package, output: string) -> Result {
     run := Test_Run {
         report = parse_test_run(output, context.temp_allocator),
     }
-    add_test_findings(&result, pkg, run, "/repo", 0, context.temp_allocator)
+    add_test_findings(
+        &result,
+        slice.from_ptr(pkg, 1),
+        pkg,
+        run,
+        "/repo",
+        0,
+        context.temp_allocator,
+    )
     sort_and_dedupe_findings(&result.findings)
     return result
 }
@@ -209,8 +224,8 @@ leaks_become_findings_at_the_site_in_the_package_file_of_that_base_name :: proc(
     pkg := package_of(
         "lib",
         test_file("lib/lib.odin", false),
-        test_file("lib/probe_test.odin", true),
-        test_file("lib/other_test.odin", true),
+        test_file("lib/probe_test.odin", true, "leaky_two"),
+        test_file("lib/other_test.odin", true, "leaky_two"),
     )
     result := settled_findings(&pkg, LEAK_OUTPUT)
 
@@ -230,9 +245,7 @@ leaks_become_findings_at_the_site_in_the_package_file_of_that_base_name :: proc(
 }
 
 @(test)
-a_site_file_the_package_lacks_falls_back_to_the_first_test_file_at_the_printed_line :: proc(
-    t: ^testing.T,
-) {
+a_site_file_the_repo_lacks_is_named_in_the_message_at_line_1 :: proc(t: ^testing.T) {
     pkg := package_of(
         "lib",
         test_file("lib/lib.odin", false),
@@ -245,15 +258,143 @@ a_site_file_the_package_lacks_falls_back_to_the_first_test_file_at_the_printed_l
         t,
         result.findings[:],
         {
-            {.Memory_Leak, "lib/a_test.odin", 14, "about 2560B leaked in test `probe.leaky_two`"},
-            {.Memory_Leak, "lib/a_test.odin", 15, "8B leaked in test `probe.leaky_two`"},
+            {
+                .Memory_Leak,
+                "lib/a_test.odin",
+                1,
+                "8B leaked in test `probe.leaky_two` (allocated at probe_test.odin:15)",
+            },
+            {
+                .Memory_Leak,
+                "lib/a_test.odin",
+                1,
+                "about 2560B leaked in test `probe.leaky_two` (allocated at other_test.odin:14)",
+            },
+        },
+    )
+}
+
+@(private = "file")
+OUTSIDE_OUTPUT ::
+    "[WARN ] --- <       16B/       16B> <       16B> (    0/    2) :: p.leaks\n" +
+    "        +++ leak         8B @ 0xC3E800038 [h.odin:4:make_thing()]\n" +
+    "\nFinished 1 test in 98µs. The test failed.\n"
+
+@(private = "file")
+outside_findings :: proc(packages: []Package, output: string) -> Result {
+    result := new_result()
+    run := Test_Run {
+        report = parse_test_run(output, context.temp_allocator),
+    }
+    add_test_findings(&result, packages, &packages[0], run, "/repo", 0, context.temp_allocator)
+    sort_and_dedupe_findings(&result.findings)
+    return result
+}
+
+@(test)
+a_leak_in_another_package_is_located_in_that_package :: proc(t: ^testing.T) {
+    packages := []Package {
+        package_of("p", test_file("p/p_test.odin", true)),
+        package_of("h", test_file("h/h.odin", false, "make_thing")),
+    }
+    result := outside_findings(packages, OUTSIDE_OUTPUT)
+    expect_findings(
+        t,
+        result.findings[:],
+        {{.Memory_Leak, "h/h.odin", 4, "8B leaked in test `p.leaks`"}},
+    )
+}
+
+@(test)
+an_ignore_at_a_leak_in_another_package_covers_it :: proc(t: ^testing.T) {
+    helper := test_file("h/h.odin", false, "make_thing")
+    helper.ignores = make([dynamic]Ignore, context.temp_allocator)
+    covers := []Line_Run{{4, 4}}
+    _, _ = append(&helper.ignores, Ignore{rules = {.Memory_Leak}, covers = covers})
+    packages := []Package {
+        package_of("p", test_file("p/p_test.odin", true)),
+        package_of("h", helper),
+    }
+    result := outside_findings(packages, OUTSIDE_OUTPUT)
+    testing.expect_value(t, len(result.findings), 0)
+    testing.expect_value(t, result.ignored, 1)
+}
+
+@(test)
+a_site_two_files_could_hold_is_not_guessed :: proc(t: ^testing.T) {
+    packages := []Package {
+        package_of(
+            "p",
+            test_file("p/p_test.odin", true),
+            test_file("p/h.odin", false, "make_thing"),
+        ),
+        package_of("h", test_file("h/h.odin", false, "make_thing")),
+    }
+    result := outside_findings(packages, OUTSIDE_OUTPUT)
+    expect_findings(
+        t,
+        result.findings[:],
+        {
+            {
+                .Memory_Leak,
+                "p/p_test.odin",
+                1,
+                "8B leaked in test `p.leaks` (allocated at h.odin:4)",
+            },
         },
     )
 }
 
 @(test)
+the_proc_at_the_site_picks_between_files_of_one_base_name :: proc(t: ^testing.T) {
+    packages := []Package {
+        package_of("p", test_file("p/p_test.odin", true), test_file("p/h.odin", false, "other")),
+        package_of("h", test_file("h/h.odin", false, "make_thing")),
+    }
+    result := outside_findings(packages, OUTSIDE_OUTPUT)
+    expect_findings(
+        t,
+        result.findings[:],
+        {{.Memory_Leak, "h/h.odin", 4, "8B leaked in test `p.leaks`"}},
+    )
+}
+
+@(test)
+a_nested_or_anonymous_proc_site_is_found_in_its_file :: proc(t: ^testing.T) {
+    output :=
+        "        +++ leak         4B @ 0x1 [h.odin:4:p::make_thing$anon-p:h.odin:145()]\n" +
+        "\nFinished 1 test in 98µs. The test failed.\n"
+    packages := []Package {
+        package_of("p", test_file("p/p_test.odin", true)),
+        package_of("h", test_file("h/h.odin", false, "make_thing")),
+    }
+    result := outside_findings(packages, output)
+    expect_findings(t, result.findings[:], {{.Memory_Leak, "h/h.odin", 4, "4B leaked in a test"}})
+}
+
+@(test)
+a_named_nested_proc_site_is_found_in_the_file_that_declares_it :: proc(t: ^testing.T) {
+    output :=
+        "        +++ leak         2B @ 0x1 [h.odin:4:inner()]\n" +
+        "\nFinished 1 test in 98µs. The test failed.\n"
+    nested := test_file("h/h.odin", false, "outer")
+    nested.ir.items = make([dynamic]IR_Item, context.temp_allocator)
+    _, _ = append(&nested.ir.items, IR_Item{kind = .Declared, name = "inner"})
+    nested.ir.decls[len(nested.ir.decls) - 1].item_count = 1
+    packages := []Package {
+        package_of("p", test_file("p/p_test.odin", true)),
+        package_of("h", nested),
+    }
+    result := outside_findings(packages, output)
+    expect_findings(t, result.findings[:], {{.Memory_Leak, "h/h.odin", 4, "2B leaked in a test"}})
+}
+
+@(test)
 failures_bad_frees_and_signals_become_findings :: proc(t: ^testing.T) {
-    pkg := package_of("lib", test_file("lib/probe_test.odin", true))
+    pkg := package_of(
+        "lib",
+        test_file("lib/probe_test.odin", true, "double_free", "fails_expect_value"),
+    )
     result := settled_findings(&pkg, FAILURE_OUTPUT)
 
     expect_findings(
@@ -282,7 +423,7 @@ a_sanitizer_abort_becomes_one_finding_at_its_summary_site :: proc(t: ^testing.T)
     pkg := package_of(
         "lib",
         test_file("lib/lib.odin", false),
-        test_file("lib/probe_test.odin", true),
+        test_file("lib/probe_test.odin", true, "use_after_free"),
     )
     result := settled_findings(&pkg, SANITIZER_OUTPUT)
     expect_findings(
@@ -315,7 +456,15 @@ an_ignore_covers_a_test_timeout_and_a_sanitizer_abort :: proc(t: ^testing.T) {
     run := Test_Run {
         timed_out = true,
     }
-    add_test_findings(&timed_out, &pkg, run, "/repo", 0, context.temp_allocator)
+    add_test_findings(
+        &timed_out,
+        slice.from_ptr(&pkg, 1),
+        &pkg,
+        run,
+        "/repo",
+        0,
+        context.temp_allocator,
+    )
     aborted := settled_findings(&pkg, SANITIZER_OUTPUT)
     for result in ([]Result{timed_out, aborted}) {
         testing.expect_value(t, len(result.findings), 0)
@@ -429,6 +578,7 @@ a_timed_out_package_gets_one_timeout_finding_at_its_first_test_file :: proc(t: ^
     result := new_result()
     add_test_findings(
         &result,
+        slice.from_ptr(&pkg, 1),
         &pkg,
         Test_Run{timed_out = true},
         "/repo",
