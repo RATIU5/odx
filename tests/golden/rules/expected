@@ -12,7 +12,7 @@ one-line-block             ignorable      A short body has two forms only: do on
 auto-cast                  ignorable      auto_cast hides the target type, so a reader can't see what the conversion does.
 fallthrough                ignorable      Each switch case stands alone, so no case's code runs on into the next one.
 bounds-check-directive     ignorable      Bounds and type assertion checks follow the build's flags, not a directive that changes them for one block.
-vet-disabled               ignorable      Every file gets the compiler's vet checks and analyses, so a #+vet or #+analysis tag can't turn one off for a file.
+vet-disabled               ignorable      Every file gets the compiler's vet checks, analyses and divide-by-zero trap, so a #+vet, #+analysis or #+feature tag can't turn one off for a file.
 feature-relaxed            ignorable      A #+feature tag turns off a compiler error that protects the file, such as using-stmt.
 transmute                  ignorable      transmute reinterprets bits with no check that they make sense as the new type.
 format                     ignorable      All code has the formatter's layout, so a diff shows only real changes.
