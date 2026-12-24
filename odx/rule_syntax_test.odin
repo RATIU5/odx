@@ -43,7 +43,8 @@ assert_split_reports_a_top_level_and_in_assert_or_ensure :: proc(t: ^testing.T) 
         {"log.ensure", "log.ensure(a && b)", {{4, 5}}},
         {"log.ensuref", `log.ensuref(a && b, "m")`, {{4, 5}}},
         {"runtime.assert", "runtime.assert(a && b)", {{4, 5}}},
-        {"a compile-time assert", "#assert(true && true)", {}},
+        {"a compile-time assert", "#assert(true && true)", {{4, 5}}},
+        {"a compile-time or", "#assert(true || false)", {}},
         {"a chain fires once", "assert(a && b && c)", {{4, 5}}},
         {"parentheses are stripped", "assert((a && b))", {{4, 5}}},
         {"a message after the condition", `assert(a && b, "m")`, {{4, 5}}},
@@ -57,7 +58,13 @@ assert_split_reports_a_top_level_and_in_assert_or_ensure :: proc(t: ^testing.T) 
     }
     for c in cases {
         source := strings.concatenate(
-            {"package a\n\nf :: proc(a, b, c: bool) {\n    ", c.body, "\n}\n"},
+            {
+                "package a\n",
+                `import "base:runtime"; import "core:fmt"; import "core:log"`,
+                "\nf :: proc(a, b, c: bool) {\n    ",
+                c.body,
+                "\n}\n",
+            },
             context.temp_allocator,
         )
         got := assert_split_positions(source)
@@ -68,6 +75,13 @@ assert_split_reports_a_top_level_and_in_assert_or_ensure :: proc(t: ^testing.T) 
             }
         }
     }
+}
+
+@(test)
+assert_split_reports_a_file_scope_compile_time_and :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    got := assert_split_positions("package a\n\n#assert(true && true)\n#assert(true, \"m\")\n")
+    testing.expectf(t, len(got) == 1 && got[0] == {3, 1}, "got %v", got)
 }
 
 @(private = "file")
@@ -725,7 +739,9 @@ assert_density_counts_no_compile_time_constant_expression :: proc(t: ^testing.T)
 @(test)
 assert_density_is_satisfied_by_the_core_assert_procs :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    head := "package a\n\nf :: proc(a: []int, p: ^int, i: int) {\n"
+    head :=
+        "package a\nimport \"base:runtime\"; import \"core:fmt\"; import \"core:log\"\n" +
+        "f :: proc(a: []int, p: ^int, i: int) {\n"
     f := "`f`"
     calls := [?]string {
         "fmt.assertf(i > 0, \"bad %d\", i)",

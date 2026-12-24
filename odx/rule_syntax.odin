@@ -17,6 +17,7 @@ NO_BOUNDS_CHECK_MESSAGE :: "'#no_bounds_check' isn't allowed"
 NO_TYPE_ASSERT_MESSAGE :: "'#no_type_assert' isn't allowed"
 USING_MESSAGE :: "'using' isn't allowed"
 ASSERT_SPLIT_MESSAGE :: "split the && in this assert into one assert per condition"
+ASSERT_ALIAS_MESSAGE :: "`%s` is bound to another name; call it directly"
 LOOP_BOUND_MESSAGE :: "this loop has no bound; bound it or say why it ends"
 ASSERT_DENSITY_OPS :: 6
 #assert(ASSERT_DENSITY_OPS > 0)
@@ -63,13 +64,30 @@ TAG_REPORTS := [?]Tag_Report {
 }
 
 check_assert_split :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
-    kind := assert_callee_kind(w.decls, call.expr)
-    if (kind != .Assert && kind != .Ensure) || len(call.args) == 0 {
+    if assert_callee_kind(w.asserts, call.expr) == .None || len(call.args) == 0 {
         return
     }
     condition, is_binary := ast.unparen_expr(call.args[0]).derived.(^ast.Binary_Expr)
     if is_binary && condition.op.kind == .Cmp_And {
         report(w, .Assert_Split, call.pos, ASSERT_SPLIT_MESSAGE)
+    }
+}
+
+check_assert_alias :: proc(w: ^File_Walk, values: []^ast.Expr) {
+    for value in values {
+        if value == nil {
+            continue
+        }
+        expr := ast.unparen_expr(value)
+        if assert_callee_kind(w.asserts, expr) == .None {
+            continue
+        }
+        message := fmt.aprintf(
+            ASSERT_ALIAS_MESSAGE,
+            w.source[expr.pos.offset:expr.end.offset],
+            allocator = w.findings.allocator,
+        )
+        report(w, .Assert_Alias, expr.pos, message)
     }
 }
 
@@ -295,7 +313,7 @@ check_loop_bound :: proc(w: ^File_Walk, loop: ^ast.For_Stmt) {
 
 @(private = "file")
 Density_Count :: struct {
-    decls:     []^ast.Stmt,
+    asserts:   Assert_Scope,
     ops:       u32,
     satisfied: bool,
 }
@@ -320,7 +338,7 @@ count_density :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             count.ops += 1
         }
     case ^ast.Call_Expr:
-        count.satisfied ||= assert_callee_kind(count.decls, n.expr) != .None
+        count.satisfied ||= assert_callee_kind(count.asserts, n.expr) != .None
     }
     return v
 }
@@ -379,7 +397,7 @@ check_assert_density :: proc(w: ^File_Walk, lit: ^ast.Proc_Lit, parent: ^ast.Nod
         }
     }
     count := Density_Count {
-        decls = w.decls,
+        asserts = w.asserts,
     }
     visitor := ast.Visitor {
         visit = count_density,

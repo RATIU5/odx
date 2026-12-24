@@ -221,7 +221,6 @@ dir_entry_kind :: proc(entry: os.File_Info) -> Dir_Entry_Kind {
 // odx:ignore no-recursion directory tree walk, depth bounded by the tree
 @(private = "file")
 walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
-    // odx:ignore resource-defer lives in the walk's listings arena, which discover destroys
     entries, err := list_dir(abs, w.listings)
     if err != nil {
         message := fmt.aprintf(
@@ -234,6 +233,7 @@ walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
         return
     }
 
+    package_asserts := declared_assert_names(w, entries, project)
     is_package := false
     pkg := Package {
         dir    = strings.clone(rel, w.allocator),
@@ -265,7 +265,8 @@ walk_dir :: proc(w: ^Walker, rel, abs, project: string) {
             _, _ = append(&pkg.files, special_file(w, child))
         case .Source:
             is_package = true
-            if file, read := read_file(w, rel, child, entry.fullpath, project); read {
+            if file, read := read_file(w, rel, child, entry.fullpath, project, package_asserts);
+               read {
                 if entry.type == .Symlink {
                     // A link that can't be resolved can't be read either, and read_file already
                     // reported that.
@@ -324,9 +325,43 @@ add_unsupported :: proc(file: ^Source_File, line, col: u32, message: string) {
     )
 }
 
+@(private = "file", require_results)
+declared_assert_names :: proc(w: ^Walker, entries: []os.File_Info, project: string) -> []string {
+    names := make([dynamic]string, w.listings)
+    for entry in entries {
+        if dir_entry_kind(entry) != .Source {
+            continue
+        }
+        defer virtual.arena_free_all(w.scratch)
+        context.allocator = virtual.arena_allocator(w.scratch)
+        data, err := os.read_entire_file(entry.fullpath, context.allocator)
+        if err != nil || !may_declare_assert(string(data)) {
+            continue
+        }
+        header := scan_header(string(data), context.allocator)
+        verdict := judge_tags(header.tags[:], project)
+        targets := file_name_targets(entry.name) & verdict.targets
+        if verdict.ignored || verdict.is_test || targets == {} {
+            continue
+        }
+        parsed, parse_error := parse_source(string(data), context.allocator)
+        if parse_error == nil {
+            add_package_assert_names(parsed, &names)
+        }
+    }
+    return names[:]
+}
+
 // `read` is false for a file odx doesn't read.
 @(private = "file", require_results)
-read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_File, read: bool) {
+read_file :: proc(
+    w: ^Walker,
+    dir, path, abs, project: string,
+    package_asserts: []string,
+) -> (
+    file: Source_File,
+    read: bool,
+) {
     defer virtual.arena_free_all(w.scratch)
     scratch := virtual.arena_allocator(w.scratch)
 
@@ -373,8 +408,8 @@ read_file :: proc(w: ^Walker, dir, path, abs, project: string) -> (file: Source_
         }
         if parse_error == nil {
             collect_path_refs(parsed, &file.paths)
-            walk_file(parsed, file.path, &file.findings, &layout, &file.casts)
-            file.ir = lower_file(parsed, w.allocator)
+            walk_file(parsed, file.path, &file.findings, &layout, &file.casts, package_asserts)
+            file.ir = lower_file(parsed, w.allocator, package_asserts)
         }
         check_line_length(&file.findings, file.path, source, layout)
         read_ignores(&file, source, parsed, header.package_offset, w.allocator, scratch)

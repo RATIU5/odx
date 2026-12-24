@@ -14,7 +14,7 @@ Ancestor :: struct {
 File_Walk :: struct {
     path:           string,
     source:         string,
-    decls:          []^ast.Stmt,
+    asserts:        Assert_Scope,
     findings:       ^[dynamic]Finding,
     layout:         ^Layout,
     ancestors:      [dynamic]Ancestor,
@@ -37,11 +37,12 @@ walk_file :: proc(
     findings: ^[dynamic]Finding,
     layout: ^Layout,
     casts: ^[dynamic]Boundary_Cast = nil,
+    package_asserts: []string = nil,
 ) {
     w := File_Walk {
         path           = path,
         source         = file.src,
-        decls          = file.decls[:],
+        asserts        = assert_scope(file, package_asserts, context.allocator),
         findings       = findings,
         layout         = layout,
         ancestors      = make([dynamic]Ancestor, context.allocator),
@@ -57,6 +58,7 @@ walk_file :: proc(
         delete(w.procs)
         delete(w.code_line_sums, context.allocator)
         delete(w.boundary_casts)
+        delete(w.asserts.shadowed)
     }
     check_block_comments(&w, file.comments[:])
     check_import_order(&w, file.decls[:])
@@ -106,6 +108,9 @@ visit_named_node :: proc(w: ^File_Walk, node, parent: ^ast.Node) {
     case ^ast.Value_Decl:
         check_value_decl_names(w, n)
         check_time_in_test(w, n)
+        check_assert_alias(w, n.values)
+    case ^ast.Field:
+        check_assert_alias(w, {n.default_value})
     }
 }
 
@@ -151,6 +156,9 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         defer_literal_casts(w, n)
     case ^ast.Assign_Stmt:
         defer_assign_casts(w, n)
+        if n.op.kind == .Eq {
+            check_assert_alias(w, n.rhs)
+        }
     case ^ast.Ident:
         if !in_foreign_block(w) {
             check_raw_int_name(w, n, parent)

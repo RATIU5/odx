@@ -223,10 +223,15 @@ static_limits_accepts_any_assert_that_names_the_constant :: proc(t: ^testing.T) 
             "import rt \"base:runtime\"\ng :: proc(n: i32) {\n    rt.assert(n <= LIMIT)\n}",
         },
     }
+    imports := `import "core:fmt"; import "core:log"` + "\n"
     for c in cases {
-        got := limit_findings("LIMIT :: 4", in_proc("if n > LIMIT {}"), c.claim)
+        claim := strings.concatenate({imports, c.claim}, context.allocator)
+        got := limit_findings("LIMIT :: 4", in_proc("if n > LIMIT {}"), claim)
         testing.expectf(t, len(got) == 0, "%s: got %v", c.name, got)
     }
+    own := "assert :: proc(ok: bool) {}\ng :: proc(n: i32) {\n    assert(n <= LIMIT)\n}"
+    user := limit_findings("LIMIT :: 4", in_proc("if n > LIMIT {}"), own)
+    testing.expectf(t, len(user) == 1, "the user's own assert: got %v", user)
     got := limit_findings("LIMIT :: 4", in_proc("if n > LIMIT {}"), "#assert(OTHER > 0)")
     testing.expectf(t, len(got) == 1, "got %v", got)
 }

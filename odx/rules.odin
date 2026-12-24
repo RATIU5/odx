@@ -61,6 +61,7 @@ Rule :: enum u8 {
     Static_Limits,
     Name_Qualifier_Order,
     Name_Abbreviation,
+    Assert_Alias,
 }
 
 Ignore_Mode :: enum u8 {
@@ -614,6 +615,16 @@ RULES := [Rule]Rule_Info {
         needs_parse = true,
         why = "A whole word reads the same to everyone, but an abbreviation has to be decoded.",
         fix = "Write the word out, such as buffer for buf or message for msg.",
+    },
+    .Assert_Alias = {
+        id = "assert-alias",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "An assert under another name is not recognised as one, so it slips past every " +
+        "rule that reads asserts.",
+        fix = "Call the assert by its own name; an ignore with a reason is the exception.",
     },
 }
 

@@ -239,7 +239,13 @@ destroy_ir_file :: proc(ir: ^IR_File) {
     ir^ = {}
 }
 
-lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_File) {
+lower_file :: proc(
+    file: ^ast.File,
+    allocator: runtime.Allocator,
+    package_asserts: []string = nil,
+) -> (
+    ir: IR_File,
+) {
     assert(u64(len(file.src)) < u64(NO_OFFSET))
     ir.source = file.src
     ir.degraded = file.syntax_error_count > 0
@@ -261,8 +267,9 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
         scopes       = make([dynamic]u32, allocator),
         stack        = make([dynamic]^ast.Expr, allocator),
         file_private = is_private_file(file),
-        decls        = file.decls[:],
+        asserts      = assert_scope(file, package_asserts, allocator),
     }
+    defer delete(low.asserts.shadowed)
     defer delete(low.open)
     defer delete(low.scopes)
     defer delete(low.stack)
@@ -275,7 +282,7 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
     return ir
 }
 
-@(private = "file", require_results)
+@(require_results)
 is_private_file :: proc(file: ^ast.File) -> bool {
     for tag in file.tags {
         rest := strings.trim_space(strings.trim_prefix(tag.text, "#+private"))
@@ -294,7 +301,7 @@ Lowering :: struct {
     defers:       u32,
     returns:      u32,
     stmt:         ^ast.Expr,
-    decls:        []^ast.Stmt,
+    asserts:      Assert_Scope,
     assert_call:  ^ast.Node,
     condition:    ^ast.Expr,
     open:         [dynamic]^ast.Node,
@@ -364,7 +371,7 @@ add_assert :: proc(low: ^Lowering, stmt: ^ast.Stmt) {
     if !is_call || call.expr == nil || len(call.args) == 0 {
         return
     }
-    if assert_callee_kind(low.decls, call.expr) == .Static {
+    if assert_callee_kind(low.asserts, call.expr) == .Static {
         add_item(low, .Assert, call.args[0], "", text_of(low.ir.source, call.args[0]))
     }
 }
@@ -762,7 +769,7 @@ visit_call :: proc(low: ^Lowering, node: ^ast.Node, n: ^ast.Call_Expr) {
     text := text_of(source, node) if low.assert_call != nil else ""
     add_item(low, .Call, node, text_of(source, n.expr), text, u32(len(n.args)), flags)
     is_first := low.assert_call == nil && len(n.args) > 0
-    if is_first && assert_callee_kind(low.decls, n.expr) == .Assert {
+    if is_first && assert_callee_kind(low.asserts, n.expr) == .Assert {
         low.assert_call = node
         low.condition = n.args[0]
     }
@@ -944,7 +951,7 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
         case ^ast.Unroll_Range_Stmt:
             conditioned |= child == p.expr && is_range(p.expr)
         case ^ast.Call_Expr:
-            claimed |= child != p.expr && assert_callee_kind(low.decls, p.expr) != .None
+            claimed |= child != p.expr && assert_callee_kind(low.asserts, p.expr) != .None
         }
     }
     if conditioned || claimed {
