@@ -1,3 +1,3 @@
 package free
 
-WRONG: int : "the compiler reports this"
+WRONG: i64 : "the compiler reports this"

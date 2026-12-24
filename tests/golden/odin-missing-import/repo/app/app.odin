@@ -2,6 +2,6 @@ package app
 
 import "../nope"
 
-total :: proc() -> int {
-	return nope.count()
+total :: proc() -> i64 {
+    return nope.count()
 }

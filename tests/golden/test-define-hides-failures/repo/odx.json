@@ -1,0 +1,1 @@
+{"version": 4, "odin": "dev-2026-12-nightly:709b1cf", "defines": ["ODIN_TEST_TRACK_MEMORY=false", "ODIN_TEST_NAMES=lib.nothing", "ODIN_TEST_INLINE=true", "ODIN_TEST_LOG_LEVEL=fatal"]}

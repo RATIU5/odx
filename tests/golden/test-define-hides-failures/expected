@@ -1,0 +1,7 @@
+--- stdout
+--- stderr
+odx: error: config-invalid: define 'ODIN_TEST_TRACK_MEMORY=false' can hide a failing test or a leak
+odx: error: config-invalid: define 'ODIN_TEST_NAMES=lib.nothing' can hide a failing test or a leak
+odx: error: config-invalid: define 'ODIN_TEST_INLINE=true' can hide a failing test or a leak
+odx: error: config-invalid: define 'ODIN_TEST_LOG_LEVEL=fatal' can hide a failing test or a leak
+--- exit 2

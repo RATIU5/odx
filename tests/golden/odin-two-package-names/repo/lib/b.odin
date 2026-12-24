@@ -1,5 +1,5 @@
 package other
 
-two :: proc() -> int {
-	return 2
+two :: proc() -> i64 {
+    return 2
 }

@@ -1,0 +1,12 @@
+--- stdout
+app/app.odin:5:1: no-recursion: `countdown` is recursive: countdown -> countdown
+app/app.odin:12:1: no-recursion: `ping` is recursive: ping -> pong -> ping
+app/app.odin:19:1: no-recursion: `first` is recursive: first -> second -> third -> first
+app/app.odin:23:1: no-recursion: `second` is recursive: second -> third -> first -> second
+app/app.odin:27:1: no-recursion: `third` is recursive: third -> first -> second -> third
+app/app.odin:34:1: no-recursion: `walk` is recursive: walk -> walk
+app/more.odin:3:1: no-recursion: `pong` is recursive: pong -> ping -> pong
+odx: 7 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+--- exit 1

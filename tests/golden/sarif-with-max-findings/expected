@@ -1,0 +1,10 @@
+=== odx check --sarif --max-findings 2
+--- stdout
+--- stderr
+odx: error: usage: '--max-findings' can't be combined with '--sarif'; run 'odx --help'
+--- exit 2
+=== odx check --max-findings 2 --sarif
+--- stdout
+--- stderr
+odx: error: usage: '--max-findings' can't be combined with '--sarif'; run 'odx --help'
+--- exit 2

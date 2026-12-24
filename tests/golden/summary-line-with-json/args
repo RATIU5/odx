@@ -1,0 +1,2 @@
+check --summary-line --json
+check --json --summary-line

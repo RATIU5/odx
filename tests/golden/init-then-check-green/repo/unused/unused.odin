@@ -1,6 +1,6 @@
 package unused
 
-count :: proc() -> int {
-	spare := 2
-	return 1
+count :: proc() -> i64 {
+    spare := 2
+    return 1
 }

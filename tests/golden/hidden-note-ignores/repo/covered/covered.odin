@@ -1,7 +1,7 @@
 package covered
 
-// odx:ignore name-case the C header spells it this way
-getOrDefault :: proc(value: int) -> int {
-	unused := 1
-	return value
+f :: proc(value: f32) -> u32 {
+    unused := 1
+    // odx:ignore transmute the C header spells it this way
+    return transmute(u32)value
 }

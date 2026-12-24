@@ -1,0 +1,7 @@
+--- stdout
+app/big.odin:1:1: long-file: this file has 2001 lines, more than 2000
+app/later.odin:3:1: long-file: this file has 2001 lines, more than 2000
+odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+--- exit 1

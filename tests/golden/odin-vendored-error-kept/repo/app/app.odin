@@ -2,6 +2,6 @@ package app
 
 import "../third_party/dep"
 
-total :: proc() -> int {
-	return dep.count()
+total :: proc() -> i64 {
+    return dep.count()
 }

@@ -8,7 +8,7 @@ for arg in "$@"; do
 done
 mark=$2/.fake-odin-ran-$target
 if [ -e "$mark" ]; then
-	exit 0
+	clean_check "$@"
 fi
 : >"$mark"
 kill -SEGV $$

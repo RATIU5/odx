@@ -1,0 +1,13 @@
+--- stdout
+sanitized true
+app/main.odin:20:1: address-sanitizer: AddressSanitizer: heap-use-after-free in `main::main`; the sanitizer stops the program
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+the program's own stderr
+==7==ERROR: AddressSanitizer: heap-use-after-free on address 0x1
+SUMMARY: AddressSanitizer: heap-use-after-free main.odin:20 in main::main
+==7==ABORTING
+odx: the program ended by a signal, so live allocations are not reported as leaks
+odx: peak 0 bytes, 0 allocations
+--- exit 1

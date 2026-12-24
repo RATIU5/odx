@@ -1,0 +1,10 @@
+--- stdout
+done
+app/main.odin:10:2: bad-free: bad free in `main`
+app/main.odin:11:2: bad-free: bad free in `main`
+app/main.odin:12:2: bad-free: bad free in `main`
+odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+odx: peak 40 bytes, 2 allocations
+--- exit 1

@@ -3,9 +3,9 @@ package app
 import "../wrap"
 
 Point :: struct {
-	x: int,
+    x: i64,
 }
 
 lowest :: proc() -> Point {
-	return wrap.smallest([]Point{})
+    return wrap.smallest([]Point{})
 }

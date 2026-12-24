@@ -1,5 +1,5 @@
 package app
 
-greet :: proc() -> int {
-	return 1
+greet :: proc() -> i64 {
+    return 1
 }

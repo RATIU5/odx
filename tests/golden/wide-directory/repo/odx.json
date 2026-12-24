@@ -1,0 +1,1 @@
+{"version": 4, "odin": "dev-2026-12-nightly:709b1cf", "vendored": ["subs/vendored_lib", "edge/vendored_lib"], "exclude_dirs": ["subs/skipped", "edge/skipped"]}

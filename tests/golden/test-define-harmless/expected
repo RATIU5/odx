@@ -1,0 +1,5 @@
+--- stdout
+lib/lib_test.odin:7:1: memory-leak: 32B leaked in test `lib.leaks`
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+--- exit 1

@@ -11,9 +11,9 @@ foreign import libc "system:c"
 import "base:runtime"
 
 show :: proc() {
-	fmt.println(runtime.args__, VERSION)
+    fmt.println(runtime.args__, VERSION)
 }
 
 foreign libc {
-	getpid :: proc() -> i32 ---
+    getpid :: proc() -> i32 ---
 }

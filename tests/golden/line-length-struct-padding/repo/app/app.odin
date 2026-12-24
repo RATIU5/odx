@@ -1,9 +1,9 @@
 package app
 
-Kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa :: int
-Vaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa :: int
+Kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa :: i64
+Vaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa :: i64
 
 Item :: struct {
-	a:     map[Kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]Vaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
-	abcde: int,
+    a:     map[Kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]Vaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+    abcde: i64,
 }

@@ -2,24 +2,24 @@ package app
 
 _ := next()
 
-next :: proc "contextless" () -> int {
-	return 1
+next :: proc "contextless" () -> i64 {
+    return 1
 }
 
-pair :: proc() -> (int, bool) {
-	return 1, true
+pair :: proc() -> (i64, bool) {
+    return 1, true
 }
 
-count :: proc(items: []int, _: bool) -> (n: int) {
-	_, ok := pair()
-	for _ in items {
-		n += 1
-	}
-	for _, _ in items {
-		n += 1
-	}
-	if !ok {
-		n = 0
-	}
-	return
+count :: proc(items: []i64, _: bool) -> (n: i64) {
+    _, ok := pair()
+    for _ in items {
+        n += 1
+    }
+    for _, _ in items {
+        n += 1
+    }
+    if !ok {
+        n = 0
+    }
+    return
 }

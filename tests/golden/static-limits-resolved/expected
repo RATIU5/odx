@@ -1,0 +1,11 @@
+--- stdout
+app/b.odin:6:1: static-limits: constant `SLOT_CAP` is used in a condition, and no `assert` or `#assert` names it
+app/b.odin:8:1: static-limits: constant `IMPORTED_CAP` is used in a condition, and no `assert` or `#assert` names it
+app/b.odin:10:1: static-limits: constant `TYPED_IMPORT` is used in a condition, and no `assert` or `#assert` names it
+app/b.odin:12:1: static-limits: constant `SUMMED_IMPORT` is used in a condition, and no `assert` or `#assert` names it
+app/b.odin:18:1: static-limits: constant `GENERIC_CAP` is used in a condition, and no `assert` or `#assert` names it
+app/c_windows.odin:4:1: static-limits: constant `SLOT_CAP` is used in a condition, and no `assert` or `#assert` names it
+odx: 6 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+--- exit 1

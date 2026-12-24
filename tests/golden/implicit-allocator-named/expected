@@ -1,0 +1,7 @@
+--- stdout
+app/app.odin:16:16: implicit-allocator: `load` takes an allocator that this call leaves out, so it uses context.allocator
+app/app.odin:17:23: implicit-allocator: `regex.create` takes an allocator that this call leaves out, so it uses context.temp_allocator
+odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+--- exit 1

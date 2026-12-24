@@ -1,0 +1,8 @@
+--- stdout
+app/app.odin:45:12: assert-pure: `assert` calls `pop_item`, which may change state, so turning asserts off changes the program
+app/app.odin:46:12: assert-pure: `assert` calls `bump`, which may change state, so turning asserts off changes the program
+app/app.odin:47:12: assert-pure: `assert` calls `in_range`, which may change state, so turning asserts off changes the program
+odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+--- exit 1

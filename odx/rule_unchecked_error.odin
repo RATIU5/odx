@@ -1,0 +1,248 @@
+package odx
+
+import "base:runtime"
+import "core:fmt"
+import "core:mem/virtual"
+import "core:odin/ast"
+import "core:odin/tokenizer"
+import "core:strings"
+
+add_semantic_findings :: proc(
+    packages: []Package,
+    result: ^Result,
+    repo_root: string,
+    odin_root: string = "",
+) {
+    arena: virtual.Arena
+    arena_init_or_die(&arena)
+    defer virtual.arena_destroy(&arena)
+    root := real_root(repo_root, context.temp_allocator)
+    library := "" if odin_root == "" else real_root(odin_root, context.temp_allocator)
+    kept: virtual.Arena
+    arena_init_or_die(&kept)
+    defer virtual.arena_destroy(&kept)
+    keep := virtual.arena_allocator(&kept)
+    owners := file_owners(packages, root, keep)
+    shown := make(map[Proc_Ref]struct{}, 0, keep)
+    fields := field_facts(packages, keep)
+    graph := tangle_graph(packages, keep)
+    needed := make(map[Decl_Key]struct{}, 0, keep)
+    for &pkg, i in packages {
+        found: [dynamic]Finding
+        defer delete(found)
+        recursion := recursion_graph(pkg, keep)
+        limits := static_limit_facts(pkg, keep)
+        for path, target in pkg.semantics {
+            if path == "" {
+                continue
+            }
+            sem, loaded := load_semantics(path, virtual.arena_allocator(&arena))
+            if !loaded {
+                wrote := "semantic data odx can't read"
+                error := semantics_error(pkg.dir, target, wrote, context.allocator)
+                _, _ = append(&result.errors, error)
+                return
+            }
+            sources := Source_Cache {
+                texts     = make(map[u32]string, virtual.arena_allocator(&arena)),
+                trees     = make(map[u32]^ast.File, virtual.arena_allocator(&arena)),
+                allocator = virtual.arena_allocator(&arena),
+            }
+            add_unchecked_errors(&found, &pkg, sem, root, &sources)
+            add_assert_findings(&found, &pkg, sem, root)
+            add_allocator_findings(&found, &pkg, sem, root, &sources)
+            add_resource_findings(&found, &pkg, sem, root, &sources)
+            add_shown_procs(&shown, owners, packages, u32(i), sem, root, keep)
+            add_field_facts(&fields, owners, packages, u32(i), sem, root)
+            add_needed_forwarders(&needed, owners, pkg, sem, root)
+            add_tangle_edges(&graph, owners, pkg, sem, root)
+            add_recursion_edges(&recursion, pkg, sem, root, virtual.arena_allocator(&arena))
+            add_static_limit_refs(&limits, pkg, sem, root, virtual.arena_allocator(&arena))
+            mark_allowed_casts(&pkg, sem, root, library, &sources)
+            mark_resolved(&pkg, sem, root)
+            virtual.arena_free_all(&arena)
+        }
+        add_raw_int_casts(&found, &pkg)
+        add_recursion_findings(&found, pkg, recursion, keep)
+        add_static_limit_findings(&found, pkg, &limits)
+        sort_and_dedupe_findings(&found)
+        for finding in found {
+            add_rule_finding(result, &pkg, finding)
+        }
+    }
+    check_pass_through_procs(packages, keep, needed)
+    add_shallow_findings(packages, result, shown, keep)
+    tangles := find_tangles(graph, fields, keep)
+    add_tangle_findings(packages, result, graph, tangles, keep)
+    add_field_leak_findings(packages, result, fields, tangled_types(graph, tangles, keep), keep)
+}
+
+@(private = "file")
+add_shallow_findings :: proc(
+    packages: []Package,
+    result: ^Result,
+    shown: map[Proc_Ref]struct{},
+    scratch: runtime.Allocator,
+) {
+    found := make([dynamic]Finding, scratch)
+    for &pkg in packages {
+        clear(&found)
+        check_shallow_module(&found, &pkg, shown, scratch)
+        for finding in found {
+            add_rule_finding(result, &pkg, finding)
+        }
+    }
+}
+
+@(private = "file")
+Drop :: struct {
+    rule:    Rule,
+    dropped: bool,
+}
+
+@(private = "file")
+add_unchecked_errors :: proc(
+    found: ^[dynamic]Finding,
+    pkg: ^Package,
+    sem: Semantics,
+    root: string,
+    sources: ^Source_Cache,
+) {
+    drops := make(map[u32]Drop, sources.allocator)
+    for &file in pkg.files {
+        if !file.parsed || file.ir.degraded {
+            continue
+        }
+        index, mapped := sem_file_index(sem, root, file)
+        if !mapped {
+            continue
+        }
+        for item in file.ir.items {
+            if item.kind != .Call || .Statement not_in item.flags {
+                continue
+            }
+            entity, resolved := resolve_item(sem, index, item)
+            if !resolved {
+                continue
+            }
+            #partial switch entity_kind(sem, entity) {
+            case .Procedure, .Variable, .Parameter, .Field:
+            case:
+                continue
+            }
+            drop, known := drops[entity]
+            if !known {
+                drop.rule, drop.dropped = dropped_error_rule(sem, entity, sources)
+                drops[entity] = drop
+            }
+            if !drop.dropped {
+                continue
+            }
+            pos := tokenizer.Pos {
+                offset = int(item.offset),
+                line   = int(item.line),
+            }
+            line, col := source_position(file.ir.source, pos)
+            kind := "an allocator error" if drop.rule == .Unchecked_Allocator_Error else "an error"
+            finding := Finding {
+                path    = file.path,
+                line    = line,
+                col     = col,
+                rule    = drop.rule,
+                message = fmt.aprintf(
+                    "`%s` returns %s that this call drops",
+                    item.name,
+                    kind,
+                    allocator = context.allocator,
+                ),
+            }
+            _, _ = append(found, finding)
+        }
+    }
+}
+
+@(private = "file", require_results)
+dropped_error_rule :: proc(
+    sem: Semantics,
+    entity: u32,
+    sources: ^Source_Cache,
+) -> (
+    rule: Rule,
+    dropped: bool,
+) {
+    if releases_memory(sem.entities[entity]) {
+        return .Unchecked_Allocator_Error, false
+    }
+    required, optional := false, false
+    for text in callee_results(sem, entity) {
+        if !is_error_result(text) {
+            continue
+        }
+        if !strings.has_suffix(text, "Allocator_Error") {
+            required = true
+            continue
+        }
+        callee, found := find_callee(sem, sources, entity)
+        if found && .Optional_Allocator_Error in callee.lit.tags {
+            optional = true
+        } else {
+            required = true
+        }
+    }
+    if required && sem.entities[entity].pkg != "runtime" {
+        return .Unchecked_Error, true
+    }
+    return .Unchecked_Allocator_Error, optional
+}
+
+@(private = "file", require_results)
+releases_memory :: proc(e: Sem_Entity) -> bool {
+    return e.pkg == "mem" && (frees(e) || strings.has_prefix(e.name, "free"))
+}
+
+@(private = "file", require_results)
+callee_results :: proc(sem: Semantics, entity: u32) -> []string {
+    type, typed := entity_type(sem, entity)
+    if !typed {
+        return nil
+    }
+    name := sem.types[type].text
+    if strings.has_prefix(name, "proc(") || strings.has_prefix(name, "proc ") {
+        return proc_results(sem, entity)
+    }
+    meaning := u32(NO_SEMANTIC)
+    for e in sem.entities {
+        if e.kind != .Type || e.name != name || e.type == NO_SEMANTIC {
+            continue
+        }
+        if meaning != NO_SEMANTIC &&
+           error_rank(type_results(sem, meaning)) != error_rank(type_results(sem, e.type)) {
+            return nil
+        }
+        meaning = e.type
+    }
+    return nil if meaning == NO_SEMANTIC else type_results(sem, meaning)
+}
+
+@(private = "file", require_results)
+error_rank :: proc(results: []string) -> (rank: u8) {
+    for text in results {
+        if is_error_result(text) {
+            rank = max(rank, 1 if strings.has_suffix(text, "Allocator_Error") else 2)
+        }
+    }
+    return rank
+}
+
+@(private = "file", rodata)
+CONTAINER_PREFIXES := [?]string{"[", "^[", "map[", "bit_set[", "proc"}
+
+@(require_results)
+is_error_result :: proc(text: string) -> bool {
+    for prefix in CONTAINER_PREFIXES {
+        if strings.has_prefix(text, prefix) {
+            return false
+        }
+    }
+    return text == "Error" || strings.has_suffix(text, "_Error")
+}

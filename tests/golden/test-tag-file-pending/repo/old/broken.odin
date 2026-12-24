@@ -2,7 +2,7 @@
 package old
 
 broken :: proc() {
-	x: int = "nope"
-	_ = x
-	undefined_call()
+    x: i64 = "nope"
+    _ = x
+    undefined_call()
 }

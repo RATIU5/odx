@@ -1,0 +1,10 @@
+--- stdout
+h/h.odin:4:1: memory-leak: 8B leaked in test `p.leaks`
+h/util.odin:4:1: memory-leak: 8B leaked in test `p.leaks`
+p/p_test.odin:1:1: memory-leak: 8B leaked in test `p.leaks` (allocated at builder.odin:163)
+p/p_test.odin:12:1: test-failed: test `p.leaks` failed: expected false to be true
+odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+odx: random seed <seed>; rerun a package with: odin test <temp>/repo/p -define:ODIN_TEST_RANDOM_SEED=<seed> -define:ODIN_TEST_THREADS=1
+--- exit 1

@@ -1,5 +1,5 @@
 package dep
 
-count :: proc() -> int {
-	return "three"
+count :: proc() -> i64 {
+    return "three"
 }

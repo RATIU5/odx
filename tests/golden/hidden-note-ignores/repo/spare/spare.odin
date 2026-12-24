@@ -1,7 +1,7 @@
 package spare
 
-// odx:ignore name-case nothing here needs it
-get_or_default :: proc(value: int) -> int {
-	unused := 1
-	return value
+f :: proc(value: f32) -> f32 {
+    unused := 1
+    // odx:ignore transmute nothing here needs it
+    return value
 }

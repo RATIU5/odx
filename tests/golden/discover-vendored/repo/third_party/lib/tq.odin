@@ -1,8 +1,8 @@
 package p
 
 f :: proc() {
-	s := """
+    s := """
 hello
 """
-	_ = s
+    _ = s
 }

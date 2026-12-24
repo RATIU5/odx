@@ -3,7 +3,7 @@
 # `b/util` beside it the way the compiler does, at `b/util` for darwin_arm64 and at `a/util` for
 # linux_amd64, which are the two orders the compiler gives under load. Any other check is clean.
 . "$(dirname "$0")/../pass-through.sh"
-case $2 in */app) ;; *) exit 0 ;; esac
+case $2 in */app) ;; *) clean_check "$@" ;; esac
 root=${2%/app}
 at=a named=b
 case " $* " in *" -target:darwin_arm64 "*) at=b named=a ;; esac

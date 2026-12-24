@@ -2,6 +2,6 @@ package app
 
 import "../lib"
 
-total :: proc() -> int {
-	return lib.count()
+total :: proc() -> i64 {
+    return lib.count()
 }

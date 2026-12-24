@@ -4,12 +4,59 @@ All notable changes to odx are listed here, newest first. The format follows [Ke
 
 | Release | Rule set | Compiler                      |
 | ------- | -------- | ----------------------------- |
+| 0.6.0   | 4        | `dev-2026-12-nightly:709b1cf` |
+| 0.5.0   | 3        | `dev-2026-12-nightly:709b1cf` |
 | 0.4.0   | 2        | `dev-2026-10-nightly:84bc3fc` |
 | 0.3.0   | 2        | `dev-2026-10-nightly:84bc3fc` |
 | 0.2.0   | 2        | `dev-2026-10-nightly:84bc3fc` |
 | 0.1.0   | 1        | `dev-2026-09-nightly:a2fb372` |
 
 A project on `dev-2026-09` stays on odx 0.1.0.
+
+## 0.6.0
+
+Your findings changed. This release runs rule set 4 on the same compiler as 0.5.0. Set `"version": 4` in `odx.json` in the same commit as the `mise.toml` change, and set `"github:RATIU5/odx"` to `0.6.0`. Then fix new findings or list their packages under `pending`.
+
+### Added
+
+- `odx test` runs each package's tests and reports leaks, bad frees, failures and timeouts as findings.
+- `odx run` runs a package's `main` under a memory tracker and reports its leaks and bad frees.
+- Both use AddressSanitizer when it works on the host.
+- Rules for tests and runs: `memory-leak`, `bad-free`, `test-failed`, `test-timeout` and `address-sanitizer`.
+- Rules for asserts and errors: `assert-pure`, `assert-on-error`, `assert-density`, `assert-alias`, `unchecked-error`, `unchecked-allocator-error` and `static-limits`.
+- Rules for control flow and memory: `no-recursion`, `loop-bound`, `condition-complexity`, `implicit-allocator`, `resource-defer`, `raw-int-width` and `struct-size-assert`.
+- Rules for design and names: `pass-through-proc`, `shallow-module`, `field-leak`, `tangle`, `no-using`, `name-qualifier-order` and `name-abbreviation`.
+- `// odx:ignore-file <reason>` ignores every ignorable rule in one file.
+
+### Changed
+
+- A procedure body may hold 70 counted lines.
+- The compiler also runs with `-vet-atomic-access`, `-vet-nil-deref` and `-vet-uninitialized`.
+- Every rule can be ignored with a reason except `odin`, `ignore-invalid`, `ignore-unused` and `pending-stale`.
+- `odx.json` may not set a test define that can hide a failure or a leak.
+
+### Fixed
+
+- odx exits 2 when the compiler leaves out data it needs, where some checks passed without it.
+- odx accepts an `odin` that sits behind a shim or wrapper script.
+
+## 0.5.0
+
+Your findings changed. This release runs rule set 3 on the `dev-2026-12` compiler. Set `"version": 3` and `"odin": "dev-2026-12-nightly:709b1cf"` in `odx.json` in the same commit as the `mise.toml` change, and set `"github:RATIU5/odx"` to `0.5.0`. odx refuses an `odx.json` with `"version": 2`. Then fix new findings or list their packages under `pending`.
+
+### Added
+
+- `odx check --sarif` prints the findings as SARIF.
+- `odx check --summary-line` prints one line with the counts.
+- Each finding gets a stable key. It is used inside odx and is not printed.
+- Rules `assert-split`, `time-in-test`, `long-file` and `wide-directory`.
+
+### Changed
+
+- Needs the compiler `dev-2026-12-nightly:709b1cf`.
+- The `format` rule now expects 4-space indentation.
+- `block-comment`, `one-line-block`, `auto-cast` and `import-order` can be ignored with `odx:ignore`.
+- `name-case` and `feature-relaxed` can no longer be ignored.
 
 ## 0.4.0
 

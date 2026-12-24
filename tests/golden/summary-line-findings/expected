@@ -1,0 +1,11 @@
+--- stdout
+app/app.odin:4:12: transmute: 'transmute' isn't allowed
+app/app.odin:8:12: transmute: 'transmute' isn't allowed
+app/app.odin:12:12: transmute: 'transmute' isn't allowed
+app/app.odin:16:12: transmute: 'transmute' isn't allowed
+app/app.odin:20:12: transmute: 'transmute' isn't allowed
+odx: 5 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+odx-summary findings=5 ignored=0 pending=0 skipped=0 rules=4 release=<release> odin=<odin>
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+--- exit 1

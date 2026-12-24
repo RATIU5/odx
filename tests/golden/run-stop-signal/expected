@@ -1,0 +1,16 @@
+=== odx run first
+--- stdout
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+odx: stopped by SIGTERM
+--- exit 143
+=== odx run second
+--- stdout
+alive: false
+alive: false
+directory left: false
+odx: 0 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+odx: peak 0 bytes, 0 allocations
+--- exit 0

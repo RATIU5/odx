@@ -1,6 +1,6 @@
 package app
 
 run :: proc(value: int) -> int {
-	unused := 1
-	return value
+    unused := 1
+    return value
 }

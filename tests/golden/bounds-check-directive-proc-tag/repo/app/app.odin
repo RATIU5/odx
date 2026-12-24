@@ -1,5 +1,5 @@
 package app
 
-f :: proc(s: []int) -> int #no_bounds_check {
-	return s[0]
+f :: proc(s: []i64) -> i64 #no_bounds_check {
+    return s[0]
 }

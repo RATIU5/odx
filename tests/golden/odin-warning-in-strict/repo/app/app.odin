@@ -1,10 +1,10 @@
 package app
 
 @(deprecated = "use greet")
-old_greet :: proc() -> int {
-	return 1
+old_greet :: proc() -> i64 {
+    return 1
 }
 
-greet :: proc() -> int {
-	return old_greet()
+greet :: proc() -> i64 {
+    return old_greet()
 }

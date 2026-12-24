@@ -1,0 +1,8 @@
+--- stdout
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+odx: error: compiler-output: testing 'lib' exited 1 without a test result; its output:
+	<temp>/repo/lib/lib_test.odin(8:10) Error: Dereferencing 'p', which is always nil here 
+		x := p^ 
+		     ^ 
+--- exit 2

@@ -1,5 +1,5 @@
 package lib
 
-name :: proc() -> int {
-	return "linux"
+name :: proc() -> i64 {
+    return "linux"
 }

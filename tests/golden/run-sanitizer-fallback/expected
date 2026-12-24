@@ -1,0 +1,8 @@
+--- stdout
+ran
+odx: 0 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+odx: -sanitize:address doesn't work here (link failed), so the program runs without it
+odx: peak 0 bytes, 0 allocations
+--- exit 0

@@ -1,22 +1,22 @@
 package app
 
 Pair :: struct {
-	a, b: int,
+    a, b: i64,
 }
 
 NAMES := [?]string{"a", "b"}
 
-ORDER := []int{3, 1, 2}
+ORDER := []i64{3, 1, 2}
 
 ORIGIN := Pair{0, 0}
 
 first :: proc() -> string {
-	return NAMES[0]
+    return NAMES[0]
 }
 
-count :: proc() -> (n: int) {
-	for name in NAMES {
-		n += len(name)
-	}
-	return n + len(NAMES)
+count :: proc() -> (n: i64) {
+    for name in NAMES {
+        n += i64(len(name))
+    }
+    return n + i64(len(NAMES))
 }

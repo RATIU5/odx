@@ -1,0 +1,4 @@
+--- stdout
+--- stderr
+odx: stopped by SIGTERM
+--- exit 143

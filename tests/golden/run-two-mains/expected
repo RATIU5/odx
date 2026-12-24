@@ -1,0 +1,5 @@
+--- stdout
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+odx: error: usage: odx run found several packages with a public `main`: a, b; name one with `odx run DIR`
+--- exit 2

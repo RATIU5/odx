@@ -1,0 +1,11 @@
+--- stdout
+app/BadName.odin:1:1: file-name: file name 'BadName.odin' isn't snake_case
+app/BadName.odin:1:1: ignore-invalid: this ignore has no reason after its rules
+app/alias.odin:5:1: ignore-invalid: this ignore has no reason after its rules
+app/alias.odin:6:8: import-alias: alias 'slice' is the name this import has without an alias
+other/other.odin:1:1: ignore-invalid: this ignore has no reason after its rules
+other/other.odin:2:1: package-name: package 'util' differs from its directory 'other'
+odx: 6 findings, 3 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+--- exit 1

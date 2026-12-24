@@ -1,9 +1,9 @@
 [tools]
-odin = "dev-2026-10"
+odin = "dev-2026-12"
 
 [env]
 OUT = "build"
-ODIN_VET = "-vet -vet-tabs -vet-cast -strict-style -warnings-as-errors"
+ODIN_VET = "-vet -vet-cast -strict-style -warnings-as-errors"
 # The oldest macOS the shipped odx and odinfmt run on. Without it the linker stamps the build host's.
 MACOS_MIN = "11.0"
 

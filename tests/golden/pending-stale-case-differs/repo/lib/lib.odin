@@ -1,6 +1,6 @@
 package lib
 
 // xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-count :: proc() -> int {
-	return 1
+count :: proc() -> i64 {
+    return 1
 }

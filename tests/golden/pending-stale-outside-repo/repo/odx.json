@@ -1,6 +1,6 @@
 {
-	"version": 2,
-	"odin": "dev-2026-10-nightly:84bc3fc",
+	"version": 4,
+	"odin": "dev-2026-12-nightly:709b1cf",
 	"pending": {
 		"lib": "odx init 2026-10-03",
 		"..": "odx init 2026-10-03",

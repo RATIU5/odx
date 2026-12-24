@@ -6,5 +6,5 @@ import fmt "core:fmt"
 import lib "../lib"
 
 show :: proc() {
-	fmt.println(lib.LIMIT, gzip.GZIP_MAX_PAYLOAD_SIZE)
+    fmt.println(lib.LIMIT, gzip.GZIP_MAX_PAYLOAD_SIZE)
 }

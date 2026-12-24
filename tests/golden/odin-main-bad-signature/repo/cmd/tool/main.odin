@@ -1,5 +1,5 @@
 package main
 
-main :: proc(x: int) -> int {
-	return x
+main :: proc(x: i64) -> i64 {
+    return x
 }

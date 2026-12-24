@@ -6,7 +6,7 @@ init: 1 strict, 1 pending, 0 vendored, 0 skipped
 --- exit 0
 --- odx.json
 {
-	"version": 2,
+	"version": 4,
 	"odin": "<odin>",
 	"pending": {
 		"lib": "odx init"
@@ -16,7 +16,7 @@ init: 1 strict, 1 pending, 0 vendored, 0 skipped
 {
 	"character_width": 100,
 	"spaces": 4,
-	"tabs": true,
+	"tabs": false,
 	"tabs_width": 4,
 	"brace_style": "_1TBS",
 	"newline_style": "LF",

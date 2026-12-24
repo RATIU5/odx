@@ -26,14 +26,14 @@ git add -A
 git commit -qm "initial import"
 
 step "odx --help" 0 odx --help
-has out "odx check [--json] [--pending]"
+has out "odx check [--json] [--sarif] [--pending]"
 step "odx --version" 0 odx --version
 has out "odx $(odx --version | cut -d' ' -f2) rule set "
 has out "odin $(odin version | cut -d' ' -f3)"
 
 step "odx check with no odx.json: every package strict" 1 odx check
 has err "odx: no odx.json"
-has out "app/main.odin:17:15: odin: "
+has out "app/main.odin:17:18: odin: "
 has out "geometry/geometry.odin:3:1: format: "
 has out "vendor/tinyfmt/tinyfmt.odin"
 lacks out "do-stmt"
@@ -46,14 +46,14 @@ has err "odx: error: init-exists: "
 empty out
 
 step "odx check: only the strict package's findings" 1 odx check
-has out "app/main.odin:17:15: odin: "
+has out "app/main.odin:17:18: odin: "
 lacks out "geometry/"
 lacks out "vendor/"
 has out "odx: 1 findings, 0 ignored, 2 pending, 0 skipped"
 step "odx check --pending: the held-back findings too" 1 odx check --pending
 has err "odx: held-back findings:"
 has out "geometry/geometry.odin:3:1: format: "
-has out "macos_paths/paths.odin:9:2: odin: "
+has out "macos_paths/paths.odin:9:5: odin: "
 has out "odx: 1 findings, 0 ignored, 2 pending, 0 skipped"
 step "odx check --json" 1 odx check --json
 json 'len(F) == 1 and F[0]["rule"] == "odin" and not H and d["summary"]["pending"] == 2'
@@ -74,7 +74,7 @@ format "format again" $own
 step "the second format changed nothing" 0 git status --porcelain
 empty out
 
-perl -pi -e 's/\bMaxShapes\b/MAX_SHAPES/g; s/\btotalArea\b/total_area/g' geometry/*.odin app/*.odin
+perl -pi -e 's/\bMaxShapes\b/SHAPES_MAX/g; s/\btotalArea\b/area_total/g' geometry/*.odin app/*.odin
 step "naming fixed in the pending library" 1 odx check --pending
 lacks out "MaxShapes"
 lacks out "totalArea"
@@ -89,7 +89,7 @@ step "the darwin-only package fixed" 1 odx check
 lacks out "macos_paths/"
 has out "0 skipped"
 
-edit app/main.odin 'count: int = "two"' 'count: int = 2'
+edit app/main.odin 'count: u32 = "two"' 'count: u32 = 2'
 step "the compile error fixed shows the finding it hid" 1 odx check
 has out "app/main.odin:"
 has out ": import-order: "
@@ -100,15 +100,15 @@ format "format after the import fix" $own
 step "main is clean, the library still pending" 0 odx check
 has out "odx: 0 findings, 0 ignored, 1 pending, 0 skipped"
 
-edit geometry/geometry.odin $'/*\n\tShapes used by the app. Areas are in square units.\n*/' \
+edit geometry/geometry.odin $'/*\n    Shapes used by the app. Areas are in square units.\n*/' \
 	'// Shapes used by the app. Areas are in square units.'
-edit geometry/geometry.odin 'if factor <= 0 {return}' $'if factor <= 0 {\n\t\treturn\n\t}'
-edit geometry/geometry.odin 'kind_names := ' $'// odx:ignore name-case\nkind_names := '
+perl -pi -e 's/\bkind_names\b/KIND_NAMES/g' geometry/*.odin
+edit geometry/geometry.odin 'if factor <= 0 {return}' $'// odx:ignore one-line-block\n    if factor <= 0 {return}'
 step "an ignore with no reason is a held-back finding" 0 odx check --pending
 has err "odx: held-back findings:"
 has out ": ignore-invalid: "
-has out "name-case: package-level literal variable 'kind_names'"
-edit geometry/geometry.odin $'ignore name-case\n' $'ignore name-case filled at startup on some targets\n'
+has out "one-line-block: "
+edit geometry/geometry.odin $'ignore one-line-block\n' $'ignore one-line-block a guard kept short on purpose\n'
 step "the library has nothing left, so its pending entry is stale" 1 odx check
 has out "odx.json:"
 has out ": pending-stale: 'geometry'"

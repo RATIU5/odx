@@ -5,16 +5,16 @@ import "core:sync/chan"
 
 LIMIT :: 5
 
-my_int :: int
+my_int :: i64
 
 Println :: fmt.println
 
-UPDATES :: chan.Chan(int)
+UPDATES :: chan.Chan(i64)
 
-Size :: size_of(int)
+Size :: size_of(i64)
 
 other_limit :: LIMIT
 
 Paren_limit :: (LIMIT)
 
-typed_limit: int : LIMIT
+typed_limit: i64 : LIMIT

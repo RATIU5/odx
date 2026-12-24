@@ -1,5 +1,5 @@
 package lib
 
-one :: proc() -> int {
-	return 1
+one :: proc() -> i64 {
+    return 1
 }

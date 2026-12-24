@@ -1,0 +1,7 @@
+#!/bin/sh
+for arg in "$@"; do
+	shift
+	[ "$arg" = -sanitize:address ] && arg=-define:ODX_FAKE_SANITIZER=true
+	set -- "$@" "$arg"
+done
+. "$(dirname "$0")/../pass-through.sh"

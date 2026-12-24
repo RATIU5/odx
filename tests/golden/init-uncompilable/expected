@@ -6,13 +6,13 @@ init: 2 strict, 1 pending, 0 vendored, 0 skipped
 --- exit 0
 === odx check
 --- stdout
-bad/bad.odin:4:9: odin: Cannot convert '"one"' to 'int' from 'untyped string', got "one"
-odx: 1 findings, 0 ignored, 1 pending, 0 skipped (rules 2, odx <release>, odin <odin>)
+bad/bad.odin:4:12: odin: Cannot convert '"one"' to 'i64' from 'untyped string', got "one"
+odx: 1 findings, 0 ignored, 1 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
 --- exit 1
 --- odx.json
 {
-	"version": 2,
+	"version": 4,
 	"odin": "<odin>",
 	"pending": {
 		"long": "odx init"
@@ -22,7 +22,7 @@ odx: 1 findings, 0 ignored, 1 pending, 0 skipped (rules 2, odx <release>, odin <
 {
 	"character_width": 100,
 	"spaces": 4,
-	"tabs": true,
+	"tabs": false,
 	"tabs_width": 4,
 	"brace_style": "_1TBS",
 	"newline_style": "LF",

@@ -2,7 +2,9 @@
 odx checks Odin code against one standard.
 
 Usage:
-  odx check [--json] [--pending] [--max-findings N]
+  odx check [--json] [--sarif] [--pending] [--max-findings N] [--summary-line]
+  odx test [--json] [--sarif] [--pending] [--max-findings N] [--summary-line]
+  odx run [--json] [--sarif] [--pending] [--max-findings N] [--summary-line] [DIR] [-- ARGS...]
   odx init
   odx rules [--json]
   odx explain <rule> [--json]
@@ -11,8 +13,15 @@ Usage:
 
   odx check           Checks every package under the repo root and prints the findings.
     --json            Prints the same result as one JSON document on stdout.
+    --sarif           Prints the result as one SARIF 2.1.0 document on stdout; not with --json.
     --pending         Also prints the held-back findings of pending packages.
     --max-findings N  Prints only the first N finding lines; not with --json.
+    --summary-line    Adds a last stdout line "odx-summary key=value ..."; not with --json.
+  odx test            Runs each package's tests with odin test; takes the flags of odx check.
+                      Leaks, bad frees, failures and timeouts are findings.
+  odx run             Builds the package with a public main, runs it with ARGS under a memory
+                      tracker and reports its leaks and bad frees; takes the flags of odx check.
+                      The program's own exit code is not odx's. DIR names the package if several.
   odx init            Writes odx.json and odinfmt.json for a repo that has no odx.json.
   odx rules           Prints each rule and why it exists; explain <rule> adds its fix.
   odx --version       Prints the release, its rule set and the compiler it supports, in
@@ -24,7 +33,7 @@ Exit 0 from --version means the odx binary runs, not that odx check will.
 Exit codes:
   0  No findings.
   1  At least one finding.
-  2  An error: odx can't give a trustworthy result.
+  2  An error: odx can't give a trustworthy result. A signal N that stops odx gives 128+N.
 
 Error codes, printed on stderr as "odx: error: <code>: <message>":
   usage                 The command line is wrong.
