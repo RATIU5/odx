@@ -74,6 +74,7 @@ IR_Item_Flag :: enum u8 {
     Deferred,
     Allocator_Named,
     In_Condition,
+    Overwrites,
 }
 
 IR_Decl :: struct {
@@ -293,7 +294,6 @@ is_private_file :: proc(file: ^ast.File) -> bool {
     return false
 }
 
-@(private = "file")
 Lowering :: struct {
     ir:           ^IR_File,
     owner:        u32,
@@ -823,6 +823,9 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             add_handoffs(low, n.rhs)
             add_key_handoffs(low, n)
         }
+        if n.op.kind == .Eq {
+            add_assigned(low, n)
+        }
         if n.op.kind == .Eq && sets_context_allocator(n) {
             add_item(low, .Context_Allocator, node, "", text_of(source, n.rhs[0]))
         }
@@ -837,7 +840,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             add_item(low, .Ident, node, n.name, "")
         }
         if low.defers > 0 && !is_selected_field(low, n) {
-            add_item(low, .Defer_Ident, node, n.name, "")
+            add_deferred(low, n)
         } else if low.returns > 0 && !is_selected_field(low, n) {
             add_returned(low, n)
         }
@@ -996,42 +999,6 @@ is_selected_field :: proc(low: ^Lowering, ident: ^ast.Ident) -> bool {
     return is_selector && selector.field == ident
 }
 
-@(private = "file")
-add_returned :: proc(low: ^Lowering, ident: ^ast.Ident) {
-    keeper: ^ast.Call_Expr
-    walk: #reverse for node, i in low.open {
-        #partial switch n in node.derived {
-        case ^ast.Call_Expr:
-            if as_ident(n.expr) == ident {
-                continue
-            }
-            if measures(n) {
-                if i == len(low.open) - 2 {
-                    return
-                }
-                continue
-            }
-            if copies(n) {
-                return
-            }
-            keeper = n
-        case ^ast.Return_Stmt:
-            break walk
-        }
-    }
-    if keeper == nil {
-        add_item(low, .Return_Ident, ident, ident.name, "")
-    } else {
-        add_item(low, .Passed_Ident, keeper, ident.name, "")
-    }
-}
-
-@(private = "file", require_results)
-measures :: proc(call: ^ast.Call_Expr) -> bool {
-    callee := as_ident(call.expr)
-    return callee != nil && (callee.name == "len" || callee.name == "cap")
-}
-
 @(private = "file", require_results)
 sets_context_allocator :: proc(n: ^ast.Assign_Stmt) -> bool {
     if len(n.lhs) != 1 || len(n.rhs) != 1 {
@@ -1113,7 +1080,7 @@ add_call_handoffs :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
     }
 }
 
-@(private = "file", require_results)
+@(require_results)
 copies :: proc(call: ^ast.Call_Expr) -> bool {
     name := callee_name(call.expr)
     for prefix in COPYING_PREFIXES {
@@ -1133,7 +1100,7 @@ callee_name :: proc(callee: ^ast.Expr) -> string {
     return ident.name if ident != nil else ""
 }
 
-@(private = "file", require_results)
+@(require_results)
 unwrap_call :: proc(expr: ^ast.Expr) -> ^ast.Call_Expr {
     for e := expr; e != nil; {
         #partial switch v in e.derived {
@@ -1141,6 +1108,8 @@ unwrap_call :: proc(expr: ^ast.Expr) -> ^ast.Call_Expr {
             e = v.expr
         case ^ast.Or_Return_Expr:
             e = v.expr
+        case ^ast.Or_Else_Expr:
+            e = v.x
         case ^ast.Call_Expr:
             return v
         case:
@@ -1197,13 +1166,23 @@ add_locals :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
             }
             continue
         }
-        add_item(low, .Local, call, ident.name, text_of(source, call.expr), u32(len(call.args)))
-        for arg in call.args {
-            if pair, named := arg.derived.(^ast.Field_Value); named {
-                add_item(low, .Arg, arg, text_of(source, pair.field), text_of(source, pair.value))
-            } else {
-                add_item(low, .Arg, arg, "", text_of(source, arg))
-            }
+        add_local(low, ident.name, call)
+    }
+}
+
+add_local :: proc(
+    low: ^Lowering,
+    name: string,
+    call: ^ast.Call_Expr,
+    flags: bit_set[IR_Item_Flag] = {},
+) {
+    source := low.ir.source
+    add_item(low, .Local, call, name, text_of(source, call.expr), u32(len(call.args)), flags)
+    for arg in call.args {
+        if pair, named := arg.derived.(^ast.Field_Value); named {
+            add_item(low, .Arg, arg, text_of(source, pair.field), text_of(source, pair.value))
+        } else {
+            add_item(low, .Arg, arg, "", text_of(source, arg))
         }
     }
 }
@@ -1619,8 +1598,11 @@ push_parts :: proc(stack: ^[dynamic]^ast.Expr, expr: ^ast.Expr) -> ^ast.Ident {
         _, _ = append(stack, v.expr)
     case ^ast.Unary_Expr:
         if v.op.kind == .And && v.expr != nil {
-            if _, literal := v.expr.derived.(^ast.Comp_Lit); literal {
+            #partial switch operand in v.expr.derived {
+            case ^ast.Comp_Lit:
                 _, _ = append(stack, v.expr)
+            case ^ast.Index_Expr:
+                _, _ = append(stack, operand.expr)
             }
         }
     }
@@ -1699,7 +1681,6 @@ field_flags :: proc(field: ^ast.Field) -> (flags: bit_set[IR_Item_Flag]) {
     return flags
 }
 
-@(private = "file")
 add_item :: proc(
     low: ^Lowering,
     kind: IR_Item_Kind,
@@ -1713,6 +1694,7 @@ add_item :: proc(
         return
     }
     marks := flags
+    is_read := kind == .Ident || kind == .Return_Ident
     in_assert := NO_OFFSET
     if low.assert_call != nil {
         in_assert = u32(low.assert_call.pos.offset)
@@ -1727,7 +1709,7 @@ add_item :: proc(
             text = text,
             owner = low.owner,
             offset = u32(at.pos.offset),
-            ident_offset = u32(at.pos.offset) if kind == .Ident else named_ident_offset(at),
+            ident_offset = u32(at.pos.offset) if is_read else named_ident_offset(at),
             line = u32(at.pos.line),
             proc_depth = low.depth,
             arg_count = arg_count,
@@ -1854,7 +1836,6 @@ named_ident_offset :: proc(node: ^ast.Node) -> u32 {
     return NO_OFFSET
 }
 
-@(private = "file")
 text_of :: proc(source: string, node: ^ast.Node) -> string {
     if node == nil {
         return ""
@@ -1887,7 +1868,6 @@ as_proc_lit :: proc(expr: ^ast.Expr) -> ^ast.Proc_Lit {
     return lit
 }
 
-@(private = "file")
 as_ident :: proc(expr: ^ast.Expr) -> ^ast.Ident {
     if expr == nil {
         return nil

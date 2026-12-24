@@ -13,9 +13,6 @@ CALLEES_MAX :: 8
 @(private = "file", rodata)
 APPENDERS := [?]string{"append", "append_elem", "inject_at", "assign_at", "map_insert"}
 
-@(private = "file", rodata)
-CONVERSIONS := [?]string{"rawptr", "string", "cstring", "raw_data"}
-
 Source_Cache :: struct {
     texts:     map[u32]string,
     trees:     map[u32]^ast.File,
@@ -36,12 +33,13 @@ Kept_Param :: struct {
 
 @(private = "file")
 Store_Search :: struct {
-    sem:     Semantics,
-    sources: ^Source_Cache,
-    callee:  Callee,
-    names:   [dynamic]string,
-    work:    ^[dynamic]Kept_Param,
-    stored:  bool,
+    sem:       Semantics,
+    sources:   ^Source_Cache,
+    callee:    Callee,
+    names:     [dynamic]string,
+    work:      ^[dynamic]Kept_Param,
+    stored:    bool,
+    releasing: bool,
 }
 
 @(private = "file")
@@ -79,17 +77,40 @@ param_is_stored :: proc(
         return false
     }
     name := param_name(first, index, label)
-    if name == "" {
-        return false
+    return name != "" && follow_param(sem, sources, {first, name}, false)
+}
+
+@(require_results)
+param_may_be_released :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    entity: u32,
+    index: u32,
+    label: string,
+) -> bool {
+    first, found := find_callee(sem, sources, entity)
+    if !found || first.lit.body == nil {
+        return true
     }
+    name := param_name(first, index, label)
+    return name == "" || follow_param(sem, sources, {first, name}, true)
+}
+
+@(private = "file", require_results)
+follow_param :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    first: Kept_Param,
+    releasing: bool,
+) -> bool {
     work := make([dynamic]Kept_Param, context.temp_allocator)
-    _, _ = append(&work, Kept_Param{first, name})
+    _, _ = append(&work, first)
     for i := 0; i < len(work) && i < CALLEES_MAX; i += 1 {
-        if body_stores(sem, sources, work[i], &work) {
+        if body_stores(sem, sources, work[i], &work, releasing) {
             return true
         }
     }
-    return false
+    return releasing && len(work) > CALLEES_MAX
 }
 
 @(require_results)
@@ -245,13 +266,15 @@ body_stores :: proc(
     sources: ^Source_Cache,
     kept: Kept_Param,
     work: ^[dynamic]Kept_Param,
+    releasing: bool,
 ) -> bool {
     search := Store_Search {
-        sem     = sem,
-        sources = sources,
-        callee  = kept.callee,
-        names   = make([dynamic]string, context.temp_allocator),
-        work    = work,
+        sem       = sem,
+        sources   = sources,
+        callee    = kept.callee,
+        names     = make([dynamic]string, context.temp_allocator),
+        work      = work,
+        releasing = releasing,
     }
     _, _ = append(&search.names, kept.name)
     visitor := ast.Visitor {
@@ -273,7 +296,8 @@ find_store :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         return nil
     case ^ast.Value_Decl:
         for value in n.values {
-            if !holds(value, search.names[:]) {
+            if !holds(value, search.names[:]) &&
+               !(search.releasing && roots_in(value, search.names[:])) {
                 continue
             }
             for name in n.names {
@@ -301,12 +325,19 @@ find_assigned :: proc(search: ^Store_Search, n: ^ast.Assign_Stmt) {
         if !holds(value, search.names[:]) {
             continue
         }
-        if ident, is_ident := target.derived.(^ast.Ident); !is_ident {
+        if ident, is_ident := target.derived.(^ast.Ident);
+           !is_ident || names_global(search, ident) {
             search.stored = true
         } else if ident.name != "_" {
             _, _ = append(&search.names, ident.name)
         }
     }
+}
+
+@(private = "file", require_results)
+names_global :: proc(search: ^Store_Search, ident: ^ast.Ident) -> bool {
+    entity, found := resolve_at(search.sem, search.callee.file, u32(ident.pos.offset))
+    return found && search.sem.entities[entity].pkg != ""
 }
 
 @(private = "file")
@@ -322,22 +353,84 @@ find_passed :: proc(search: ^Store_Search, call: ^ast.Call_Expr) {
         }
         return
     }
+    if search.releasing && measures(call) {
+        return
+    }
     for arg, i in call.args {
         value, label := arg, ""
         if pair, named := arg.derived.(^ast.Field_Value); named {
             value, label = pair.value, node_text(search.callee.tree, pair.field)
         }
-        if !holds(value, search.names[:]) {
+        if !holds(value, search.names[:]) &&
+           !(search.releasing && roots_in(value, search.names[:])) {
+            continue
+        }
+        if search.releasing && releases_here(search, call, u32(i)) {
             continue
         }
         next, found := resolve_callee(search, call)
-        if !found {
+        if !found || next.lit.body == nil {
+            search.stored ||= search.releasing
             continue
         }
         if name := param_name(next, u32(i), label); name != "" {
             _, _ = append(search.work, Kept_Param{next, name})
+        } else {
+            search.stored ||= search.releasing
         }
     }
+}
+
+@(private = "file", require_results)
+releases_here :: proc(search: ^Store_Search, call: ^ast.Call_Expr, at: u32) -> bool {
+    offset := named_ident_offset(call)
+    entity, found := resolve_at(search.sem, search.callee.file, offset)
+    if !found {
+        return false
+    }
+    if entity_kind(search.sem, entity) == .Builtin || prints(search.sem.entities[entity]) {
+        return true
+    }
+    if !frees(search.sem.entities[entity]) {
+        return false
+    }
+    search.stored ||= at == 0
+    return true
+}
+
+@(private = "file", require_results)
+roots_in :: proc(expr: ^ast.Expr, names: []string) -> bool {
+    for e := expr; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Ident:
+            return slice.contains(names, v.name)
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Selector_Expr:
+            e = v.expr
+        case ^ast.Slice_Expr:
+            e = v.expr
+        case ^ast.Deref_Expr:
+            e = v.expr
+        case ^ast.Type_Cast:
+            e = v.expr
+        case ^ast.Auto_Cast:
+            e = v.expr
+        case ^ast.Type_Assertion:
+            e = v.expr
+        case ^ast.Unary_Expr:
+            index, is_index := v.expr.derived.(^ast.Index_Expr)
+            e = index.expr if is_index else v.expr
+        case ^ast.Call_Expr:
+            if len(v.args) != 1 || measures(v) {
+                return false
+            }
+            e = v.args[0]
+        case:
+            return false
+        }
+    }
+    return false
 }
 
 @(private = "file", require_results)

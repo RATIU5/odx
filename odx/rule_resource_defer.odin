@@ -85,7 +85,7 @@ add_resource_findings :: proc(
                installs_scratch_context(items[:i], item) {
                 continue
             }
-            release := find_release(sem, sources, index, items[i + 1:], item)
+            release := find_release(sem, sources, index, items, u32(i))
             if release != .Done {
                 message := release_message(item, release)
                 _, _ = append(found, item_finding(file, item, .Resource_Defer, message))
@@ -217,27 +217,42 @@ find_release :: proc(
     sem: Semantics,
     sources: ^Source_Cache,
     file: u32,
-    after: []IR_Item,
-    local: IR_Item,
+    items: []IR_Item,
+    at: u32,
 ) -> Release {
+    local := items[at]
     release := Release.Missing
     names := make([dynamic]string, context.temp_allocator)
     _, _ = append(&names, local.name)
-    for item in after {
+    stop := overwritten_at(items, at)
+    for i := declared_at(items, at); i < stop; i += 1 {
+        assert(i < u32(len(items)))
+        item := items[i]
         if item.offset >= local.scope_end {
             break
         }
-        if item.offset <= local.offset || !slice.contains(names[:], item.name) {
+        if item.proc_depth != local.proc_depth || !slice.contains(names[:], item.name) {
+            continue
+        }
+        if i < at && item.kind != .Defer_Ident || i > at && item.offset <= local.offset {
             continue
         }
         #partial switch item.kind {
-        case .Defer_Ident, .Return_Ident, .Handoff_Ident:
+        case .Handoff_Ident:
             return .Done
+        case .Defer_Ident:
+            if releases_deferred(sem, sources, file, item) {
+                return .Done
+            }
+        case .Return_Ident:
+            if !names_field(sem, file, item) {
+                return .Done
+            }
         case .Passed_Ident:
             if !keeps_argument(sem, file, item) {
                 continue
             }
-            view, bound := view_local(sem, file, after, item)
+            view, bound := view_local(sem, file, items[at + 1:], item)
             if !bound {
                 return .Done
             }
@@ -254,10 +269,77 @@ find_release :: proc(
             }
         }
     }
-    return release
+    overwritten := stop < u32(len(items))
+    return .Done if overwritten && release == .Not_Deferred else release
 }
 
 @(private = "file", require_results)
+declared_at :: proc(items: []IR_Item, at: u32) -> u32 {
+    assert(at < u32(len(items)))
+    local := items[at]
+    for i := at; i > 0 && items[i - 1].owner == local.owner; i -= 1 {
+        if items[i - 1].kind == .Declared && same_variable(items[i - 1], local) {
+            return i - 1
+        }
+    }
+    return at
+}
+
+@(private = "file", require_results)
+overwritten_at :: proc(items: []IR_Item, at: u32) -> u32 {
+    local := items[at]
+    for i := at + 1; i < u32(len(items)) && items[i].owner == local.owner; i += 1 {
+        item := items[i]
+        if item.kind == .Local && .Overwrites in item.flags && same_variable(item, local) {
+            return i
+        }
+    }
+    return u32(len(items))
+}
+
+@(private = "file", require_results)
+same_variable :: proc(a, b: IR_Item) -> bool {
+    return a.name == b.name && a.proc_depth == b.proc_depth && a.scope_end == b.scope_end
+}
+
+@(private = "file", require_results)
+releases_deferred :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    file: u32,
+    use: IR_Item,
+) -> bool {
+    entity, resolved := resolve_item(sem, file, use)
+    if !resolved {
+        return true
+    }
+    #partial switch entity_kind(sem, entity) {
+    case .Builtin:
+        return false
+    case .Procedure:
+        if prints(sem.entities[entity]) {
+            return false
+        }
+        if frees(sem.entities[entity]) {
+            return use.arg_count == 0
+        }
+        return param_may_be_released(sem, sources, entity, use.arg_count, use.text)
+    }
+    return true
+}
+
+@(require_results)
+prints :: proc(e: Sem_Entity) -> bool {
+    return e.pkg == "fmt" && strings.contains(e.name, "print")
+}
+
+@(private = "file", require_results)
+names_field :: proc(sem: Semantics, file: u32, use: IR_Item) -> bool {
+    entity, resolved := resolve_item(sem, file, use)
+    return resolved && entity_kind(sem, entity) == .Field
+}
+
+@(require_results)
 frees :: proc(e: Sem_Entity) -> bool {
     if e.pkg != "runtime" && e.pkg != "mem" {
         return false
