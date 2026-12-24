@@ -28,3 +28,15 @@ holds_int :: proc(value: any) -> bool {
     _, ok := value.(int)
     return ok
 }
+
+tag_of :: proc(value: any) -> u8 {
+    switch _ in value {
+    case int:
+        return 1
+    case uint, uintptr:
+        return 2
+    case ^int:
+        return 3
+    }
+    return 0
+}

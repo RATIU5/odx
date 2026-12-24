@@ -49,3 +49,11 @@ releases :: proc(list: ^[dynamic]i32, words: []i32, one: ^i32) {
         _ = append(list, 1)
     }
 }
+
+rune_default :: proc(r := '"') -> (i32, runtime.Allocator_Error) {
+    return 0, nil // #optional_allocator_error
+}
+
+drops_rune_default :: proc() {
+    rune_default()
+}
