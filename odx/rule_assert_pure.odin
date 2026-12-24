@@ -78,7 +78,7 @@ add_assert_findings :: proc(
             }
             if tests_error_result(sem, index, args) {
                 message := fmt.aprintf(
-                    "`%s` tests an error result; use `ensure` or handle the error",
+                    "`%s` tests an error result",
                     item.name,
                     allocator = context.allocator,
                 )

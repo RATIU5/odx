@@ -87,7 +87,7 @@ add_resource_findings :: proc(
             }
             release := find_release(sem, sources, index, items[i + 1:], item)
             if release != .Done {
-                message := release_message(item, result, release)
+                message := release_message(item, release)
                 _, _ = append(found, item_finding(file, item, .Resource_Defer, message))
             }
         }
@@ -95,28 +95,12 @@ add_resource_findings :: proc(
 }
 
 @(private = "file", require_results)
-release_message :: proc(local: IR_Item, result: string, release: Release) -> string {
-    pointer := strings.has_prefix(result, "^") || strings.has_prefix(result, "[^]")
-    made := local.text == "new" || local.text == "new_clone"
-    verb := "free" if made || pointer || result == "rawptr" else "delete"
+release_message :: proc(local: IR_Item, release: Release) -> string {
+    format := "`%s` holds memory from `%s` that nothing frees"
     if release == .Not_Deferred {
-        return fmt.aprintf(
-            "`%s` holds memory from `%s` that is freed without `defer`: use `defer %s(%s)`",
-            local.name,
-            local.text,
-            verb,
-            local.name,
-            allocator = context.allocator,
-        )
+        format = "`%s` holds memory from `%s` that is freed without `defer`"
     }
-    return fmt.aprintf(
-        "`%s` holds memory from `%s` that nothing frees: add `defer %s(%s)` or hand it off",
-        local.name,
-        local.text,
-        verb,
-        local.name,
-        allocator = context.allocator,
-    )
+    return fmt.aprintf(format, local.name, local.text, allocator = context.allocator)
 }
 
 @(private = "file", require_results)

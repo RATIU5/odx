@@ -303,8 +303,7 @@ CONDITION_SOURCE_HEAD ::
     "f :: proc(a, b, c, d, e: bool, n: int) -> bool {\n    "
 
 @(private = "file")
-CONDITION_WANT_MESSAGE ::
-    "this condition joins %d operands with && and ||, more than 4; " + "name the parts or split it"
+CONDITION_WANT_MESSAGE :: "this condition joins %d operands with && and ||, more than 4"
 
 @(test)
 condition_complexity_reports_a_tree_of_more_than_four_operands_at_its_root :: proc(t: ^testing.T) {

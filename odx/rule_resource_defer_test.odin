@@ -290,16 +290,12 @@ main :: proc() {
 @(private = "file")
 resource_line :: proc(line, col: u32, name, callee: string, held: bool = false) -> string {
     suffix := " held back" if held else ""
-    release := "free" if callee == "new" else "delete"
     return fmt.tprintf(
-        "main.odin:%d:%d `%s` holds memory from `%s` that nothing frees: " +
-        "add `defer %s(%s)` or hand it off%s",
+        "main.odin:%d:%d `%s` holds memory from `%s` that nothing frees%s",
         line,
         col,
         name,
         callee,
-        release,
-        name,
         suffix,
     )
 }

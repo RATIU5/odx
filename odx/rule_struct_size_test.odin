@@ -113,13 +113,7 @@ struct_size_assert_reports_a_packed_struct_with_no_assert :: proc(t: ^testing.T)
             continue
         }
         message := strings.concatenate(
-            {
-                "packed struct `",
-                c.type,
-                "` needs `#assert(size_of(",
-                c.type,
-                ") == N)` to pin its size",
-            },
+            {"packed struct `", c.type, "` has no assert on `size_of(", c.type, ")`"},
             context.temp_allocator,
         )
         testing.expectf(t, got[0].rule == .Struct_Size_Assert, "%s: rule %v", c.name, got[0].rule)

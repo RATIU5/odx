@@ -1,5 +1,5 @@
 --- stdout
-app/app.odin:3:1: struct-size-assert: packed struct `Header` needs `#assert(size_of(Header) == N)` to pin its size
+app/app.odin:3:1: struct-size-assert: packed struct `Header` has no assert on `size_of(Header)`
 odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: held-back findings:

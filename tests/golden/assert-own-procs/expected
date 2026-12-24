@@ -1,5 +1,5 @@
 --- stdout
-app/app.odin:6:1: static-limits: constant `WIDTH` is used in a condition, so name it in an `assert` or `#assert`
+app/app.odin:6:1: static-limits: constant `WIDTH` is used in a condition, and no `assert` or `#assert` names it
 app/app.odin:9:19: raw-int-width: `int` changes width with the target
 app/app.odin:18:1: assert-density: `sum_declared_elsewhere` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`
 app/app.odin:18:54: raw-int-width: `int` changes width with the target
@@ -8,9 +8,9 @@ app/app.odin:23:44: raw-int-width: `int` changes width with the target
 app/app.odin:28:1: assert-density: `sum_local` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`
 app/app.odin:28:41: raw-int-width: `int` changes width with the target
 app/app.odin:42:40: raw-int-width: `int` changes width with the target
-app/app.odin:43:5: assert-split: split the && in this assert into one assert per condition
-app/app.odin:44:5: assert-split: split the && in this assert into one assert per condition
-app/app.odin:48:1: assert-split: split the && in this assert into one assert per condition
+app/app.odin:43:5: assert-split: this assert joins conditions with &&
+app/app.odin:44:5: assert-split: this assert joins conditions with &&
+app/app.odin:48:1: assert-split: this assert joins conditions with &&
 odx: 12 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict

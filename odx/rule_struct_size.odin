@@ -13,7 +13,7 @@ check_struct_size_asserts :: proc(packages: []Package) {
                     continue
                 }
                 message := fmt.aprintf(
-                    "packed struct `%s` needs `#assert(size_of(%s) == N)` to pin its size",
+                    "packed struct `%s` has no assert on `size_of(%s)`",
                     d.name,
                     d.name,
                     allocator = file.findings.allocator,

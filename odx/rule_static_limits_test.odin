@@ -74,7 +74,7 @@ static_limits_reports_an_unasserted_constant_at_its_declaration :: proc(t: ^test
     testing.expect_value(
         t,
         got[0].message,
-        "constant `LIMIT` is used in a condition, so name it in an `assert` or `#assert`",
+        "constant `LIMIT` is used in a condition, and no `assert` or `#assert` names it",
     )
 }
 

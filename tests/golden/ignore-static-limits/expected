@@ -1,6 +1,6 @@
 --- stdout
 app/app.odin:6:1: ignore-invalid: this ignore has no reason after its rules
-app/app.odin:7:1: static-limits: constant `BARE_LIMIT` is used in a condition, so name it in an `assert` or `#assert`
+app/app.odin:7:1: static-limits: constant `BARE_LIMIT` is used in a condition, and no `assert` or `#assert` names it
 odx: 2 findings, 1 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict

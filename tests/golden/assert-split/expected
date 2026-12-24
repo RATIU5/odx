@@ -1,8 +1,8 @@
 --- stdout
-app/app.odin:12:5: assert-split: split the && in this assert into one assert per condition
-app/app.odin:13:5: assert-split: split the && in this assert into one assert per condition
-app/app.odin:14:5: assert-split: split the && in this assert into one assert per condition
-app/app.odin:15:5: assert-split: split the && in this assert into one assert per condition
+app/app.odin:12:5: assert-split: this assert joins conditions with &&
+app/app.odin:13:5: assert-split: this assert joins conditions with &&
+app/app.odin:14:5: assert-split: this assert joins conditions with &&
+app/app.odin:15:5: assert-split: this assert joins conditions with &&
 odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict

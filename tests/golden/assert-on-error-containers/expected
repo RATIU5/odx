@@ -1,5 +1,5 @@
 --- stdout
-app/app.odin:21:5: assert-on-error: `assert` tests an error result; use `ensure` or handle the error
+app/app.odin:21:5: assert-on-error: `assert` tests an error result
 app/app.odin:23:5: unchecked-error: `parse` returns an error that this call drops
 odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr

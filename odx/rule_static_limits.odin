@@ -29,7 +29,7 @@ check_static_limits :: proc(packages: []Package, allocator: runtime.Allocator) {
                     continue
                 }
                 message := fmt.aprintf(
-                    "constant `%s` is used in a condition, so name it in an `assert` or `#assert`",
+                    "constant `%s` is used in a condition, and no `assert` or `#assert` names it",
                     c.name,
                     allocator = file.findings.allocator,
                 )

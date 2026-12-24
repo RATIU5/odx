@@ -66,11 +66,7 @@ main :: proc() {
 @(private = "file")
 error_line :: proc(line: u32, held: bool = false) -> string {
     suffix := " held back" if held else ""
-    return fmt.tprintf(
-        "main.odin:%d:5 `assert` tests an error result; use `ensure` or handle the error%s",
-        line,
-        suffix,
-    )
+    return fmt.tprintf("main.odin:%d:5 `assert` tests an error result%s", line, suffix)
 }
 
 @(test)
@@ -214,11 +210,7 @@ every_stripped_assert_form_that_tests_an_error_result_is_reported :: proc(t: ^te
     }
     want := make([dynamic]string, context.temp_allocator)
     for call, i in calls {
-        line := fmt.tprintf(
-            "main.odin:%d:5 `%s` tests an error result; use `ensure` or handle the error",
-            19 + i,
-            call,
-        )
+        line := fmt.tprintf("main.odin:%d:5 `%s` tests an error result", 19 + i, call)
         _, _ = append(&want, line)
     }
     got := rule_lines(&fx, .Assert_On_Error)

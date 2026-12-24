@@ -1,5 +1,5 @@
 --- stdout
-app/app.odin:4:5: loop-bound: this loop has no bound; bound it or say why it ends
+app/app.odin:4:5: loop-bound: this loop has no bound
 odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: held-back findings:

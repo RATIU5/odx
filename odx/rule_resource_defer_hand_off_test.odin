@@ -257,30 +257,24 @@ freed_late_pointer :: proc() {
 `
 
 @(private = "file")
-unheld_line :: proc(line, col: u32, name, callee: string, release := "delete") -> string {
+unheld_line :: proc(line, col: u32, name, callee: string) -> string {
     return fmt.tprintf(
-        "main.odin:%d:%d `%s` holds memory from `%s` that nothing frees: " +
-        "add `defer %s(%s)` or hand it off",
+        "main.odin:%d:%d `%s` holds memory from `%s` that nothing frees",
         line,
         col,
         name,
         callee,
-        release,
-        name,
     )
 }
 
 @(private = "file")
-late_line :: proc(line, col: u32, name, callee, release: string) -> string {
+late_line :: proc(line, col: u32, name, callee: string) -> string {
     return fmt.tprintf(
-        "main.odin:%d:%d `%s` holds memory from `%s` that is freed without `defer`: " +
-        "use `defer %s(%s)`",
+        "main.odin:%d:%d `%s` holds memory from `%s` that is freed without `defer`",
         line,
         col,
         name,
         callee,
-        release,
-        name,
     )
 }
 
@@ -314,8 +308,8 @@ stored_values_are_hand_offs_and_borrowed_ones_are_not :: proc(t: ^testing.T) {
         unheld_line(74, 10, "c", "strings.clone"),
         unheld_line(84, 10, "c", "strings.clone"),
         unheld_line(104, 10, "c", "strings.clone"),
-        late_line(118, 18, "upper", "strings.to_upper", "delete"),
-        late_line(125, 10, "p", "new", "free"),
+        late_line(118, 18, "upper", "strings.to_upper"),
+        late_line(125, 10, "p", "new"),
     }
     testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
 }
