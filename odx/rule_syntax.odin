@@ -34,6 +34,34 @@ CONDITION_COMPLEXITY_MESSAGE ::
 @(private = "file", rodata)
 RELAXING_FEATURES := [?]string{"using-stmt", "dynamic-literals", "global-context"}
 
+@(private = "file", rodata)
+UNTRAPPED_DIVISION_FEATURES := [?]string {
+    "integer-division-by-zero:zero",
+    "integer-division-by-zero:self",
+    "integer-division-by-zero:all-bits",
+}
+
+@(private = "file")
+Tag_Report :: struct {
+    tag:      string,
+    rule:     Rule,
+    format:   string,
+    features: []string,
+}
+
+@(private = "file")
+TAG_REPORTS := [?]Tag_Report {
+    {"vet", .Vet_Disabled, "this tag turns off vet checks: %s", nil},
+    {"analysis", .Vet_Disabled, "this tag turns off compiler analyses: %s", nil},
+    {"feature", .Feature_Relaxed, "this tag relaxes compiler checks: %s", RELAXING_FEATURES[:]},
+    {
+        "feature",
+        .Vet_Disabled,
+        "this tag turns off runtime checks: %s",
+        UNTRAPPED_DIVISION_FEATURES[:],
+    },
+}
+
 check_assert_split :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
     kind := assert_callee_kind(w.decls, call.expr)
     if (kind != .Assert && kind != .Ensure) || len(call.args) == 0 {
@@ -443,34 +471,31 @@ check_file_tags :: proc(
 ) {
     for tag in tags {
         text := trim_tag_space(tag.body)
-        rule: Rule
-        name, format: string
-        switch {
-        case is_spaced_tag(text, "vet"):
-            rule, name, format = .Vet_Disabled, "vet", "this tag turns off vet checks: %s"
-        case is_spaced_tag(text, "analysis"):
-            rule, name = .Vet_Disabled, "analysis"
-            format = "this tag turns off compiler analyses: %s"
-        case is_spaced_tag(text, "feature"):
-            rule, name = .Feature_Relaxed, "feature"
-            format = "this tag relaxes compiler checks: %s"
-        case:
-            continue
+        for report in TAG_REPORTS {
+            if !is_spaced_tag(text, report.tag) {
+                continue
+            }
+            items := reported_tag_items(text, report, scratch)
+            if len(items) == 0 {
+                continue
+            }
+            line, col := source_position(source, tag.pos)
+            message := fmt.aprintf(
+                report.format,
+                strings.join(items, ", ", scratch),
+                allocator = findings.allocator,
+            )
+            _, _ = append(
+                findings,
+                Finding {
+                    path = path,
+                    line = line,
+                    col = col,
+                    rule = report.rule,
+                    message = message,
+                },
+            )
         }
-        items := reported_tag_items(text, name, scratch)
-        if len(items) == 0 {
-            continue
-        }
-        line, col := source_position(source, tag.pos)
-        message := fmt.aprintf(
-            format,
-            strings.join(items, ", ", scratch),
-            allocator = findings.allocator,
-        )
-        _, _ = append(
-            findings,
-            Finding{path = path, line = line, col = col, rule = rule, message = message},
-        )
     }
 }
 
@@ -485,16 +510,20 @@ is_spaced_tag :: proc(text, name: string) -> bool {
 // `parse_vet_tag` and `parse_feature_tag` in parser.cpp read them. The names borrow from `text`,
 // and the caller owns the slice, allocated with `allocator`.
 @(private = "file")
-reported_tag_items :: proc(text, tag: string, allocator: runtime.Allocator) -> []string {
-    is_feature := tag == "feature"
+reported_tag_items :: proc(
+    text: string,
+    report: Tag_Report,
+    allocator: runtime.Allocator,
+) -> []string {
+    is_feature := report.tag == "feature"
     names := make([dynamic]string, allocator)
-    rest := text[len(tag):]
+    rest := text[len(report.tag):]
     for len(rest) > 0 {
         item: string
         item, rest = tag_get_token(rest, is_feature ? "-:" : "-")
         name: string
         if is_feature {
-            if slice.contains(RELAXING_FEATURES[:], item) {
+            if slice.contains(report.features, item) {
                 name = item
             }
         } else if strings.has_prefix(item, "!") {

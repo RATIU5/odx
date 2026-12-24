@@ -215,8 +215,8 @@ RULES := [Rule]Rule_Info {
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
-        why = "Every file gets the compiler's vet checks and analyses, so a #+vet or #+analysis " +
-        "tag can't turn one off for a file.",
+        why = "Every file gets the compiler's vet checks, analyses and divide-by-zero trap, so " +
+        "a #+vet, #+analysis or #+feature tag can't turn one off for a file.",
         fix = "Remove the items that turn checks off, and fix what the compiler then reports.",
     },
     .Feature_Relaxed = {

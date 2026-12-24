@@ -813,3 +813,47 @@ g :: proc(a, b: bool) {
     got := assert_split_positions(source)
     testing.expectf(t, len(got) == 2, "got %v", got)
 }
+
+@(test)
+a_tag_that_stops_the_divide_by_zero_trap_is_vet_disabled :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        name: string,
+        tag:  string,
+        want: string,
+    } {
+        {"zero", "integer-division-by-zero:zero", "integer-division-by-zero:zero"},
+        {"self", "integer-division-by-zero:self", "integer-division-by-zero:self"},
+        {"all-bits", "integer-division-by-zero:all-bits", "integer-division-by-zero:all-bits"},
+        {
+            "after another feature",
+            "using-stmt integer-division-by-zero:zero // why",
+            "integer-division-by-zero:zero",
+        },
+        {"trap", "integer-division-by-zero:trap", ""},
+        {"another feature", "dynamic-literals", ""},
+        {"in a trailing comment", "using-stmt // integer-division-by-zero:zero", ""},
+    }
+    for c in cases {
+        source := strings.concatenate(
+            {"#+feature ", c.tag, "\npackage a\n"},
+            context.temp_allocator,
+        )
+        header := scan_header(source, context.temp_allocator)
+        findings := make([dynamic]Finding, context.temp_allocator)
+        check_file_tags(&findings, "a.odin", source, header.tags[:], context.temp_allocator)
+        got := ""
+        for f in findings {
+            if f.rule == .Vet_Disabled {
+                testing.expectf(t, !f.unignorable, "%s: unignorable", c.name)
+                got = f.message
+            }
+        }
+        want := c.want
+        if want != "" {
+            parts := []string{"this tag turns off runtime checks: ", want}
+            want = strings.concatenate(parts, context.temp_allocator)
+        }
+        testing.expectf(t, got == want, "%s: got %q, want %q", c.name, got, want)
+    }
+}
