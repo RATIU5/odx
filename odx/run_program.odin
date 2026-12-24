@@ -12,6 +12,7 @@ RUN_BUILD_TIMEOUT :: 120 * time.Second
 
 REPORT_ENV :: "ODX_REPORT"
 USER_COLLECTION :: "odxuser"
+DSYMUTIL_SEARCH_STOP_PLIST :: `{CFBundleIdentifier="odx.build";}`
 
 @(private = "file")
 NEEDS_MAIN :: "odx run needs a public `main` in a package directory"
@@ -137,12 +138,6 @@ repo_relative_dir :: proc(
 }
 
 @(require_results)
-wrapper_source :: proc(name: string, allocator: runtime.Allocator) -> string {
-    text, _ := strings.replace_all(RUN_WRAPPER, RUN_WRAPPER_NAME_MARK, name, allocator)
-    return text
-}
-
-@(require_results)
 run_build_command :: proc(
     odin, wrapper_dir, out, collection_dir: string,
     config: Config,
@@ -262,9 +257,28 @@ read_sanitizer_log :: proc(dir: string, allocator: runtime.Allocator) -> string 
     return strings.concatenate(texts[:], allocator)
 }
 
+@(require_results)
+make_build_dir :: proc(
+    pattern: string,
+    allocator: runtime.Allocator,
+) -> (
+    temporary_dir, binary_dir: string,
+    err: os.Error,
+) {
+    temporary_dir = os.make_directory_temp("", pattern, allocator) or_return
+    defer if err != nil {
+        _ = os.remove_all(temporary_dir)
+    }
+    plist := fmt.tprintf("%s/Info.plist", temporary_dir)
+    os.write_entire_file(plist, DSYMUTIL_SEARCH_STOP_PLIST) or_return
+    binary_dir = fmt.aprintf("%s/bin", temporary_dir, allocator = allocator)
+    os.make_directory(binary_dir) or_return
+    return
+}
+
 @(private = "file", require_results)
 write_wrapper :: proc(
-    temporary_dir, name: string,
+    temporary_dir: string,
     allocator: runtime.Allocator,
 ) -> (
     wrapper_dir: string,
@@ -273,7 +287,7 @@ write_wrapper :: proc(
     wrapper_dir = fmt.aprintf("%s/wrapper", temporary_dir, allocator = allocator)
     os.make_directory(wrapper_dir) or_return
     file := fmt.tprintf("%s/odx_run.odin", wrapper_dir)
-    os.write_entire_file(file, wrapper_source(name, context.temp_allocator)) or_return
+    os.write_entire_file(file, RUN_WRAPPER) or_return
     return
 }
 
@@ -439,7 +453,7 @@ run_program :: proc(
         )
         return
     }
-    temporary_dir, temporary_error := os.make_directory_temp("", "odx-run-*", allocator)
+    temporary_dir, binary_dir, temporary_error := make_build_dir("odx-run-*", allocator)
     if temporary_error != nil {
         message := os.error_string(temporary_error)
         run_error(result, allocator, "odx can't make a directory for the program: %s", message)
@@ -450,7 +464,7 @@ run_program :: proc(
     if pkg.dir != "." {
         user_dir = fmt.aprintf("%s/%s", root, pkg.dir, allocator = allocator)
     }
-    wrapper_dir, wrapper_err := write_wrapper(temporary_dir, os.base(user_dir), allocator)
+    wrapper_dir, wrapper_err := write_wrapper(temporary_dir, allocator)
     if wrapper_err != nil {
         message := os.error_string(wrapper_err)
         run_error(result, allocator, "odx can't write the program's wrapper: %s", message)
@@ -468,12 +482,12 @@ run_program :: proc(
     if !made {
         return
     }
-    program := fmt.aprintf("%s/program", temporary_dir, allocator = allocator)
+    program := fmt.aprintf("%s/program", binary_dir, allocator = allocator)
     build := run_build_command(
         odin,
         wrapper_dir,
         program,
-        os.dir(user_dir),
+        user_dir,
         config,
         plan.enabled,
         allocator,

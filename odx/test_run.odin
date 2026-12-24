@@ -511,7 +511,7 @@ run_tests :: proc(
         _, _ = append(&result.errors, Error{.Compiler_Output, message})
         return
     }
-    out_dir, dir_err := os.make_directory_temp("", "odx-test-*", allocator)
+    out_dir, binary_dir, dir_err := make_build_dir("odx-test-*", allocator)
     if dir_err != nil {
         message := fmt.aprintf(
             "odx can't make a directory for the test binaries: %s",
@@ -553,7 +553,7 @@ run_tests :: proc(
         if packages[index].dir != "." {
             dir = fmt.aprintf("%s/%s", root, packages[index].dir, allocator = scratch)
         }
-        out := fmt.aprintf("%s/%d", out_dir, i, allocator = scratch)
+        out := fmt.aprintf("%s/%d", binary_dir, i, allocator = scratch)
         command := test_command(odin, dir, out, config, plan.enabled, scratch)
         pool_config.commands[i] = group_command(odx_path, command, scratch)
     }

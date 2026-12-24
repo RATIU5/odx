@@ -1,7 +1,5 @@
 package odx
 
-RUN_WRAPPER_NAME_MARK :: "@@NAME@@"
-
 RUN_WRAPPER :: `package odx_run
 
 import "base:runtime"
@@ -10,7 +8,7 @@ import "core:fmt"
 import "core:mem"
 import "core:os"
 import "core:strings"
-import u "odxuser:@@NAME@@"
+import u "odxuser:."
 
 odx_track: mem.Tracking_Allocator
 odx_kind := "exit"

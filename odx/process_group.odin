@@ -36,6 +36,14 @@ terminal_shared: bool
 @(private = "file")
 resumed: bool
 
+open_standard_streams :: proc() {
+    for fd in posix.FD(0) ..= posix.STDERR_FILENO {
+        if posix.fcntl(fd, .GETFD) == -1 {
+            ensure(posix.open("/dev/null", {}) == fd, "odx can't open /dev/null")
+        }
+    }
+}
+
 open_lifeline :: proc() {
     ends: [2]posix.FD
     ensure(posix.pipe(&ends) == .OK, "odx can't open a pipe")

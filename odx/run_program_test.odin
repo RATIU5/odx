@@ -1,5 +1,7 @@
 package odx
 
+import "core:fmt"
+import "core:os"
 import "core:slice"
 import "core:strings"
 import "core:testing"
@@ -187,11 +189,10 @@ a_dir_argument_is_taken_from_the_working_directory_to_the_repo :: proc(t: ^testi
 }
 
 @(test)
-the_wrapper_imports_the_package_by_its_directory_name :: proc(t: ^testing.T) {
-    text := wrapper_source("my prog-1.v2", context.temp_allocator)
+the_wrapper_imports_the_collection_root_whatever_the_directory_is_called :: proc(t: ^testing.T) {
+    text := string(RUN_WRAPPER)
     testing.expect(t, strings.has_prefix(text, "package odx_run\n"))
-    testing.expect(t, strings.contains(text, `import u "odxuser:my prog-1.v2"`))
-    testing.expect(t, !strings.contains(text, "@@"))
+    testing.expect(t, strings.contains(text, `import u "odxuser:."`))
     testing.expect(t, strings.contains(text, "u.main()"))
     testing.expect(t, strings.contains(text, `"ODX_REPORT"`))
     testing.expect(t, strings.contains(text, RUN_REPORT_HEADER))
@@ -290,4 +291,22 @@ the_sanitizer_options_follow_the_users_own_and_replace_the_variable :: proc(t: ^
             testing.expect_value(t, got[i], entry)
         }
     }
+}
+
+@(test)
+a_build_directory_has_a_bundle_marker_above_the_binary :: proc(t: ^testing.T) {
+    temporary_dir, binary_dir, err := make_build_dir(
+        "odx-build-dir-test-*",
+        context.temp_allocator,
+    )
+    testing.expect_value(t, err, nil)
+    defer _ = os.remove_all(temporary_dir)
+    testing.expect_value(t, binary_dir, fmt.tprintf("%s/bin", temporary_dir))
+    testing.expect(t, os.is_dir(binary_dir))
+    plist, read_err := os.read_entire_file(
+        fmt.tprintf("%s/Info.plist", temporary_dir),
+        context.temp_allocator,
+    )
+    testing.expect_value(t, read_err, nil)
+    testing.expect(t, strings.contains(string(plist), "CFBundleIdentifier"))
 }

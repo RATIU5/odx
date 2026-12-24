@@ -50,6 +50,7 @@ run_on_work_stack :: proc(work: proc() -> i32) -> i32 {
 }
 
 run :: proc() -> i32 {
+    open_standard_streams()
     result := Result {
         rule_set = RULE_SET,
     }
