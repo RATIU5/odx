@@ -52,5 +52,6 @@ unchecked-allocator-error  ignorable      #optional_allocator_error lets a call 
 static-limits              ignorable      A fixed limit that no assert mentions is an unchecked assumption, so changing it can silently break the code that relies on it.
 name-qualifier-order       not ignorable  A qualifier at the end of a name keeps related names together, as latency_ms_max and latency_ms_min.
 name-abbreviation          not ignorable  A whole word reads the same to everyone, but an abbreviation has to be decoded.
+assert-alias               ignorable      An assert under another name is not recognised as one, so it slips past every rule that reads asserts.
 --- stderr
 --- exit 0
