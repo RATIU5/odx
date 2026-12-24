@@ -1,6 +1,5 @@
 --- stdout
-hanging
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict
-odx: error: compiler-output: the program was killed after 3 s; no memory report
---- exit 2
+odx: stopped by SIGINT
+--- exit 130

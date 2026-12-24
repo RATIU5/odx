@@ -1,0 +1,5 @@
+--- stdout
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: stopped by SIGTERM
+--- exit 143
