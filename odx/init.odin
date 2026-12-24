@@ -43,7 +43,12 @@ Dir_Fact :: enum {
 // Runs `odx init` in the working directory and returns the exit code. What it allocates with
 // `context.allocator` lives until the process exits.
 run_init :: proc() -> i32 {
+    catch_stop_signals()
     result, root, report := plan_init()
+    release_stop_signals()
+    if stop_requested() {
+        return stopped_exit_code()
+    }
     if len(result.errors) == 0 {
         text := render_config(report, context.allocator)
         defer delete(text, context.allocator)

@@ -314,6 +314,7 @@ build_program :: proc(
 start_program :: proc(
     odx_path, program, report, sanitizer_dir: string,
     args: []string,
+    stdout: ^os.File,
     allocator: runtime.Allocator,
 ) -> Child_End {
     env, env_err := os.environ(allocator)
@@ -337,7 +338,7 @@ start_program :: proc(
         command = group_command(odx_path, command, allocator),
         env     = env,
         stdin   = os.stdin,
-        stdout  = os.stdout,
+        stdout  = stdout,
         stderr  = os.stderr,
     }
     return run_attached(desc, allocator)
@@ -421,6 +422,7 @@ run_program :: proc(
     packages: []Package,
     pkg: ^Package,
     args: []string,
+    program_stdout: ^os.File,
     result: ^Result,
     allocator: runtime.Allocator,
 ) -> (
@@ -484,7 +486,7 @@ run_program :: proc(
         return
     }
     report := fmt.aprintf("%s/report", temporary_dir, allocator = allocator)
-    end := start_program(odx_path, program, report, sanitizer_dir, args, allocator)
+    end := start_program(odx_path, program, report, sanitizer_dir, args, program_stdout, allocator)
     if stop_requested() {
         return
     }

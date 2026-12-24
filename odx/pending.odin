@@ -32,6 +32,9 @@ stale_pending :: proc(
     package_dirs := make(map[string]struct{}, len(packages), temp)
     for p in packages {
         package_dirs[p.dir] = {}
+        if !fully_judged(p) {
+            owners[p.dir] = true
+        }
     }
     first_with_dir := make(map[string]i32, len(entries), temp)
     stale := make([dynamic]Finding, allocator)
@@ -69,6 +72,16 @@ stale_pending :: proc(
         )
     }
     return stale[:]
+}
+
+@(private = "file")
+fully_judged :: proc(pkg: Package) -> bool {
+    for file in pkg.files {
+        if file.parsed && !file.is_test && file.targets != {} && !file.resolved {
+            return false
+        }
+    }
+    return true
 }
 
 @(private = "file")

@@ -230,6 +230,29 @@ text_prints_held_back_findings_only_with_pending :: proc(t: ^testing.T) {
 }
 
 @(test)
+held_back_findings_follow_their_header_in_a_merged_stream :: proc(t: ^testing.T) {
+    result := sample_result()
+    defer delete(result.findings)
+
+    merged: strings.Builder
+    _, _ = strings.builder_init(&merged, context.allocator)
+    defer strings.builder_destroy(&merged)
+    writer := strings.to_writer(&merged)
+    testing.expect_value(t, write_result(writer, writer, result, {pending = true}), nil)
+
+    testing.expect_value(
+        t,
+        strings.to_string(merged),
+        "a/b.odin:3:7: line-length: line is 120 \"wide\"\n" +
+        "odx: held-back findings:\n" +
+        "p/q.odin:1:1: odin: held\n" +
+        "odx: 1 findings, 2 ignored, 1 pending, 3 skipped (rules 1, odx " +
+        RELEASE +
+        ", odin dev-x)\n",
+    )
+}
+
+@(test)
 text_error_prints_no_result :: proc(t: ^testing.T) {
     result := sample_result()
     defer delete(result.findings)

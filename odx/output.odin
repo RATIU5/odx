@@ -285,6 +285,8 @@ exit_code :: proc(result: Result) -> i32 {
     return count_shown_findings(result.findings[:]) > 0 ? 1 : 0
 }
 
+// TODO-UPDATE-COMMENT: each stream is written in two parts when held-back findings are shown
+// ---
 // Any error means no result, so findings and counts are not written.
 // fmt's writer procs drop io errors, so each stream is built in memory and written once.
 @(require_results)
@@ -293,14 +295,22 @@ write_result :: proc(out, err: io.Writer, result: Result, cmd: Check_Command) ->
     defer strings.builder_destroy(&o)
     e := strings.builder_make(context.allocator)
     defer strings.builder_destroy(&e)
-    render_result(&o, &e, result, cmd)
-    io.write_string(err, strings.to_string(e)) or_return
-    io.write_string(out, strings.to_string(o)) or_return
+    held_out, held_err := render_result(&o, &e, result, cmd)
+    io.write_string(err, strings.to_string(e)[:held_err]) or_return
+    io.write_string(out, strings.to_string(o)[:held_out]) or_return
+    io.write_string(err, strings.to_string(e)[held_err:]) or_return
+    io.write_string(out, strings.to_string(o)[held_out:]) or_return
     return nil
 }
 
 @(private = "file")
-render_result :: proc(out, err: ^strings.Builder, result: Result, cmd: Check_Command) {
+render_result :: proc(
+    out, err: ^strings.Builder,
+    result: Result,
+    cmd: Check_Command,
+) -> (
+    held_out, held_err: u32,
+) {
     for e in result.errors {
         fmt.sbprintf(err, "odx: error: %s: %s\n", ERROR_CODES[e.code], e.message)
     }
@@ -317,7 +327,7 @@ render_result :: proc(out, err: ^strings.Builder, result: Result, cmd: Check_Com
     if result.compiler_retries > 0 {
         fmt.sbprintf(err, RETRIES_LINE, result.compiler_retries)
     }
-    render_findings(out, err, result, cmd, lines, failed)
+    return render_findings(out, err, result, cmd, lines, failed)
 }
 
 @(private = "file")
@@ -344,6 +354,8 @@ render_findings :: proc(
     cmd: Check_Command,
     lines: []Finding,
     failed: bool,
+) -> (
+    held_out, held_err: u32,
 ) {
     if !failed {
         render_finding_notes(err, lines, false)
@@ -362,7 +374,7 @@ render_findings :: proc(
     if failed {
         return
     }
-    render_text(out, err, result, cmd, lines)
+    return render_text(out, err, result, cmd, lines)
 }
 
 @(private = "file")
@@ -371,6 +383,8 @@ render_text :: proc(
     result: Result,
     cmd: Check_Command,
     lines: []Finding,
+) -> (
+    held_out, held_err: u32,
 ) {
     count := count_shown_findings(result.findings[:])
     shown := lines[:min(count, u32(len(lines)))]
@@ -379,6 +393,7 @@ render_text :: proc(
         render_finding_text(out, f)
     }
     if len(held) > 0 {
+        held_out, held_err = u32(strings.builder_len(out^)), u32(strings.builder_len(err^))
         _, _ = strings.write_string(err, "odx: held-back findings:\n")
         render_finding_notes(err, held, true)
         for f in held {
@@ -410,6 +425,7 @@ render_text :: proc(
             result.odin,
         )
     }
+    return
 }
 
 @(private = "file")

@@ -213,6 +213,7 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
         return
     }
     args := os.args[u32(len(os.args)) - cmd.arg_count:]
+    program_stdout := os.stderr if cmd.output.json || cmd.output.sarif else os.stdout
     run_program(
         odin,
         repo.root,
@@ -220,6 +221,7 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
         packages[:],
         &packages[index],
         args,
+        program_stdout,
         result,
         context.allocator,
     ) or_return
