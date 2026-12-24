@@ -164,7 +164,7 @@ plan_init :: proc() -> (result: Result, root: string, report: Init_Report) {
     }
     report.vendored = config.vendored[:]
 
-    odin_root := read_odin_root(odin, context.allocator)
+    odin_root := read_odin_root(odin, context.allocator, repo.root)
     // odx:ignore resource-defer the report's findings borrow these strings until the process exits
     packages := discover(root, config, &result, context.allocator)
     if len(result.errors) > 0 {

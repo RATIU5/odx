@@ -128,7 +128,7 @@ check_repo :: proc() -> (result: Result, note_err: os.Error) {
         )
         _ = os.write_string(os.stderr, note) or_return
     }
-    odin_root := read_odin_root(odin, context.allocator)
+    odin_root := read_odin_root(odin, context.allocator, repo.root)
     packages := discover(repo.root, config, &result, context.allocator)
     if len(result.errors) > 0 {
         return
@@ -250,6 +250,9 @@ check :: proc(
             "odx-semantics-*",
             context.allocator,
         )
+        if semantics_err == nil {
+            semantics_dir, semantics_err = os.get_absolute_path(semantics_dir, context.allocator)
+        }
         if semantics_err != nil {
             message := fmt.aprintf(
                 "odx can't make a directory for the compiler's semantic data: %s",
@@ -318,7 +321,7 @@ locate_repo :: proc(result: ^Result) -> Repo {
 load :: proc(repo: Repo, result: ^Result) -> (config: Config, odin: string) {
     version: string
     error: Maybe(Error)
-    odin, version, error = read_odin_version()
+    odin, version, error = read_odin_version(repo.root)
     if e, failed := error.?; failed {
         _, _ = append(&result.errors, e)
         return
@@ -342,19 +345,23 @@ load :: proc(repo: Repo, result: ^Result) -> (config: Config, odin: string) {
 // Returns the compiler's path and the text after `odin version `. Both are allocated with
 // `context.allocator` and stay alive for the process, so callers free neither.
 @(require_results)
-read_odin_version :: proc() -> (odin: string, version: string, error: Maybe(Error)) {
+read_odin_version :: proc(dir := "") -> (odin: string, version: string, error: Maybe(Error)) {
     found: bool
     odin, found = find_on_path(os.get_env("PATH", context.temp_allocator), "odin")
     if !found {
         return "", "", Error{.Odin_Missing, "'odin' is not on PATH"}
     }
-    probe := probe_odin(odin, "version", context.allocator)
+    if !strings.has_prefix(odin, "/") {
+        cwd, cwd_err := os.get_working_directory(context.temp_allocator)
+        if cwd_err == nil {
+            odin = strings.concatenate({cwd, "/", odin}, context.allocator)
+        }
+    }
+    probe := probe_odin(odin, "version", context.allocator, dir)
     if probe.error != "" {
         return "", "", Error{.Compiler_Output, probe.error}
     }
-    // The compiler names itself by its argv[0], which here is the full path.
-    prefix := fmt.tprintf("%s version ", odin)
-    text := strings.trim_right_space(probe.stdout)
+    parsed, ok := parse_odin_version(probe.stdout)
     switch status in probe.status {
     case Signaled:
         message := fmt.aprintf(
@@ -365,7 +372,7 @@ read_odin_version :: proc() -> (odin: string, version: string, error: Maybe(Erro
         )
         return "", "", Error{.Compiler_Output, message}
     case Exited:
-        if status.code != 0 || !strings.has_prefix(text, prefix) {
+        if status.code != 0 || !ok {
             return "", "", Error {
                 .Compiler_Output,
                 fmt.aprintf(
@@ -377,7 +384,7 @@ read_odin_version :: proc() -> (odin: string, version: string, error: Maybe(Erro
             }
         }
     }
-    return odin, text[len(prefix):], nil
+    return odin, parsed, nil
 }
 
 // Searches only the non-empty entries of `dirs`, which is `PATH`'s value, so a file named `name` in

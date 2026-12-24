@@ -76,6 +76,7 @@ start_compile :: proc(
 
     pool_config := Pool_Config(Check_Run) {
         commands       = make([][]string, len(jobs), scratch),
+        working_dir    = root,
         captured       = {.Stderr},
         retry_signaled = true,
         read           = read_check_end,
