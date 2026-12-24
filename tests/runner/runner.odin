@@ -1,3 +1,5 @@
+// TODO-UPDATE-COMMENT: a case may also hold an `os` file that names the only OS it runs on
+// ---
 // Case layout: `repo/` is copied to a temp dir and used as the working directory, `args` holds one
 // command per line as whitespace-separated arguments, run in order on the same copy, the optional
 // `env` holds `KEY=VALUE` lines applied over the inherited environment, the optional `cwd` names
@@ -124,7 +126,7 @@ run :: proc() -> i32 {
 
     passed, failed, rerun := 0, 0, 0
     for entry in entries {
-        if entry.type != .Directory || (len(names) > 0 && !slice.contains(names, entry.name)) {
+        if !runs_case(entry, names) {
             continue
         }
         dir := entry.fullpath
@@ -163,6 +165,20 @@ run :: proc() -> i32 {
         return 1
     }
     return 0
+}
+
+@(private = "file", require_results)
+runs_case :: proc(entry: os.File_Info, names: []string) -> bool {
+    if entry.type != .Directory || (len(names) > 0 && !slice.contains(names, entry.name)) {
+        return false
+    }
+    path := fmt.tprintf("%s/os", entry.fullpath)
+    text, err := os.read_entire_file(path, context.temp_allocator)
+    if err == nil && !strings.equal_fold(strings.trim_space(string(text)), fmt.tprint(ODIN_OS)) {
+        fmt.printfln("SKIP %s (other OS)", entry.name)
+        return false
+    }
+    return true
 }
 
 // The pinned compiler sometimes dies by a signal under load. odx then runs it again and says so on
