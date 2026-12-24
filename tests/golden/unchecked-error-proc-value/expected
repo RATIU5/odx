@@ -1,0 +1,12 @@
+--- stdout
+app/app.odin:23:5: unchecked-error: `sink.write` returns an error that this call drops
+app/app.odin:24:5: unchecked-error: `sink.named` returns an error that this call drops
+app/app.odin:26:5: unchecked-error: `local` returns an error that this call drops
+app/app.odin:27:5: unchecked-error: `param` returns an error that this call drops
+app/app.odin:28:5: unchecked-error: `global` returns an error that this call drops
+app/app.odin:29:11: unchecked-error: `sink.write` returns an error that this call drops
+app/app.odin:31:9: unchecked-error: `local` returns an error that this call drops
+odx: 7 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1
