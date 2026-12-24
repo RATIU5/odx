@@ -151,6 +151,7 @@ IR_Write :: struct {
     field:  u32,
     base:   u32,
     callee: u32,
+    direct: bool,
 }
 
 IR_Made :: struct {
@@ -221,6 +222,7 @@ IR_File :: struct {
     comments:  [dynamic]IR_Comment,
     writes:    [dynamic]IR_Write,
     made:      [dynamic]IR_Made,
+    copies:    [dynamic]u32,
     type_uses: [dynamic]IR_Type_Use,
     names:     [dynamic]IR_Name,
     constants: [dynamic]IR_Const,
@@ -236,6 +238,7 @@ destroy_ir_file :: proc(ir: ^IR_File) {
     delete(ir.comments)
     delete(ir.writes)
     delete(ir.made)
+    delete(ir.copies)
     delete(ir.type_uses)
     delete(ir.names)
     delete(ir.constants)
@@ -261,6 +264,7 @@ lower_file :: proc(
     ir.comments = make([dynamic]IR_Comment, allocator)
     ir.writes = make([dynamic]IR_Write, allocator)
     ir.made = make([dynamic]IR_Made, allocator)
+    ir.copies = make([dynamic]u32, allocator)
     ir.type_uses = make([dynamic]IR_Type_Use, allocator)
     ir.names = make([dynamic]IR_Name, allocator)
     ir.constants = make([dynamic]IR_Const, allocator)
@@ -1330,7 +1334,8 @@ add_write :: proc(low: ^Lowering, target: ^ast.Expr, callee: u32) {
             e = v.expr
         case ^ast.Selector_Expr:
             if v.field != nil {
-                write := IR_Write{u32(v.field.pos.offset), base_offset(v.expr), callee}
+                direct := as_ident(v.expr) != nil
+                write := IR_Write{u32(v.field.pos.offset), base_offset(v.expr), callee, direct}
                 _, _ = append(&low.ir.writes, write)
             }
             return
@@ -1392,6 +1397,9 @@ add_made_locals :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
             continue
         }
         name := u32(ident.pos.offset)
+        if len(n.values) > 0 {
+            _, _ = append(&low.ir.copies, name)
+        }
         if len(n.values) == 0 {
             if n.type != nil && !is_pointer_type(n.type) {
                 _, _ = append(&low.ir.made, IR_Made{name, NO_OFFSET})

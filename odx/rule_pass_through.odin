@@ -3,9 +3,15 @@ package odx
 import "base:runtime"
 import "core:fmt"
 
+// TODO-UPDATE-COMMENT: it now runs after the semantic passes, and `scratch` also holds the seams
+// ---
 // A proc group's members are known package-wide, so this runs once the package's files are loaded.
 // `scratch` holds the sets of group members.
-check_pass_through_procs :: proc(packages: []Package, scratch: runtime.Allocator) {
+check_pass_through_procs :: proc(
+    packages: []Package,
+    scratch: runtime.Allocator,
+    needed: map[Decl_Key]struct{} = nil,
+) {
     for &pkg in packages {
         grouped := make(map[string]struct{}, 0, scratch)
         for file in pkg.files {
@@ -15,6 +21,7 @@ check_pass_through_procs :: proc(packages: []Package, scratch: runtime.Allocator
                 }
             }
         }
+        seams := names_in_two_files(pkg, scratch)
         for &file in pkg.files {
             if !file.parsed || file.ir.degraded {
                 continue
@@ -22,6 +29,10 @@ check_pass_through_procs :: proc(packages: []Package, scratch: runtime.Allocator
             for d in file.ir.decls {
                 callee, forwards := forwarded_callee(file.ir, d)
                 if !forwards || d.name in grouped {
+                    continue
+                }
+                per_platform := d.privacy != .File && d.name in seams
+                if per_platform || (Decl_Key{file.path, d.name_offset}) in needed {
                     continue
                 }
                 message := fmt.aprintf(
@@ -38,6 +49,69 @@ check_pass_through_procs :: proc(packages: []Package, scratch: runtime.Allocator
                     message = message,
                 }
                 add_file_finding(&file, finding)
+            }
+        }
+    }
+}
+
+@(private = "file", require_results)
+names_in_two_files :: proc(pkg: Package, allocator: runtime.Allocator) -> map[string]struct{} {
+    first := make(map[string]string, 0, allocator)
+    twice := make(map[string]struct{}, 0, allocator)
+    for file in pkg.files {
+        for d in file.ir.decls {
+            if d.kind != .Proc || d.parent != NO_DECL || d.privacy == .File {
+                continue
+            }
+            if path, seen := first[d.name]; seen && path != file.path {
+                twice[d.name] = {}
+            } else {
+                first[d.name] = file.path
+            }
+        }
+    }
+    return twice
+}
+
+add_needed_forwarders :: proc(
+    needed: ^map[Decl_Key]struct{},
+    owners: map[string]File_Owner,
+    pkg: Package,
+    sem: Semantics,
+    root: string,
+) {
+    for file in pkg.files {
+        if !file.parsed || file.ir.degraded {
+            continue
+        }
+        index, mapped := sem_file_index(sem, root, file)
+        if !mapped {
+            continue
+        }
+        called := make(map[u32]struct{}, len(file.ir.items), context.temp_allocator)
+        for item in file.ir.items {
+            if item.kind != .Call && item.kind != .Body_Call {
+                continue
+            }
+            called[item.ident_offset] = {}
+            entity, resolved := resolve_item(sem, index, item)
+            if resolved && item.kind == .Body_Call && entity_kind(sem, entity) == .Type {
+                assert(item.owner < u32(len(file.ir.decls)))
+                needed[{file.path, file.ir.decls[item.owner].name_offset}] = {}
+            }
+        }
+        for i := ref_index(sem, index, 0); i < u32(len(sem.refs)); i += 1 {
+            ref := sem.refs[i]
+            if ref.file != index {
+                break
+            }
+            e := sem.entities[ref.entity]
+            defines := e.file == index && e.offset == ref.offset
+            if e.kind != .Procedure || e.file == NO_SEMANTIC || defines || ref.offset in called {
+                continue
+            }
+            if owner, owned := owners[sem.files[e.file]]; owned {
+                needed[{owner.path, e.offset}] = {}
             }
         }
     }

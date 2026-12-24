@@ -142,7 +142,6 @@ discover :: proc(
         return a.dir != b.dir && (a.dir == "." || (b.dir != "." && a.dir < b.dir))
     })
     check_wide_directories(w.packages[:], w.listings)
-    check_pass_through_procs(w.packages[:], w.listings)
     check_struct_size_asserts(w.packages[:])
     for p in w.packages {
         if p.status == .Pending {

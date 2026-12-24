@@ -45,6 +45,7 @@ Recursion :: struct {
     named:    map[string][dynamic]u32,
     calls:    [dynamic]Call_Site,
     edges:    [dynamic]Call_Edge,
+    ends:     [dynamic]u32,
 }
 
 @(require_results)
@@ -54,6 +55,7 @@ recursion_graph :: proc(pkg: Package, allocator: runtime.Allocator) -> (graph: R
     graph.named = make(map[string][dynamic]u32, 0, allocator)
     graph.calls = make([dynamic]Call_Site, allocator)
     graph.edges = make([dynamic]Call_Edge, allocator)
+    graph.ends = make([dynamic]u32, allocator)
     for file, fi in pkg.files {
         if !file.parsed || file.ir.degraded {
             continue
@@ -133,6 +135,7 @@ add_recursion_edges :: proc(
             }
         }
     }
+    _, _ = append(&graph.ends, u32(len(graph.edges)))
 }
 
 add_recursion_findings :: proc(
@@ -142,29 +145,12 @@ add_recursion_findings :: proc(
     scratch: runtime.Allocator,
 ) {
     names := make([]string, len(graph.procs), scratch)
-    lists := make([][dynamic]u32, len(graph.procs), scratch)
     for ref, i in graph.procs {
         names[i] = pkg.files[ref.file].ir.procs[ref.at].name
-        lists[i] = make([dynamic]u32, scratch)
     }
-    for edge in graph.edges {
-        assert(edge.from < u32(len(lists)))
-        assert(edge.to < u32(len(lists)))
-        _, _ = append(&lists[edge.from], edge.to)
-    }
-    for call in graph.calls {
-        if call.resolved {
-            continue
-        }
-        if target, matched := callee_by_name(pkg, graph, call); matched {
-            _, _ = append(&lists[call.caller], target)
-        }
-    }
-    edges := make([][]u32, len(lists), scratch)
-    for list, i in lists {
-        edges[i] = list[:]
-    }
-    for path, i in cycle_paths(names, edges, scratch) {
+    paths := paths_in_any_target(pkg, graph, names, scratch)
+    assert(len(paths) == len(graph.procs))
+    for path, i in paths {
         if path == "" {
             continue
         }
@@ -185,6 +171,55 @@ add_recursion_findings :: proc(
         }
         _, _ = append(found, finding)
     }
+}
+
+@(private = "file", require_results)
+paths_in_any_target :: proc(
+    pkg: Package,
+    graph: Recursion,
+    names: []string,
+    scratch: runtime.Allocator,
+) -> []string {
+    assert(len(names) == len(graph.procs))
+    by_name := make([dynamic]Call_Edge, scratch)
+    for call in graph.calls {
+        if call.resolved {
+            continue
+        }
+        if target, matched := callee_by_name(pkg, graph, call); matched {
+            _, _ = append(&by_name, Call_Edge{call.caller, target})
+        }
+    }
+    paths := make([]string, len(names), scratch)
+    lists := make([][dynamic]u32, len(names), scratch)
+    for &list in lists {
+        list = make([dynamic]u32, scratch)
+    }
+    edges := make([][]u32, len(names), scratch)
+    first := u32(0)
+    for target in 0 ..< max(len(graph.ends), 1) {
+        end := graph.ends[target] if target < len(graph.ends) else first
+        for &list in lists {
+            clear(&list)
+        }
+        for part in ([2][]Call_Edge{graph.edges[first:end], by_name[:]}) {
+            for edge in part {
+                assert(edge.from < u32(len(lists)))
+                assert(edge.to < u32(len(lists)))
+                _, _ = append(&lists[edge.from], edge.to)
+            }
+        }
+        for list, i in lists {
+            edges[i] = list[:]
+        }
+        for path, i in cycle_paths(names, edges, scratch) {
+            if paths[i] == "" {
+                paths[i] = path
+            }
+        }
+        first = end
+    }
+    return paths
 }
 
 @(private = "file", require_results)

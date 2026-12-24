@@ -39,12 +39,45 @@ is_unpinned_packed_struct :: proc(pkg: Package, d: IR_Decl) -> bool {
     }
     for file in pkg.files {
         for item in file.ir.items {
-            if item.kind == .Assert && mentions_size_of(item.text, d.name) {
+            if item.kind != .Assert {
+                continue
+            }
+            if mentions_size_of(item.text, d.name) || names_its_size(pkg, item.text, d.name) {
                 return false
             }
         }
     }
     return true
+}
+
+@(private = "file", require_results)
+names_its_size :: proc(pkg: Package, text, name: string) -> bool {
+    for file in pkg.files {
+        for d in file.ir.decls {
+            if d.kind != .Const || d.parent != NO_DECL || !mentions_word(text, d.name) {
+                continue
+            }
+            assert(d.start <= d.end)
+            if mentions_size_of(file.ir.source[d.start:d.end], name) {
+                return true
+            }
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+mentions_word :: proc(text, word: string) -> bool {
+    for i in 0 ..< u32(len(text)) {
+        if !has_prefix_at(text, i, word) || (i > 0 && is_name_byte(text[i - 1])) {
+            continue
+        }
+        end := u64(i) + u64(len(word))
+        if end >= u64(len(text)) || !is_name_byte(text[end]) {
+            return true
+        }
+    }
+    return false
 }
 
 @(private = "file", require_results)

@@ -236,7 +236,7 @@ declared_at :: proc(
 @(private = "file")
 add_use_facts :: proc(facts: ^Field_Facts, owners: map[string]File_Owner, source: File_Facts) {
     ir := source.file.ir
-    made := made_locals(source)
+    made, copies := made_locals(source)
     writes := make(map[u32]IR_Write, len(ir.writes), context.temp_allocator)
     for write in ir.writes {
         writes[write.field] = write
@@ -257,7 +257,12 @@ add_use_facts :: proc(facts: ^Field_Facts, owners: map[string]File_Owner, source
         d := ir.decls[item.owner]
         write, written := writes[item.ident_offset]
         written &&= d.kind == .Proc && calls_a_builtin(source, write)
-        if written && writes_its_own(source, made, write) {
+        written_here := written && write.base != NO_OFFSET
+        if written_here && is_made(source, made, write.base) {
+            continue
+        }
+        copied := written_here && write.direct && is_made(source, copies, write.base)
+        if copied && holds_the_struct(facts^, source, write.base, field) {
             continue
         }
         user := Decl_Key{source.file.path, d.start}
@@ -280,14 +285,18 @@ enclosing_literal :: proc(ir: IR_File, path: string, offset: u32) -> (literal: D
 }
 
 @(private = "file", require_results)
-made_locals :: proc(source: File_Facts) -> map[u32]struct{} {
-    made := make(map[u32]struct{}, len(source.file.ir.made), context.temp_allocator)
+made_locals :: proc(source: File_Facts) -> (made, copies: map[u32]struct{}) {
+    made = make(map[u32]struct{}, len(source.file.ir.made), context.temp_allocator)
+    copies = make(map[u32]struct{}, len(source.file.ir.copies), context.temp_allocator)
+    for name in source.file.ir.copies {
+        copies[name] = {}
+    }
     for local in source.file.ir.made {
         if local.from == NO_OFFSET || is_made(source, made, local.from) {
             made[local.name] = {}
         }
     }
-    return made
+    return
 }
 
 @(private = "file", require_results)
@@ -301,8 +310,22 @@ is_made :: proc(source: File_Facts, made: map[u32]struct{}, use: u32) -> bool {
 }
 
 @(private = "file", require_results)
-writes_its_own :: proc(source: File_Facts, made: map[u32]struct{}, write: IR_Write) -> bool {
-    return write.base != NO_OFFSET && is_made(source, made, write.base)
+holds_the_struct :: proc(
+    facts: Field_Facts,
+    source: File_Facts,
+    use: u32,
+    field: Decl_Key,
+) -> bool {
+    entity := resolve_at(source.sem, source.sem_id, use) or_return
+    type := entity_type(source.sem, entity) or_return
+    assert(type < u32(len(source.sem.types)))
+    text := source.sem.types[type].text
+    if open := strings.index_byte(text, '('); open >= 0 {
+        text = text[:open]
+    }
+    owner := facts.field_structs[field] or_return
+    declared := facts.types[{facts.type_packages[owner], text}] or_return
+    return declared == owner
 }
 
 @(private = "file", require_results)

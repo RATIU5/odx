@@ -289,8 +289,8 @@ check :: proc(
         if len(result.errors) > 0 || stop_requested() {
             return
         }
-        add_file_findings(packages, result)
         add_semantic_findings(packages, result, root, odin_root.path)
+        add_file_findings(packages, result)
         apply_ignores(packages, result)
     }
 }

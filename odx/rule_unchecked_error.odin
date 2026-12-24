@@ -26,6 +26,7 @@ add_semantic_findings :: proc(
     shown := make(map[Proc_Ref]struct{}, 0, keep)
     fields := field_facts(packages, keep)
     graph := tangle_graph(packages, keep)
+    needed := make(map[Decl_Key]struct{}, 0, keep)
     for &pkg, i in packages {
         found: [dynamic]Finding
         defer delete(found)
@@ -53,6 +54,7 @@ add_semantic_findings :: proc(
             add_resource_findings(&found, &pkg, sem, root, &sources)
             add_shown_procs(&shown, owners, packages, u32(i), sem, root, keep)
             add_field_facts(&fields, owners, packages, u32(i), sem, root)
+            add_needed_forwarders(&needed, owners, pkg, sem, root)
             add_tangle_edges(&graph, owners, pkg, sem, root)
             add_recursion_edges(&recursion, pkg, sem, root, virtual.arena_allocator(&arena))
             add_static_limit_refs(&limits, pkg, sem, root, virtual.arena_allocator(&arena))
@@ -68,6 +70,7 @@ add_semantic_findings :: proc(
             add_rule_finding(result, &pkg, finding)
         }
     }
+    check_pass_through_procs(packages, keep, needed)
     add_shallow_findings(packages, result, shown, keep)
     tangles := find_tangles(graph, fields, keep)
     add_tangle_findings(packages, result, graph, tangles, keep)
