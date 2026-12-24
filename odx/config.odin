@@ -320,6 +320,8 @@ decode_collection :: proc(config: ^Config, errors: ^[dynamic]Error, entry, real_
     }
 }
 
+// TODO-UPDATE-COMMENT: odx also rejects test runner defines that can hide a failure or a leak
+// ---
 // The compiler rejects an empty name or value, a name that starts with a digit, and a name already
 // in use. It accepts any non-empty value. odx also requires an identifier.
 @(private = "file")
@@ -332,9 +334,26 @@ decode_define :: proc(config: ^Config, errors: ^[dynamic]Error, entry: string) {
         _, _ = append(errors, invalid("define name '%s' is not an identifier", name))
     case is_listed(config.defines[:], name):
         _, _ = append(errors, invalid("define '%s' is listed twice", name))
+    case can_hide_a_failure(name, value):
+        _, _ = append(errors, invalid("define '%s' can hide a failing test or a leak", entry))
     case:
         _, _ = append(&config.defines, Define{name, value})
     }
+}
+
+@(private = "file", require_results)
+can_hide_a_failure :: proc(name, value: string) -> bool {
+    switch name {
+    case "ODIN_TEST_NAMES":
+        return true
+    case "ODIN_TEST_TRACK_MEMORY":
+        return value != "true"
+    case "ODIN_TEST_INLINE":
+        return value != "false"
+    case "ODIN_TEST_LOG_LEVEL":
+        return value == "fatal"
+    }
+    return false
 }
 
 // Splits at the first `=`, as the compiler does, and fails when either side is empty.

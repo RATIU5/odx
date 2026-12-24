@@ -156,6 +156,55 @@ parse_config_reports_every_schema_problem_in_source_order :: proc(t: ^testing.T)
 }
 
 @(test)
+parse_config_rejects_only_the_test_defines_that_can_hide_a_failure :: proc(t: ^testing.T) {
+    Case :: struct {
+        define:   string,
+        rejected: bool,
+    }
+    cases := []Case {
+        {"ODIN_TEST_TRACK_MEMORY=false", true},
+        {"ODIN_TEST_TRACK_MEMORY=true", false},
+        {"ODIN_TEST_NAMES=p.nothing", true},
+        {`ODIN_TEST_NAMES=\"\"`, true},
+        {"ODIN_TEST_INLINE=true", true},
+        {"ODIN_TEST_INLINE=false", false},
+        {"ODIN_TEST_LOG_LEVEL=fatal", true},
+        {"ODIN_TEST_LOG_LEVEL=error", false},
+        {"ODIN_TEST_THREADS=1", false},
+        {"ODIN_TEST_RANDOM_SEED=7", false},
+        {"ODIN_TEST_FANCY=false", false},
+        {"TEST_NAMES=p.nothing", false},
+    }
+    for c in cases {
+        text := fmt.tprintf(
+            `{{"version": %d, "odin": "%s", "defines": ["%s"]}}`,
+            RULE_SET,
+            PIN,
+            c.define,
+        )
+        config, errors := parse_config(text, ".", context.temp_allocator)
+        testing.expectf(t, len(errors) == (1 if c.rejected else 0), "%s: %v", c.define, errors)
+        testing.expectf(t, len(config.defines) == (0 if c.rejected else 1), "%s", c.define)
+    }
+
+    text := fmt.tprintf(
+        `{{"version": %d, "odin": "%s", "defines": ["ODIN_TEST_NAMES=a"]}}`,
+        RULE_SET,
+        PIN,
+    )
+    _, errors := parse_config(text, ".", context.temp_allocator)
+    testing.expect_value(t, len(errors), 1)
+    if len(errors) == 1 {
+        testing.expect_value(t, errors[0].code, Error_Code.Config_Invalid)
+        testing.expect_value(
+            t,
+            errors[0].message,
+            "define 'ODIN_TEST_NAMES=a' can hide a failing test or a leak",
+        )
+    }
+}
+
+@(test)
 parse_config_rejects_a_collection_symlinked_outside_the_repo :: proc(t: ^testing.T) {
     allocator := context.temp_allocator
 
