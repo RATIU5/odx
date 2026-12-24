@@ -1,7 +1,7 @@
 --- stdout
 app/app.odin:6:1: ignore-invalid: this ignore has no reason after its rules
 app/app.odin:7:1: name-case: procedure 'SDL_Init' isn't snake_case
-odx: 2 findings, 1 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 2 findings, 1 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

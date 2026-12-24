@@ -6,7 +6,7 @@ app/app.odin:89:13: resource-defer: `data` holds memory from `make` that nothing
 app/app.odin:117:12: resource-defer: `job` holds memory from `new` that nothing frees
 app/app.odin:156:13: resource-defer: `data` holds memory from `make` that nothing frees
 app/app.odin:161:13: resource-defer: `data` holds memory from `make` that nothing frees
-odx: 7 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 7 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

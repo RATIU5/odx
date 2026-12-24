@@ -2,8 +2,8 @@
 leaky
 app/main.odin:13:10: memory-leak: 40 bytes leaked by `main` when the program ended
 lib/lib.odin:9:12: memory-leak: 24 bytes leaked by `uncached` when the program ended
-odx: 2 findings, 2 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 2 findings, 2 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 odx: peak 112 bytes, 4 allocations
 --- exit 1

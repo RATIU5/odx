@@ -1,1 +1,1 @@
-{"version": 3, "odin": "dev-2026-12-nightly:709b1cf", "defines": ["ODIN_TEST_TRACK_MEMORY=true", "ODIN_TEST_INLINE=false", "ODIN_TEST_LOG_LEVEL=warning", "ODIN_TEST_THREADS=1", "ODIN_TEST_RANDOM_SEED=7"]}
+{"version": 4, "odin": "dev-2026-12-nightly:709b1cf", "defines": ["ODIN_TEST_TRACK_MEMORY=true", "ODIN_TEST_INLINE=false", "ODIN_TEST_LOG_LEVEL=warning", "ODIN_TEST_THREADS=1", "ODIN_TEST_RANDOM_SEED=7"]}

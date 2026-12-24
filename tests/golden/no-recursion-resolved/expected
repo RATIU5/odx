@@ -9,7 +9,7 @@ app/nested.odin:4:5: no-recursion: `inner` is recursive: inner -> inner
 app/nested.odin:13:5: no-recursion: `in_when` is recursive: in_when -> in_when
 app/nested.odin:20:1: no-recursion: `unused_generic` is recursive: unused_generic -> unused_generic
 app/nested.odin:24:1: no-recursion: `other_target` is recursive: other_target -> other_target
-odx: 10 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 10 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

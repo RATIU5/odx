@@ -1,6 +1,6 @@
 --- stdout
 wrap/wrap.odin:6:12: odin: 'where' clause evaluated to false: intrinsics.type_is_ordered(T) With the following definitions: S :: []Point; T :: Point; wrap/wrap.odin(6:12) at caller location app/app.odin(10:12) instantiated as 'smallest($T=Point)' (reported at $ODIN_ROOT/core/slice/slice.odin:748:68)
-odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

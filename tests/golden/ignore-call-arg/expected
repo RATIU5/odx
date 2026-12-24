@@ -2,7 +2,7 @@
 app/app.odin:10:101: line-length: line is 111 columns wide, over the limit of 100
 app/app.odin:12:1: format: the file differs from the formatter's output
 app/app.odin:12:101: line-length: line is 119 columns wide, over the limit of 100
-odx: 3 findings, 1 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 3 findings, 1 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

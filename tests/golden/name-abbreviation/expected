@@ -7,7 +7,7 @@ app/app.odin:14:1: name-abbreviation: constant 'READ_BUFS2' abbreviates with 'BU
 app/app.odin:16:16: name-abbreviation: parameter 'src_str' abbreviates with 'src'
 app/app.odin:16:55: name-abbreviation: result 'ret' abbreviates with 'ret'
 app/app.odin:17:5: name-abbreviation: variable 'tmp' abbreviates with 'tmp'
-odx: 8 findings, 1 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 8 findings, 1 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

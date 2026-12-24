@@ -1,5 +1,5 @@
 --- stdout
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 odx: error: compiler-output: checking 'lib' for darwin_arm64 wrote semantic data odx can't read
 --- exit 2

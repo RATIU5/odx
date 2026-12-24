@@ -5,7 +5,7 @@ app/app.odin:17:10: implicit-allocator: `new` takes an allocator that this call 
 app/app.odin:18:13: implicit-allocator: `mem.alloc` takes an allocator that this call leaves out, so it uses context.allocator
 app/app.odin:19:12: implicit-allocator: `take` takes an allocator that this call leaves out, so it uses context.allocator
 app/app.odin:34:5: unchecked-allocator-error: `append` returns an allocator error that this call drops
-odx: 6 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 6 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

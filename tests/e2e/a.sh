@@ -26,7 +26,7 @@ git add -A
 git commit -qm "initial import"
 
 step "odx --help" 0 odx --help
-has out "odx check [--json] [--pending]"
+has out "odx check [--json] [--sarif] [--pending]"
 step "odx --version" 0 odx --version
 has out "odx $(odx --version | cut -d' ' -f2) rule set "
 has out "odin $(odin version | cut -d' ' -f3)"
@@ -74,7 +74,7 @@ format "format again" $own
 step "the second format changed nothing" 0 git status --porcelain
 empty out
 
-perl -pi -e 's/\bMaxShapes\b/MAX_SHAPES/g; s/\btotalArea\b/total_area/g' geometry/*.odin app/*.odin
+perl -pi -e 's/\bMaxShapes\b/SHAPES_MAX/g; s/\btotalArea\b/area_total/g' geometry/*.odin app/*.odin
 step "naming fixed in the pending library" 1 odx check --pending
 lacks out "MaxShapes"
 lacks out "totalArea"
@@ -89,7 +89,7 @@ step "the darwin-only package fixed" 1 odx check
 lacks out "macos_paths/"
 has out "0 skipped"
 
-edit app/main.odin 'count: int = "two"' 'count: int = 2'
+edit app/main.odin 'count: u32 = "two"' 'count: u32 = 2'
 step "the compile error fixed shows the finding it hid" 1 odx check
 has out "app/main.odin:"
 has out ": import-order: "

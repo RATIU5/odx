@@ -1,7 +1,7 @@
 --- stdout
 app/z_long.odin:1:1: long-file: this file has 2001 lines, more than 2000
 other/f01.odin:1:1: wide-directory: this directory holds 16 files and directories, more than 15
-odx: 0 findings, 0 ignored, 2 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 0 findings, 0 ignored, 2 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
 odx: held-back findings:
 --- exit 0

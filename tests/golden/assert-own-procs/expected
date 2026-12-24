@@ -11,7 +11,7 @@ app/app.odin:42:40: raw-int-width: `int` changes width with the target
 app/app.odin:43:5: assert-split: this assert joins conditions with &&
 app/app.odin:44:5: assert-split: this assert joins conditions with &&
 app/app.odin:48:1: assert-split: this assert joins conditions with &&
-odx: 12 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 12 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

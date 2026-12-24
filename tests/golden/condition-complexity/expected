@@ -3,7 +3,7 @@ app/app.odin:8:8: condition-complexity: this condition joins 5 operands with && 
 app/app.odin:11:8: condition-complexity: this condition joins 5 operands with && and ||, more than 4
 app/app.odin:14:9: condition-complexity: this condition joins 5 operands with && and ||, more than 4
 app/app.odin:20:12: condition-complexity: this condition joins 5 operands with && and ||, more than 4
-odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

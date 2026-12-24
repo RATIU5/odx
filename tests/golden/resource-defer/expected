@@ -2,7 +2,7 @@
 app/app.odin:12:10: resource-defer: `c` holds memory from `strings.clone` that nothing frees
 app/app.odin:29:5: unchecked-allocator-error: `append` returns an allocator error that this call drops
 app/app.odin:38:10: resource-defer: `n` holds memory from `new` that nothing frees
-odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

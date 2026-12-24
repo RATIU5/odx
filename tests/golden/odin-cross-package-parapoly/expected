@@ -1,6 +1,6 @@
 --- stdout
 g/g.odin:4:16: odin: Cannot convert '1' to 'string' from 'untyped integer', got 1 app/app.odin(6:9) instantiated as 'add_one($T=string)'
-odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 1 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

@@ -10,11 +10,11 @@ main :: proc() {
         {kind = .Rect, width = 2, height = 3, name = "door"},
     }
     for s in shapes {
-        text := geometry.describe(s)
-        defer delete(text)
+        text := geometry.describe(s, context.allocator)
+        defer delete(text, context.allocator)
         fmt.println(text)
     }
-    count: int = "two"
+    count: u32 = "two"
     fmt.println("total:", geometry.totalArea(shapes), count)
     if len(os.args) > 1 do fmt.println("args ignored")
 }

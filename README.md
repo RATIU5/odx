@@ -5,7 +5,7 @@
 
 ## What it is
 
-A strict, opinionated checker for Odin projects. `odx check` runs the compiler with pinned strict flags, then applies rules for format, naming and syntax. It prints one finding per line and exits 0 for none, 1 for findings and 2 for an error. Memory-checked tests and runs are planned.
+A strict, opinionated checker for Odin projects. `odx check` runs the compiler with pinned strict flags, then applies rules for format, naming, syntax, asserts, errors and design. It prints one finding per line and exits 0 for none, 1 for findings and 2 for an error. `odx test` and `odx run` also report leaks and bad frees from your tests and your program.
 
 ## Why
 
@@ -18,7 +18,7 @@ odx installs through [mise](https://mise.jdx.dev), beside the compiler a project
 ```toml
 [tools]
 odin = "dev-2026-12"
-"github:RATIU5/odx" = "0.4.0"
+"github:RATIU5/odx" = "0.6.0"
 ```
 
 If the repository is private, mise needs a GitHub token that can read it, set as `MISE_GITHUB_TOKEN`.
@@ -29,6 +29,8 @@ Then, in your repo:
 mise install
 odx init     # writes odx.json and odinfmt.json, and lists failing packages as pending
 odx check
+odx test     # runs the tests under a memory tracker
+odx run      # runs the program under a memory tracker
 ```
 
 Commit `odx.json` and `odinfmt.json`. Format code with an `odinfmt` built from OLS commit `dd0f85d31c91e9d04202cc422288d15b52206474`, which reads the `odinfmt.json`:

@@ -1,7 +1,7 @@
 === odx run
 --- stdout
 leaky
-odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
 odx: peak 32 bytes, 1 allocations
 --- exit 0
@@ -9,7 +9,7 @@ odx: peak 32 bytes, 1 allocations
 --- stdout
 leaky
 app/main.odin:7:16: memory-leak: 32 bytes leaked by `main` when the program ended
-odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
 odx: peak 32 bytes, 1 allocations
 odx: held-back findings:

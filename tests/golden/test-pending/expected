@@ -1,12 +1,12 @@
 === odx test
 --- stdout
-odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
 --- exit 0
 === odx test --pending
 --- stdout
 lib/lib_test.odin:7:1: memory-leak: 32B leaked in test `lib.leaks`
-odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 0 findings, 0 ignored, 1 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
 odx: random seed <seed>; rerun a package with: odin test <temp>/repo/lib -define:ODIN_TEST_RANDOM_SEED=<seed> -define:ODIN_TEST_THREADS=1
 odx: held-back findings:

@@ -1,7 +1,7 @@
 --- stdout
 app/bl.odin:16:31: parse-unsupported: odx can't parse this file: expected an operand
 app/bl.odin:19:1: ignore-invalid: only whole-file ignores apply in a file odx can't parse
-odx: 2 findings, 1 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 2 findings, 1 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

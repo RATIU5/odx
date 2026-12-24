@@ -1,7 +1,7 @@
 --- stdout
 about to panic
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 <temp>/repo/app/main.odin(9:5) panic: boom
 odx: error: compiler-output: running 'app' died by signal <trap>
 --- exit 2

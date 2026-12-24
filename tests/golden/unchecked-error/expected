@@ -14,7 +14,7 @@ app/app.odin:69:11: unchecked-error: `os.remove` returns an error that this call
 app/app.odin:71:9: unchecked-error: `g` returns an error that this call drops
 app/app.odin:80:5: unchecked-allocator-error: `append` returns an allocator error that this call drops
 app/linux.odin:5:5: unchecked-error: `f` returns an error that this call drops
-odx: 15 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 15 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

@@ -1,7 +1,7 @@
 --- stdout
 wide/wide.odin:1:1: shallow-module: package `wide` is shallow: it shows 8 of its 9 procs
 wide/wide.odin:21:1: pass-through-proc: `forward` only forwards its parameters to `helper`
-odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

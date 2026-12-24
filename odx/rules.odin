@@ -2,10 +2,10 @@ package odx
 
 import "core:fmt"
 
-RELEASE :: "0.5.0"
+RELEASE :: "0.6.0"
 
 // The one rule set this release runs, with or without `odx.json`.
-RULE_SET :: 3
+RULE_SET :: 4
 
 Rule :: enum u8 {
     Odin,
