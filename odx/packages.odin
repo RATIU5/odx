@@ -32,6 +32,7 @@ Source_File :: struct {
     size:         u64,
     // The paths the file names, and its own link when it is a symlink, before resolving.
     paths:        [dynamic]Path_Ref,
+    consts:       [dynamic]Path_Const,
     findings:     [dynamic]Finding,
     casts:        [dynamic]Boundary_Cast,
     ignores:      [dynamic]Ignore,
@@ -367,6 +368,7 @@ read_file :: proc(
 
     file.path = strings.clone(path, w.allocator)
     file.paths = make([dynamic]Path_Ref, w.allocator)
+    file.consts = make([dynamic]Path_Const, w.allocator)
     file.findings = make([dynamic]Finding, w.allocator)
     file.casts = make([dynamic]Boundary_Cast, w.allocator)
     file.ignores = make([dynamic]Ignore, w.allocator)
@@ -407,7 +409,7 @@ read_file :: proc(
             foreign_decl_lines = make([dynamic]Line_Run, scratch),
         }
         if parse_error == nil {
-            collect_path_refs(parsed, &file.paths)
+            collect_path_refs(parsed, &file.paths, &file.consts)
             walk_file(parsed, file.path, &file.findings, &layout, &file.casts, package_asserts)
             file.ir = lower_file(parsed, w.allocator, package_asserts)
         }

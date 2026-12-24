@@ -54,14 +54,20 @@ ODIN_CODE_DIRS := [?]string{"base", "core", "vendor"}
 
 Path_Ref :: struct {
     kind:      Path_Kind,
+    // TODO-UPDATE-COMMENT: a constant path holds its evaluated value
+    // ---
     // Unquoted, as the source or the link spells it.
     written:   string,
     // The import, `foreign import` or directive, or 1:1 for a file symlink.
     line:      u32,
     col:       u32,
+    // TODO-UPDATE-COMMENT: a constant path has no literal, only the argument
+    // ---
     // The string literal, where `path-case` reports.
     path_line: u32,
     path_col:  u32,
+    offset:    u32,
+    terms:     []Path_Term,
 }
 
 file_symlink_ref :: proc(link_text: string) -> Path_Ref {
@@ -88,12 +94,19 @@ escapes :: proc(kind: Path_Kind, real: string, roots: Roots) -> bool {
     return true
 }
 
+// TODO-UPDATE-COMMENT: a constant path is lowered to terms and evaluated by check_paths
+// ---
 // A path given by a constant expression has no text to resolve.
 // Clones the paths with `refs`' allocator and unquotes them with `context.allocator`.
-collect_path_refs :: proc(file: ^ast.File, refs: ^[dynamic]Path_Ref) {
+collect_path_refs :: proc(
+    file: ^ast.File,
+    refs: ^[dynamic]Path_Ref,
+    consts: ^[dynamic]Path_Const,
+) {
+    collect_consts(file.decls[:], 0, 0, consts)
     visitor := ast.Visitor {
         visit = visit_path_node,
-        data  = &Path_Collector{file.src, refs},
+        data  = &Path_Collector{file.src, refs, consts},
     }
     for decl in file.decls {
         ast.walk(&visitor, decl)
@@ -104,6 +117,7 @@ collect_path_refs :: proc(file: ^ast.File, refs: ^[dynamic]Path_Ref) {
 Path_Collector :: struct {
     source: string,
     refs:   ^[dynamic]Path_Ref,
+    consts: ^[dynamic]Path_Const,
 }
 
 @(private = "file")
@@ -117,33 +131,55 @@ visit_path_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         add_path_ref(c, .Import, u32(n.pos.offset), u32(n.relpath.pos.offset), n.relpath.text)
     case ^ast.Foreign_Import_Decl:
         for path in n.fullpaths {
-            if lit, is_lit := path.derived.(^ast.Basic_Lit); is_lit && lit.tok.kind == .String {
-                add_path_ref(
-                    c,
-                    .Foreign_Import,
-                    u32(n.pos.offset),
-                    u32(lit.pos.offset),
-                    lit.tok.text,
-                )
-            }
+            add_expr_ref(c, .Foreign_Import, u32(n.pos.offset), path)
         }
+    case ^ast.Block_Stmt:
+        collect_consts(n.stmts, u32(n.pos.offset), u32(n.end.offset), c.consts)
+    case ^ast.Case_Clause:
+        collect_consts(n.body, u32(n.pos.offset), u32(n.end.offset), c.consts)
     case ^ast.Call_Expr:
         directive, is_directive := n.expr.derived.(^ast.Basic_Directive)
         if !is_directive || len(n.args) == 0 {
             break
         }
-        lit, is_lit := n.args[0].derived.(^ast.Basic_Lit)
-        if !is_lit || lit.tok.kind != .String {
-            break
-        }
         for info, kind in PATH_KINDS {
             if info.directive == directive.name {
-                add_path_ref(c, kind, u32(n.pos.offset), u32(lit.pos.offset), lit.tok.text)
+                add_expr_ref(c, kind, u32(n.pos.offset), n.args[0])
                 break
             }
         }
     }
     return v
+}
+
+@(private = "file")
+add_expr_ref :: proc(c: ^Path_Collector, kind: Path_Kind, offset: u32, path: ^ast.Expr) {
+    path_offset := u32(path.pos.offset)
+    if lit, is_lit := path.derived.(^ast.Basic_Lit); is_lit {
+        if lit.tok.kind == .String {
+            add_path_ref(c, kind, offset, path_offset, lit.tok.text)
+        }
+        return
+    }
+    terms := lower_path(path, c.refs.allocator)
+    if len(terms) == 0 {
+        return
+    }
+    ref := Path_Ref {
+        kind  = kind,
+        terms = terms,
+    }
+    place_ref(c, &ref, offset, path_offset)
+    _, _ = append(c.refs, ref)
+}
+
+@(private = "file")
+place_ref :: proc(c: ^Path_Collector, ref: ^Path_Ref, offset, path_offset: u32) {
+    line, col := text_position(c.source, i64(offset))
+    path_line, path_col := text_position(c.source, i64(path_offset))
+    ref.line, ref.col = u32(line), u32(col)
+    ref.path_line, ref.path_col = u32(path_line), u32(path_col)
+    ref.offset = path_offset
 }
 
 @(private = "file")
@@ -165,10 +201,7 @@ add_path_ref :: proc(
         kind    = kind,
         written = strings.clone(written, allocator),
     }
-    line, col := text_position(c.source, i64(offset))
-    path_line, path_col := text_position(c.source, i64(path_offset))
-    ref.line, ref.col = u32(line), u32(col)
-    ref.path_line, ref.path_col = u32(path_line), u32(path_col)
+    place_ref(c, &ref, offset, path_offset)
     _, _ = append(c.refs, ref)
 }
 
@@ -178,7 +211,6 @@ Case_Difference :: struct {
     on_disk: string,
 }
 
-@(private = "file")
 Path_Resolver :: struct {
     roots:       Roots,
     // As `odin root` printed it, where the compiler finds the Odin root's collections.
@@ -277,16 +309,28 @@ check_paths :: proc(
     )
 
     for &pkg in packages {
-        pkg_dir := r.roots.repo
-        if pkg.dir != "." {
-            pkg_dir = fmt.aprintf("%s/%s", r.roots.repo, pkg.dir, allocator = scratch)
-        }
+        pkg_dir := pkg_real_dir(&r, pkg)
         for &file in pkg.files {
             for ref in file.paths {
-                check_ref(&r, &file, ref, pkg_dir, odin_code_reach, allocator)
+                if ref.terms == nil {
+                    check_ref(&r, &file, ref, pkg_dir, odin_code_reach, allocator)
+                    continue
+                }
+                for value in path_values(&r, packages, {&pkg, &file, ref.offset}, ref.terms) {
+                    valued := ref
+                    valued.written = value
+                    check_ref(&r, &file, valued, pkg_dir, odin_code_reach, allocator)
+                }
             }
         }
     }
+}
+
+pkg_real_dir :: proc(r: ^Path_Resolver, pkg: Package) -> string {
+    if pkg.dir == "." {
+        return r.roots.repo
+    }
+    return strings.concatenate({r.roots.repo, "/", pkg.dir}, r.allocator)
 }
 
 @(private = "file")
@@ -298,7 +342,7 @@ LINKS_MAX :: 40
 // directory entry it names. `dir` is the real path of the directory it resolves from. A missing
 // part is taken as written, so a link or path into a tree that isn't there escapes on every machine
 // alike.
-@(private = "file", require_results)
+@(require_results)
 resolve_path :: proc(
     r: ^Path_Resolver,
     ref: Path_Ref,
