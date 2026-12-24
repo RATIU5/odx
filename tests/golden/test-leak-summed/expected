@@ -1,0 +1,8 @@
+--- stdout
+lib/lib_test.odin:8:1: memory-leak: 8000B leaked in test `lib.leaks_many`
+lib/lib_test.odin:11:1: memory-leak: 125250B leaked in test `lib.leaks_many`
+odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: random seed <seed>; rerun a package with: odin test <temp>/repo/lib -define:ODIN_TEST_RANDOM_SEED=<seed> -define:ODIN_TEST_THREADS=1
+--- exit 1
