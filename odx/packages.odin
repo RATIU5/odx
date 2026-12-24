@@ -26,6 +26,7 @@ Source_File :: struct {
     // The targets the compiler compiles the file for, `#+test` aside. Empty for an unreadable file.
     targets:      Targets,
     is_test:      bool,
+    resolved:     bool,
     // False when odx can't read or parse the file, so its parsed rules skip it.
     parsed:       bool,
     size:         u64,

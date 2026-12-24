@@ -11,8 +11,8 @@ Decl_Key :: struct {
 }
 
 Type_Name :: struct {
-    pkg:  string,
-    name: string,
+    package_index: u32,
+    name:          string,
 }
 
 Judged_Struct :: struct {
@@ -59,6 +59,13 @@ File_Facts :: struct {
     sem_id: u32,
 }
 
+@(private = "file")
+Reach :: struct {
+    seen:  map[Decl_Key]struct{},
+    open:  [dynamic]Decl_Key,
+    known: map[[2]Decl_Key]bool,
+}
+
 @(require_results)
 field_facts :: proc(packages: []Package, allocator: runtime.Allocator) -> (facts: Field_Facts) {
     facts.allocator = allocator
@@ -72,7 +79,7 @@ field_facts :: proc(packages: []Package, allocator: runtime.Allocator) -> (facts
     for p, i in packages {
         for file in p.files {
             if is_source_to_judge(file) {
-                add_declared_types(&facts, p.name, u32(i), file)
+                add_declared_types(&facts, u32(i), file)
             }
         }
     }
@@ -80,13 +87,13 @@ field_facts :: proc(packages: []Package, allocator: runtime.Allocator) -> (facts
 }
 
 @(private = "file")
-add_declared_types :: proc(facts: ^Field_Facts, pkg: string, index: u32, file: Source_File) {
+add_declared_types :: proc(facts: ^Field_Facts, index: u32, file: Source_File) {
     for d, i in file.ir.decls {
         if d.parent != NO_DECL || d.kind == .Var || d.kind == .Proc || d.kind == .Other {
             continue
         }
         key := Decl_Key{file.path, d.start}
-        facts.types[{pkg, d.name}] = key
+        facts.types[{index, d.name}] = key
         facts.type_packages[key] = index
         if d.kind == .Struct {
             _, _ = append(&facts.structs, Judged_Struct{key, index, file.path, file.ir, d, u32(i)})
@@ -194,25 +201,20 @@ used_type :: proc(
     type: Decl_Key,
     found: bool,
 ) {
-    entity, resolved := resolve_at(source.sem, source.sem_id, use.offset)
-    if !resolved {
+    refs := refs_at(source.sem, source.sem_id, use.offset)
+    if len(refs) == 0 {
         if use.qualified {
             return {}, false
         }
-        return facts.types[{source.pkg.name, use.name}]
+        return facts.types[{source.index, use.name}]
     }
-    e := source.sem.entities[entity]
-    if e.kind != .Type {
-        return {}, false
-    }
-    if e.file == NO_SEMANTIC {
-        name := e.name
-        if open := strings.index_byte(name, '('); open >= 0 {
-            name = name[:open]
+    for ref in refs {
+        e := source.sem.entities[ref.entity]
+        if e.kind == .Type && e.file != NO_SEMANTIC {
+            return declared_at(owners, source.sem, e)
         }
-        return facts.types[{e.pkg, name}]
     }
-    return declared_at(owners, source.sem, e)
+    return {}, false
 }
 
 @(private = "file", require_results)
@@ -326,6 +328,11 @@ add_field_leak_findings :: proc(
     writers := make(map[Decl_Key]string, 0, scratch)
     seen_outside := make(map[Decl_Key]struct{}, 0, scratch)
     used_by_own := make(map[Decl_Key]struct{}, 0, scratch)
+    reach := Reach {
+        seen  = make(map[Decl_Key]struct{}, 0, scratch),
+        open  = make([dynamic]Decl_Key, scratch),
+        known = make(map[[2]Decl_Key]bool, 0, scratch),
+    }
     for use in facts.uses {
         type, known := facts.field_structs[use.field]
         if !known {
@@ -336,8 +343,8 @@ add_field_leak_findings :: proc(
         if is_own_proc(homes, type) || is_own_proc(literal, type) {
             used_by_own[type] = {}
         }
-        if is_inside(facts, homes, type, scratch) ||
-           is_inside(facts, literal, type, scratch) ||
+        if is_inside(facts, homes, type, &reach) ||
+           is_inside(facts, literal, type, &reach) ||
            shares_a_tangle(tangled, homes.owned, type) ||
            shares_a_tangle(tangled, literal.owned, type) {
             continue
@@ -417,12 +424,7 @@ struct_leaks :: proc(
 }
 
 @(private = "file", require_results)
-is_inside :: proc(
-    facts: Field_Facts,
-    homes: Proc_Homes,
-    type: Decl_Key,
-    scratch: runtime.Allocator,
-) -> bool {
+is_inside :: proc(facts: Field_Facts, homes: Proc_Homes, type: Decl_Key, reach: ^Reach) -> bool {
     if homes.batch == type ||
        slice.contains(homes.returned[:], type) ||
        slice.contains(homes.cast_to[:], type) {
@@ -431,20 +433,35 @@ is_inside :: proc(
     if homes.owned == {} {
         return false
     }
-    seen := make(map[Decl_Key]struct{}, 0, scratch)
-    open := make([dynamic]Decl_Key, scratch)
-    _, _ = append(&open, homes.owned)
-    for len(open) > 0 {
-        next := pop(&open)
+    pair := [2]Decl_Key{homes.owned, type}
+    found, known := reach.known[pair]
+    if !known {
+        found = holds_type(facts.holds, homes.owned, type, reach)
+        reach.known[pair] = found
+    }
+    return found
+}
+
+@(private = "file", require_results)
+holds_type :: proc(
+    holds: map[Decl_Key][dynamic]Decl_Key,
+    owner, type: Decl_Key,
+    reach: ^Reach,
+) -> bool {
+    clear(&reach.seen)
+    clear(&reach.open)
+    _, _ = append(&reach.open, owner)
+    for len(reach.open) > 0 {
+        next := pop(&reach.open)
         if next == type {
             return true
         }
-        if next in seen {
+        if next in reach.seen {
             continue
         }
-        seen[next] = {}
-        for held in facts.holds[next] {
-            _, _ = append(&open, held)
+        reach.seen[next] = {}
+        for held in holds[next] {
+            _, _ = append(&reach.open, held)
         }
     }
     return false

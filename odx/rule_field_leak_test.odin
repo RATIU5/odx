@@ -1,6 +1,7 @@
 package odx
 
 import "core:fmt"
+import "core:mem/virtual"
 import "core:slice"
 import "core:strings"
 import "core:testing"
@@ -752,4 +753,71 @@ post :: proc(l: ^Ledger, a: ^Account) {
     )
     got = leak_lines(t, {{path = "bank.odin", text = free}})
     expect_leaks(t, got, {leak("bank.odin", 3, "Account", "balance", "post")})
+}
+
+@(private = "file")
+RING :: `package tool
+
+Ring :: struct($T: typeid) {
+    head: i32,
+    data: [4]T,
+}
+
+ring_push :: proc(r: ^Ring($T), v: T) {
+    r.data[r.head] = v
+    r.head += 1
+}
+
+smash :: proc(n: i32, r: ^Ring(i32)) {
+    r.head = n
+}
+
+fill :: proc(n: i32, r: ^Ring(i32)) {
+    ring_push(r, n + 1)
+}
+`
+
+@(test)
+a_generic_type_is_judged_in_each_of_two_packages_with_one_name :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    got := leak_lines(
+        t,
+        {{path = "x/tool/t.odin", text = RING}, {path = "y/tool/t.odin", text = RING}},
+    )
+    expect_leaks(
+        t,
+        got,
+        {
+            leak("x/tool/t.odin", 3, "Ring", "head", "smash"),
+            leak("y/tool/t.odin", 3, "Ring", "head", "smash"),
+        },
+    )
+}
+
+@(test)
+judging_many_field_uses_keeps_scratch_memory_small :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    facts := field_facts({}, context.temp_allocator)
+    CHAIN :: 1000
+    for i in 0 ..< CHAIN {
+        held := make([dynamic]Decl_Key, context.temp_allocator)
+        _, _ = append(&held, Decl_Key{"chain.odin", u32(i + 1)})
+        facts.holds[{"chain.odin", u32(i)}] = held
+    }
+    field, user := Decl_Key{"other.odin", 1}, Decl_Key{"other.odin", 2}
+    facts.field_structs[field] = {"other.odin", 3}
+    facts.procs[user] = {
+        name  = "reader",
+        owned = {"chain.odin", 0},
+    }
+    for _ in 0 ..< 200 {
+        _, _ = append(&facts.uses, Field_Use{field = field, user = user})
+    }
+    arena: virtual.Arena
+    testing.expect_value(t, virtual.arena_init_growing(&arena), nil)
+    defer virtual.arena_destroy(&arena)
+    result: Result
+    add_field_leak_findings({}, &result, facts, {}, virtual.arena_allocator(&arena))
+    testing.expect_value(t, len(result.findings), 0)
+    testing.expectf(t, arena.total_used < 1 << 20, "used %d bytes", arena.total_used)
 }

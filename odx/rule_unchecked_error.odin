@@ -57,6 +57,7 @@ add_semantic_findings :: proc(
             add_recursion_edges(&recursion, pkg, sem, root, virtual.arena_allocator(&arena))
             add_static_limit_refs(&limits, pkg, sem, root, virtual.arena_allocator(&arena))
             mark_allowed_casts(&pkg, sem, root, library, &sources)
+            mark_resolved(&pkg, sem, root)
             virtual.arena_free_all(&arena)
         }
         add_raw_int_casts(&found, &pkg)

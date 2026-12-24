@@ -29,6 +29,19 @@ WHOLE_FILE := [1]Line_Run{{1, max(u32)}}
 RUN_ONLY :: bit_set[Rule]{.Memory_Leak, .Bad_Free, .Test_Failed, .Test_Timeout, .Address_Sanitizer}
 
 @(private = "file")
+RESOLVED_ONLY :: bit_set[Rule] {
+    .Unchecked_Error,
+    .Unchecked_Allocator_Error,
+    .Assert_Pure,
+    .Assert_On_Error,
+    .Implicit_Allocator,
+    .Resource_Defer,
+    .Shallow_Module,
+    .Tangle,
+    .Field_Leak,
+}
+
+@(private = "file")
 NOT_OWN_LINE :: "an ignore must be on its own line, above the code it covers"
 @(private = "file")
 NO_SPACE ::
@@ -488,6 +501,7 @@ apply_ignores :: proc(packages: []Package, result: ^Result) {
             ran := rules_that_ran(file)
             for ignore in file.ignores {
                 unjudged := ignore.rules & RUN_ONLY != {}
+                unjudged ||= file.parsed && !file.resolved && ignore.rules & RESOLVED_ONLY != {}
                 if !ignore.used && !unjudged && ignore.rules & ran != {} {
                     add_rule_finding(
                         result,
@@ -503,6 +517,13 @@ apply_ignores :: proc(packages: []Package, result: ^Result) {
                 }
             }
         }
+    }
+}
+
+mark_resolved :: proc(pkg: ^Package, sem: Semantics, root: string) {
+    for &file in pkg.files {
+        _, mapped := sem_file_index(sem, root, file)
+        file.resolved ||= mapped
     }
 }
 

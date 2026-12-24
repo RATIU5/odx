@@ -136,6 +136,7 @@ line_ignore_wins_over_a_file_ignore :: proc(t: ^testing.T) {
             files = make([dynamic]Source_File, context.allocator),
         }
         _, _ = append(&pkg.files, read_source(t, source))
+        pkg.files[0].resolved = true
         result: Result
         for line in c.lines {
             _, _ = append(
