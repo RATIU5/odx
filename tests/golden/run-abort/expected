@@ -1,0 +1,6 @@
+--- stdout
+about to abort
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: error: compiler-output: running 'app' died by signal 6
+--- exit 2

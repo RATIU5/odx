@@ -21,6 +21,12 @@ import "../../odx"
 
 CASE_TIMEOUT :: 30 * time.Second
 
+when ODIN_ARCH == .amd64 {
+    TRAP_DEATH :: "' died by signal 4"
+} else {
+    TRAP_DEATH :: "' died by signal 5"
+}
+
 DEFAULT_ENV :: "ODX_TEST_SANITIZER=off"
 
 @(rodata)
@@ -378,6 +384,7 @@ write_stream :: proc(b: ^strings.Builder, name, raw: string, placeholders: Place
     if placeholders.temp_dir != "" {
         text, _ = strings.replace_all(text, placeholders.temp_dir, "<temp>", ta)
     }
+    text, _ = strings.replace_all(text, TRAP_DEATH, "' died by signal <trap>", ta)
     text = hide_digits_after(text, "odx: random seed ", "<seed>", ta)
     text = hide_digits_after(text, "ODIN_TEST_RANDOM_SEED=", "<seed>", ta)
     fmt.sbprintf(b, "--- %s\n%s", name, text)
