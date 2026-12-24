@@ -176,3 +176,57 @@ an_assert_that_only_reads_is_not_reported :: proc(t: ^testing.T) {
     got := rule_lines(&fx, .Assert_Pure)
     testing.expectf(t, slice.equal(got, want), "got %v", got)
 }
+
+@(private = "file")
+PURE_FORMS_SOURCE :: `package fx
+
+import rt "base:runtime"
+import "core:fmt"
+import "core:log"
+
+bump :: proc() -> bool {
+    return true
+}
+
+main :: proc() {
+    assert_contextless(bump())
+    fmt.assertf(bump(), "x")
+    log.assert(bump())
+    log.assertf(bump(), "x")
+    rt.assert(bump())
+    ensure(bump())
+    ensure_contextless(bump())
+    fmt.ensuref(bump(), "x")
+    log.ensure(bump())
+    log.ensuref(bump(), "x")
+}
+`
+
+@(test)
+every_stripped_assert_form_with_an_impure_call_is_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = PURE_FORMS_SOURCE}})
+    calls := [?]struct {
+        line, col: u32,
+        name:      string,
+    } {
+        {12, 24, "assert_contextless"},
+        {13, 17, "fmt.assertf"},
+        {14, 16, "log.assert"},
+        {15, 17, "log.assertf"},
+        {16, 15, "rt.assert"},
+    }
+    want := make([dynamic]string, context.temp_allocator)
+    for call in calls {
+        line := fmt.tprintf(
+            "main.odin:%d:%d `%s` calls `bump`, which may change state, " +
+            "so turning asserts off changes the program",
+            call.line,
+            call.col,
+            call.name,
+        )
+        _, _ = append(&want, line)
+    }
+    got := rule_lines(&fx, .Assert_Pure)
+    testing.expectf(t, slice.equal(got, want[:]), "got %v", got)
+}

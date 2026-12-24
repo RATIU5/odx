@@ -34,6 +34,16 @@ assert_split_reports_a_top_level_and_in_assert_or_ensure :: proc(t: ^testing.T) 
     } {
         {"assert", "assert(a && b)", {{4, 5}}},
         {"ensure", "ensure(a && b)", {{4, 5}}},
+        {"assert_contextless", "assert_contextless(a && b)", {{4, 5}}},
+        {"ensure_contextless", "ensure_contextless(a && b)", {{4, 5}}},
+        {"fmt.assertf", `fmt.assertf(a && b, "m")`, {{4, 5}}},
+        {"fmt.ensuref", `fmt.ensuref(a && b, "m")`, {{4, 5}}},
+        {"log.assert", "log.assert(a && b)", {{4, 5}}},
+        {"log.assertf", `log.assertf(a && b, "m")`, {{4, 5}}},
+        {"log.ensure", "log.ensure(a && b)", {{4, 5}}},
+        {"log.ensuref", `log.ensuref(a && b, "m")`, {{4, 5}}},
+        {"runtime.assert", "runtime.assert(a && b)", {{4, 5}}},
+        {"a compile-time assert", "#assert(true && true)", {}},
         {"a chain fires once", "assert(a && b && c)", {{4, 5}}},
         {"parentheses are stripped", "assert((a && b))", {{4, 5}}},
         {"a message after the condition", `assert(a && b, "m")`, {{4, 5}}},
@@ -724,6 +734,8 @@ assert_density_is_satisfied_by_the_core_assert_procs :: proc(t: ^testing.T) {
         "ensure_contextless(i > 0)",
         "log.assert(i > 0)",
         "log.assertf(i > 0, \"bad\")",
+        "runtime.assert(i > 0)",
+        "#assert(MAX_A > 0)",
     }
     cases := make([dynamic]Density_Case, context.temp_allocator)
     for call in calls {
@@ -783,4 +795,21 @@ assert_density_skips_tests_test_files_and_procs_without_a_body :: proc(t: ^testi
             },
         },
     )
+}
+
+@(test)
+assert_rules_follow_an_aliased_core_import :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    source := `package a
+
+import rt "base:runtime"
+import f "core:fmt"
+
+g :: proc(a, b: bool) {
+    rt.assert(a && b)
+    f.assertf(a && b, "m")
+}
+`
+    got := assert_split_positions(source)
+    testing.expectf(t, len(got) == 2, "got %v", got)
 }

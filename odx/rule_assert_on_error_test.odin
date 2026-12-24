@@ -166,3 +166,61 @@ a_container_of_errors_is_no_error_result :: proc(t: ^testing.T) {
         dropped,
     )
 }
+
+@(private = "file")
+FORMS_SOURCE :: `package fx
+
+import rt "base:runtime"
+import "core:fmt"
+import "core:log"
+
+Error :: enum {
+    None,
+    Bad,
+}
+
+f :: proc() -> Error {
+    return nil
+}
+
+main :: proc() {
+    err := f()
+    ok := true
+    assert_contextless(err == nil)
+    fmt.assertf(err == nil, "x")
+    log.assert(err == nil)
+    log.assertf(err == nil, "x")
+    rt.assert(err == nil)
+    ensure(err == nil)
+    ensure_contextless(err == nil)
+    fmt.ensuref(err == nil, "x")
+    log.ensure(err == nil)
+    log.ensuref(err == nil, "x")
+    fmt.assertf(ok, "failed with %v", err)
+    assert(ok, fmt.tprint(err))
+}
+`
+
+@(test)
+every_stripped_assert_form_that_tests_an_error_result_is_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = FORMS_SOURCE}})
+    calls := [?]string {
+        "assert_contextless",
+        "fmt.assertf",
+        "log.assert",
+        "log.assertf",
+        "rt.assert",
+    }
+    want := make([dynamic]string, context.temp_allocator)
+    for call, i in calls {
+        line := fmt.tprintf(
+            "main.odin:%d:5 `%s` tests an error result; use `ensure` or handle the error",
+            19 + i,
+            call,
+        )
+        _, _ = append(&want, line)
+    }
+    got := rule_lines(&fx, .Assert_On_Error)
+    testing.expectf(t, slice.equal(got, want[:]), "got %v", got)
+}

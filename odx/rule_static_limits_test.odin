@@ -212,6 +212,16 @@ static_limits_accepts_any_assert_that_names_the_constant :: proc(t: ^testing.T) 
         {"an ensure", "g :: proc(n: i32) {\n    ensure(n <= LIMIT)\n}"},
         {"an assert message", "g :: proc(n: i32) {\n    assert(n > 0, message(LIMIT))\n}"},
         {"an assert that nests it", "#assert(size_of([LIMIT]u8) == 4)"},
+        {"assert_contextless", "g :: proc(n: i32) {\n    assert_contextless(n <= LIMIT)\n}"},
+        {"ensure_contextless", "g :: proc(n: i32) {\n    ensure_contextless(n <= LIMIT)\n}"},
+        {"fmt.assertf", "g :: proc(n: i32) {\n    fmt.assertf(n <= LIMIT, \"cap\")\n}"},
+        {"fmt.ensuref", "g :: proc(n: i32) {\n    fmt.ensuref(n <= LIMIT, \"cap\")\n}"},
+        {"log.assert", "g :: proc(n: i32) {\n    log.assert(n <= LIMIT)\n}"},
+        {"log.ensuref", "g :: proc(n: i32) {\n    log.ensuref(n <= LIMIT, \"cap\")\n}"},
+        {
+            "an aliased import",
+            "import rt \"base:runtime\"\ng :: proc(n: i32) {\n    rt.assert(n <= LIMIT)\n}",
+        },
     }
     for c in cases {
         got := limit_findings("LIMIT :: 4", in_proc("if n > LIMIT {}"), c.claim)

@@ -73,6 +73,7 @@ IR_Item_Flag :: enum u8 {
     Statement,
     Deferred,
     Allocator_Named,
+    In_Condition,
 }
 
 IR_Decl :: struct {
@@ -260,6 +261,7 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
         scopes       = make([dynamic]u32, allocator),
         stack        = make([dynamic]^ast.Expr, allocator),
         file_private = is_private_file(file),
+        decls        = file.decls[:],
     }
     defer delete(low.open)
     defer delete(low.scopes)
@@ -292,7 +294,9 @@ Lowering :: struct {
     defers:       u32,
     returns:      u32,
     stmt:         ^ast.Expr,
+    decls:        []^ast.Stmt,
     assert_call:  ^ast.Node,
+    condition:    ^ast.Expr,
     open:         [dynamic]^ast.Node,
     scopes:       [dynamic]u32,
     stack:        [dynamic]^ast.Expr,
@@ -360,8 +364,7 @@ add_assert :: proc(low: ^Lowering, stmt: ^ast.Stmt) {
     if !is_call || call.expr == nil || len(call.args) == 0 {
         return
     }
-    directive, is_directive := call.expr.derived.(^ast.Basic_Directive)
-    if is_directive && directive.name == "assert" {
+    if assert_callee_kind(low.decls, call.expr) == .Static {
         add_item(low, .Assert, call.args[0], "", text_of(low.ir.source, call.args[0]))
     }
 }
@@ -758,8 +761,10 @@ visit_call :: proc(low: ^Lowering, node: ^ast.Node, n: ^ast.Call_Expr) {
     }
     text := text_of(source, node) if low.assert_call != nil else ""
     add_item(low, .Call, node, text_of(source, n.expr), text, u32(len(n.args)), flags)
-    if low.assert_call == nil && is_assert_callee(n.expr) {
+    is_first := low.assert_call == nil && len(n.args) > 0
+    if is_first && assert_callee_kind(low.decls, n.expr) == .Assert {
         low.assert_call = node
+        low.condition = n.args[0]
     }
     add_call_handoffs(low, n)
     add_builtin_write(low, n)
@@ -939,7 +944,7 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
         case ^ast.Unroll_Range_Stmt:
             conditioned |= child == p.expr && is_range(p.expr)
         case ^ast.Call_Expr:
-            claimed |= child != p.expr && is_claim(p.expr)
+            claimed |= child != p.expr && assert_callee_kind(low.decls, p.expr) != .None
         }
     }
     if conditioned || claimed {
@@ -968,18 +973,6 @@ is_range :: proc(expr: ^ast.Expr) -> bool {
     }
     binary, is_binary := expr.derived.(^ast.Binary_Expr)
     return is_binary && (binary.op.kind == .Range_Half || binary.op.kind == .Range_Full)
-}
-
-@(private = "file", require_results)
-is_claim :: proc(callee: ^ast.Expr) -> bool {
-    if callee == nil {
-        return false
-    }
-    if directive, is_directive := callee.derived.(^ast.Basic_Directive); is_directive {
-        return directive.name == "assert"
-    }
-    ident := as_ident(callee)
-    return ident != nil && (ident.name == "assert" || ident.name == "ensure")
 }
 
 @(private = "file", require_results)
@@ -1646,12 +1639,6 @@ names_allocator_arg :: proc(args: []^ast.Expr) -> bool {
 }
 
 @(private = "file")
-is_assert_callee :: proc(callee: ^ast.Expr) -> bool {
-    ident := as_ident(callee)
-    return ident != nil && ident.name == "assert"
-}
-
-@(private = "file")
 add_signature :: proc(low: ^Lowering, signature: ^ast.Proc_Type) -> (params, results: u32) {
     if signature == nil {
         return 0, 0
@@ -1718,6 +1705,14 @@ add_item :: proc(
     if at == nil {
         return
     }
+    marks := flags
+    in_assert := NO_OFFSET
+    if low.assert_call != nil {
+        in_assert = u32(low.assert_call.pos.offset)
+        if at.pos.offset >= low.condition.pos.offset && at.pos.offset < low.condition.end.offset {
+            marks += {.In_Condition}
+        }
+    }
     _, _ = append(
         &low.ir.items,
         IR_Item {
@@ -1729,10 +1724,10 @@ add_item :: proc(
             line = u32(at.pos.line),
             proc_depth = low.depth,
             arg_count = arg_count,
-            in_assert = u32(low.assert_call.pos.offset) if low.assert_call != nil else NO_OFFSET,
+            in_assert = in_assert,
             scope_end = low.scopes[len(low.scopes) - 1] if len(low.scopes) > 0 else NO_OFFSET,
             kind = kind,
-            flags = flags,
+            flags = marks,
         },
     )
 }

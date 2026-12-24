@@ -35,8 +35,8 @@ CONDITION_COMPLEXITY_MESSAGE ::
 RELAXING_FEATURES := [?]string{"using-stmt", "dynamic-literals", "global-context"}
 
 check_assert_split :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
-    callee, is_ident := call.expr.derived.(^ast.Ident)
-    if !is_ident || (callee.name != "assert" && callee.name != "ensure") || len(call.args) == 0 {
+    kind := assert_callee_kind(w.decls, call.expr)
+    if (kind != .Assert && kind != .Ensure) || len(call.args) == 0 {
         return
     }
     condition, is_binary := ast.unparen_expr(call.args[0]).derived.(^ast.Binary_Expr)
@@ -44,9 +44,6 @@ check_assert_split :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {
         report(w, .Assert_Split, call.pos, ASSERT_SPLIT_MESSAGE)
     }
 }
-
-@(private = "file", rodata)
-ASSERT_BUILTINS := [?]string{"assert", "ensure", "assert_contextless", "ensure_contextless"}
 
 @(private = "file", rodata)
 CONSTANT_BUILTINS := [?]string{"size_of", "align_of", "offset_of"}
@@ -270,6 +267,7 @@ check_loop_bound :: proc(w: ^File_Walk, loop: ^ast.For_Stmt) {
 
 @(private = "file")
 Density_Count :: struct {
+    decls:     []^ast.Stmt,
     ops:       u32,
     satisfied: bool,
 }
@@ -294,27 +292,9 @@ count_density :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             count.ops += 1
         }
     case ^ast.Call_Expr:
-        count.satisfied ||= asserts(n.expr)
+        count.satisfied ||= assert_callee_kind(count.decls, n.expr) != .None
     }
     return v
-}
-
-@(private = "file", require_results)
-asserts :: proc(callee: ^ast.Expr) -> bool {
-    #partial switch c in callee.derived {
-    case ^ast.Ident:
-        return slice.contains(ASSERT_BUILTINS[:], c.name)
-    case ^ast.Basic_Directive:
-        return c.name == "assert"
-    case ^ast.Selector_Expr:
-        base, is_ident := c.expr.derived.(^ast.Ident)
-        if !is_ident || c.field == nil || base.name != "fmt" && base.name != "log" {
-            return false
-        }
-        name := c.field.name
-        return strings.has_prefix(name, "assert") || strings.has_prefix(name, "ensure")
-    }
-    return false
 }
 
 @(private = "file", require_results)
@@ -370,7 +350,9 @@ check_assert_density :: proc(w: ^File_Walk, lit: ^ast.Proc_Lit, parent: ^ast.Nod
             return
         }
     }
-    count: Density_Count
+    count := Density_Count {
+        decls = w.decls,
+    }
     visitor := ast.Visitor {
         visit = count_density,
         data  = &count,

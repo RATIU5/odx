@@ -67,8 +67,9 @@ add_assert_findings :: proc(
             for call in args {
                 if call.kind == .Call && may_change_state(sem, index, args, call) {
                     message := fmt.aprintf(
-                        "`assert` calls `%s`, which may change state, so turning asserts off " +
+                        "`%s` calls `%s`, which may change state, so turning asserts off " +
                         "changes the program",
+                        item.name,
                         call.name,
                         allocator = context.allocator,
                     )
@@ -76,7 +77,11 @@ add_assert_findings :: proc(
                 }
             }
             if tests_error_result(sem, index, args) {
-                message := "`assert` tests an error result; use `ensure` or handle the error"
+                message := fmt.aprintf(
+                    "`%s` tests an error result; use `ensure` or handle the error",
+                    item.name,
+                    allocator = context.allocator,
+                )
                 _, _ = append(found, item_finding(file, item, .Assert_On_Error, message))
             }
         }
@@ -95,16 +100,15 @@ item_finding :: proc(file: Source_File, item: IR_Item, rule: Rule, message: stri
 
 @(require_results)
 is_assert_call :: proc(sem: Semantics, file: u32, item: IR_Item) -> bool {
-    if item.kind != .Call || item.in_assert != NO_OFFSET || item.name != "assert" {
+    if item.kind != .Call || item.in_assert != NO_OFFSET {
         return false
     }
     entity, resolved := resolve_item(sem, file, item)
-    return(
-        resolved &&
-        entity_kind(sem, entity) == .Procedure &&
-        sem.entities[entity].pkg == "runtime" &&
-        sem.entities[entity].name == "assert" \
-    )
+    if !resolved || entity_kind(sem, entity) != .Procedure {
+        return false
+    }
+    e := sem.entities[entity]
+    return assert_proc_kind(e.pkg, e.name) == .Assert
 }
 
 @(require_results)

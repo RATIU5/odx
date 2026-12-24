@@ -3,6 +3,9 @@ package odx
 @(require_results)
 tests_error_result :: proc(sem: Semantics, file: u32, args: []IR_Item) -> bool {
     for item in args {
+        if .In_Condition not_in item.flags {
+            continue
+        }
         entity, resolved := resolve_item(sem, file, item)
         if !resolved {
             continue

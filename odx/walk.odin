@@ -14,6 +14,7 @@ Ancestor :: struct {
 File_Walk :: struct {
     path:           string,
     source:         string,
+    decls:          []^ast.Stmt,
     findings:       ^[dynamic]Finding,
     layout:         ^Layout,
     ancestors:      [dynamic]Ancestor,
@@ -40,6 +41,7 @@ walk_file :: proc(
     w := File_Walk {
         path           = path,
         source         = file.src,
+        decls          = file.decls[:],
         findings       = findings,
         layout         = layout,
         ancestors      = make([dynamic]Ancestor, context.allocator),
