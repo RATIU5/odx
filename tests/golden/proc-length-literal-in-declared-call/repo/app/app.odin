@@ -76,36 +76,6 @@ g :: proc() -> i64 {
         weight += 1
         weight += 1
         weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
-        weight += 1
         return a + weight
     })
     return total

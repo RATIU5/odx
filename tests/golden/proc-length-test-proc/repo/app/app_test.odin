@@ -75,35 +75,5 @@ counts :: proc(t: ^testing.T) {
     total += 1
     total += 1
     total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    testing.expect_value(t, total, 99)
+    testing.expect_value(t, total, 69)
 }

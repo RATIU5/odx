@@ -71,35 +71,5 @@ f :: proc() -> i64 {
     total += 1
     total += 1
     total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
     return total
 }

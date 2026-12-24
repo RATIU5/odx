@@ -68,36 +68,6 @@ f :: proc() -> (i64, string) {
     total += 1
     total += 1
     total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
-    total += 1
     text := `first
 
 last`

@@ -16,7 +16,7 @@ vet-disabled               ignorable      Every file gets the compiler's vet che
 feature-relaxed            ignorable      A #+feature tag turns off a compiler error that protects the file, such as using-stmt.
 transmute                  ignorable      transmute reinterprets bits with no check that they make sense as the new type.
 format                     ignorable      All code has the formatter's layout, so a diff shows only real changes.
-proc-length                ignorable      A procedure body of over 100 counted lines is too long to read as one unit.
+proc-length                ignorable      A procedure body of over 70 counted lines is too long to read as one unit.
 nesting-depth              ignorable      Blocks nested more than 6 deep are hard to follow.
 name-case                  ignorable      Each kind of name has one case, so a name shows if it is a type, procedure or constant.
 package-name               ignorable      A package is named for its directory, in snake_case, so an import path shows its name.

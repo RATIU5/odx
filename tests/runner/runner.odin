@@ -60,32 +60,48 @@ main :: proc() {
     os.exit(int(run()))
 }
 
+@(require_results)
+read_settings :: proc(
+    bin, golden: string,
+) -> (
+    odx_bin: string,
+    placeholders: Placeholders,
+    ok: bool,
+) {
+    absolute, abs_err := os.get_absolute_path(bin, context.allocator)
+    if abs_err != nil {
+        fmt.eprintfln("runner: %s: %v", bin, abs_err)
+        return
+    }
+    odin_version, version_ok := read_odin_version()
+    if !version_ok {
+        fmt.eprintln("runner: could not read 'odin version'")
+        return
+    }
+    golden_abs, golden_err := os.get_absolute_path(golden, context.allocator)
+    if golden_err != nil {
+        fmt.eprintfln("runner: %s: %v", golden, golden_err)
+        return
+    }
+    tests_dir := os.dir(golden_abs)
+    placeholders = Placeholders {
+        odin_version = odin_version,
+        tests_dir    = tests_dir,
+    }
+    return absolute, placeholders, true
+}
+
 run :: proc() -> i32 {
     if len(os.args) < 3 {
         fmt.eprintln("usage: runner <odx binary> <golden dir> [case...]")
         return 2
     }
-    odx_bin, abs_err := os.get_absolute_path(os.args[1], context.allocator)
-    if abs_err != nil {
-        fmt.eprintfln("runner: %s: %v", os.args[1], abs_err)
-        return 2
-    }
-    odin_version, version_ok := read_odin_version()
-    if !version_ok {
-        fmt.eprintln("runner: could not read 'odin version'")
-        return 2
-    }
     golden := os.args[2]
-    golden_abs, golden_err := os.get_absolute_path(golden, context.allocator)
-    if golden_err != nil {
-        fmt.eprintfln("runner: %s: %v", golden, golden_err)
+    odx_bin, placeholders, settings_ok := read_settings(os.args[1], golden)
+    if !settings_ok {
         return 2
     }
-    tests_dir := os.dir(golden_abs)
-    placeholders := Placeholders {
-        odin_version = odin_version,
-        tests_dir    = tests_dir,
-    }
+    tests_dir := placeholders.tests_dir
     entries, read_err := os.read_directory_by_path(golden, -1, context.allocator)
     if read_err != nil {
         fmt.eprintfln("runner: %s: %v", golden, read_err)
@@ -183,6 +199,36 @@ read_odin_version :: proc() -> (version: string, ok: bool) {
     return strings.trim_prefix(text, "odin version "), true
 }
 
+@(require_results)
+read_dir_modes :: proc(dir, repo: string) -> [dynamic]Dir_Mode {
+    ta := context.temp_allocator
+    dir_modes := make([dynamic]Dir_Mode, ta)
+    if os.exists(fmt.tprintf("%s/readonly", dir)) {
+        _, _ = append(
+            &dir_modes,
+            Dir_Mode{repo, os.Permissions_Read_All + os.Permissions_Execute_All},
+        )
+    }
+    if text, err := os.read_entire_file(fmt.tprintf("%s/unreadable", dir), ta); err == nil {
+        for line in strings.split_lines(string(text), ta) {
+            if sub := strings.trim_space(line); sub != "" {
+                _, _ = append(&dir_modes, Dir_Mode{fmt.tprintf("%s/%s", repo, sub), {}})
+            }
+        }
+    }
+    return dir_modes
+}
+
+@(require_results)
+read_working_dir :: proc(dir, repo: string) -> string {
+    ta := context.temp_allocator
+    working_dir := repo
+    if cwd_text, err := os.read_entire_file(fmt.tprintf("%s/cwd", dir), ta); err == nil {
+        working_dir = fmt.tprintf("%s/%s", repo, strings.trim_space(string(cwd_text)))
+    }
+    return working_dir
+}
+
 // Runs the case's commands in order on one copy of its repo and returns their rendered output, or a
 // non-empty reason when the case couldn't be run.
 @(require_results)
@@ -231,20 +277,7 @@ run_case :: proc(
     for name, i in WRITTEN_FILES {
         before[i] = snapshot(repo, name)
     }
-    dir_modes := make([dynamic]Dir_Mode, ta)
-    if os.exists(fmt.tprintf("%s/readonly", dir)) {
-        _, _ = append(
-            &dir_modes,
-            Dir_Mode{repo, os.Permissions_Read_All + os.Permissions_Execute_All},
-        )
-    }
-    if text, err := os.read_entire_file(fmt.tprintf("%s/unreadable", dir), ta); err == nil {
-        for line in strings.split_lines(string(text), ta) {
-            if sub := strings.trim_space(line); sub != "" {
-                _, _ = append(&dir_modes, Dir_Mode{fmt.tprintf("%s/%s", repo, sub), {}})
-            }
-        }
-    }
+    dir_modes := read_dir_modes(dir, repo)
     // remove_all can't empty a directory it can't write or list.
     defer for dm in dir_modes {
         if err := os.chmod(dm.path, os.Permissions_Default_Directory);
@@ -258,10 +291,7 @@ run_case :: proc(
         }
     }
 
-    working_dir := repo
-    if cwd_text, err := os.read_entire_file(fmt.tprintf("%s/cwd", dir), ta); err == nil {
-        working_dir = fmt.tprintf("%s/%s", repo, strings.trim_space(string(cwd_text)))
-    }
+    working_dir := read_working_dir(dir, repo)
 
     b := strings.builder_make(ta)
     for line in commands {
