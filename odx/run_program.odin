@@ -6,11 +6,9 @@ import "core:mem/virtual"
 import "core:os"
 import "core:path/filepath"
 import "core:strings"
-import "core:sys/posix"
 import "core:time"
 
 RUN_BUILD_TIMEOUT :: 120 * time.Second
-RUN_TIMEOUT :: 60 * time.Second
 
 REPORT_ENV :: "ODX_REPORT"
 USER_COLLECTION :: "odxuser"
@@ -303,21 +301,13 @@ build_program :: proc(
         timeout     = RUN_BUILD_TIMEOUT,
         budget      = &budget,
     }
-    command := make([]string, len(build) + 2, scratch)
-    command[0], command[1] = odx_path, GROUP_COMMAND
-    copy(command[2:], build)
-    pool_config.commands[0] = command
+    pool_config.commands[0] = group_command(odx_path, build, scratch)
     pool: Pool(Build_Run)
     start_pool(&pool, pool_config, scratch)
     join_pool(&pool)
     defer destroy_pool(&pool)
     assert(len(pool.runs) > 0)
     return strings.clone(pool.runs[0].error, allocator)
-}
-
-@(private = "file")
-program_timeout :: proc() -> time.Duration {
-    return debug_timeout("ODX_TEST_TIMEOUT_MS", RUN_TIMEOUT)
 }
 
 @(private = "file", require_results)
@@ -335,25 +325,22 @@ start_program :: proc(
         )
         return Child_End{error = message}
     }
-    command := make([]string, len(args) + 3, allocator)
-    command[0], command[1], command[2] = odx_path, GROUP_COMMAND, program
-    copy(command[3:], args)
+    command := make([]string, len(args) + 1, allocator)
+    command[0] = program
+    copy(command[1:], args)
     env = with_report_env(env, report, allocator)
     if sanitizer_dir != "" {
         log_path := fmt.aprintf("%s/log", sanitizer_dir, allocator = allocator)
         env = with_sanitizer_env(env, log_path, allocator)
     }
     desc := os.Process_Desc {
-        command = command,
+        command = group_command(odx_path, command, allocator),
         env     = env,
         stdin   = os.stdin,
         stdout  = os.stdout,
         stderr  = os.stderr,
     }
-    own_group := posix.getpgrp()
-    end, _ := run_captured(desc, {}, program_timeout(), nil, allocator, group = true)
-    foreground(own_group)
-    return end
+    return run_attached(desc, allocator)
 }
 
 @(private = "file")
@@ -374,25 +361,20 @@ settle_program :: proc(
         run_error(result, allocator, "the program %s", end.error)
         return
     }
-    if end.timed_out {
-        limit := program_timeout()
-        text := fmt.tprintf("%d s", i64(limit / time.Second))
-        if limit % time.Second != 0 {
-            text = fmt.tprintf("%d ms", i64(limit / time.Millisecond))
-        }
-        run_error(result, allocator, "the program was killed after %s; no memory report", text)
-        return
-    }
     sanitized := add_sanitizer_finding(result, pkg, sanitizer_log, main_anchor(pkg^), allocator)
     data, read_err := os.read_entire_file(report, allocator)
     if read_err != nil {
-        if !sanitized {
-            run_error(
-                result,
-                allocator,
-                "the program ended without a memory report; it may have called `_exit`",
+        if sanitized {
+            return
+        }
+        message := "the program ended without a memory report; it may have called `_exit`"
+        if status, signaled := end.status.(Signaled); signaled {
+            message = fmt.tprintf(
+                "the program died by signal %d without a memory report",
+                status.signal,
             )
         }
+        run_error(result, allocator, "%s", message)
         return
     }
     parsed, ok := parse_run_report(string(data), allocator)
@@ -473,8 +455,14 @@ run_program :: proc(
         run_error(result, allocator, "building '%s' %s", pkg.dir, message)
         return
     }
+    if stop_requested() {
+        return
+    }
     report := fmt.aprintf("%s/report", temporary_dir, allocator = allocator)
     end := start_program(odx_path, program, report, sanitizer_dir, args, allocator)
+    if stop_requested() {
+        return
+    }
     sanitizer_log := ""
     if sanitizer_dir != "" {
         sanitizer_log = read_sanitizer_log(sanitizer_dir, allocator)

@@ -65,7 +65,7 @@ parse_args_accepts_each_command :: proc(t: ^testing.T) {
         },
         {{"__format", "app/app.odin"}, Format_Child_Command{"app/app.odin"}},
         {{"__format", "--json"}, Format_Child_Command{"--json"}},
-        {{"__group", "odin", "test"}, Group_Child_Command{}},
+        {{"__group", "5", "odin", "test"}, Group_Child_Command{lifeline = 5}},
     }
     for c in cases {
         got := parse_args(c.args, context.allocator)
@@ -87,6 +87,8 @@ parse_args_reports_usage :: proc(t: ^testing.T) {
         {{"init", "--json"}, "unknown flag '--json' for 'init'; run 'odx --help'"},
         {{"__format"}, "unknown command '__format'; run 'odx --help'"},
         {{"__group"}, "unknown command '__group'; run 'odx --help'"},
+        {{"__group", "5"}, "unknown command '__group'; run 'odx --help'"},
+        {{"__group", "odin", "test"}, "unknown command '__group'; run 'odx --help'"},
         {{"__format", "a.odin", "b.odin"}, "unknown command '__format'; run 'odx --help'"},
         {{"help"}, "unknown command 'help'; run 'odx --help'"},
         {{"-h"}, "unknown command '-h'; run 'odx --help'"},

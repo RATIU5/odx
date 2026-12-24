@@ -29,7 +29,9 @@ Format_Child_Command :: struct {
     file: string,
 }
 
-Group_Child_Command :: struct {}
+Group_Child_Command :: struct {
+    lifeline: u32,
+}
 
 Help_Command :: struct {}
 
@@ -258,10 +260,14 @@ parse_group_child :: proc(
     rest: []string,
     allocator: runtime.Allocator,
 ) -> Parsed_Args {
-    if len(rest) == 0 {
+    if len(rest) < 2 {
         return usage(allocator, "unknown command '%s'", name)
     }
-    return Group_Child_Command{}
+    lifeline, ok := parse_positive(rest[0])
+    if !ok {
+        return usage(allocator, "unknown command '%s'", name)
+    }
+    return Group_Child_Command{u32(lifeline)}
 }
 
 // Decimal digits only: `strconv` also takes a sign, `_` separators and a base prefix, and doesn't

@@ -143,15 +143,17 @@ plan_sanitizer :: proc(
     binary := fmt.aprintf("%s/probe-bin", dir, allocator = allocator)
     build, _ := run_captured(
         {
-            command = {
+            command = group_command(
                 odx_path,
-                GROUP_COMMAND,
-                odin,
-                "build",
-                source_dir,
-                fmt.aprintf("-out:%s", binary, allocator = allocator),
-                "-sanitize:address",
-            },
+                {
+                    odin,
+                    "build",
+                    source_dir,
+                    fmt.aprintf("-out:%s", binary, allocator = allocator),
+                    "-sanitize:address",
+                },
+                allocator,
+            ),
         },
         {},
         SANITIZER_BUILD_TIMEOUT,
@@ -162,7 +164,7 @@ plan_sanitizer :: proc(
     reason := sanitizer_build_failure(build)
     if reason == "" {
         run, _ := run_captured(
-            {command = {odx_path, GROUP_COMMAND, binary}},
+            {command = group_command(odx_path, {binary}, allocator)},
             {},
             SANITIZER_RUN_TIMEOUT,
             nil,

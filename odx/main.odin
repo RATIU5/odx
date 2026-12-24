@@ -63,12 +63,12 @@ run :: proc() -> i32 {
     case Format_Child_Command:
         return run_format(parsed)
     case Group_Child_Command:
-        return run_group()
+        return run_group(parsed.lifeline)
     case Run_Command:
         cmd = parsed.output
-        if run_repo(parsed, &result) != nil {
-            return 2
-        }
+        catch_stop_signals()
+        open_lifeline()
+        note_err = run_repo(parsed, &result)
     case Help_Command:
         return print(HELP)
     case Version_Command:
@@ -79,16 +79,20 @@ run :: proc() -> i32 {
         return print(explain_output(parsed.rule, parsed.json, context.allocator))
     case Check_Command:
         cmd = parsed
+        catch_stop_signals()
         result, note_err = check_repo()
-        if note_err != nil {
-            return 2
-        }
     case Test_Command:
         cmd = Check_Command(parsed)
+        catch_stop_signals()
+        open_lifeline()
         result, note_err = test_repo()
-        if note_err != nil {
-            return 2
-        }
+    }
+    release_stop_signals()
+    if stop_requested() {
+        return stopped_exit_code()
+    }
+    if note_err != nil {
+        return 2
     }
     if write_result(os.to_writer(os.stdout), os.to_writer(os.stderr), result, cmd) != nil {
         return 2
@@ -274,12 +278,12 @@ check :: proc(
         format := start_format(root, packages, &budget, context.allocator)
         defer free(format, context.allocator)
         finish_compile(checks, packages, result, context.allocator)
-        if len(result.errors) > 0 {
+        if len(result.errors) > 0 || stop_requested() {
             abandon_format(format)
             return
         }
         finish_format(format, packages, result, context.allocator)
-        if len(result.errors) > 0 {
+        if len(result.errors) > 0 || stop_requested() {
             return
         }
         add_file_findings(packages, result)

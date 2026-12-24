@@ -202,6 +202,8 @@ pool_worker :: proc($Run: typeid) -> proc(pool: ^Pool(Run), worker: u32, has_slo
         }
 }
 
+// TODO-UPDATE-COMMENT: a stop signal to odx also ends the wait
+// ---
 // False when `stop` is set first. A stopped worker then ends without a slot, which another pool's
 // child may hold for as long as its timeout. `held` says the worker has a slot already.
 @(private = "file")
@@ -209,7 +211,7 @@ take_slot :: proc(budget: ^Child_Budget, stop: ^bool, held: bool) -> bool {
     held := held
     // odx:ignore loop-bound ends when the pool stop flag is set
     for {
-        if sync.atomic_load(stop) {
+        if sync.atomic_load(stop) || stop_requested() {
             if held {
                 sync.sema_post(&budget.slots)
             }
@@ -265,9 +267,10 @@ PIPE_CAPACITY :: 1 << 20
 
 // How long odx first sleeps for a child that closed its streams and hasn't ended. The sleep doubles
 // up to `KILL_POLL`.
-@(private = "file")
 END_POLL :: 50 * time.Microsecond
 
+// TODO-UPDATE-COMMENT: a stop signal to odx also ends the child
+// ---
 // Runs `desc.command` until it ends, until `limit` is used up per `charge_poll`, or until `killed`
 // is set when one is given. It kills the child in the last two cases and reaps it in all three.
 // `ended` is false only when `killed` ended the wait, and the child then has no `end` to read.
@@ -293,6 +296,9 @@ run_captured :: proc(
         }
     }
     assert(stream_cap > 0)
+    if stop_requested() {
+        return
+    }
     ended = true
     desc := desc
     readers, writers: [Stream]^os.File
@@ -343,7 +349,7 @@ run_captured :: proc(
     polled := time.tick_now()
     sleep := END_POLL
     for child_ended := false; !child_ended; {
-        ended = killed == nil || !sync.atomic_load(killed)
+        ended = !stop_requested() && (killed == nil || !sync.atomic_load(killed))
         end.timed_out = left <= 0
         _, over_cap := pipes.over.?
         errored := read_errno != nil || wait_errno != nil
@@ -500,7 +506,7 @@ drain_pipes :: proc(
 
 // How the child ended, without reaping it. Without `block`, `ended` is false for a child that still
 // runs.
-@(private = "file", require_results)
+@(require_results)
 child_ending :: proc(
     pid: posix.pid_t,
     block: bool,
@@ -527,8 +533,12 @@ child_ending :: proc(
             return
         case info.si_code.chld == .EXITED:
             return Exited{info.si_status}, true, nil
+        case info.si_code.chld == .KILLED || info.si_code.chld == .DUMPED:
+            return Signaled{info.si_status}, true, nil
+        case !block:
+            return
         }
-        return Signaled{info.si_status}, true, nil
+        time.sleep(END_POLL)
     }
 }
 
@@ -556,7 +566,6 @@ run_child :: proc(
     )
 }
 
-@(private = "file")
 kill_child :: proc(pid: posix.pid_t, group: bool) {
     if group {
         _ = posix.killpg(pid, .SIGKILL)

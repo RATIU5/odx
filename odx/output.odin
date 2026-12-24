@@ -54,7 +54,7 @@ Exit 0 from --version means the odx binary runs, not that odx check will.
 Exit codes:
   0  No findings.
   1  At least one finding.
-  2  An error: odx can't give a trustworthy result.
+  2  An error: odx can't give a trustworthy result. A signal N that stops odx gives 128+N.
 
 Error codes, printed on stderr as "odx: error: <code>: <message>":
   usage                 The command line is wrong.

@@ -1,12 +1,10 @@
 package odx
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:mem/virtual"
 import "core:os"
 import "core:strings"
-import "core:sys/posix"
 import "core:time"
 
 TEST_TIMEOUT :: 120 * time.Second
@@ -420,42 +418,16 @@ run_tests :: proc(
         }
         out := fmt.aprintf("%s/%d", out_dir, i, allocator = scratch)
         command := test_command(odin, dir, out, config, plan.enabled, scratch)
-        pool_config.commands[i] = make([]string, len(command) + 2, scratch)
-        pool_config.commands[i][0], pool_config.commands[i][1] = odx_path, GROUP_COMMAND
-        copy(pool_config.commands[i][2:], command)
+        pool_config.commands[i] = group_command(odx_path, command, scratch)
     }
     pool: Pool(Test_Run)
     start_pool(&pool, pool_config, scratch)
     join_pool(&pool)
     defer destroy_pool(&pool)
     assert(len(pool.runs) == len(selected))
-    settle_test_runs(packages, selected, pool.runs, root, pool.config.timeout, result, allocator)
-    return
-}
-
-run_group :: proc() -> i32 {
-    command := os.args[2:]
-    if posix.setpgid(0, 0) != .OK {
-        _, _ = os.write_string(os.stderr, "odx: can't start a process group for the tests\n")
-        return 126
-    }
-    foreground(posix.getpgrp())
-    argv := make([]cstring, len(command) + 1, context.temp_allocator)
-    for arg, i in command {
-        argv[i] = strings.clone_to_cstring(arg, context.temp_allocator)
-    }
-    posix.execvp(argv[0], raw_data(argv))
-    message := fmt.tprintf("odx: can't run '%s': %s\n", command[0], posix.strerror(posix.errno()))
-    _, _ = os.write_string(os.stderr, message)
-    return 127
-}
-
-foreground :: proc(group: posix.pid_t) {
-    if !posix.isatty(posix.STDIN_FILENO) {
+    if stop_requested() {
         return
     }
-    ttou := i32(posix.Signal.SIGTTOU)
-    previous := libc.signal(ttou, cast(proc "c" (_: i32))libc.SIG_IGN)
-    _ = posix.tcsetpgrp(posix.STDIN_FILENO, group)
-    libc.signal(ttou, previous)
+    settle_test_runs(packages, selected, pool.runs, root, pool.config.timeout, result, allocator)
+    return
 }
