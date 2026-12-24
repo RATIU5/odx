@@ -1,0 +1,15 @@
+--- stdout
+app/c.odin:4:1: no-recursion: `loop_a` is recursive: loop_a -> turn -> loop_a
+app/c.odin:11:1: no-recursion: `turn` is recursive: turn -> loop_a -> turn
+app/group.odin:8:1: no-recursion: `fact_i32` is recursive: fact_i32 -> fact_i32
+app/group.odin:23:1: no-recursion: `aliased` is recursive: aliased -> aliased
+app/group.odin:31:1: no-recursion: `dispatch` is recursive: dispatch -> any_i32 -> dispatch
+app/group.odin:40:1: no-recursion: `any_i32` is recursive: any_i32 -> dispatch -> any_i32
+app/nested.odin:4:5: no-recursion: `inner` is recursive: inner -> inner
+app/nested.odin:13:5: no-recursion: `in_when` is recursive: in_when -> in_when
+app/nested.odin:20:1: no-recursion: `unused_generic` is recursive: unused_generic -> unused_generic
+app/nested.odin:24:1: no-recursion: `other_target` is recursive: other_target -> other_target
+odx: 10 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1
