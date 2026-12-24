@@ -276,6 +276,30 @@ the_notes_name_the_exit_status_the_exit_kind_and_the_peak :: proc(t: ^testing.T)
     }
 }
 
+@(test)
+a_signal_death_with_nothing_reported_is_an_error :: proc(t: ^testing.T) {
+    shown := []Finding{{rule = .Bad_Free}}
+    held := []Finding{{rule = .Bad_Free, held_back = true}}
+    died := "running 'app' died by signal 6"
+    cases := []struct {
+        status:    Child_Status,
+        sanitized: bool,
+        added:     []Finding,
+        want:      string,
+    } {
+        {Signaled{6}, false, nil, died},
+        {Signaled{6}, false, held, died},
+        {Signaled{6}, false, shown, ""},
+        {Signaled{6}, true, nil, ""},
+        {Exited{0}, false, nil, ""},
+        {Exited{3}, false, nil, ""},
+    }
+    for c in cases {
+        got := read_program_death("app", c.status, c.sanitized, c.added, context.temp_allocator)
+        testing.expect_value(t, got, c.want)
+    }
+}
+
 @(private = "file")
 asan_log :: proc(file: string) -> string {
     return fmt.tprintf(

@@ -361,6 +361,7 @@ settle_program :: proc(
         run_error(result, allocator, "the program %s", end.error)
         return
     }
+    found_before := len(result.findings)
     sanitized := add_sanitizer_finding(result, pkg, sanitizer_log, main_anchor(pkg^), allocator)
     data, read_err := os.read_entire_file(report, allocator)
     if read_err != nil {
@@ -383,6 +384,11 @@ settle_program :: proc(
         return
     }
     add_run_findings(result, pkg, parsed, root, main_anchor(pkg^), allocator)
+    added := result.findings[found_before:]
+    if died := read_program_death(pkg.dir, end.status, sanitized, added, allocator); died != "" {
+        run_error(result, allocator, "%s", died)
+        return
+    }
     add_run_notes(result, parsed, end.status, allocator)
 }
 

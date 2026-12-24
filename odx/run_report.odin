@@ -261,6 +261,31 @@ add_sanitizer_finding :: proc(
     return
 }
 
+@(require_results)
+read_program_death :: proc(
+    dir: string,
+    status: Child_Status,
+    sanitized: bool,
+    added: []Finding,
+    allocator: runtime.Allocator,
+) -> string {
+    signaled, died := status.(Signaled)
+    if !died || sanitized {
+        return ""
+    }
+    for finding in added {
+        if !finding.held_back {
+            return ""
+        }
+    }
+    return fmt.aprintf(
+        "running '%s' died by signal %d",
+        dir,
+        signaled.signal,
+        allocator = allocator,
+    )
+}
+
 add_run_notes :: proc(
     result: ^Result,
     report: Run_Report,
