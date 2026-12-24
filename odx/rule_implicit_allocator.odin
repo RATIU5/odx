@@ -31,8 +31,11 @@ add_allocator_findings :: proc(
                 continue
             }
             named := named_args(file.ir.items[at + 1:])
-            callee, known := find_callee(sem, sources, entity)
             positional := item.arg_count - u32(len(named))
+            if !may_omit_allocator(params[:], positional) {
+                continue
+            }
+            callee, known := find_callee(sem, sources, entity)
             fallback, omitted := omitted_allocator(params[:], callee, known, positional, named)
             if !omitted {
                 continue
@@ -55,6 +58,19 @@ named_args :: proc(after: []IR_Item) -> []IR_Item {
         count += 1
     }
     return after[:count]
+}
+
+@(private = "file", require_results)
+may_omit_allocator :: proc(params: []string, positional: u32) -> bool {
+    variadic_before := false
+    for param, i in params {
+        allocator, variadic := param_kind(param)
+        if allocator && (variadic_before || u32(i) >= positional) {
+            return true
+        }
+        variadic_before ||= variadic
+    }
+    return false
 }
 
 @(private = "file", require_results)
