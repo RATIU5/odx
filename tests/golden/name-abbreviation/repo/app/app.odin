@@ -25,3 +25,8 @@ joined :: proc(src_str: []string, kind: Msg_Kind) -> (ret: string) {
 foreign _ {
     strlen :: proc(str: cstring) -> uint ---
 }
+
+Wire :: struct {
+    // odx:ignore name-abbreviation mirrors the wire format
+    msg: string,
+}

@@ -15,3 +15,6 @@ total_length :: proc(min_length: i32, lengths: []i32) -> (length_total: i32) {
     }
     return
 }
+
+// odx:ignore name-qualifier-order mirrors the C constant
+MIN_WIRE :: 4
