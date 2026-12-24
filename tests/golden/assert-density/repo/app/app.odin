@@ -38,3 +38,21 @@ in_a_test :: proc(t: ^testing.T) {
     xs := []i64{1, 2, 3, 4}
     testing.expect_value(t, xs[0] + xs[1] + xs[2] + xs[3], 10)
 }
+
+accumulate :: proc(xs: []i64, x: i64) -> (total: i64) {
+    total += x
+    total -= x
+    total *= x
+    total |= x
+    tail := xs[1:]
+    head := xs[:1]
+    _, _ = tail, head
+    return
+}
+
+whole :: proc(xs: []i64) -> ([]i64, []i64, []i64) {
+    ok := true
+    ok &&= false
+    ok ||= true
+    return xs[:], xs[:], xs[:]
+}

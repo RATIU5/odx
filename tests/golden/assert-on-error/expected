@@ -5,7 +5,9 @@ app/app.odin:29:5: assert-on-error: `assert` tests an error result
 app/app.odin:30:5: assert-on-error: `assert` tests an error result
 app/app.odin:30:12: assert-pure: `assert` calls `f`, which may change state, so turning asserts off changes the program
 app/app.odin:31:5: assert-on-error: `assert` tests an error result
-odx: 6 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+app/app.odin:40:9: assert-on-error: `assert` tests an error result
+app/app.odin:44:9: assert-on-error: `assert` tests an error result
+odx: 8 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 3, the running compiler and every package strict
 --- exit 1

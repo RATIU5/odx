@@ -160,6 +160,7 @@ run :: proc() -> i32 {
         }
         free_all(context.temp_allocator)
     }
+    assert(passed + failed <= len(entries))
     fmt.printfln("golden: %d passed, %d failed, %d rerun", passed, failed, rerun)
     if failed > 0 || passed == 0 {
         return 1
@@ -440,6 +441,7 @@ write_stream :: proc(b: ^strings.Builder, name, raw: string, placeholders: Place
 }
 
 hide_digits_after :: proc(text, prefix, with: string, allocator: runtime.Allocator) -> string {
+    assert(len(prefix) > 0)
     b := strings.builder_make(allocator)
     rest := text
     // odx:ignore loop-bound each pass consumes input and it ends when no match is left
@@ -472,6 +474,7 @@ expand :: proc(value: string, env: []string, tests_dir: string) -> string {
         if open < 0 || close < 0 {
             break
         }
+        assert(close >= 2)
         name := rest[open + 2:open + close]
         _, _ = strings.write_string(&b, rest[:open])
         _, _ = strings.write_string(&b, tests_dir if name == "ODX_TESTS" else lookup(env, name))

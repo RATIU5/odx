@@ -33,3 +33,22 @@ locals :: proc() {
     ensure(err == nil)
     ensure(f() == nil)
 }
+
+branch :: proc() {
+    err := f()
+    if err != nil {
+        assert(false, "dropped")
+    }
+    if f() == .None {
+    } else {
+        assert(false)
+    }
+    if err != nil {
+        ensure(false)
+    }
+    if err == nil {
+        for _ in 0 ..< 3 {
+            assert(false)
+        }
+    }
+}
