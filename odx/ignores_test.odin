@@ -139,8 +139,9 @@ line_ignore_wins_over_a_file_ignore :: proc(t: ^testing.T) {
         pkg.files[0].resolved = true
         result: Result
         for line in c.lines {
-            _, _ = append(
-                &result.findings,
+            add_rule_finding(
+                &result,
+                &pkg,
                 Finding{path = "p.odin", line = line, col = 1, rule = .Line_Length},
             )
         }

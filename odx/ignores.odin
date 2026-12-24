@@ -495,7 +495,6 @@ line_of :: proc(line_starts: []u32, offset: u32) -> u32 {
 }
 
 apply_ignores :: proc(packages: []Package, result: ^Result) {
-    drop_ignored(packages, result)
     for &pkg in packages {
         for file in pkg.files {
             ran := rules_that_ran(file)
@@ -525,37 +524,6 @@ mark_resolved :: proc(pkg: ^Package, sem: Semantics, root: string) {
         _, mapped := sem_file_index(sem, root, file)
         file.resolved ||= mapped
     }
-}
-
-drop_ignored :: proc(packages: []Package, result: ^Result) {
-    files := make(map[string]^Source_File, context.temp_allocator)
-    for &pkg in packages {
-        for &file in pkg.files {
-            if len(file.ignores) > 0 {
-                files[file.path] = &file
-            }
-        }
-    }
-    if len(files) == 0 {
-        return
-    }
-    kept := 0
-    for f in result.findings {
-        file, has := files[f.path]
-        if has && RULES[f.rule].ignore == .With_Reason && !f.unignorable {
-            if ignore := last_covering(file.ignores[:], f); ignore != nil {
-                ignore.used = true
-                if !f.held_back {
-                    result.ignored += 1
-                }
-                continue
-            }
-        }
-        assert(kept < len(result.findings))
-        result.findings[kept] = f
-        kept += 1
-    }
-    resize(&result.findings, kept)
 }
 
 // The ignore in `pkg` that would suppress `f`, or nil.

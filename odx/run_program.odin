@@ -352,6 +352,7 @@ run_error :: proc(result: ^Result, allocator: runtime.Allocator, format: string,
 @(private = "file")
 settle_program :: proc(
     result: ^Result,
+    packages: []Package,
     pkg: ^Package,
     root, report, sanitizer_log: string,
     end: Child_End,
@@ -383,7 +384,7 @@ settle_program :: proc(
         run_error(result, allocator, "odx can't read the program's memory report")
         return
     }
-    add_run_findings(result, pkg, parsed, root, main_anchor(pkg^), allocator)
+    add_run_findings(result, packages, pkg, parsed, root, main_anchor(pkg^), allocator)
     added := result.findings[found_before:]
     if died := read_program_death(pkg.dir, end.status, sanitized, added, allocator); died != "" {
         run_error(result, allocator, "%s", died)
@@ -417,6 +418,7 @@ make_sanitizer_dir :: proc(
 run_program :: proc(
     odin, root: string,
     config: Config,
+    packages: []Package,
     pkg: ^Package,
     args: []string,
     result: ^Result,
@@ -491,6 +493,6 @@ run_program :: proc(
         sanitizer_log = read_sanitizer_log(sanitizer_dir, allocator)
         _ = os.write_string(os.stderr, sanitizer_log) or_return
     }
-    settle_program(result, pkg, root, report, sanitizer_log, end, allocator)
+    settle_program(result, packages, pkg, root, report, sanitizer_log, end, allocator)
     return
 }

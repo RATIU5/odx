@@ -169,6 +169,7 @@ run_site_finding :: proc(
 
 add_run_findings :: proc(
     result: ^Result,
+    packages: []Package,
     pkg: ^Package,
     report: Run_Report,
     root: string,
@@ -178,7 +179,7 @@ add_run_findings :: proc(
     for site in report.bad_frees {
         what := fmt.aprintf("bad free in `%s`", site.proc_name, allocator = allocator)
         finding := run_site_finding(site, root, anchor, .Bad_Free, what, allocator)
-        add_rule_finding(result, pkg, finding)
+        add_rule_finding(result, site_owner(packages, finding.path, pkg), finding)
     }
     if report.exit == .Panic || report.exit == .Signal {
         return
@@ -200,9 +201,20 @@ add_run_findings :: proc(
             allocator = allocator,
         )
         finding := run_site_finding(site, root, anchor, .Memory_Leak, what, allocator)
-        add_rule_finding(result, pkg, finding)
+        add_rule_finding(result, site_owner(packages, finding.path, pkg), finding)
         first = end
     }
+}
+
+@(private = "file")
+site_owner :: proc(packages: []Package, path: string, fallback: ^Package) -> ^Package {
+    dir := package_dir(path)
+    for &p in packages {
+        if p.dir == dir {
+            return &p
+        }
+    }
+    return fallback
 }
 
 @(private = "file")

@@ -217,6 +217,7 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
         odin,
         repo.root,
         config,
+        packages[:],
         &packages[index],
         args,
         result,
@@ -225,7 +226,6 @@ run_repo :: proc(cmd: Run_Command, result: ^Result) -> (note_err: os.Error) {
     if len(result.errors) > 0 {
         return
     }
-    drop_ignored(packages[:], result)
     sort_and_dedupe_findings(&result.findings)
     assign_finding_keys(result.findings[:], context.allocator)
     return

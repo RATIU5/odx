@@ -140,7 +140,7 @@ a_leak_becomes_a_finding_at_its_site_with_bytes_summed_per_site :: proc(t: ^test
     report, _ := parse_run_report(text, context.temp_allocator)
     result := new_result()
     pkg := app_package()
-    add_run_findings(&result, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
+    add_run_findings(&result, nil, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
     sort_and_dedupe_findings(&result.findings)
 
     testing.expect_value(t, len(result.findings), 2)
@@ -169,7 +169,7 @@ a_site_outside_the_repo_anchors_at_main_and_keeps_the_site_in_the_message :: pro
     report, _ := parse_run_report(text, context.temp_allocator)
     result := new_result()
     pkg := app_package()
-    add_run_findings(&result, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
+    add_run_findings(&result, nil, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
     sort_and_dedupe_findings(&result.findings)
 
     testing.expect_value(t, len(result.findings), 2)
@@ -205,7 +205,7 @@ a_panic_or_signal_exit_reports_bad_frees_but_not_live_allocations :: proc(t: ^te
         testing.expect(t, ok)
         result := new_result()
         pkg := app_package()
-        add_run_findings(&result, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
+        add_run_findings(&result, nil, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
 
         testing.expectf(t, len(result.findings) == 1, "%s: got %v", kind, result.findings)
         if len(result.findings) == 1 {
@@ -221,7 +221,7 @@ an_exit_through_os_exit_still_reports_live_allocations_as_leaks :: proc(t: ^test
     report, _ := parse_run_report(text, context.temp_allocator)
     result := new_result()
     pkg := app_package()
-    add_run_findings(&result, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
+    add_run_findings(&result, nil, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
     testing.expect_value(t, len(result.findings), 1)
 }
 
@@ -231,10 +231,52 @@ a_pending_package_holds_the_findings_back :: proc(t: ^testing.T) {
     result := new_result()
     pkg := app_package()
     pkg.status = .Pending
-    add_run_findings(&result, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
+    add_run_findings(&result, nil, &pkg, report, "/repo", ANCHOR, context.temp_allocator)
     testing.expect_value(t, len(result.findings), 3)
     for f in result.findings {
         testing.expect(t, f.held_back)
+    }
+}
+
+@(test)
+a_site_takes_the_status_and_ignores_of_its_own_package :: proc(t: ^testing.T) {
+    text :=
+        "odx-run-report 1\nexit\tnormal\npeak\t9\nallocs\t1\n" +
+        "leak\t/repo/lib/l.odin\t3\t5\tmake_box\t4\n" +
+        "end\n"
+    report, _ := parse_run_report(text, context.temp_allocator)
+    covers := []Line_Run{{3, 3}}
+    cases := []struct {
+        app:     Package_Status,
+        lib:     Package_Status,
+        ignored: bool,
+    }{{.Pending, .Strict, false}, {.Strict, .Pending, false}, {.Strict, .Strict, true}}
+    for c in cases {
+        result := new_result()
+        packages := []Package{app_package(), {dir = "lib", status = c.lib}}
+        packages[0].status = c.app
+        packages[1].files = make([dynamic]Source_File, context.temp_allocator)
+        _, _ = append(&packages[1].files, Source_File{path = "lib/l.odin"})
+        if c.ignored {
+            file := &packages[1].files[0]
+            file.ignores = make([dynamic]Ignore, context.temp_allocator)
+            _, _ = append(&file.ignores, Ignore{rules = {.Memory_Leak}, covers = covers})
+        }
+        add_run_findings(
+            &result,
+            packages,
+            &packages[0],
+            report,
+            "/repo",
+            ANCHOR,
+            context.temp_allocator,
+        )
+        if c.ignored {
+            testing.expect_value(t, len(result.findings), 0)
+            testing.expect_value(t, result.ignored, 1)
+        } else if testing.expectf(t, len(result.findings) == 1, "%v", c) {
+            testing.expectf(t, result.findings[0].held_back == (c.lib == .Pending), "%v", c)
+        }
     }
 }
 
