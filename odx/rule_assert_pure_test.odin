@@ -178,6 +178,40 @@ an_assert_that_only_reads_is_not_reported :: proc(t: ^testing.T) {
 }
 
 @(private = "file")
+BUILTIN_SOURCE :: `package fx
+
+import "base:intrinsics"
+
+reads :: proc(z: complex64, x: u64, v: [4]f32) {
+    assert(intrinsics.type_is_integer(u64))
+    assert(typeid_of(u64) != nil)
+    assert(type_info_of(u64) != nil)
+    assert(complex(1, 2) != z)
+    assert(quaternion(x = 1, y = 0, z = 0, w = 0) != 0)
+    assert(swizzle(v, 1, 0).x > 0)
+    assert(intrinsics.count_ones(x) > 0)
+    assert(intrinsics.count_zeros(x) > 0)
+    assert(intrinsics.count_trailing_zeros(x) > 0)
+    assert(intrinsics.count_leading_zeros(x) > 0)
+    assert(intrinsics.reverse_bits(x) > 0)
+    assert(intrinsics.byte_swap(x) > 0)
+}
+
+writes :: proc(p: ^u64) {
+    assert(intrinsics.atomic_add(p, 1) > 0)
+}
+`
+
+@(test)
+a_builtin_that_cannot_change_state_is_not_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = BUILTIN_SOURCE}})
+    want := []string{pure_line(21, "intrinsics.atomic_add")}
+    got := rule_lines(&fx, .Assert_Pure)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}
+
+@(private = "file")
 PURE_FORMS_SOURCE :: `package fx
 
 import rt "base:runtime"

@@ -43,6 +43,7 @@ check_wide_directories :: proc(packages: []Package, scratch: runtime.Allocator) 
             holders[parent_dir(dir)] += 1
         }
     }
+    assert(len(holders) <= len(seen))
     for &p in packages {
         members := u32(len(p.files)) + holders[p.dir]
         if len(p.files) == 0 || members <= WIDE_DIRECTORY_LIMIT {

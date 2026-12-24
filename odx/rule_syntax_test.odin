@@ -583,19 +583,59 @@ assert_density_counts_index_arithmetic_and_dereference_operations :: proc(t: ^te
                 {{3, 1, density_message(f, 6)}},
             },
             {
-                "comparisons, logic, compound assignment, unary, slices and casts",
+                "comparisons, logic, logical assignment, unary, whole slices and casts",
                 strings.concatenate(
                     {
                         head,
-                        "    x := -i\n    x += 1\n    x -= 1\n    x *= 2\n    s := a[1:2]\n",
-                        "    y := int(i)\n    z := cast(int)i\n    w := ~i\n",
+                        "    x := -i\n    s := a[:]\n    b := i < 1\n    b &&= i > 0\n",
+                        "    b ||= i > 0\n    y := int(i)\n    z := cast(int)i\n    w := ~i\n",
                         "    ok := i < 1 && i > 2 || i == 3 || i != 4 || i <= 5 || i >= 6\n",
-                        "    _, _, _, _, _, _ = x, s, y, z, w, ok\n}\n",
+                        "    _, _, _, _, _, _, _ = x, s, b, y, z, w, ok\n}\n",
                     },
                     context.temp_allocator,
                 ),
                 "a.odin",
                 {},
+            },
+        },
+    )
+}
+
+@(test)
+assert_density_counts_compound_assignments_and_bounded_slices :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    head := "package a\n\nf :: proc(a: []int, i: int) {\n"
+    f := "`f`"
+    expect_density(
+        t,
+        {
+            {
+                "every compound arithmetic and bit assignment",
+                strings.concatenate(
+                    {
+                        head,
+                        "    x := i\n    x += i\n    x -= i\n    x *= i\n    x /= i\n",
+                        "    x %= i\n    x %%= i\n    x <<= 1\n    x >>= 1\n    x &= i\n",
+                        "    x |= i\n    x ~= i\n    x &~= i\n    _ = x\n}\n",
+                    },
+                    context.temp_allocator,
+                ),
+                "a.odin",
+                {{3, 1, density_message(f, 12)}},
+            },
+            {
+                "slices with a bound",
+                strings.concatenate(
+                    {
+                        head,
+                        "    x, y, z := a[1:], a[:2], a[1:2]\n",
+                        "    u, v, w := a[i:], a[:i], a[i:i]\n",
+                        "    _, _, _, _, _, _ = x, y, z, u, v, w\n}\n",
+                    },
+                    context.temp_allocator,
+                ),
+                "a.odin",
+                {{3, 1, density_message(f, 6)}},
             },
         },
     )

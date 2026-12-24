@@ -251,6 +251,7 @@ split_top_level :: proc(text: string, parts: ^[dynamic]string) {
             }
         }
     }
+    assert(start <= len(text))
     _, _ = append(parts, strings.trim_space(text[start:]))
 }
 

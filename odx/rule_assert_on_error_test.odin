@@ -64,9 +64,9 @@ main :: proc() {
 `
 
 @(private = "file")
-error_line :: proc(line: u32, held: bool = false) -> string {
+error_line :: proc(line: u32, held: bool = false, column: u32 = 5) -> string {
     suffix := " held back" if held else ""
-    return fmt.tprintf("main.odin:%d:5 `assert` tests an error result%s", line, suffix)
+    return fmt.tprintf("main.odin:%d:%d `assert` tests an error result%s", line, column, suffix)
 }
 
 @(test)
@@ -215,4 +215,94 @@ every_stripped_assert_form_that_tests_an_error_result_is_reported :: proc(t: ^te
     }
     got := rule_lines(&fx, .Assert_On_Error)
     testing.expectf(t, slice.equal(got, want[:]), "got %v", got)
+}
+
+@(private = "file")
+BRANCH_SOURCE :: `package fx
+
+Error :: enum {
+    None,
+    Bad,
+}
+
+Vtable :: struct {
+    open: proc() -> Error,
+}
+
+f :: proc() -> Error {
+    return nil
+}
+
+dropped :: proc(t: Vtable) {
+    err := f()
+    if err != nil {
+        assert(false, "x")
+    }
+    if f() == .Bad {
+        assert(false, "y")
+    }
+    if t.open() != nil {
+        assert(false)
+    }
+    if err == nil {
+    } else {
+        assert(false)
+    }
+    if e := f(); e != nil {
+        when true {
+            assert(false)
+        }
+    }
+    if err == .None {
+    } else if err == .Bad {
+    } else {
+        assert(false)
+    }
+}
+
+kept :: proc(t: Vtable, n: int) {
+    err := f()
+    if err != nil {
+        ensure(false)
+    }
+    if n > 0 {
+        assert(false)
+    }
+    if t.open == nil {
+        assert(false)
+    }
+    if err == nil {
+        switch n {
+        case 0:
+            assert(false)
+        }
+        for _ in 0 ..< n {
+            assert(false)
+        }
+        if n > 1 {
+            assert(false)
+        }
+    }
+    if err != nil {
+        assert(n > 0)
+    }
+}
+`
+
+@(test)
+an_assert_false_in_a_branch_on_an_error_result_is_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = BRANCH_SOURCE}})
+    want := []string {
+        error_line(19, column = 9),
+        error_line(22, column = 9),
+        error_line(25, column = 9),
+        error_line(29, column = 9),
+        error_line(33, column = 13),
+        error_line(39, column = 9),
+    }
+    got := rule_lines(&fx, .Assert_On_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+    impure := rule_lines(&fx, .Assert_Pure)
+    testing.expectf(t, len(impure) == 0, "got %v", impure)
 }

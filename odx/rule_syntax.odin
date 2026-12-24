@@ -401,6 +401,26 @@ count_density :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         return nil
     case ^ast.Index_Expr, ^ast.Deref_Expr:
         count.ops += 1
+    case ^ast.Slice_Expr:
+        if n.low != nil || n.high != nil {
+            count.ops += 1
+        }
+    case ^ast.Assign_Stmt:
+        #partial switch n.op.kind {
+        case .Add_Eq,
+             .Sub_Eq,
+             .Mul_Eq,
+             .Quo_Eq,
+             .Mod_Eq,
+             .Mod_Mod_Eq,
+             .Shl_Eq,
+             .Shr_Eq,
+             .And_Eq,
+             .Or_Eq,
+             .Xor_Eq,
+             .And_Not_Eq:
+            count.ops += 1
+        }
     case ^ast.Binary_Expr:
         if is_constant(n) {
             return nil

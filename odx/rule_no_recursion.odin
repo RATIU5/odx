@@ -290,6 +290,7 @@ is_shadowed :: proc(items: []IR_Item, call: IR_Item, own: u32) -> bool {
 
 @(require_results)
 cycle_paths :: proc(names: []string, edges: [][]u32, allocator: runtime.Allocator) -> []string {
+    assert(len(names) == len(edges))
     n := u32(len(names))
     paths := make([]string, n, allocator)
     adj := sorted_edges(names, edges, allocator)

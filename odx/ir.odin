@@ -65,6 +65,7 @@ IR_Item_Kind :: enum u8 {
     Declared,
     Sent_Ident,
     Named_Arg,
+    Branch_Call,
 }
 
 IR_Item_Flag :: enum u8 {
@@ -805,6 +806,7 @@ visit_call :: proc(low: ^Lowering, node: ^ast.Node, n: ^ast.Call_Expr) {
     if is_first && assert_callee_kind(low.asserts, n.expr) == .Assert {
         low.assert_call = node
         low.condition = n.args[0]
+        add_branch_tests(low, n.args[0])
     }
     add_named_args(low, n.args)
     add_call_handoffs(low, n)
@@ -978,6 +980,7 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
     if is_selected_field(low, ident) || is_member_name(low, ident) {
         return
     }
+    assert(len(low.open) > 0)
     conditioned, claimed := false, false
     #reverse for node, i in low.open[:len(low.open) - 1] {
         child := low.open[i + 1]

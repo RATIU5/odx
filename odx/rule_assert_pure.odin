@@ -23,6 +23,17 @@ PURE_BUILTINS := [?]string {
     "jmag",
     "kmag",
     "conj",
+    "complex",
+    "quaternion",
+    "swizzle",
+    "typeid_of",
+    "type_info_of",
+    "count_ones",
+    "count_zeros",
+    "count_trailing_zeros",
+    "count_leading_zeros",
+    "reverse_bits",
+    "byte_swap",
 }
 
 @(private = "file", rodata)
@@ -113,6 +124,7 @@ is_assert_call :: proc(sem: Semantics, file: u32, item: IR_Item) -> bool {
 
 @(require_results)
 assert_args :: proc(items: []IR_Item, assert_at: u32) -> []IR_Item {
+    assert(assert_at < u32(len(items)))
     end := assert_at + 1
     for end < u32(len(items)) && items[end].in_assert == items[assert_at].offset {
         end += 1
@@ -132,7 +144,7 @@ may_change_state :: proc(sem: Semantics, file: u32, args: []IR_Item, call: IR_It
     case .Type:
         exempt = true
     case .Builtin:
-        exempt = slice.contains(PURE_BUILTINS[:], e.name)
+        exempt = slice.contains(PURE_BUILTINS[:], e.name) || strings.has_prefix(e.name, "type_")
     case .Procedure, .Group:
         exempt = has_pure_prefix(e.name) || is_pure_qualified(e)
     }

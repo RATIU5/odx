@@ -423,6 +423,7 @@ write_stderr_tail :: proc(b: ^strings.Builder, stderr: string) {
             line_count += 1
         }
     }
+    assert(start == 0 || line_count > STDERR_LINES_SHOWN)
     if start > 0 {
         fmt.sbprintf(b, "; the last %d of its %d stderr lines:", STDERR_LINES_SHOWN, line_count)
     } else {

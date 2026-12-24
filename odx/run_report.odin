@@ -192,6 +192,7 @@ add_run_findings :: proc(
             bytes += leaks[end].bytes
             end += 1
         }
+        assert(end > first)
         site := leaks[first].site
         what := fmt.aprintf(
             "%d %s leaked by `%s` when the program ended",

@@ -485,6 +485,7 @@ sort_leaks :: proc(events: []Test_Event) {
             events[end].test == events[start].test {
             end += 1
         }
+        assert(end > start)
         slice.sort_by(events[start:end], leak_less)
         start = end
     }

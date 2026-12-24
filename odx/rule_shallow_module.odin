@@ -146,6 +146,7 @@ count_shown :: proc(
             }
         }
     }
+    assert(count.shown <= count.working)
     return
 }
 
