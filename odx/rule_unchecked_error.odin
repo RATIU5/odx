@@ -91,6 +91,12 @@ add_shallow_findings :: proc(
 }
 
 @(private = "file")
+Drop :: struct {
+    rule:    Rule,
+    dropped: bool,
+}
+
+@(private = "file")
 add_unchecked_errors :: proc(
     found: ^[dynamic]Finding,
     pkg: ^Package,
@@ -98,6 +104,7 @@ add_unchecked_errors :: proc(
     root: string,
     sources: ^Source_Cache,
 ) {
+    drops := make(map[u32]Drop, sources.allocator)
     for &file in pkg.files {
         if !file.parsed || file.ir.degraded {
             continue
@@ -114,8 +121,12 @@ add_unchecked_errors :: proc(
             if !resolved || entity_kind(sem, entity) != .Procedure {
                 continue
             }
-            rule, dropped := dropped_error_rule(sem, entity, sources)
-            if !dropped {
+            drop, known := drops[entity]
+            if !known {
+                drop.rule, drop.dropped = dropped_error_rule(sem, entity, sources)
+                drops[entity] = drop
+            }
+            if !drop.dropped {
                 continue
             }
             pos := tokenizer.Pos {
@@ -123,12 +134,12 @@ add_unchecked_errors :: proc(
                 line   = int(item.line),
             }
             line, col := source_position(file.ir.source, pos)
-            kind := "an allocator error" if rule == .Unchecked_Allocator_Error else "an error"
+            kind := "an allocator error" if drop.rule == .Unchecked_Allocator_Error else "an error"
             finding := Finding {
                 path    = file.path,
                 line    = line,
                 col     = col,
-                rule    = rule,
+                rule    = drop.rule,
                 message = fmt.aprintf(
                     "`%s` returns %s that this call drops",
                     item.name,
@@ -159,8 +170,8 @@ dropped_error_rule :: proc(
             required = true
             continue
         }
-        e := sem.entities[entity]
-        if has_optional_allocator_error(source_text(sem, sources, e.file), e.offset) {
+        callee, found := find_callee(sem, sources, entity)
+        if found && .Optional_Allocator_Error in callee.lit.tags {
             optional = true
         } else {
             required = true
@@ -170,43 +181,6 @@ dropped_error_rule :: proc(
         return .Unchecked_Error, true
     }
     return .Unchecked_Allocator_Error, optional
-}
-
-SIGNATURE_CAP :: 600
-
-@(require_results)
-has_optional_allocator_error :: proc(source: string, offset: u32) -> bool {
-    if u64(offset) >= u64(len(source)) {
-        return false
-    }
-    head := source[offset:]
-    head = head[:min(len(head), SIGNATURE_CAP)]
-    end := body_brace(head)
-    if dashes := strings.index(head[:end], "---"); dashes >= 0 {
-        end = u32(dashes)
-    }
-    return strings.contains(head[:end], "#optional_allocator_error")
-}
-
-@(private = "file", require_results)
-body_brace :: proc(head: string) -> u32 {
-    depth := i32(0)
-    quoted := false
-    for i in 0 ..< len(head) {
-        switch head[i] {
-        case '"':
-            quoted = !quoted
-        case '(':
-            depth += i32(!quoted)
-        case ')':
-            depth -= i32(!quoted)
-        case '{':
-            if depth == 0 && !quoted {
-                return u32(i)
-            }
-        }
-    }
-    return u32(len(head))
 }
 
 @(private = "file", rodata)

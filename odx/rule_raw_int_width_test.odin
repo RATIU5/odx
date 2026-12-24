@@ -69,9 +69,20 @@ raw_int_width_reports_every_written_position_once :: proc(t: ^testing.T) {
             {"bit set backing", "B :: bit_set[0 ..< 8;uint]", {{3, 22}}},
             {"bit field backing", "B :: bit_field uint {\n    a: u8 | 1,\n}", {{3, 16}}},
             {
-                "type switch case",
-                "f :: proc(v: any) {\n    switch _ in v {\n    case int:\n    }\n}",
+                "value switch case",
+                "f :: proc(t: typeid) {\n    switch t {\n    case int:\n    }\n}",
                 {{5, 10}},
+            },
+            {
+                "type switch case of a pointer or slice",
+                "f :: proc(v: any) {\n    switch _ in v {\n    case ^int:\n" +
+                "    case []uint:\n    }\n}",
+                {{5, 11}, {6, 12}},
+            },
+            {
+                "type switch case body",
+                "f :: proc(v: any) {\n    switch _ in v {\n    case i64:\n        x: int\n    }\n}",
+                {{6, 12}},
             },
             {"type assertion of a pointer", "f :: proc(v: any) {\n    _ = v.(^int)\n}", {{4, 13}}},
             {"size_of", "n :: size_of(int)", {{3, 14}}},
@@ -104,6 +115,16 @@ raw_int_width_skips_names_other_types_strings_and_comments :: proc(t: ^testing.T
             {"named argument", "f :: proc() {\n    g(uint = 1)\n}", {}},
             {"bit field name", "B :: bit_field u8 {\n    int: u8 | 1,\n}", {}},
             {"type assertion", "f :: proc(v: any) {\n    _ = v.(int)\n}", {}},
+            {
+                "type switch case",
+                "f :: proc(v: any) {\n    switch _ in v {\n    case int:\n    }\n}",
+                {},
+            },
+            {
+                "type switch case list",
+                "f :: proc(v: any) {\n    switch _ in v {\n    case uint, uintptr:\n    }\n}",
+                {},
+            },
             {
                 "checked type assertion",
                 "f :: proc(v: any) {\n    _, _ = v.(uint)\n    _, _ = v.(uintptr)\n}",

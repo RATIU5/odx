@@ -25,6 +25,9 @@ check_raw_int_name :: proc(w: ^File_Walk, ident: ^ast.Ident, parent: ^ast.Node) 
     if !is_raw || u32(ident.pos.offset) in w.boundary_casts || names_something(parent, ident) {
         return
     }
+    if is_type_switch_case(w, parent, ident) {
+        return
+    }
     report(w, .Raw_Int_Width, ident.pos, message)
 }
 
@@ -174,6 +177,19 @@ names_something :: proc(parent: ^ast.Node, node: ^ast.Node) -> bool {
         return p.type == node
     }
     return false
+}
+
+@(private = "file", require_results)
+is_type_switch_case :: proc(w: ^File_Walk, parent, node: ^ast.Node) -> bool {
+    if parent == nil || len(w.ancestors) < 3 {
+        return false
+    }
+    clause, is_clause := parent.derived.(^ast.Case_Clause)
+    if !is_clause || !contains_node(clause.list, node) {
+        return false
+    }
+    _, is_type_switch := w.ancestors[len(w.ancestors) - 3].node.derived.(^ast.Type_Switch_Stmt)
+    return is_type_switch
 }
 
 @(private = "file", require_results)
