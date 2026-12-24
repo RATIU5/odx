@@ -1,0 +1,8 @@
+--- stdout
+a/a_test.odin:7:1: test-failed: test `a.expects` failed: expected add(1, 2) to be 4, got 3
+odx: 1 findings, 0 ignored, 0 pending, 1 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+odx: random seed <seed>; rerun a package with: odin test <temp>/repo/a -define:ODIN_TEST_RANDOM_SEED=<seed> -define:ODIN_TEST_THREADS=1
+odx: skipped l: no @(test) procedure compiles on this host
+--- exit 1
