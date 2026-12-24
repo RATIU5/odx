@@ -40,23 +40,30 @@ package_of_sources :: proc(dir: string, sources: []string) -> Package {
 
 @(private = "file")
 recursion_lines :: proc(packages: []Package) -> [dynamic]string {
-    check_recursion(packages, context.allocator)
-    lines := make([dynamic]string, context.allocator)
+    found := make([dynamic]Finding, context.allocator)
     for p in packages {
-        for f in p.files {
-            for finding in f.findings {
-                assert(finding.rule == .No_Recursion)
-                text := fmt.aprintf(
-                    "%s:%d:%d %s",
-                    finding.path,
-                    finding.line,
-                    finding.col,
-                    finding.message,
-                    allocator = context.allocator,
-                )
-                _, _ = append(&lines, text)
-            }
+        graph := recursion_graph(p, context.allocator)
+        add_recursion_findings(&found, p, graph, context.allocator)
+    }
+    return finding_lines(found[:])
+}
+
+@(private = "file")
+finding_lines :: proc(findings: []Finding) -> [dynamic]string {
+    lines := make([dynamic]string, context.allocator)
+    for finding in findings {
+        if finding.rule != .No_Recursion {
+            continue
         }
+        text := fmt.aprintf(
+            "%s:%d:%d %s",
+            finding.path,
+            finding.line,
+            finding.col,
+            finding.message,
+            allocator = context.allocator,
+        )
+        _, _ = append(&lines, text)
     }
     return lines
 }
@@ -361,4 +368,100 @@ a_call_through_a_local_named_like_a_proc_is_no_recursion :: proc(t: ^testing.T) 
         pkg := package_of_sources("a", {c.source})
         expect_lines(t, c.name, recursion_lines({pkg}), c.want)
     }
+}
+
+@(test)
+a_call_without_compiler_data_finds_the_proc_the_name_can_reach :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []struct {
+        name:    string,
+        sources: []string,
+        want:    []string,
+    } {
+        {
+            "a file-private proc of another file is out of reach",
+            {
+                "@(private = \"file\")\nstep :: proc() { enter() }",
+                "enter :: proc() { step() }\n\n@(private = \"file\")\nstep :: proc() {}",
+            },
+            {},
+        },
+        {
+            "the file's own private proc wins over an earlier file's",
+            {
+                "@(private = \"file\")\nf :: proc() {}",
+                "@(private = \"file\")\nf :: proc() { f() }",
+            },
+            {"a/b.odin:4:1 `f` is recursive: f -> f"},
+        },
+        {
+            "a nested proc that calls itself",
+            {"f :: proc() {\n    g :: proc() { g() }\n    g()\n}"},
+            {"a/a.odin:4:5 `g` is recursive: g -> g"},
+        },
+        {
+            "a nested proc and its enclosing proc",
+            {"f :: proc() {\n    g :: proc() { f() }\n    g()\n}"},
+            {
+                "a/a.odin:3:1 `f` is recursive: f -> g -> f",
+                "a/a.odin:4:5 `g` is recursive: g -> f -> g",
+            },
+        },
+        {
+            "a nested proc hides the package's proc of the same name",
+            {"f :: proc() {\n    g :: proc() {}\n    g()\n}\ng :: proc() { f() }"},
+            {},
+        },
+        {
+            "a proc in a file level when block",
+            {"when true {\n    f :: proc() { f() }\n}"},
+            {"a/a.odin:4:5 `f` is recursive: f -> f"},
+        },
+    }
+    for c in cases {
+        got := recursion_lines({package_of_sources("a", c.sources)})
+        expect_lines(t, c.name, got, c.want)
+    }
+}
+
+@(test)
+a_file_tagged_private_keeps_its_procs_to_itself :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    pkg := package_of_sources("a", {"f :: proc() { g() }"})
+    tagged := "#+private file\npackage a\n\ng :: proc() { f() }\n"
+    _, _ = append(&pkg.files, file_of_source("a/b.odin", tagged))
+    expect_lines(t, "tagged private", recursion_lines({pkg}), {})
+}
+
+@(test)
+no_recursion_matches_the_proc_the_compiler_picked :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    source := `package main
+
+main :: proc() {
+    pick(1)
+    pick(f32(1))
+    aliased()
+}
+
+pick :: proc{pick_int, pick_f32}
+pick_int :: proc(a: int) { pick(f32(1)) }
+pick_f32 :: proc(a: f32) { pick(1) }
+
+other :: aliased
+aliased :: proc() { other() }
+
+once :: proc{once_int, once_f32}
+once_int :: proc(a: int) { once(f32(1)) }
+once_f32 :: proc(a: f32) {}
+`
+    fx, _ := checked_fixture(t, {{path = "app/main.odin", text = source}})
+    result: Result
+    add_semantic_findings(fx.packages[:], &result, fx.root)
+    want := []string {
+        "app/main.odin:10:1 `pick_int` is recursive: pick_int -> pick_f32 -> pick_int",
+        "app/main.odin:11:1 `pick_f32` is recursive: pick_f32 -> pick_int -> pick_f32",
+        "app/main.odin:14:1 `aliased` is recursive: aliased -> aliased",
+    }
+    expect_lines(t, "compiler data", finding_lines(result.findings[:]), want)
 }

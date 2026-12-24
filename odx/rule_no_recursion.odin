@@ -16,87 +16,238 @@ Call_Frame :: struct {
 }
 
 @(private = "file")
-Proc_Ref :: struct {
+Proc_At :: struct {
     file: u32,
-    decl: u32,
+    at:   u32,
 }
 
-check_recursion :: proc(packages: []Package, scratch: runtime.Allocator) {
-    for &pkg in packages {
-        procs := make([dynamic]Proc_Ref, scratch)
-        names := make([dynamic]string, scratch)
-        by_name := make(map[string]u32, 0, scratch)
-        for file, fi in pkg.files {
-            if !file.parsed || file.ir.degraded {
-                continue
-            }
-            for d, di in file.ir.decls {
-                if d.kind != .Proc || !d.has_body || d.parent != NO_DECL {
-                    continue
-                }
-                if d.name not_in by_name {
-                    by_name[d.name] = u32(len(procs))
-                }
-                _, _ = append(&procs, Proc_Ref{u32(fi), u32(di)})
-                _, _ = append(&names, d.name)
-            }
-        }
-        assert(len(names) == len(procs))
-        edges := make([][]u32, len(procs), scratch)
-        for ref, i in procs {
-            edges[i] = callees(pkg.files[ref.file].ir, ref.decl, by_name, scratch)
-        }
-        for path, i in cycle_paths(names[:], edges, scratch) {
-            if path == "" {
-                continue
-            }
-            file := &pkg.files[procs[i].file]
-            d := file.ir.decls[procs[i].decl]
-            message := fmt.aprintf(
-                "`%s` is recursive: %s",
-                d.name,
-                path,
-                allocator = file.findings.allocator,
-            )
-            finding := Finding {
-                path    = file.path,
-                line    = d.first_line,
-                col     = d.col,
-                rule    = .No_Recursion,
-                message = message,
-            }
-            add_file_finding(file, finding)
-        }
-    }
+@(private = "file")
+Name_At :: struct {
+    file:   u32,
+    offset: u32,
 }
 
-@(private = "file", require_results)
-callees :: proc(
-    ir: IR_File,
-    decl: u32,
-    by_name: map[string]u32,
-    allocator: runtime.Allocator,
-) -> []u32 {
-    d := ir.decls[decl]
-    items := ir.items[d.first_item:d.first_item + d.item_count]
-    found := make([dynamic]u32, allocator)
-    for item in items {
-        target, is_proc := by_name[item.name]
-        if item.kind == .Call && is_proc && !is_shadowed(items, item) {
-            _, _ = append(&found, target)
-        }
-    }
-    return found[:]
+@(private = "file")
+Call_Site :: struct {
+    caller:   u32,
+    item:     u32,
+    resolved: bool,
 }
 
-@(private = "file", require_results)
-is_shadowed :: proc(items: []IR_Item, call: IR_Item) -> bool {
-    for item in items {
-        if item.name != call.name {
+@(private = "file")
+Call_Edge :: struct {
+    from: u32,
+    to:   u32,
+}
+
+Recursion :: struct {
+    procs:    [dynamic]Proc_At,
+    declared: map[Name_At]u32,
+    named:    map[string][dynamic]u32,
+    calls:    [dynamic]Call_Site,
+    edges:    [dynamic]Call_Edge,
+}
+
+@(require_results)
+recursion_graph :: proc(pkg: Package, allocator: runtime.Allocator) -> (graph: Recursion) {
+    graph.procs = make([dynamic]Proc_At, allocator)
+    graph.declared = make(map[Name_At]u32, 0, allocator)
+    graph.named = make(map[string][dynamic]u32, 0, allocator)
+    graph.calls = make([dynamic]Call_Site, allocator)
+    graph.edges = make([dynamic]Call_Edge, allocator)
+    for file, fi in pkg.files {
+        if !file.parsed || file.ir.degraded {
             continue
         }
-        if item.kind == .Param ||
-           item.kind == .Declared && item.offset < call.offset && call.offset < item.scope_end {
+        first := u32(len(graph.procs))
+        for p, i in file.ir.procs {
+            node := u32(len(graph.procs))
+            graph.declared[{u32(fi), p.name_offset}] = node
+            if p.name not_in graph.named {
+                graph.named[p.name] = make([dynamic]u32, allocator)
+            }
+            _, _ = append(&graph.named[p.name], node)
+            _, _ = append(&graph.procs, Proc_At{u32(fi), u32(i)})
+        }
+        for item, i in file.ir.items {
+            if item.kind != .Call {
+                continue
+            }
+            if at, inside := enclosing_proc(file.ir.procs[:], item.offset); inside {
+                _, _ = append(&graph.calls, Call_Site{first + at, u32(i), false})
+            }
+        }
+    }
+    return
+}
+
+@(private = "file", require_results)
+enclosing_proc :: proc(procs: []IR_Proc, offset: u32) -> (at: u32, inside: bool) {
+    #reverse for p, i in procs {
+        if p.start <= offset && offset < p.end {
+            return u32(i), true
+        }
+    }
+    return 0, false
+}
+
+add_recursion_edges :: proc(
+    graph: ^Recursion,
+    pkg: Package,
+    sem: Semantics,
+    root: string,
+    allocator: runtime.Allocator,
+) {
+    assert(len(graph.procs) == len(graph.declared))
+    ids := make([]u32, len(pkg.files), allocator)
+    files := make(map[u32]u32, len(pkg.files), allocator)
+    for file, i in pkg.files {
+        id, mapped := sem_file_index(sem, root, file)
+        ids[i] = id if mapped else NO_SEMANTIC
+        if mapped {
+            files[id] = u32(i)
+        }
+    }
+    for &call in graph.calls {
+        file := graph.procs[call.caller].file
+        id := ids[file]
+        offset := pkg.files[file].ir.items[call.item].ident_offset
+        if id == NO_SEMANTIC || offset == NO_OFFSET {
+            continue
+        }
+        for i := ref_index(sem, id, offset); i < u32(len(sem.refs)); i += 1 {
+            ref := sem.refs[i]
+            if ref.file != id || ref.offset != offset {
+                break
+            }
+            call.resolved = true
+            e := sem.entities[ref.entity]
+            if e.kind != .Procedure || e.file == NO_SEMANTIC {
+                continue
+            }
+            target_file, in_package := files[e.file]
+            if !in_package {
+                continue
+            }
+            if target, known := graph.declared[{target_file, e.offset}]; known {
+                _, _ = append(&graph.edges, Call_Edge{call.caller, target})
+            }
+        }
+    }
+}
+
+add_recursion_findings :: proc(
+    found: ^[dynamic]Finding,
+    pkg: Package,
+    graph: Recursion,
+    scratch: runtime.Allocator,
+) {
+    names := make([]string, len(graph.procs), scratch)
+    lists := make([][dynamic]u32, len(graph.procs), scratch)
+    for ref, i in graph.procs {
+        names[i] = pkg.files[ref.file].ir.procs[ref.at].name
+        lists[i] = make([dynamic]u32, scratch)
+    }
+    for edge in graph.edges {
+        assert(edge.from < u32(len(lists)))
+        assert(edge.to < u32(len(lists)))
+        _, _ = append(&lists[edge.from], edge.to)
+    }
+    for call in graph.calls {
+        if call.resolved {
+            continue
+        }
+        if target, matched := callee_by_name(pkg, graph, call); matched {
+            _, _ = append(&lists[call.caller], target)
+        }
+    }
+    edges := make([][]u32, len(lists), scratch)
+    for list, i in lists {
+        edges[i] = list[:]
+    }
+    for path, i in cycle_paths(names, edges, scratch) {
+        if path == "" {
+            continue
+        }
+        file := pkg.files[graph.procs[i].file]
+        p := file.ir.procs[graph.procs[i].at]
+        message := fmt.aprintf(
+            "`%s` is recursive: %s",
+            p.name,
+            path,
+            allocator = context.allocator,
+        )
+        finding := Finding {
+            path    = file.path,
+            line    = p.line,
+            col     = p.col,
+            rule    = .No_Recursion,
+            message = message,
+        }
+        _, _ = append(found, finding)
+    }
+}
+
+@(private = "file", require_results)
+callee_by_name :: proc(
+    pkg: Package,
+    graph: Recursion,
+    call: Call_Site,
+) -> (
+    target: u32,
+    matched: bool,
+) {
+    assert(call.caller < u32(len(graph.procs)))
+    file := graph.procs[call.caller].file
+    ir := pkg.files[file].ir
+    item := ir.items[call.item]
+    best: Reach
+    for node in graph.named[item.name] {
+        at := graph.procs[node]
+        reach := reach_of(pkg.files[at.file].ir.procs[at.at], at.file == file, item.offset)
+        if reach > best || reach == .Local && best == .Local {
+            target, best = node, reach
+        }
+    }
+    if best == .None {
+        return 0, false
+    }
+    at := graph.procs[target]
+    own := pkg.files[at.file].ir.procs[at.at].decl_end if at.file == file else NO_OFFSET
+    return target, !is_shadowed(ir.items[:], item, own)
+}
+
+@(private = "file")
+Reach :: enum u8 {
+    None,
+    Package,
+    File,
+    Local,
+}
+
+@(private = "file", require_results)
+reach_of :: proc(p: IR_Proc, same_file: bool, offset: u32) -> Reach {
+    if p.scope_end != NO_OFFSET {
+        visible := same_file && p.name_offset <= offset && offset < p.scope_end
+        return .Local if visible else .None
+    }
+    if same_file {
+        return .File
+    }
+    return .None if p.is_file_private else .Package
+}
+
+@(private = "file", require_results)
+is_shadowed :: proc(items: []IR_Item, call: IR_Item, own: u32) -> bool {
+    for item in items {
+        if item.name != call.name || item.owner != call.owner {
+            continue
+        }
+        if item.kind == .Param {
+            return true
+        }
+        in_scope := item.offset < call.offset && call.offset < item.scope_end
+        if item.kind == .Declared && item.offset != own && in_scope {
             return true
         }
     }

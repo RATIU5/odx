@@ -192,8 +192,22 @@ IR_Type_Use :: struct {
     to:        u32,
 }
 
+IR_Proc :: struct {
+    name:            string,
+    name_offset:     u32,
+    start:           u32,
+    end:             u32,
+    decl_end:        u32,
+    scope_end:       u32,
+    decl:            u32,
+    line:            u32,
+    col:             u32,
+    is_file_private: bool,
+}
+
 IR_File :: struct {
     source:    string,
+    procs:     [dynamic]IR_Proc,
     decls:     [dynamic]IR_Decl,
     members:   [dynamic]IR_Member,
     items:     [dynamic]IR_Item,
@@ -220,6 +234,7 @@ destroy_ir_file :: proc(ir: ^IR_File) {
     delete(ir.names)
     delete(ir.constants)
     delete(ir.mentions)
+    delete(ir.procs)
     ir^ = {}
 }
 
@@ -238,11 +253,13 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
     ir.names = make([dynamic]IR_Name, allocator)
     ir.constants = make([dynamic]IR_Const, allocator)
     ir.mentions = make([dynamic]IR_Mention, allocator)
+    ir.procs = make([dynamic]IR_Proc, allocator)
     low := Lowering {
-        ir     = &ir,
-        open   = make([dynamic]^ast.Node, allocator),
-        scopes = make([dynamic]u32, allocator),
-        stack  = make([dynamic]^ast.Expr, allocator),
+        ir           = &ir,
+        open         = make([dynamic]^ast.Node, allocator),
+        scopes       = make([dynamic]u32, allocator),
+        stack        = make([dynamic]^ast.Expr, allocator),
+        file_private = is_private_file(file),
     }
     defer delete(low.open)
     defer delete(low.scopes)
@@ -256,18 +273,30 @@ lower_file :: proc(file: ^ast.File, allocator: runtime.Allocator) -> (ir: IR_Fil
     return ir
 }
 
+@(private = "file", require_results)
+is_private_file :: proc(file: ^ast.File) -> bool {
+    for tag in file.tags {
+        rest := strings.trim_space(strings.trim_prefix(tag.text, "#+private"))
+        if strings.has_prefix(rest, "file") {
+            return true
+        }
+    }
+    return false
+}
+
 @(private = "file")
 Lowering :: struct {
-    ir:          ^IR_File,
-    owner:       u32,
-    depth:       u32,
-    defers:      u32,
-    returns:     u32,
-    stmt:        ^ast.Expr,
-    assert_call: ^ast.Node,
-    open:        [dynamic]^ast.Node,
-    scopes:      [dynamic]u32,
-    stack:       [dynamic]^ast.Expr,
+    ir:           ^IR_File,
+    owner:        u32,
+    depth:        u32,
+    defers:       u32,
+    returns:      u32,
+    stmt:         ^ast.Expr,
+    assert_call:  ^ast.Node,
+    open:         [dynamic]^ast.Node,
+    scopes:       [dynamic]u32,
+    stack:        [dynamic]^ast.Expr,
+    file_private: bool,
 }
 
 @(private = "file")
@@ -382,6 +411,7 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
         low.owner = add_decl(low.ir, d)
         low.depth = 0
         if lit := as_proc_lit(value); lit != nil {
+            add_proc(low, n, u32(i))
             lower_proc_decl(low, lit)
         } else {
             walk_node(low, n.type)
@@ -399,6 +429,36 @@ lower_value_decl :: proc(low: ^Lowering, n: ^ast.Value_Decl, parent: u32) {
         }
         low.ir.decls[low.owner].item_count = u32(len(low.ir.items)) - d.first_item
     }
+}
+
+@(private = "file")
+add_proc :: proc(low: ^Lowering, n: ^ast.Value_Decl, i: u32) {
+    if n.is_mutable || len(n.values) != len(n.names) {
+        return
+    }
+    lit := as_proc_lit(n.values[i])
+    if lit == nil || lit.body == nil {
+        return
+    }
+    name := n.names[i]
+    line, col := source_position(low.ir.source, name.pos)
+    local := in_body(low) && len(low.scopes) > 0
+    _, _ = append(
+        &low.ir.procs,
+        IR_Proc {
+            name = text_of(low.ir.source, name),
+            name_offset = u32(name.pos.offset),
+            start = u32(lit.pos.offset),
+            end = u32(lit.end.offset),
+            decl_end = u32(n.end.offset),
+            scope_end = low.scopes[len(low.scopes) - 1] if local else NO_OFFSET,
+            decl = low.owner,
+            line = u32(line),
+            col = u32(col),
+            is_file_private = low.file_private ||
+            read_attributes(n.attributes[:]).privacy == .File,
+        },
+    )
 }
 
 @(private = "file")
@@ -734,6 +794,9 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             add_declared(low, n)
         } else {
             add_constants(low, n)
+        }
+        for i in 0 ..< u32(len(n.names)) {
+            add_proc(low, n, i)
         }
     case ^ast.Range_Stmt:
         add_range_declared(low, n)

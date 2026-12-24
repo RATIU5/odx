@@ -144,7 +144,6 @@ discover :: proc(
     check_pass_through_procs(w.packages[:], w.listings)
     check_struct_size_asserts(w.packages[:])
     check_static_limits(w.packages[:], w.listings)
-    check_recursion(w.packages[:], w.listings)
     for p in w.packages {
         if p.status == .Pending {
             result.pending += 1
