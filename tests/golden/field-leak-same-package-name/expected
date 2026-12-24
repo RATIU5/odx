@@ -1,0 +1,7 @@
+--- stdout
+x/tool/tool.odin:3:1: field-leak: field `head` of `Ring` is mutated outside `Ring`, by `smash`
+y/tool/tool.odin:3:1: field-leak: field `head` of `Ring` is mutated outside `Ring`, by `smash`
+odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 3, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 3, the running compiler and every package strict
+--- exit 1
