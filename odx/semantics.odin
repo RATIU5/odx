@@ -375,9 +375,10 @@ entity_type :: proc(sem: Semantics, entity: u32) -> (type: u32, found: bool) {
 
 proc_results :: proc(sem: Semantics, entity: u32) -> []string {
     type, found := entity_type(sem, entity)
-    if !found {
-        return nil
-    }
+    return type_results(sem, type) if found else nil
+}
+
+type_results :: proc(sem: Semantics, type: u32) -> []string {
     t := sem.types[type]
     return sem.results[t.first_result:t.first_result + t.result_count]
 }

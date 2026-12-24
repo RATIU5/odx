@@ -221,6 +221,105 @@ run :: proc() -> runtime.Allocator_Error {
 `
 
 @(private = "file")
+VALUE_SOURCE :: `package fx
+
+import "lib"
+
+Io_Error :: enum {
+    None,
+}
+
+Writer :: proc(n: i32) -> Io_Error
+Silent :: proc(n: i32)
+Wrapped :: distinct Writer
+
+Sink :: struct {
+    write: proc(n: i32) -> Io_Error,
+    named: Writer,
+    quiet: proc(n: i32) -> i32,
+}
+
+write :: proc(n: i32) -> Io_Error {
+    return nil
+}
+
+write_f32 :: proc(n: f32) {
+}
+
+either :: proc {
+    write,
+    write_f32,
+}
+
+global: Writer = write
+global_inferred := write
+
+drops :: proc(s: Sink, p: proc(n: i32) -> Io_Error, w: Wrapped, l: lib.Writer) {
+    s.write(1)
+    s.named(2)
+    local := write
+    local(3)
+    p(4)
+    global(5)
+    global_inferred(6)
+    w(7)
+    l(8)
+    either(9)
+    defer s.write(10)
+    defer {
+        local(11)
+    }
+}
+
+quiet :: proc(s: Sink, p: proc(), q: Silent, l: lib.Silent) {
+    s.quiet(1)
+    p()
+    q(2)
+    l(3)
+    either(f32(4))
+    Writer(write)
+    _ = Writer(write)
+    _ = s.write(5)
+    err := s.named(6)
+    _ = err
+}
+`
+
+@(private = "file")
+VALUE_LIB_SOURCE :: `package lib
+
+Lib_Error :: enum {
+    None,
+}
+
+Writer :: proc(n: i32) -> Lib_Error
+Silent :: proc(n: i32)
+`
+
+@(private = "file")
+CLASH_SOURCE :: `package fx
+
+import "lib"
+
+Fx_Error :: enum {
+    None,
+}
+
+Handler :: proc() -> Fx_Error
+
+run :: proc(h: lib.Handler, own: Handler) {
+    h()
+    own()
+}
+`
+
+@(private = "file")
+CLASH_LIB_SOURCE :: `package lib
+
+Handler :: proc()
+`
+
+@(private = "file")
 shown :: proc(result: Result) -> []string {
     lines := make([dynamic]string, context.temp_allocator)
     for f in result.findings {
@@ -252,6 +351,7 @@ a_bare_call_that_returns_an_error_is_reported_once_for_both_targets :: proc(t: ^
         "main.odin:34:5 `g` returns an error that this call drops",
         "main.odin:35:5 `os.remove` returns an error that this call drops",
         "main.odin:36:5 `o.remove` returns an error that this call drops",
+        "main.odin:44:5 `holder.cb` returns an error that this call drops",
         "main.odin:45:11 `f` returns an error that this call drops",
         "main.odin:47:9 `g` returns an error that this call drops",
         "main.odin:50:5 `append` returns an allocator error that this call drops",
@@ -373,4 +473,48 @@ the_optional_allocator_error_tag_is_read_from_the_signature_only :: proc(t: ^tes
     }
     got_tagged := rule_lines(&fx, .Unchecked_Allocator_Error)
     testing.expectf(t, slice.equal(got_tagged, tagged), "got %v", got_tagged)
+}
+
+@(test)
+a_call_through_a_proc_value_is_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(
+        t,
+        {
+            {path = "main.odin", text = VALUE_SOURCE},
+            {path = "lib/lib.odin", text = VALUE_LIB_SOURCE},
+        },
+    )
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    want := []string {
+        "main.odin:35:5 `s.write` returns an error that this call drops",
+        "main.odin:36:5 `s.named` returns an error that this call drops",
+        "main.odin:38:5 `local` returns an error that this call drops",
+        "main.odin:39:5 `p` returns an error that this call drops",
+        "main.odin:40:5 `global` returns an error that this call drops",
+        "main.odin:41:5 `global_inferred` returns an error that this call drops",
+        "main.odin:42:5 `w` returns an error that this call drops",
+        "main.odin:43:5 `l` returns an error that this call drops",
+        "main.odin:44:5 `either` returns an error that this call drops",
+        "main.odin:45:11 `s.write` returns an error that this call drops",
+        "main.odin:47:9 `local` returns an error that this call drops",
+    }
+    got := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}
+
+@(test)
+a_proc_type_name_with_two_meanings_is_not_judged :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(
+        t,
+        {
+            {path = "main.odin", text = CLASH_SOURCE},
+            {path = "lib/lib.odin", text = CLASH_LIB_SOURCE},
+        },
+    )
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    result := semantic_findings(&fx)
+    got := shown(result)
+    testing.expectf(t, len(got) == 0, "got %v", got)
 }

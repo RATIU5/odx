@@ -119,7 +119,12 @@ add_unchecked_errors :: proc(
                 continue
             }
             entity, resolved := resolve_item(sem, index, item)
-            if !resolved || entity_kind(sem, entity) != .Procedure {
+            if !resolved {
+                continue
+            }
+            #partial switch entity_kind(sem, entity) {
+            case .Procedure, .Variable, .Parameter, .Field:
+            case:
                 continue
             }
             drop, known := drops[entity]
@@ -163,7 +168,7 @@ dropped_error_rule :: proc(
     dropped: bool,
 ) {
     required, optional := false, false
-    for text in proc_results(sem, entity) {
+    for text in callee_results(sem, entity) {
         if !is_error_result(text) {
             continue
         }
@@ -182,6 +187,40 @@ dropped_error_rule :: proc(
         return .Unchecked_Error, true
     }
     return .Unchecked_Allocator_Error, optional
+}
+
+@(private = "file", require_results)
+callee_results :: proc(sem: Semantics, entity: u32) -> []string {
+    type, typed := entity_type(sem, entity)
+    if !typed {
+        return nil
+    }
+    name := sem.types[type].text
+    if strings.has_prefix(name, "proc(") || strings.has_prefix(name, "proc ") {
+        return proc_results(sem, entity)
+    }
+    meaning := u32(NO_SEMANTIC)
+    for e in sem.entities {
+        if e.kind != .Type || e.name != name || e.type == NO_SEMANTIC {
+            continue
+        }
+        if meaning != NO_SEMANTIC &&
+           error_rank(type_results(sem, meaning)) != error_rank(type_results(sem, e.type)) {
+            return nil
+        }
+        meaning = e.type
+    }
+    return nil if meaning == NO_SEMANTIC else type_results(sem, meaning)
+}
+
+@(private = "file", require_results)
+error_rank :: proc(results: []string) -> (rank: u8) {
+    for text in results {
+        if is_error_result(text) {
+            rank = max(rank, 1 if strings.has_suffix(text, "Allocator_Error") else 2)
+        }
+    }
+    return rank
 }
 
 @(private = "file", rodata)
