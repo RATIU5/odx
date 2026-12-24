@@ -36,12 +36,10 @@ package_of_sources :: proc(sources: []string) -> Package {
 
 @(private = "file")
 findings_of :: proc(packages: []Package) -> [dynamic]Finding {
-    check_static_limits(packages, context.allocator)
     found := make([dynamic]Finding, context.allocator)
     for pkg in packages {
-        for f in pkg.files {
-            _, _ = append(&found, ..f.findings[:])
-        }
+        facts := static_limit_facts(pkg, context.allocator)
+        add_static_limit_findings(&found, pkg, &facts)
     }
     return found
 }
@@ -234,6 +232,42 @@ static_limits_accepts_any_assert_that_names_the_constant :: proc(t: ^testing.T) 
     testing.expectf(t, len(user) == 1, "the user's own assert: got %v", user)
     got := limit_findings("LIMIT :: 4", in_proc("if n > LIMIT {}"), "#assert(OTHER > 0)")
     testing.expectf(t, len(got) == 1, "got %v", got)
+}
+
+@(test)
+static_limits_keeps_file_private_constants_of_one_name_apart :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    private := "@(private = \"file\")\nLIMIT :: 4\n"
+    used := strings.concatenate({private, in_proc("if n > LIMIT {}")}, context.allocator)
+    asserted := strings.concatenate({private, "#assert(LIMIT > 0)"}, context.allocator)
+    got := limit_findings(asserted, used)
+    if testing.expectf(t, len(got) == 1, "got %v", got) {
+        testing.expect_value(t, got[0].path, "a/b.odin")
+    }
+    source := "LIMIT :: 4\n#assert(LIMIT > 0)"
+    testing.expect_value(t, len(limit_findings(source, used)), 1)
+    testing.expect_value(t, len(limit_findings("LIMIT :: 4", used, "#assert(LIMIT > 0)")), 1)
+}
+
+@(test)
+static_limits_reads_the_alias_target_that_its_file_sees :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    number := "@(private = \"file\")\nBASE :: 4\nLIMIT :: BASE\n"
+    number = strings.concatenate({number, in_proc("if n > LIMIT {}")}, context.allocator)
+    got := limit_findings(number, "@(private = \"file\")\nBASE :: \"abc\"")
+    testing.expectf(t, len(got) == 1, "got %v", got)
+}
+
+@(test)
+static_limits_reads_a_local_only_in_its_scope :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    closed := in_proc("{\n        LIMIT := n\n        _ = LIMIT\n    }\n    if n > LIMIT {}")
+    got := limit_findings("LIMIT :: 4", closed)
+    testing.expectf(t, len(got) == 1, "a closed block: got %v", got)
+    claimed := in_proc("if n > LIMIT {}")
+    local := "g :: proc(LIMIT: i32) {\n    assert(LIMIT > 0)\n}"
+    got = limit_findings("LIMIT :: 4", claimed, local)
+    testing.expectf(t, len(got) == 1, "an assert on a parameter: got %v", got)
 }
 
 @(test)

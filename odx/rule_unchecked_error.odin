@@ -30,6 +30,7 @@ add_semantic_findings :: proc(
         found: [dynamic]Finding
         defer delete(found)
         recursion := recursion_graph(pkg, keep)
+        limits := static_limit_facts(pkg, keep)
         for path, target in pkg.semantics {
             if path == "" {
                 continue
@@ -54,11 +55,13 @@ add_semantic_findings :: proc(
             add_field_facts(&fields, owners, packages, u32(i), sem, root)
             add_tangle_edges(&graph, owners, pkg, sem, root)
             add_recursion_edges(&recursion, pkg, sem, root, virtual.arena_allocator(&arena))
+            add_static_limit_refs(&limits, pkg, sem, root, virtual.arena_allocator(&arena))
             mark_allowed_casts(&pkg, sem, root, library, &sources)
             virtual.arena_free_all(&arena)
         }
         add_raw_int_casts(&found, &pkg)
         add_recursion_findings(&found, pkg, recursion, keep)
+        add_static_limit_findings(&found, pkg, &limits)
         sort_and_dedupe_findings(&found)
         for finding in found {
             add_rule_finding(result, &pkg, finding)

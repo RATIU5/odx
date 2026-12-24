@@ -21,7 +21,6 @@ Proc_At :: struct {
     at:   u32,
 }
 
-@(private = "file")
 Name_At :: struct {
     file:   u32,
     offset: u32,
@@ -237,7 +236,7 @@ reach_of :: proc(p: IR_Proc, same_file: bool, offset: u32) -> Reach {
     return .None if p.is_file_private else .Package
 }
 
-@(private = "file", require_results)
+@(require_results)
 is_shadowed :: proc(items: []IR_Item, call: IR_Item, own: u32) -> bool {
     for item in items {
         if item.name != call.name || item.owner != call.owner {

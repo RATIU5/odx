@@ -163,16 +163,19 @@ IR_Name :: struct {
 }
 
 IR_Const :: struct {
-    name:      string,
-    ref:       string,
-    line:      u32,
-    col:       u32,
-    is_number: bool,
+    name:            string,
+    ref:             string,
+    name_offset:     u32,
+    line:            u32,
+    col:             u32,
+    is_number:       bool,
+    is_file_private: bool,
 }
 
 IR_Mention :: struct {
     name:       string,
     owner:      u32,
+    offset:     u32,
     is_claimed: bool,
 }
 
@@ -862,7 +865,9 @@ add_constants :: proc(low: ^Lowering, n: ^ast.Value_Decl) {
             continue
         }
         c := IR_Const {
-            name = ident.name,
+            name            = ident.name,
+            name_offset     = u32(ident.pos.offset),
+            is_file_private = low.file_private || read_attributes(n.attributes[:]).privacy == .File,
         }
         c.line, c.col = source_position(low.ir.source, ident.pos)
         c.is_number, c.ref = classify_number(n.values[i])
@@ -958,7 +963,10 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
         }
     }
     if conditioned || claimed {
-        _, _ = append(&low.ir.mentions, IR_Mention{ident.name, low.owner, claimed})
+        _, _ = append(
+            &low.ir.mentions,
+            IR_Mention{ident.name, low.owner, u32(ident.pos.offset), claimed},
+        )
     }
 }
 
