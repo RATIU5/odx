@@ -353,3 +353,120 @@ a_pending_package_holds_resource_defer_back :: proc(t: ^testing.T) {
     want := resource_wants(true)
     testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
 }
+
+@(private = "file")
+SCRATCH_SOURCE :: `package fx
+
+import "core:mem"
+
+Status :: enum u8 {
+    Ok,
+}
+
+Flags :: bit_set[Status]
+Total :: distinct u32
+
+endian :: proc(data: []u8) -> u32le {
+    return u32le(len(data))
+}
+
+status :: proc(data: []u8) -> Status {
+    return .Ok
+}
+
+flags :: proc(data: []u8) -> Flags {
+    return {}
+}
+
+total :: proc(data: []u8) -> Total {
+    return Total(len(data))
+}
+
+general :: proc() -> mem.Allocator {
+    return context.allocator
+}
+
+stack_memory :: proc(stack: ^mem.Stack, small: ^mem.Small_Stack, buddy: ^mem.Buddy_Allocator) {
+    heap := mem.stack_allocator(stack)
+    a := make([]u8, 4, heap)
+    tiny := mem.small_stack_allocator(small)
+    b := make([]u8, 4, tiny)
+    pool := mem.buddy_allocator(buddy)
+    c := make([]u8, 4, pool)
+    d := make([]u8, 4, mem.stack_allocator(stack))
+    _, _, _, _ = a, b, c, d
+}
+
+installed_stack :: proc(stack: ^mem.Stack) {
+    context.allocator = mem.stack_allocator(stack)
+    a := make([]u8, 4, context.allocator)
+    _ = a
+}
+
+freed_all_before :: proc() {
+    heap := general()
+    defer free_all(heap)
+    a := make([]u8, 4, heap)
+    _ = a
+}
+
+freed_all_after :: proc() {
+    heap := general()
+    a := make([]u8, 4, heap)
+    defer mem.free_all(heap)
+    _ = a
+}
+
+freed_all_later :: proc() {
+    heap := general()
+    a := make([]u8, 4, heap)
+    free_all(heap)
+    _ = a
+}
+
+freed_another :: proc() {
+    heap, other := general(), general()
+    defer free_all(other)
+    a := make([]u8, 4, heap)
+    _ = a
+}
+
+freed_in_a_nested_block :: proc(ok: bool) {
+    heap := general()
+    a := make([]u8, 4, heap)
+    if ok {
+        defer free_all(heap)
+    }
+    _ = a
+}
+
+value_results :: proc() {
+    a := make([]u8, 4, context.allocator)
+    x := endian(a)
+    b := make([]u8, 4, context.allocator)
+    y := status(b)
+    c := make([]u8, 4, context.allocator)
+    z := flags(c)
+    d := make([]u8, 4, context.allocator)
+    w := total(d)
+    _, _, _, _ = x, y, z, w
+}
+`
+
+@(test)
+scratch_allocators_and_a_deferred_free_all_release_a_local :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = SCRATCH_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    want := []string {
+        resource_line(65, 10, "a", "make"),
+        resource_line(73, 10, "a", "make"),
+        resource_line(79, 10, "a", "make"),
+        resource_line(87, 10, "a", "make"),
+        resource_line(89, 10, "b", "make"),
+        resource_line(91, 10, "c", "make"),
+        resource_line(93, 10, "d", "make"),
+    }
+    got := rule_lines(&fx, .Resource_Defer)
+    testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
+}

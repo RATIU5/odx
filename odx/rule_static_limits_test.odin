@@ -1,5 +1,6 @@
 package odx
 
+import "core:slice"
 import "core:strings"
 import "core:testing"
 
@@ -298,4 +299,46 @@ static_limits_skips_a_file_odx_could_not_read_whole_and_still_reads_its_asserts 
     packages[0].files[0].ir.degraded = false
     packages[0].files[1].ir.degraded = true
     testing.expect_value(t, len(findings_of(packages)), 0)
+}
+
+@(private = "file")
+ENUM_SOURCE :: `package fx
+
+import "core:time"
+
+Mode :: enum u8 {
+    Idle,
+    Busy,
+}
+
+Small :: distinct Mode
+Count :: distinct u32
+
+PLAIN :: Mode.Busy
+CONVERTED :: Mode(1)
+DISTINCT :: Small(1)
+IMPORTED :: time.Month(3)
+ALIASED :: CONVERTED
+COUNTED :: Count(1)
+
+run :: proc(mode: Mode, small: Small, month: time.Month, count: Count) {
+    if mode == PLAIN || mode == CONVERTED {}
+    if small == DISTINCT {}
+    if month == IMPORTED {}
+    if mode == ALIASED {}
+    if count > COUNTED {}
+}
+`
+
+@(test)
+static_limits_does_not_take_an_enum_constant_for_a_number :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = ENUM_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    got := rule_lines(&fx, .Static_Limits)
+    named := "main.odin:18:1 constant `COUNTED` is used in a condition, "
+    want := []string {
+        strings.concatenate({named, "and no `assert` or `#assert` names it"}, context.allocator),
+    }
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
 }

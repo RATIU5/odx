@@ -518,3 +518,30 @@ a_proc_type_name_with_two_meanings_is_not_judged :: proc(t: ^testing.T) {
     got := shown(result)
     testing.expectf(t, len(got) == 0, "got %v", got)
 }
+
+@(private = "file")
+FREE_SOURCE :: `package fx
+
+import "core:mem"
+
+run :: proc(bytes: []byte, p: rawptr) {
+    mem.free(p, context.allocator)
+    mem.free_with_size(p, 1, context.allocator)
+    mem.free_bytes(bytes, context.allocator)
+    mem.free_all(context.temp_allocator)
+    defer mem.free(raw_data(bytes), context.allocator)
+    defer mem.free_all(context.temp_allocator)
+    mem.delete(bytes, context.allocator)
+}
+`
+
+@(test)
+a_dropped_error_from_core_mem_free_is_not_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = FREE_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    got := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, len(got) == 0, "got %v", got)
+    got_allocator := rule_lines(&fx, .Unchecked_Allocator_Error)
+    testing.expectf(t, len(got_allocator) == 0, "got %v", got_allocator)
+}

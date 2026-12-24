@@ -17,6 +17,7 @@ Limit_Const :: struct {
     uses:            bit_set[Limit_Use],
     is_defined:      bool,
     is_typed_number: bool,
+    is_enum:         bool,
 }
 
 @(private = "file")
@@ -78,10 +79,19 @@ add_static_limit_refs :: proc(
         if id == NO_SEMANTIC {
             continue
         }
-        for ref in refs_at(sem, id, pkg.files[c.file].ir.constants[c.at].name_offset) {
+        declared := pkg.files[c.file].ir.constants[c.at]
+        for ref in refs_at(sem, id, declared.name_offset) {
             c.is_defined = true
             type, typed := entity_type(sem, ref.entity)
-            c.is_typed_number ||= typed && is_number_type(sem.types[type].text)
+            if !typed {
+                continue
+            }
+            text := sem.types[type].text
+            if is_number_type(text) {
+                c.is_typed_number = true
+            } else if declared.is_number {
+                c.is_enum ||= every_type_named(sem, text, is_enum_type)
+            }
         }
     }
     for &mention in facts.mentions {
@@ -191,6 +201,9 @@ is_number :: proc(pkg: Package, facts: Static_Limits, node: u32) -> bool {
     for _ in 0 ..< len(facts.constants) {
         c := facts.constants[at]
         declared := pkg.files[c.file].ir.constants[c.at]
+        if c.is_enum {
+            return false
+        }
         if declared.is_number || c.is_typed_number {
             return true
         }
@@ -203,7 +216,7 @@ is_number :: proc(pkg: Package, facts: Static_Limits, node: u32) -> bool {
     return false
 }
 
-@(private = "file", require_results)
+@(require_results)
 is_number_type :: proc(text: string) -> bool {
     switch strings.trim_suffix(strings.trim_suffix(text, "le"), "be") {
     case "untyped integer", "untyped float", "untyped complex", "untyped quaternion":

@@ -170,6 +170,9 @@ dropped_error_rule :: proc(
     rule: Rule,
     dropped: bool,
 ) {
+    if releases_memory(sem.entities[entity]) {
+        return .Unchecked_Allocator_Error, false
+    }
     required, optional := false, false
     for text in callee_results(sem, entity) {
         if !is_error_result(text) {
@@ -190,6 +193,11 @@ dropped_error_rule :: proc(
         return .Unchecked_Error, true
     }
     return .Unchecked_Allocator_Error, optional
+}
+
+@(private = "file", require_results)
+releases_memory :: proc(e: Sem_Entity) -> bool {
+    return e.pkg == "mem" && (frees(e) || strings.has_prefix(e.name, "free"))
 }
 
 @(private = "file", require_results)

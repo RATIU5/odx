@@ -5,7 +5,7 @@ import "core:slice"
 import "core:strings"
 
 @(private = "file", rodata)
-SCRATCH_NAMES := [?]string{"temp", "arena", "scratch"}
+SCRATCH_NAMES := [?]string{"temp", "arena", "scratch", "stack_allocator", "buddy_allocator"}
 
 @(private = "file", rodata)
 OWNING_PREFIXES := [?]string{"$", "^", "[]", "[^]", "[dynamic]", "map["}
@@ -24,32 +24,7 @@ Release :: enum u8 {
 }
 
 @(private = "file", rodata)
-SCALAR_RESULTS := [?]string {
-    "bool",
-    "b8",
-    "b16",
-    "b32",
-    "b64",
-    "int",
-    "uint",
-    "uintptr",
-    "i8",
-    "i16",
-    "i32",
-    "i64",
-    "i128",
-    "u8",
-    "u16",
-    "u32",
-    "u64",
-    "u128",
-    "f16",
-    "f32",
-    "f64",
-    "rune",
-    "byte",
-    "typeid",
-}
+SCALAR_RESULTS := [?]string{"bool", "b8", "b16", "b32", "b64", "rune", "byte", "typeid"}
 
 add_resource_findings :: proc(
     found: ^[dynamic]Finding,
@@ -85,7 +60,8 @@ add_resource_findings :: proc(
                 continue
             }
             if names_scratch(items[:i], item, allocator) ||
-               installs_scratch_context(items[:i], item) {
+               installs_scratch_context(items[:i], item) ||
+               freed_by_free_all(sem, index, items, u32(i), allocator) {
                 continue
             }
             release := find_release(sem, sources, index, items, u32(i))
@@ -213,6 +189,44 @@ installs_scratch_context :: proc(before: []IR_Item, local: IR_Item) -> bool {
         }
     }
     return false
+}
+
+@(private = "file", require_results)
+freed_by_free_all :: proc(
+    sem: Semantics,
+    file: u32,
+    items: []IR_Item,
+    at: u32,
+    allocator: string,
+) -> bool {
+    assert(at < u32(len(items)))
+    local := items[at]
+    first := at
+    for first > 0 && items[first - 1].owner == local.owner {
+        first -= 1
+    }
+    for i := first; i < u32(len(items)) && items[i].owner == local.owner; i += 1 {
+        item := items[i]
+        if item.kind != .Defer_Ident || item.name != allocator {
+            continue
+        }
+        if item.block_start > local.offset || local.offset >= item.scope_end {
+            continue
+        }
+        entity, resolved := resolve_item(sem, file, item)
+        if !resolved {
+            continue
+        }
+        if frees_all(sem.entities[entity]) {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+frees_all :: proc(e: Sem_Entity) -> bool {
+    return e.pkg == "mem" && e.name == "free_all" || e.pkg == "runtime" && e.name == "mem_free_all"
 }
 
 @(private = "file", require_results)
@@ -398,9 +412,24 @@ keeps_argument :: proc(sem: Semantics, file: u32, passed: IR_Item) -> bool {
     results := proc_results(sem, entity)
     return(
         len(results) > 0 &&
-        !slice.contains(SCALAR_RESULTS[:], results[0]) &&
+        !is_value_result(sem, results[0]) &&
         !is_error_result(results[0]) &&
         !returns_copy(sem, entity, results) \
+    )
+}
+
+@(private = "file", require_results)
+is_value_result :: proc(sem: Semantics, result: string) -> bool {
+    return is_value_type(result) || every_type_named(sem, result, is_value_type)
+}
+
+@(private = "file", require_results)
+is_value_type :: proc(text: string) -> bool {
+    return(
+        slice.contains(SCALAR_RESULTS[:], text) ||
+        is_number_type(text) ||
+        is_enum_type(text) ||
+        strings.has_prefix(text, "bit_set[") \
     )
 }
 

@@ -391,6 +391,30 @@ type_results :: proc(sem: Semantics, type: u32) -> []string {
     return sem.results[t.first_result:t.first_result + t.result_count]
 }
 
+@(require_results)
+is_enum_type :: proc(text: string) -> bool {
+    return strings.has_prefix(text, "enum ")
+}
+
+@(require_results)
+every_type_named :: proc(
+    sem: Semantics,
+    name: string,
+    accepts: proc(text: string) -> bool,
+) -> bool {
+    found := false
+    for e in sem.entities {
+        if e.kind != .Type || e.name != name || e.type == NO_SEMANTIC {
+            continue
+        }
+        if !accepts(sem.types[e.type].text) {
+            return false
+        }
+        found = true
+    }
+    return found
+}
+
 entity_fields :: proc(sem: Semantics, entity: u32) -> []Sem_Field {
     e := sem.entities[entity]
     return sem.fields[e.first_field:e.first_field + e.field_count]
