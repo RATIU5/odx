@@ -487,6 +487,26 @@ settle_test_runs :: proc(
     }
 }
 
+@(private = "file")
+settle_sanitizer_plan :: proc(
+    plan: Sanitizer_Plan,
+    config: Config,
+    result: ^Result,
+    allocator: runtime.Allocator,
+) -> (
+    go_on: bool,
+) {
+    if error, found := skipped_sanitizer_error(plan, config, allocator); found {
+        _, _ = append(&result.errors, error)
+        return false
+    }
+    if plan.note != "" {
+        _, err := os.write_string(os.stderr, plan.note)
+        return err == nil
+    }
+    return true
+}
+
 run_tests :: proc(
     odin, root: string,
     config: Config,
@@ -528,8 +548,8 @@ run_tests :: proc(
         _, _ = append(&result.errors, Error{.Compiler_Output, plan.error})
         return
     }
-    if plan.note != "" {
-        _ = os.write_string(os.stderr, plan.note) or_return
+    if !settle_sanitizer_plan(plan, config, result, allocator) {
+        return
     }
 
     work: virtual.Arena

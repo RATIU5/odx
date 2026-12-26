@@ -1,0 +1,4 @@
+--- stdout
+--- stderr
+odx: error: sanitizer-skipped: -sanitize:address doesn't work here (link failed) and odx.json sets 'require_sanitizer'
+--- exit 2

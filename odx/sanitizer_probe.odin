@@ -23,6 +23,7 @@ Sanitizer_Override :: enum u8 {
 Sanitizer_Plan :: struct {
     enabled: bool,
     note:    string,
+    reason:  string,
     error:   string,
 }
 
@@ -109,6 +110,7 @@ plan_sanitizer :: proc(
         return
     case .Fail:
         plan.note = sanitizer_note("link failed", allocator, subject)
+        plan.reason = "link failed"
         return
     case .Probe:
     }
@@ -167,6 +169,27 @@ plan_sanitizer :: proc(
         plan.enabled = true
     } else {
         plan.note = sanitizer_note(reason, allocator, subject)
+        plan.reason = reason
     }
     return
+}
+
+@(require_results)
+skipped_sanitizer_error :: proc(
+    plan: Sanitizer_Plan,
+    config: Config,
+    allocator: runtime.Allocator,
+) -> (
+    error: Error,
+    found: bool,
+) {
+    if !config.require_sanitizer || plan.enabled || plan.reason == "" {
+        return
+    }
+    message := fmt.aprintf(
+        "-sanitize:address doesn't work here (%s) and odx.json sets 'require_sanitizer'",
+        plan.reason,
+        allocator = allocator,
+    )
+    return Error{.Sanitizer_Skipped, message}, true
 }

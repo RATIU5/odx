@@ -674,6 +674,7 @@ Error_Code :: enum u8 {
     Dir_Unreadable,
     Format_Timeout,
     Format_Failed,
+    Sanitizer_Skipped,
 }
 
 // Codes are permanent and never reused.
@@ -690,6 +691,7 @@ ERROR_CODES := [Error_Code]string {
     .Dir_Unreadable       = "dir-unreadable",
     .Format_Timeout       = "format-timeout",
     .Format_Failed        = "format-failed",
+    .Sanitizer_Skipped    = "sanitizer-skipped",
 }
 
 // Adds `finding` as `pkg`'s. A nil `pkg` leaves it unowned and adds it as given, with no mute or
