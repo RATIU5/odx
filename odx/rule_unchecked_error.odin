@@ -51,6 +51,7 @@ add_semantic_findings :: proc(
             }
             add_unchecked_errors(&found, &pkg, sem, root, &sources)
             add_raw_int_aliases(&found, &pkg, sem, root, &sources)
+            add_temp_escapes(&found, &pkg, sem, root, &sources)
             add_unused_facts(&unused, owners, sem, keep)
             add_assert_findings(&found, &pkg, sem, root)
             add_allocator_findings(&found, &pkg, sem, root, &sources)

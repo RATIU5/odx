@@ -63,6 +63,7 @@ Rule :: enum u8 {
     Name_Abbreviation,
     Assert_Alias,
     Unused_Proc,
+    Temp_Escape,
 }
 
 Ignore_Mode :: enum u8 {
@@ -553,6 +554,17 @@ RULES := [Rule]Rule_Info {
         "and keep working for no caller.",
         fix = "Delete it, or call it from the code that needs it; an ignore with a reason is " +
         "the exception.",
+    },
+    .Temp_Escape = {
+        id = "temp-escape",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "Memory from the temp allocator is freed at the next `free_all`, so a long-lived " +
+        "field that keeps it later reads freed memory.",
+        fix = "Clone the value into an allocator that lives as long as the field; an ignore " +
+        "with a reason is the exception.",
     },
     .Tangle = {
         id = "tangle",

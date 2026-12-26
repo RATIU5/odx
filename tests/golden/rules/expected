@@ -54,5 +54,6 @@ name-qualifier-order       ignorable      A qualifier at the end of a name keeps
 name-abbreviation          ignorable      A whole word reads the same to everyone, but an abbreviation has to be decoded.
 assert-alias               ignorable      An assert under another name is not recognised as one, so it slips past every rule that reads asserts.
 unused-proc                ignorable      A proc that nothing but tests calls, or that no package calls, is code to read and keep working for no caller.
+temp-escape                ignorable      Memory from the temp allocator is freed at the next `free_all`, so a long-lived field that keeps it later reads freed memory.
 --- stderr
 --- exit 0
