@@ -1052,6 +1052,13 @@ strip_escapes :: proc(s: string) -> string {
 }
 
 @(test)
+a_styled_line_resets_before_its_own_newline :: proc(t: ^testing.T) {
+    b := strings.builder_make(context.temp_allocator)
+    write_styled(&b, true, .Dim, "odx: note\n")
+    testing.expect_value(t, strings.to_string(b), "\e[2modx: note\e[0m\n")
+}
+
+@(test)
 colored_text_output_keeps_the_plain_visible_text :: proc(t: ^testing.T) {
     result := sample_result()
     defer delete(result.findings)

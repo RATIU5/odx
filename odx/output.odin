@@ -43,7 +43,8 @@ write_styled :: proc(b: ^strings.Builder, enabled: bool, style: Style, text: str
     case .Yellow:
         code = "33"
     }
-    fmt.sbprintf(b, "\e[%sm%s\e[0m", code, text)
+    body := strings.trim_suffix(text, "\n")
+    fmt.sbprintf(b, "\e[%sm%s\e[0m%s", code, body, text[len(body):])
 }
 
 SARIF_SCHEMA ::
