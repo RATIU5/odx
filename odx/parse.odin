@@ -95,7 +95,7 @@ parse_source :: proc(
     file = new(ast.File, context.allocator)
     file.src = source
     context.user_ptr = &first
-    parser.parse_file(&p, file)
+    _ = parser.parse_file(&p, file)
     e, found := first.?
     switch {
     case found:

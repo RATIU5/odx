@@ -18,7 +18,7 @@ parse_unchecked :: proc(source: string) -> ^ast.File {
     p := parser.default_parser()
     p.warn = nil
     p.err = proc(pos: tokenizer.Pos, message: string, args: ..any) {}
-    parser.parse_file(&p, file)
+    _ = parser.parse_file(&p, file)
     return file
 }
 

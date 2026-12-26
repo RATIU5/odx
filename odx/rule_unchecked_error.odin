@@ -145,6 +145,9 @@ add_unchecked_errors :: proc(
             }
             line, col := source_position(file.ir.source, pos)
             kind := "an allocator error" if drop.rule == .Unchecked_Allocator_Error else "an error"
+            if returns_lone_bool(sem, entity) {
+                kind = "a `bool`"
+            }
             finding := Finding {
                 path    = file.path,
                 line    = line,
@@ -190,10 +193,16 @@ dropped_error_rule :: proc(
             required = true
         }
     }
-    if required && sem.entities[entity].pkg != "runtime" {
+    if (required || returns_lone_bool(sem, entity)) && sem.entities[entity].pkg != "runtime" {
         return .Unchecked_Error, true
     }
     return .Unchecked_Allocator_Error, optional
+}
+
+@(private = "file", require_results)
+returns_lone_bool :: proc(sem: Semantics, entity: u32) -> bool {
+    results := callee_results(sem, entity)
+    return len(results) == 1 && results[0] == "bool" && sem.entities[entity].pkg != "testing"
 }
 
 @(private = "file", require_results)

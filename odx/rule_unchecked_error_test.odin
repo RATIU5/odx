@@ -351,6 +351,7 @@ a_bare_call_that_returns_an_error_is_reported_once_for_both_targets :: proc(t: ^
         "main.odin:34:5 `g` returns an error that this call drops",
         "main.odin:35:5 `os.remove` returns an error that this call drops",
         "main.odin:36:5 `o.remove` returns an error that this call drops",
+        "main.odin:42:5 `h` returns a `bool` that this call drops",
         "main.odin:44:5 `holder.cb` returns an error that this call drops",
         "main.odin:45:11 `f` returns an error that this call drops",
         "main.odin:47:9 `g` returns an error that this call drops",
@@ -544,4 +545,67 @@ a_dropped_error_from_core_mem_free_is_not_reported :: proc(t: ^testing.T) {
     testing.expectf(t, len(got) == 0, "got %v", got)
     got_allocator := rule_lines(&fx, .Unchecked_Allocator_Error)
     testing.expectf(t, len(got_allocator) == 0, "got %v", got_allocator)
+}
+
+@(private = "file")
+BOOL_SOURCE :: `package fx
+
+import "core:testing"
+
+one :: proc() -> bool {
+    return true
+}
+
+named :: proc() -> (ok: bool) {
+    return true
+}
+
+pair :: proc() -> (int, bool) {
+    return 0, true
+}
+
+none :: proc() {}
+
+number :: proc() -> int {
+    return 0
+}
+
+Hook :: proc() -> bool
+
+check :: proc(t: ^testing.T) {
+    testing.expect(t, true)
+}
+
+main :: proc() {
+    hook: Hook = one
+    one()
+    named()
+    pair()
+    none()
+    number()
+    hook()
+    _ = one()
+    ok := named()
+    _ = ok
+    if one() {
+        none()
+    }
+}
+`
+
+@(test)
+a_dropped_lone_bool_result_is_reported_and_a_pair_or_a_used_result_is_not :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = BOOL_SOURCE}})
+    result := semantic_findings(&fx)
+    want := []string {
+        "main.odin:31:5 `one` returns a `bool` that this call drops",
+        "main.odin:32:5 `named` returns a `bool` that this call drops",
+        "main.odin:36:5 `hook` returns a `bool` that this call drops",
+    }
+    got := shown(result)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+    for f in result.findings {
+        testing.expect_value(t, f.rule, Rule.Unchecked_Error)
+    }
 }
