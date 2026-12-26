@@ -122,3 +122,65 @@ a_proc_nothing_calls_is_reported_in_an_imported_package_and_a_test_only_proc_any
     }
     testing.expectf(t, slice.equal(got, want), "got %v", got)
 }
+
+@(private = "file")
+REACH_SOURCE :: `package reach
+
+chain_a :: proc() {
+    chain_b()
+}
+
+chain_b :: proc() {
+    chain_c()
+}
+
+chain_c :: proc() {}
+
+Hooks :: struct {
+    cb: proc(),
+}
+
+on_cb :: proc() {}
+
+make_hooks :: proc() -> Hooks {
+    return {cb = on_cb}
+}
+
+@(export)
+exported :: proc "c" () {}
+
+@(fini)
+done :: proc "contextless" () {}
+
+cleanup :: proc(_: i32) {}
+
+@(deferred_in = cleanup)
+open :: proc(_: i32) {}
+`
+
+@(private = "file")
+REACH_APP_SOURCE :: `package main
+
+import "../reach"
+
+main :: proc() {
+    reach.chain_a()
+    _ = reach.make_hooks()
+    reach.open(1)
+}
+`
+
+@(test)
+a_proc_reached_through_a_chain_a_proc_field_or_an_attribute_is_not_reported :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    got := unused_lines(
+        t,
+        {
+            {path = "reach/reach.odin", text = REACH_SOURCE},
+            {path = "app/main.odin", text = REACH_APP_SOURCE},
+        },
+    )
+    testing.expectf(t, len(got) == 0, "got %v", got)
+}

@@ -347,6 +347,34 @@ raw_int_width_allows_a_cast_into_a_library_fixed_array_field_of_that_type :: pro
 }
 
 @(private = "file")
+ARRAY_FIELD_FLAGGED_SOURCE :: `package fx
+
+import "core:encoding/csv"
+
+Unrelated :: struct {
+    selection: [2]int,
+}
+
+poke :: proc(r: ^csv.Reader, u: ^Unrelated, h, a: i64) {
+    r.field_indices[0] = int(h)
+    u.selection = {int(h), int(a)}
+}
+
+main :: proc() {
+    poke(nil, nil, 0, 0)
+}
+`
+
+@(test)
+raw_int_width_flags_casts_into_a_library_dynamic_array_and_a_project_field_named_like_it :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, ARRAY_FIELD_FLAGGED_SOURCE)
+    testing.expectf(t, slice.equal(lines[:], []u32{6, 10, 11, 11}), "got %v", lines)
+}
+
+@(private = "file")
 ALIAS_SOURCE :: `package fx
 
 import "core:c"
@@ -374,6 +402,36 @@ raw_int_width_flags_an_alias_of_a_raw_int_once_at_its_declaration :: proc(t: ^te
     context.allocator = context.temp_allocator
     lines := checked_raw_int_lines(t, ALIAS_SOURCE)
     testing.expectf(t, slice.equal(lines[:], []u32{7, 9}), "got %v", lines)
+}
+
+@(private = "file")
+ALIAS_KINDS_SOURCE :: `package fx
+
+Count :: uint
+Address :: uintptr
+Pair :: struct {
+    a, b: i32,
+}
+Pair_Alias :: Pair
+Wide_Alias :: i64
+Distinct_Count :: distinct int
+
+use :: proc(c: Count, a: Address, p: Pair_Alias, w: Wide_Alias, d: Distinct_Count) {
+    _, _, _, _, _ = c, a, p, w, d
+}
+
+main :: proc() {
+    use(0, 0, {}, 0, 0)
+}
+`
+
+@(test)
+raw_int_width_flags_uint_uintptr_and_distinct_aliases_and_not_struct_or_sized_ones :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, ALIAS_KINDS_SOURCE)
+    testing.expectf(t, slice.equal(lines[:], []u32{3, 4, 10}), "got %v", lines)
 }
 
 @(private = "file")
