@@ -483,6 +483,13 @@ RULE_FLAGS_WANT := [Rule]Rule_Flags {
         held_back = true,
         needs_parse = true,
     },
+    .Unused_Proc = {
+        id = "unused-proc",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+    },
 }
 
 @(test)

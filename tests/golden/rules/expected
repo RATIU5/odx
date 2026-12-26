@@ -37,7 +37,7 @@ struct-size-assert         ignorable      A packed struct's layout is a contract
 condition-complexity       ignorable      A condition that joins many operands is hard to read and to test.
 no-recursion               ignorable      Recursion has no static bound on stack use or run time.
 loop-bound                 ignorable      A loop with no visible bound can run forever, so its exit must be argued.
-unchecked-error            ignorable      Odin compiles a dropped multi-result call, so a failure is silently lost.
+unchecked-error            ignorable      Odin compiles a dropped error or `bool` result, so a failure is silently lost.
 assert-pure                ignorable      Asserts can be compiled out, so a call in one that changes state makes the program behave differently with asserts off.
 assert-on-error            ignorable      An assert can be compiled out, so it must not guard a failure that can happen in production.
 assert-density             ignorable      Operations that index, calculate or dereference are where a wrong assumption turns into a wrong answer, so each proc doing many of them states what it assumes.
@@ -53,5 +53,6 @@ static-limits              ignorable      A fixed limit that no assert mentions 
 name-qualifier-order       ignorable      A qualifier at the end of a name keeps related names together, as latency_ms_max and latency_ms_min.
 name-abbreviation          ignorable      A whole word reads the same to everyone, but an abbreviation has to be decoded.
 assert-alias               ignorable      An assert under another name is not recognised as one, so it slips past every rule that reads asserts.
+unused-proc                ignorable      A proc that nothing but tests calls, or that no package calls, is code to read and keep working for no caller.
 --- stderr
 --- exit 0

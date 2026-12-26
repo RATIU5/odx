@@ -39,6 +39,7 @@ RESOLVED_ONLY :: bit_set[Rule] {
     .Shallow_Module,
     .Tangle,
     .Field_Leak,
+    .Unused_Proc,
 }
 
 @(private = "file")

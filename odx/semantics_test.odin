@@ -595,3 +595,8 @@ most_calls_in_the_odx_package_resolve :: proc(t: ^testing.T) {
     testing.expect(t, calls > 1000, fmt.tprintf("only %d calls were joined", calls))
     testing.expect(t, hits * 100 > calls * 80, fmt.tprintf("%d of %d calls resolved", hits, calls))
 }
+
+entity_fields :: proc(sem: Semantics, entity: u32) -> []Sem_Field {
+    e := sem.entities[entity]
+    return sem.fields[e.first_field:e.first_field + e.field_count]
+}

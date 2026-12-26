@@ -1,5 +1,6 @@
 package odx
 
+import "base:runtime"
 import "core:testing"
 
 @(private = "file")
@@ -122,4 +123,14 @@ the_fallback_note_can_say_what_runs_without_it :: proc(t: ^testing.T) {
         sanitizer_note("hangs", context.temp_allocator, "the program runs"),
         "odx: -sanitize:address doesn't work here (hangs), so the program runs without it\n",
     )
+}
+
+// "" when the probe built and ran, and otherwise the short reason it didn't. The run is judged
+// only when the build passed.
+@(require_results)
+sanitizer_failure :: proc(build, run: Child_End, allocator: runtime.Allocator) -> string {
+    if reason := sanitizer_build_failure(build); reason != "" {
+        return reason
+    }
+    return sanitizer_run_failure(run, allocator)
 }

@@ -27,6 +27,7 @@ add_semantic_findings :: proc(
     fields := field_facts(packages, keep)
     graph := tangle_graph(packages, keep)
     needed := make(map[Decl_Key]struct{}, 0, keep)
+    unused := unused_facts(keep)
     for &pkg, i in packages {
         found: [dynamic]Finding
         defer delete(found)
@@ -50,6 +51,7 @@ add_semantic_findings :: proc(
             }
             add_unchecked_errors(&found, &pkg, sem, root, &sources)
             add_raw_int_aliases(&found, &pkg, sem, root, &sources)
+            add_unused_facts(&unused, owners, sem, keep)
             add_assert_findings(&found, &pkg, sem, root)
             add_allocator_findings(&found, &pkg, sem, root, &sources)
             add_resource_findings(&found, &pkg, sem, root, &sources)
@@ -71,6 +73,7 @@ add_semantic_findings :: proc(
             add_rule_finding(result, &pkg, finding)
         }
     }
+    add_unused_proc_findings(packages, result, unused, keep)
     check_pass_through_procs(packages, keep, needed)
     add_shallow_findings(packages, result, shown, keep)
     tangles := find_tangles(graph, fields, keep)

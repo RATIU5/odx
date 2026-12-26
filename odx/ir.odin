@@ -231,23 +231,6 @@ IR_File :: struct {
     degraded:  bool,
 }
 
-destroy_ir_file :: proc(ir: ^IR_File) {
-    delete(ir.decls)
-    delete(ir.members)
-    delete(ir.items)
-    delete(ir.imports)
-    delete(ir.comments)
-    delete(ir.writes)
-    delete(ir.made)
-    delete(ir.copies)
-    delete(ir.type_uses)
-    delete(ir.names)
-    delete(ir.constants)
-    delete(ir.mentions)
-    delete(ir.procs)
-    ir^ = {}
-}
-
 lower_file :: proc(
     file: ^ast.File,
     allocator: runtime.Allocator,

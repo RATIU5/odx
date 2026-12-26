@@ -62,6 +62,7 @@ Rule :: enum u8 {
     Name_Qualifier_Order,
     Name_Abbreviation,
     Assert_Alias,
+    Unused_Proc,
 }
 
 Ignore_Mode :: enum u8 {
@@ -462,7 +463,7 @@ RULES := [Rule]Rule_Info {
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
-        why = "Odin compiles a dropped multi-result call, so a failure is silently lost.",
+        why = "Odin compiles a dropped error or `bool` result, so a failure is silently lost.",
         fix = "Bind the error and handle it, return it with or_return, or discard it visibly " +
         "with _ =.",
     },
@@ -541,6 +542,17 @@ RULES := [Rule]Rule_Info {
         "keep.",
         fix = "Add a proc on the type that makes the change; an ignore with a reason is the " +
         "exception.",
+    },
+    .Unused_Proc = {
+        id = "unused-proc",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A proc that nothing but tests calls, or that no package calls, is code to read " +
+        "and keep working for no caller.",
+        fix = "Delete it, or call it from the code that needs it; an ignore with a reason is " +
+        "the exception.",
     },
     .Tangle = {
         id = "tangle",

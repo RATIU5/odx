@@ -2,8 +2,13 @@
 bank/bank.odin:3:1: field-leak: field `balance` of `Account` is mutated outside `Account`, by `forget`
 bank/bank.odin:3:1: field-leak: field `history` of `Account` is mutated outside `Account`, by `forget`
 bank/bank.odin:3:1: field-leak: field `owner` of `Account` is mutated outside `Account`, by `rename`
+bank/bank.odin:19:1: unused-proc: `open` is never used
+bank/bank.odin:24:1: unused-proc: `label` is never used
+bank/bank.odin:28:1: unused-proc: `settle` is never used
+bank/bank.odin:32:1: unused-proc: `deposit` is never used
 bank/bank.odin:34:5: unchecked-allocator-error: `append` returns an allocator error that this call drops
-odx: 4 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+bank/bank.odin:37:1: unused-proc: `limit_of` is never used
+odx: 9 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 4, the running compiler and every package strict
 --- exit 1

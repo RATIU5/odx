@@ -55,6 +55,12 @@ Sem_Ref :: struct {
     entity: u32,
 }
 
+Sem_Range :: struct {
+    file:  u32,
+    start: u32,
+    end:   u32,
+}
+
 Semantics :: struct {
     files:    []string,
     types:    []Sem_Type,
@@ -62,6 +68,7 @@ Semantics :: struct {
     entities: []Sem_Entity,
     fields:   []Sem_Field,
     refs:     []Sem_Ref,
+    inactive: []Sem_Range,
     file_ids: map[string]u32,
 }
 
@@ -87,6 +94,7 @@ Raw_Exported :: struct {
     file:        i64,
     uses:        []i64,
     definitions: []i64,
+    inactive:    []i64,
 }
 
 @(private = "file")
@@ -167,9 +175,13 @@ flatten_refs :: proc(
     allocator: runtime.Allocator,
 ) -> bool {
     refs := make([dynamic]Sem_Ref, allocator)
+    inactive := make([dynamic]Sem_Range, allocator)
     for e in exported {
         file, file_ok := optional_index(e.file, i64(len(sem.files)))
         if !file_ok || file == NO_SEMANTIC {
+            return false
+        }
+        if !flatten_inactive(&inactive, file, e.inactive) {
             return false
         }
         for list in ([2][]i64{e.uses, e.definitions}) {
@@ -191,6 +203,23 @@ flatten_refs :: proc(
         return a.file < b.file || a.file == b.file && a.offset < b.offset
     })
     sem.refs = refs[:]
+    sem.inactive = inactive[:]
+    return true
+}
+
+@(private = "file", require_results)
+flatten_inactive :: proc(ranges: ^[dynamic]Sem_Range, file: u32, list: []i64) -> bool {
+    if len(list) % 2 != 0 {
+        return false
+    }
+    for i := 0; i < len(list); i += 2 {
+        start, start_ok := optional_index(list[i], i64(NO_SEMANTIC))
+        end, end_ok := optional_index(list[i + 1], i64(NO_SEMANTIC))
+        if !start_ok || !end_ok || start == NO_SEMANTIC || end < start {
+            return false
+        }
+        _, _ = append(ranges, Sem_Range{file, start, end})
+    }
     return true
 }
 
@@ -413,9 +442,4 @@ every_type_named :: proc(
         found = true
     }
     return found
-}
-
-entity_fields :: proc(sem: Semantics, entity: u32) -> []Sem_Field {
-    e := sem.entities[entity]
-    return sem.fields[e.first_field:e.first_field + e.field_count]
 }

@@ -1425,3 +1425,20 @@ f :: proc() {
     }
     testing.expect(t, found)
 }
+
+destroy_ir_file :: proc(ir: ^IR_File) {
+    delete(ir.decls)
+    delete(ir.members)
+    delete(ir.items)
+    delete(ir.imports)
+    delete(ir.comments)
+    delete(ir.writes)
+    delete(ir.made)
+    delete(ir.copies)
+    delete(ir.type_uses)
+    delete(ir.names)
+    delete(ir.constants)
+    delete(ir.mentions)
+    delete(ir.procs)
+    ir^ = {}
+}

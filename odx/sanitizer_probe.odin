@@ -54,7 +54,7 @@ sanitizer_note :: proc(
 }
 
 // "" when the probe built, and otherwise the short reason it didn't.
-@(private = "file", require_results)
+@(require_results)
 sanitizer_build_failure :: proc(build: Child_End) -> string {
     switch {
     case build.error != "":
@@ -71,7 +71,7 @@ sanitizer_build_failure :: proc(build: Child_End) -> string {
     return ""
 }
 
-@(private = "file", require_results)
+@(require_results)
 sanitizer_run_failure :: proc(run: Child_End, allocator: runtime.Allocator) -> string {
     switch {
     case run.error != "":
@@ -88,16 +88,6 @@ sanitizer_run_failure :: proc(run: Child_End, allocator: runtime.Allocator) -> s
         return fmt.aprintf("exited %d", 128 + status.signal, allocator = allocator)
     }
     return ""
-}
-
-// "" when the probe built and ran, and otherwise the short reason it didn't. The run is judged
-// only when the build passed.
-@(require_results)
-sanitizer_failure :: proc(build, run: Child_End, allocator: runtime.Allocator) -> string {
-    if reason := sanitizer_build_failure(build); reason != "" {
-        return reason
-    }
-    return sanitizer_run_failure(run, allocator)
 }
 
 // Builds and runs a tiny program with `-sanitize:address`, each under a limit with its whole

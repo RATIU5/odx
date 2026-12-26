@@ -50,13 +50,6 @@ Test_Run_Report :: struct {
     allocator:    runtime.Allocator,
 }
 
-Compile_Error :: struct {
-    file:    string,
-    line:    u32,
-    col:     u32,
-    message: string,
-}
-
 @(private = "file")
 Test_Parser :: struct {
     report:  ^Test_Run_Report,
@@ -72,9 +65,6 @@ SIGNAL_PREFIX :: "Caught signal to stop test #"
 
 @(private = "file")
 SANITIZER_PREFIX :: "ERROR: AddressSanitizer: "
-
-@(private = "file")
-COMPILE_ERROR_MARK :: ") Error: "
 
 parse_test_run :: proc(output: string, allocator: runtime.Allocator) -> (report: Test_Run_Report) {
     report.allocator = allocator
@@ -92,24 +82,6 @@ parse_test_run :: proc(output: string, allocator: runtime.Allocator) -> (report:
     sort_leaks(report.events[:])
     tie_failures(report.events[:], report.failing[:])
     return
-}
-
-destroy_test_run_report :: proc(report: ^Test_Run_Report) {
-    delete(report.text, report.allocator)
-    delete(report.events)
-    delete(report.failing)
-    report^ = {}
-}
-
-parse_compile_errors :: proc(text: string, allocator: runtime.Allocator) -> []Compile_Error {
-    found := make([dynamic]Compile_Error, allocator)
-    rest := text
-    for line in strings.split_lines_iterator(&rest) {
-        if err, ok := parse_compile_error_line(line); ok {
-            _, _ = append(&found, err)
-        }
-    }
-    return found[:]
 }
 
 strip_ansi :: proc(text: string, allocator: runtime.Allocator) -> string {
@@ -525,27 +497,6 @@ unique_reason_owner :: proc(failing: []Test_Failed, reason: string) -> (name: st
         name = f.name
     }
     return
-}
-
-@(private = "file")
-parse_compile_error_line :: proc(line: string) -> (err: Compile_Error, ok: bool) {
-    mark := strings.index(line, COMPILE_ERROR_MARK)
-    if mark < 0 || strings.has_prefix(line, "[") {
-        return
-    }
-    open := strings.last_index_byte(line[:mark], '(')
-    if open <= 0 {
-        return
-    }
-    assert(open < mark)
-    row_text, _, col_text := strings.partition(line[open + 1:mark], ":")
-    row, row_ok := strconv.parse_int(row_text)
-    col, col_ok := strconv.parse_int(col_text)
-    if !row_ok || !col_ok || u64(row) > u64(max(u32)) || u64(col) > u64(max(u32)) {
-        return
-    }
-    message := strings.trim_space(line[mark + len(COMPILE_ERROR_MARK):])
-    return Compile_Error{line[:open], u32(row), u32(col), message}, true
 }
 
 @(private = "file")
