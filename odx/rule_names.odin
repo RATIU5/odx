@@ -28,6 +28,7 @@ UNITS := [?]string {
 @(private = "file", rodata)
 ABBREVIATIONS := [?]string {
     "arr",
+    "asts",
     "buf",
     "cb",
     "cfg",
@@ -36,11 +37,13 @@ ABBREVIATIONS := [?]string {
     "curr",
     "dest",
     "dst",
+    "edtr",
     "fn",
     "func",
     "msg",
     "num",
     "obj",
+    "prj",
     "ptr",
     "ret",
     "src",

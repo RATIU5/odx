@@ -1,0 +1,8 @@
+--- stdout
+app/app.odin:4:5: name-abbreviation: field 'prj_name' abbreviates with 'prj'
+app/app.odin:5:5: name-abbreviation: field 'edtr' abbreviates with 'edtr'
+app/app.odin:8:18: name-abbreviation: parameter 'asts' abbreviates with 'asts'
+odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 4, the running compiler and every package strict
+--- exit 1
