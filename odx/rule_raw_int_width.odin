@@ -2,7 +2,6 @@ package odx
 
 import "core:fmt"
 import "core:odin/ast"
-import "core:odin/tokenizer"
 import "core:strings"
 
 Cast_Target :: enum u8 {
@@ -195,14 +194,8 @@ alias_finding :: proc(
     e := sem.entities[entity]
     assert(e.type != NO_SEMANTIC)
     text := source_text(sem, sources, e.file)
-    assert(e.offset < u32(len(text)))
-    pos := tokenizer.Pos {
-        offset = int(e.offset),
-        line   = 1 + strings.count(text[:e.offset], "\n"),
-    }
-    line, col := source_position(text, pos)
     message, _ := raw_int_message(sem.types[e.type].text)
-    return Finding{path = path, line = line, col = col, rule = .Raw_Int_Width, message = message}
+    return finding_at(path, text, e.offset, .Raw_Int_Width, message)
 }
 
 @(private = "file", require_results)

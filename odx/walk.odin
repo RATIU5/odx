@@ -317,6 +317,17 @@ enclosing_decl_path :: proc(w: ^File_Walk) -> string {
     return strings.to_string(b)
 }
 
+@(require_results)
+finding_at :: proc(path, source: string, offset: u32, rule: Rule, message: string) -> Finding {
+    assert(offset < u32(len(source)))
+    pos := tokenizer.Pos {
+        offset = int(offset),
+        line   = 1 + strings.count(source[:offset], "\n"),
+    }
+    line, col := source_position(source, pos)
+    return Finding{path = path, line = line, col = col, rule = rule, message = message}
+}
+
 // The tokenizer's column counts bytes, and a finding's counts code points.
 source_position :: proc(source: string, pos: tokenizer.Pos) -> (line, col: u32) {
     before := source[:pos.offset]

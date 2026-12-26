@@ -132,7 +132,7 @@ declared_param :: proc(callee: Callee, at: u32) -> (name: string, fallback: stri
     return "", ""
 }
 
-@(private = "file", require_results)
+@(require_results)
 node_text :: proc(tree: ^ast.File, node: ^ast.Node) -> string {
     if node == nil || node.pos.offset < 0 || node.end.offset > len(tree.src) {
         return ""
@@ -328,7 +328,7 @@ find_assigned :: proc(search: ^Store_Search, n: ^ast.Assign_Stmt) {
             continue
         }
         if ident, is_ident := target.derived.(^ast.Ident);
-           !is_ident || names_global(search, ident) {
+           !is_ident || is_package_scope(search.sem, search.callee.file, ident) {
             search.stored = true
         } else if ident.name != "_" {
             _, _ = append(&search.names, ident.name)
@@ -336,10 +336,10 @@ find_assigned :: proc(search: ^Store_Search, n: ^ast.Assign_Stmt) {
     }
 }
 
-@(private = "file", require_results)
-names_global :: proc(search: ^Store_Search, ident: ^ast.Ident) -> bool {
-    entity, found := resolve_at(search.sem, search.callee.file, u32(ident.pos.offset))
-    return found && search.sem.entities[entity].pkg != ""
+@(require_results)
+is_package_scope :: proc(sem: Semantics, file: u32, ident: ^ast.Ident) -> bool {
+    entity, found := resolve_at(sem, file, u32(ident.pos.offset))
+    return found && sem.entities[entity].pkg != ""
 }
 
 @(private = "file")

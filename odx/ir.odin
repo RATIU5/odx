@@ -1149,7 +1149,7 @@ copies :: proc(call: ^ast.Call_Expr) -> bool {
     return false
 }
 
-@(private = "file", require_results)
+@(require_results)
 callee_name :: proc(callee: ^ast.Expr) -> string {
     if selector, is_selector := callee.derived.(^ast.Selector_Expr); is_selector {
         return selector.field.name if selector.field != nil else ""

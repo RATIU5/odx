@@ -190,15 +190,7 @@ check_unused_procs :: proc(
                 allocator = context.allocator,
             )
         }
-        line := 1 + u32(strings.count(file.ir.source[:d.name_offset], "\n"))
-        pos := source_position_at(file.ir.source, d.name_offset, line)
-        finding := Finding {
-            path    = file.path,
-            line    = line,
-            col     = pos,
-            rule    = .Unused_Proc,
-            message = message,
-        }
+        finding := finding_at(file.path, file.ir.source, d.name_offset, .Unused_Proc, message)
         _, _ = append(found, finding)
     }
 }
@@ -221,10 +213,4 @@ count_uses :: proc(facts: Unused_Facts, path: string, d: IR_Decl) -> (outside, t
         }
     }
     return
-}
-
-@(private = "file", require_results)
-source_position_at :: proc(source: string, offset, line: u32) -> u32 {
-    _, col := source_position(source, {offset = int(offset), line = int(line)})
-    return col
 }

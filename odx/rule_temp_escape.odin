@@ -2,7 +2,6 @@ package odx
 
 import "core:fmt"
 import "core:odin/ast"
-import "core:odin/tokenizer"
 import "core:strings"
 
 @(private = "file")
@@ -120,7 +119,7 @@ visit_temp_body :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
             if i >= len(n.names) {
                 continue
             }
-            name := temp_text(scan.callee.tree, n.names[i])
+            name := node_text(scan.callee.tree, n.names[i])
             if temp {
                 scan.locals[name] = origin
             } else {
@@ -150,7 +149,7 @@ check_temp_assign :: proc(scan: ^Temp_Scan, n: ^ast.Assign_Stmt) {
     for target, i in n.lhs {
         origin, temp := temp_origin(scan, n.rhs[min(i, len(n.rhs) - 1)])
         ident, is_ident := target.derived.(^ast.Ident)
-        local := is_ident && !is_global(scan, ident)
+        local := is_ident && !is_package_scope(scan.shared.sem, scan.callee.file, ident)
         if !temp {
             if local {
                 delete_key(&scan.locals, ident.name)
@@ -165,7 +164,16 @@ check_temp_assign :: proc(scan: ^Temp_Scan, n: ^ast.Assign_Stmt) {
                 origin,
                 allocator = context.allocator,
             )
-            _, _ = append(scan.found, temp_finding(scan, u32(target.pos.offset), message))
+            _, _ = append(
+                scan.found,
+                finding_at(
+                    scan.path,
+                    scan.callee.tree.src,
+                    u32(target.pos.offset),
+                    .Temp_Escape,
+                    message,
+                ),
+            )
         }
     }
 }
@@ -179,7 +187,7 @@ check_temp_call :: proc(scan: ^Temp_Scan, call: ^ast.Call_Expr) {
     for arg, i in call.args {
         value, label := arg, ""
         if pair, named := arg.derived.(^ast.Field_Value); named {
-            value, label = pair.value, temp_text(scan.callee.tree, pair.field)
+            value, label = pair.value, node_text(scan.callee.tree, pair.field)
         }
         origin, temp := temp_origin(scan, value)
         if !temp || origin == "" {
@@ -191,35 +199,20 @@ check_temp_call :: proc(scan: ^Temp_Scan, call: ^ast.Call_Expr) {
         message := fmt.aprintf(
             "`%s` returns temp-allocator memory that `%s` keeps",
             origin,
-            temp_callee(call.expr),
+            callee_name(call.expr),
             allocator = context.allocator,
         )
-        _, _ = append(scan.found, temp_finding(scan, u32(value.pos.offset), message))
+        _, _ = append(
+            scan.found,
+            finding_at(
+                scan.path,
+                scan.callee.tree.src,
+                u32(value.pos.offset),
+                .Temp_Escape,
+                message,
+            ),
+        )
     }
-}
-
-@(private = "file", require_results)
-temp_finding :: proc(scan: ^Temp_Scan, offset: u32, message: string) -> Finding {
-    text := scan.callee.tree.src
-    assert(offset < u32(len(text)))
-    pos := tokenizer.Pos {
-        offset = int(offset),
-        line   = 1 + strings.count(text[:offset], "\n"),
-    }
-    line, col := source_position(text, pos)
-    return Finding {
-        path = scan.path,
-        line = line,
-        col = col,
-        rule = .Temp_Escape,
-        message = message,
-    }
-}
-
-@(private = "file", require_results)
-is_global :: proc(scan: ^Temp_Scan, ident: ^ast.Ident) -> bool {
-    entity, found := resolve_at(scan.shared.sem, scan.callee.file, u32(ident.pos.offset))
-    return found && scan.shared.sem.entities[entity].pkg != ""
 }
 
 @(private = "file", require_results)
@@ -244,7 +237,7 @@ stores_beyond_proc :: proc(scan: ^Temp_Scan, target: ^ast.Expr) -> bool {
     if !is_ident {
         return false
     }
-    if is_global(scan, ident) {
+    if is_package_scope(scan.shared.sem, scan.callee.file, ident) {
         return true
     }
     entity, found := resolve_at(scan.shared.sem, scan.callee.file, u32(ident.pos.offset))
@@ -281,7 +274,7 @@ temp_origin :: proc(scan: ^Temp_Scan, expr: ^ast.Expr) -> (origin: string, temp:
         }
         entity, resolved := resolve_at(scan.shared.sem, scan.callee.file, named_ident_offset(e))
         if resolved && returns_temp(scan.shared, entity) {
-            return temp_callee(e.expr), true
+            return callee_name(e.expr), true
         }
     }
     return "", false
@@ -289,7 +282,7 @@ temp_origin :: proc(scan: ^Temp_Scan, expr: ^ast.Expr) -> (origin: string, temp:
 
 @(private = "file", require_results)
 is_temp_source :: proc(scan: ^Temp_Scan, call: ^ast.Call_Expr) -> bool {
-    if strings.has_prefix(temp_callee(call.expr), "tprint") {
+    if strings.has_prefix(callee_name(call.expr), "tprint") {
         return true
     }
     for arg in call.args {
@@ -348,21 +341,4 @@ returns_temp :: proc(shared: ^Temp_Shared, entity: u32) -> bool {
 @(private = "file", require_results)
 is_text_result :: proc(text: string) -> bool {
     return text == "string" || text == "cstring" || strings.has_prefix(text, "[]")
-}
-
-@(private = "file", require_results)
-temp_text :: proc(tree: ^ast.File, node: ^ast.Node) -> string {
-    if node == nil {
-        return ""
-    }
-    return tree.src[node.pos.offset:node.end.offset]
-}
-
-@(private = "file", require_results)
-temp_callee :: proc(callee: ^ast.Expr) -> string {
-    if selector, is_selector := callee.derived.(^ast.Selector_Expr); is_selector {
-        return selector.field.name if selector.field != nil else ""
-    }
-    ident, _ := callee.derived.(^ast.Ident)
-    return ident.name if ident != nil else ""
 }
