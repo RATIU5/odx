@@ -44,6 +44,8 @@ git checkout dd0f85d31c91e9d04202cc422288d15b52206474
 ./odinfmt.sh   # builds ./odinfmt with the odin on PATH, which must be the pinned compiler
 ```
 
+In a terminal, `odx check`, `odx test` and `odx run` color their text output: locations in bold, rule IDs in yellow, the summary green or red, and notes dim. The words are the same with or without color. Piped output, `--json` and `--sarif` are never colored. Set `NO_COLOR=1` to turn color off.
+
 Useful commands: `odx --help`, `odx rules`, `odx explain <rule>`. The rest of the behavior, such as `odx.json`, ignores and output, is in [docs/reference.md](docs/reference.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Develop

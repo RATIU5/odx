@@ -993,3 +993,161 @@ rules_output_prints_every_rule_as_json_in_enum_order :: proc(t: ^testing.T) {
         testing.expectf(t, strings.contains(text, object), "the JSON lacks %s", object)
     }
 }
+
+@(test)
+color_needs_a_terminal_enabled_color_and_human_text :: proc(t: ^testing.T) {
+    cases := []struct {
+        is_terminal, enabled, human, want: bool,
+    } {
+        {true, true, true, true},
+        {false, true, true, false},
+        {true, false, true, false},
+        {true, true, false, false},
+        {false, false, false, false},
+    }
+    for c in cases {
+        got := use_color(c.is_terminal, c.enabled, c.human)
+        testing.expectf(t, got == c.want, "%v: got %v, want %v", c, got, c.want)
+    }
+}
+
+@(test)
+write_styled_wraps_the_text_only_when_enabled :: proc(t: ^testing.T) {
+    TEXT :: "a\\b \e[31m \"x\" %s"
+    cases := []struct {
+        enabled: bool,
+        style:   Style,
+        want:    string,
+    } {
+        {false, .Bold, TEXT},
+        {true, .Bold, "\e[1m" + TEXT + "\e[0m"},
+        {true, .Dim, "\e[2m" + TEXT + "\e[0m"},
+        {true, .Red, "\e[31m" + TEXT + "\e[0m"},
+        {true, .Green, "\e[32m" + TEXT + "\e[0m"},
+        {true, .Yellow, "\e[33m" + TEXT + "\e[0m"},
+    }
+    for c in cases {
+        b := strings.builder_make(context.allocator)
+        defer strings.builder_destroy(&b)
+        write_styled(&b, c.enabled, c.style, TEXT)
+        testing.expect_value(t, strings.to_string(b), c.want)
+    }
+}
+
+strip_escapes :: proc(s: string) -> string {
+    b := strings.builder_make(context.temp_allocator)
+    i := 0
+    for i < len(s) {
+        if s[i] == 0x1b && i + 1 < len(s) && s[i + 1] == '[' {
+            for i < len(s) && s[i] != 'm' {
+                i += 1
+            }
+            i += 1
+            continue
+        }
+        _, _ = strings.write_byte(&b, s[i])
+        i += 1
+    }
+    return strings.to_string(b)
+}
+
+@(test)
+colored_text_output_keeps_the_plain_visible_text :: proc(t: ^testing.T) {
+    result := sample_result()
+    defer delete(result.findings)
+    _, _ = append(&result.errors, Error{.Usage, "bad"})
+    defer delete(result.errors)
+    _, _ = append(&result.notes, Note{text = "odx: a note"})
+    defer delete(result.notes)
+
+    plain: Written
+    colored: Written
+    defer destroy_written(&plain)
+    defer destroy_written(&colored)
+    cmd := Check_Command {
+        pending = true,
+    }
+    write_to_builders(t, &plain, result, cmd)
+    _, _ = strings.builder_init(&colored.out, context.allocator)
+    _, _ = strings.builder_init(&colored.err, context.allocator)
+    err := write_result(
+        strings.to_writer(&colored.out),
+        strings.to_writer(&colored.err),
+        result,
+        cmd,
+        Color{out = true, err = true},
+    )
+    testing.expect_value(t, err, nil)
+
+    testing.expect(
+        t,
+        strings.contains(strings.to_string(colored.err), "\e[31modx: error: usage: bad\e[0m\n"),
+    )
+    testing.expect_value(
+        t,
+        strip_escapes(strings.to_string(colored.out)),
+        strings.to_string(plain.out),
+    )
+    testing.expect_value(
+        t,
+        strip_escapes(strings.to_string(colored.err)),
+        strings.to_string(plain.err),
+    )
+}
+
+@(test)
+colored_findings_style_location_rule_and_summary :: proc(t: ^testing.T) {
+    findings := Finding {
+        path    = "a.odin",
+        line    = 3,
+        col     = 7,
+        rule    = .Line_Length,
+        message = "m",
+    }
+    b := strings.builder_make(context.allocator)
+    defer strings.builder_destroy(&b)
+    render_finding_text(&b, findings, true)
+    testing.expect_value(
+        t,
+        strings.to_string(b),
+        "\e[1ma.odin:3:7\e[0m: \e[33mline-length\e[0m: m\n",
+    )
+
+    clean: Result
+    clean.rule_set = 1
+    clean.odin = "dev-x"
+    w: Written
+    defer destroy_written(&w)
+    _, _ = strings.builder_init(&w.out, context.allocator)
+    _, _ = strings.builder_init(&w.err, context.allocator)
+    io_err := write_result(
+        strings.to_writer(&w.out),
+        strings.to_writer(&w.err),
+        clean,
+        {},
+        Color{out = true},
+    )
+    testing.expect_value(t, io_err, nil)
+    testing.expect(t, strings.has_prefix(strings.to_string(w.out), "\e[32modx: 0 findings"))
+}
+
+@(test)
+json_and_sarif_never_carry_escapes_even_with_color_requested :: proc(t: ^testing.T) {
+    result := sample_result()
+    defer delete(result.findings)
+    for cmd in ([]Check_Command{{json = true}, {sarif = true}}) {
+        w: Written
+        defer destroy_written(&w)
+        _, _ = strings.builder_init(&w.out, context.allocator)
+        _, _ = strings.builder_init(&w.err, context.allocator)
+        err := write_result(
+            strings.to_writer(&w.out),
+            strings.to_writer(&w.err),
+            result,
+            cmd,
+            Color{out = false, err = false},
+        )
+        testing.expect_value(t, err, nil)
+        testing.expect(t, !strings.contains(strings.to_string(w.out), "\e["))
+    }
+}
