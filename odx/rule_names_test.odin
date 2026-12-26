@@ -84,6 +84,17 @@ name_abbreviation_reports_each_declared_name_once :: proc(t: ^testing.T) {
                 "pkg_dir_col_pos_len_arg_decl_expr_stmt: int\nbuffer_strings_s_i: int",
                 {},
             },
+            {
+                "project coinages",
+                "prj_name: int\nedtr: int\nasts: int\nPrj_Asts :: struct {}",
+                {
+                    "variable 'prj_name' abbreviates with 'prj'",
+                    "variable 'edtr' abbreviates with 'edtr'",
+                    "variable 'asts' abbreviates with 'asts'",
+                    "type 'Prj_Asts' abbreviates with 'Prj'",
+                },
+            },
+            {"whole words near the coinages", "project_editor_asset_list_ast_nodes: int", {}},
             {"blank", "f :: proc(_: int) {}", {}},
             {"parametric", "f :: proc($Val: typeid, x: [$num]int) {}", {}},
             {
