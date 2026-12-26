@@ -123,3 +123,33 @@ the_fallback_note_can_say_what_runs_without_it :: proc(t: ^testing.T) {
         "odx: -sanitize:address doesn't work here (hangs), so the program runs without it\n",
     )
 }
+
+@(test)
+a_skipped_sanitizer_is_an_error_only_when_the_config_requires_it :: proc(t: ^testing.T) {
+    skipped := Sanitizer_Plan {
+        note   = sanitizer_note("link failed", context.temp_allocator),
+        reason = "link failed",
+    }
+    _, error_wanted := skipped_sanitizer_error(skipped, Config{}, context.temp_allocator)
+    testing.expect(t, !error_wanted)
+
+    error, found := skipped_sanitizer_error(
+        skipped,
+        Config{require_sanitizer = true},
+        context.temp_allocator,
+    )
+    testing.expect(t, found)
+    testing.expect_value(t, error.code, Error_Code.Sanitizer_Skipped)
+    testing.expect_value(
+        t,
+        error.message,
+        "-sanitize:address doesn't work here (link failed) and odx.json sets 'require_sanitizer'",
+    )
+
+    _, ran := skipped_sanitizer_error(
+        Sanitizer_Plan{enabled = true},
+        Config{require_sanitizer = true},
+        context.temp_allocator,
+    )
+    testing.expect(t, !ran)
+}

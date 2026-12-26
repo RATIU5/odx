@@ -303,3 +303,28 @@ find_repo_prefers_the_nearest_odx_json_then_git_then_cwd :: proc(t: ^testing.T) 
         )
     }
 }
+
+@(test)
+parse_config_reads_require_sanitizer_as_a_boolean_that_defaults_to_false :: proc(t: ^testing.T) {
+    Case :: struct {
+        field:   string,
+        want:    bool,
+        invalid: bool,
+    }
+    cases := []Case {
+        {"", false, false},
+        {`, "require_sanitizer": true`, true, false},
+        {`, "require_sanitizer": false`, false, false},
+        {`, "require_sanitizer": "yes"`, false, true},
+    }
+    for c in cases {
+        text := fmt.tprintf(`{{"version": %d, "odin": "%s"%s}}`, RULE_SET, PIN, c.field)
+        config, errors := parse_config(text, ".", context.temp_allocator)
+        testing.expectf(t, len(errors) == (1 if c.invalid else 0), "%s: %v", c.field, errors)
+        testing.expect_value(t, config.require_sanitizer, c.want)
+        if c.invalid && len(errors) == 1 {
+            testing.expect_value(t, errors[0].code, Error_Code.Config_Invalid)
+            testing.expect_value(t, errors[0].message, "'require_sanitizer' must be true or false")
+        }
+    }
+}

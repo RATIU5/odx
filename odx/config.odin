@@ -19,13 +19,14 @@ Repo :: struct {
 }
 
 Config :: struct {
-    rule_set:     u32,
-    odin:         string,
-    pending:      [dynamic]Pending_Entry,
-    vendored:     [dynamic]string,
-    exclude_dirs: [dynamic]string,
-    collections:  [dynamic]Collection,
-    defines:      [dynamic]Define,
+    rule_set:          u32,
+    odin:              string,
+    pending:           [dynamic]Pending_Entry,
+    vendored:          [dynamic]string,
+    exclude_dirs:      [dynamic]string,
+    collections:       [dynamic]Collection,
+    defines:           [dynamic]Define,
+    require_sanitizer: bool,
 }
 
 // `line` and `col` locate the key in odx.json, where `pending-stale` reports.
@@ -55,6 +56,7 @@ Config_Key :: enum u8 {
     Exclude_Dirs,
     Collections,
     Defines,
+    Require_Sanitizer,
 }
 
 Config_Key_Info :: struct {
@@ -65,13 +67,14 @@ Config_Key_Info :: struct {
 
 @(rodata)
 CONFIG_KEYS := [Config_Key]Config_Key_Info {
-    .Version      = {"version", true, "an integer"},
-    .Odin         = {"odin", true, "a string"},
-    .Pending      = {"pending", false, "an object of dir to reason"},
-    .Vendored     = {"vendored", false, "an array of dirs"},
-    .Exclude_Dirs = {"exclude_dirs", false, "an array of dirs"},
-    .Collections  = {"collections", false, "an array of 'name=path' strings"},
-    .Defines      = {"defines", false, "an array of 'NAME=value' strings"},
+    .Version           = {"version", true, "an integer"},
+    .Odin              = {"odin", true, "a string"},
+    .Pending           = {"pending", false, "an object of dir to reason"},
+    .Vendored          = {"vendored", false, "an array of dirs"},
+    .Exclude_Dirs      = {"exclude_dirs", false, "an array of dirs"},
+    .Collections       = {"collections", false, "an array of 'name=path' strings"},
+    .Defines           = {"defines", false, "an array of 'NAME=value' strings"},
+    .Require_Sanitizer = {"require_sanitizer", false, "true or false"},
 }
 
 // The Odin root provides these, so a collection by one of these names would shadow it or escape the
@@ -269,6 +272,8 @@ decode_key :: proc(
         for entry in decode_strings(value) or_return {
             decode_define(config, errors, entry)
         }
+    case .Require_Sanitizer:
+        config.require_sanitizer = value.(bool) or_return
     }
     return true
 }

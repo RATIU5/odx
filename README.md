@@ -33,6 +33,8 @@ odx test     # runs the tests under a memory tracker
 odx run      # runs the program under a memory tracker
 ```
 
+In CI, run `mise run check`, `odx check` and `odx test` as separate steps. `odx test` runs without `-sanitize:address` when the sanitizer can't link or run on the host, and says so in a note on stderr with exit code 0. Set `"require_sanitizer": true` in `odx.json` to make that an error: `odx test` then exits 2 with the code `sanitizer-skipped`. ASan does not see reuse of the temp allocator in this compiler, because the `address_poison` calls in its arena are commented out, so it won't catch temp-arena bugs either way.
+
 Commit `odx.json` and `odinfmt.json`. Format code with an `odinfmt` built from OLS commit `dd0f85d31c91e9d04202cc422288d15b52206474`, which reads the `odinfmt.json`:
 
 ```sh
