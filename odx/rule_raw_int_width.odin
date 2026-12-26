@@ -2,6 +2,7 @@ package odx
 
 import "core:fmt"
 import "core:odin/ast"
+import "core:odin/tokenizer"
 import "core:strings"
 
 Cast_Target :: enum u8 {
@@ -136,6 +137,101 @@ add_raw_int_casts :: proc(found: ^[dynamic]Finding, pkg: ^Package) {
             }
         }
     }
+}
+
+add_raw_int_aliases :: proc(
+    found: ^[dynamic]Finding,
+    pkg: ^Package,
+    sem: Semantics,
+    root: string,
+    sources: ^Source_Cache,
+) {
+    homes := make(map[u32]u32, context.temp_allocator)
+    for file, i in pkg.files {
+        if index, mapped := sem_file_index(sem, root, file); mapped {
+            homes[index] = u32(i)
+        }
+    }
+    for e, i in sem.entities {
+        home, in_package := homes[e.file]
+        if in_package && e.kind == .Type && is_unspelled_raw_alias(sem, sources, u32(i)) {
+            finding := alias_finding(sem, sources, pkg.files[home].path, u32(i))
+            _, _ = append(found, finding)
+        }
+    }
+}
+
+@(private = "file", require_results)
+alias_finding :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    path: string,
+    entity: u32,
+) -> Finding {
+    e := sem.entities[entity]
+    assert(e.type != NO_SEMANTIC)
+    text := source_text(sem, sources, e.file)
+    assert(e.offset < u32(len(text)))
+    pos := tokenizer.Pos {
+        offset = int(e.offset),
+        line   = 1 + strings.count(text[:e.offset], "\n"),
+    }
+    line, col := source_position(text, pos)
+    message, _ := raw_int_message(sem.types[e.type].text)
+    return Finding{path = path, line = line, col = col, rule = .Raw_Int_Width, message = message}
+}
+
+@(private = "file", require_results)
+is_unspelled_raw_alias :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> bool {
+    e := sem.entities[entity]
+    type, typed := entity_type(sem, entity)
+    if !typed || strings.has_suffix(e.name, "_t") {
+        return false
+    }
+    if _, is_raw := raw_int_message(sem.types[type].text); !is_raw {
+        return false
+    }
+    tree := source_tree(sem, sources, e.file)
+    if tree == nil || maps_c_types(tree) {
+        return false
+    }
+    value := decl_value(tree, e.offset)
+    if value == nil {
+        return false
+    }
+    if _, copies_a_name := value.derived.(^ast.Ident); copies_a_name {
+        return false
+    }
+    spelled := false
+    visitor := ast.Visitor {
+        visit = spells_raw_int,
+        data  = &spelled,
+    }
+    ast.walk(&visitor, value)
+    return !spelled
+}
+
+@(private = "file")
+spells_raw_int :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    if ident, is_ident := node.derived.(^ast.Ident); is_ident {
+        _, is_raw := raw_int_message(ident.name)
+        (^bool)(v.data)^ ||= is_raw
+    }
+    return v
+}
+
+@(private = "file", require_results)
+maps_c_types :: proc(tree: ^ast.File) -> bool {
+    for stmt in tree.decls {
+        #partial switch d in stmt.derived {
+        case ^ast.Foreign_Block_Decl, ^ast.Foreign_Import_Decl:
+            return true
+        }
+    }
+    return false
 }
 
 @(private = "file", require_results)

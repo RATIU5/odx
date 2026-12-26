@@ -308,3 +308,59 @@ raw_int_width_allows_a_cast_into_a_library_struct_field_of_that_type :: proc(t: 
     lines := checked_raw_int_lines(t, FIELD_SOURCE)
     testing.expectf(t, slice.equal(lines[:], []u32{8, 24, 25, 26, 27, 28, 29}), "got %v", lines)
 }
+
+@(private = "file")
+ALIAS_SOURCE :: `package fx
+
+import "core:c"
+
+data: []u8
+
+Offset :: type_of(len(data))
+Copy :: Offset
+Plain :: int
+Wide :: type_of(i64(0))
+size_t :: type_of(len(data))
+
+use :: proc(a: Offset, b: Copy, w: Wide, d: size_t, e: c.int) -> (Plain, Plain) {
+    _, _, _, _, _ = a, b, w, d, e
+    return 0, 0
+}
+
+main :: proc() {
+    _, _ = use(0, 0, 0, 0, 0)
+}
+`
+
+@(test)
+raw_int_width_flags_an_alias_of_a_raw_int_once_at_its_declaration :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, ALIAS_SOURCE)
+    testing.expectf(t, slice.equal(lines[:], []u32{7, 9}), "got %v", lines)
+}
+
+@(private = "file")
+C_ALIAS_SOURCE :: `package fx
+
+foreign import lib "system:c"
+
+foreign lib {
+    odx_one :: proc "c" (x: i32) ---
+}
+
+data: []u8
+
+Length :: type_of(len(data))
+
+main :: proc() {
+    odx_one(0)
+    _ = Length(0)
+}
+`
+
+@(test)
+raw_int_width_leaves_an_alias_in_a_file_with_foreign_declarations :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, C_ALIAS_SOURCE)
+    testing.expectf(t, len(lines) == 0, "got %v", lines)
+}

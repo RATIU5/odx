@@ -49,6 +49,7 @@ add_semantic_findings :: proc(
                 allocator = virtual.arena_allocator(&arena),
             }
             add_unchecked_errors(&found, &pkg, sem, root, &sources)
+            add_raw_int_aliases(&found, &pkg, sem, root, &sources)
             add_assert_findings(&found, &pkg, sem, root)
             add_allocator_findings(&found, &pkg, sem, root, &sources)
             add_resource_findings(&found, &pkg, sem, root, &sources)
