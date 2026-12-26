@@ -1,0 +1,6 @@
+--- stdout
+files/f01.odin:1:1: wide-directory: this directory holds 41 files and directories, more than 40
+total/f01.odin:1:1: wide-directory: this directory holds 101 files and directories with its test files, more than 100
+odx: 2 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+--- stderr
+--- exit 1

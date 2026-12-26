@@ -353,8 +353,8 @@ RULES := [Rule]Rule_Info {
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
-        why = "A directory of over 15 files and directories is hard to scan, and its package " +
-        "likely does more than one job.",
+        why = "A directory of over 40 files and directories, or over 100 with its test files, is " +
+        "hard to scan, and its package likely does more than one job.",
         fix = "Move files into subpackages; an ignore with a reason is the exception.",
     },
     .Pass_Through_Proc = {
