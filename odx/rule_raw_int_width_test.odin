@@ -310,6 +310,43 @@ raw_int_width_allows_a_cast_into_a_library_struct_field_of_that_type :: proc(t: 
 }
 
 @(private = "file")
+ARRAY_FIELD_SOURCE :: `package fx
+
+import "core:text/edit"
+
+Own :: struct {
+    sel: [2]int,
+}
+
+Box :: struct {
+    edit: edit.State,
+}
+
+fill :: proc(b: ^Box, o: ^Own, h, a: i64) {
+    b.edit.selection = {int(h), int(a)}
+    b.edit.selection[0] = int(h)
+    b.edit.selection = [2]int{int(h), int(a)}
+    b.edit.selection = {int(h) + 1, int(a)}
+    o.sel = {int(h), int(a)}
+    v := int(h)
+    b.edit.selection = {v, v}
+    b.edit.selection = {0 = int(h)}
+}
+
+main :: proc() {
+    fill(nil, nil, 0, 0)
+}
+`
+
+@(test)
+raw_int_width_allows_a_cast_into_a_library_fixed_array_field_of_that_type :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, ARRAY_FIELD_SOURCE)
+    want := []u32{6, 16, 16, 16, 17, 18, 18, 19, 21}
+    testing.expectf(t, slice.equal(lines[:], want), "got %v", lines)
+}
+
+@(private = "file")
 ALIAS_SOURCE :: `package fx
 
 import "core:c"

@@ -9,6 +9,7 @@ Cast_Target :: enum u8 {
     Param,
     Field,
     Element,
+    Array_Field,
 }
 
 Boundary_Cast :: struct {
@@ -68,10 +69,33 @@ defer_assign_casts :: proc(w: ^File_Walk, stmt: ^ast.Assign_Stmt) {
         return
     }
     for target, i in stmt.lhs {
-        selector, is_selector := ast.unparen_expr(target).derived.(^ast.Selector_Expr)
-        if is_selector && selector.field != nil {
-            defer_cast(w, stmt.rhs[i], .Field, u32(selector.field.pos.offset), u32(i))
+        lhs := ast.unparen_expr(target)
+        if index, is_index := lhs.derived.(^ast.Index_Expr); is_index {
+            lhs = ast.unparen_expr(index.expr)
+            defer_array_field_cast(w, lhs, stmt.rhs[i], u32(i))
+            continue
         }
+        selector, is_selector := lhs.derived.(^ast.Selector_Expr)
+        if !is_selector || selector.field == nil {
+            continue
+        }
+        at := u32(selector.field.pos.offset)
+        lit, is_lit := ast.unparen_expr(stmt.rhs[i]).derived.(^ast.Comp_Lit)
+        if !is_lit || lit.type != nil {
+            defer_cast(w, stmt.rhs[i], .Field, at, u32(i))
+            continue
+        }
+        for elem, j in lit.elems {
+            defer_cast(w, elem, .Array_Field, at, u32(j))
+        }
+    }
+}
+
+@(private = "file")
+defer_array_field_cast :: proc(w: ^File_Walk, array: ^ast.Expr, value: ^ast.Expr, at: u32) {
+    selector, is_selector := array.derived.(^ast.Selector_Expr)
+    if is_selector && selector.field != nil {
+        defer_cast(w, value, .Array_Field, u32(selector.field.pos.offset), at)
     }
 }
 
@@ -386,7 +410,10 @@ fills_library_field :: proc(
     if c.into == .Element {
         return target.kind == .Type && element_declares(tree, target.offset, c.arg, c.type)
     }
-    return target.kind == .Field && field_declares(tree, target.offset, c.type)
+    if c.into == .Array_Field {
+        return target.kind == .Field && field_declares(tree, target.offset, c.type, true)
+    }
+    return target.kind == .Field && field_declares(tree, target.offset, c.type, false)
 }
 
 @(private = "file", require_results)
@@ -414,14 +441,16 @@ element_declares :: proc(tree: ^ast.File, offset, element: u32, type: string) ->
 Field_Search :: struct {
     offset: u32,
     type:   string,
+    array:  bool,
     found:  bool,
 }
 
 @(private = "file", require_results)
-field_declares :: proc(tree: ^ast.File, offset: u32, type: string) -> bool {
+field_declares :: proc(tree: ^ast.File, offset: u32, type: string, array: bool) -> bool {
     search := Field_Search {
         offset = offset,
         type   = type,
+        array  = array,
     }
     visitor := ast.Visitor {
         visit = find_field,
@@ -440,13 +469,26 @@ find_field :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     }
     search := (^Field_Search)(v.data)
     field, is_field := node.derived.(^ast.Field)
-    if !is_field || !is_type_named(field.type, search.type) {
+    if !is_field || !declares_type(field.type, search) {
         return v
     }
     for name in field.names {
         search.found ||= u32(name.pos.offset) == search.offset
     }
     return v
+}
+
+@(private = "file", require_results)
+declares_type :: proc(expr: ^ast.Expr, search: ^Field_Search) -> bool {
+    if !search.array || expr == nil {
+        return is_type_named(expr, search.type)
+    }
+    fixed, is_array := expr.derived.(^ast.Array_Type)
+    if !is_array || fixed.len == nil {
+        return false
+    }
+    _, is_inferred := fixed.len.derived.(^ast.Unary_Expr)
+    return !is_inferred && is_type_named(fixed.elem, search.type)
 }
 
 @(private = "file", require_results)
