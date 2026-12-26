@@ -60,6 +60,25 @@ use :: proc(u: ^Ui, n: i32) {
 main :: proc() {
     use(&ui, 1)
 }
+
+cloned_inside :: proc(id, part: string) -> string {
+    return strings.clone(strings.concatenate({id, ":", part}, context.temp_allocator))
+}
+
+quiet :: proc(u: ^Ui) {
+    a := sub_id("x", "y")
+    a = strings.clone(a)
+    focus(u, a)
+    focus(u, cloned_inside("a", "b"))
+    scratch: [dynamic]string
+    scratch[0] = sub_id("q", "r")
+    table := make(map[string]string, context.temp_allocator)
+    table["k"] = sub_id("q", "r")
+}
+
+stash :: proc(out: []string) {
+    out[0] = sub_id("q", "r")
+}
 `
 
 @(test)
@@ -86,6 +105,7 @@ temp_memory_from_a_proc_is_flagged_where_it_is_kept_and_not_where_it_is_copied_o
         "41:14 `sub_id` returns temp-allocator memory that `relay` keeps",
         "42:5 `formatted` returns temp-allocator memory that this store keeps",
         "43:5 `sub_id` returns temp-allocator memory that this store keeps",
+        "74:5 `sub_id` returns temp-allocator memory that this store keeps",
     }
     testing.expectf(t, len(got) == len(want), "got %v", got)
     for line, i in want {

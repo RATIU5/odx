@@ -117,8 +117,14 @@ visit_temp_body :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Value_Decl:
         for value, i in n.values {
             origin, temp := temp_origin(scan, value)
-            if temp && i < len(n.names) {
-                scan.locals[temp_text(scan.callee.tree, n.names[i])] = origin
+            if i >= len(n.names) {
+                continue
+            }
+            name := temp_text(scan.callee.tree, n.names[i])
+            if temp {
+                scan.locals[name] = origin
+            } else {
+                delete_key(&scan.locals, name)
             }
         }
     case ^ast.Assign_Stmt:
@@ -143,10 +149,15 @@ visit_temp_body :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
 check_temp_assign :: proc(scan: ^Temp_Scan, n: ^ast.Assign_Stmt) {
     for target, i in n.lhs {
         origin, temp := temp_origin(scan, n.rhs[min(i, len(n.rhs) - 1)])
+        ident, is_ident := target.derived.(^ast.Ident)
+        local := is_ident && !is_global(scan, ident)
         if !temp {
+            if local {
+                delete_key(&scan.locals, ident.name)
+            }
             continue
         }
-        if ident, is_ident := target.derived.(^ast.Ident); is_ident && !is_global(scan, ident) {
+        if local {
             scan.locals[ident.name] = origin
         } else if origin != "" && scan.found != nil && stores_beyond_proc(scan, target) {
             message := fmt.aprintf(
@@ -245,12 +256,14 @@ stores_beyond_proc :: proc(scan: ^Temp_Scan, target: ^ast.Expr) -> bool {
         return false
     }
     text := scan.shared.sem.types[type].text
-    return(
-        strings.has_prefix(text, "^") ||
+    if strings.has_prefix(text, "^") {
+        return true
+    }
+    holds_caller_data :=
         strings.has_prefix(text, "[]") ||
         strings.has_prefix(text, "[dynamic]") ||
-        strings.has_prefix(text, "map[") \
-    )
+        strings.has_prefix(text, "map[")
+    return holds_caller_data && entity_kind(scan.shared.sem, entity) == .Parameter
 }
 
 @(private = "file", require_results)
@@ -280,9 +293,24 @@ is_temp_source :: proc(scan: ^Temp_Scan, call: ^ast.Call_Expr) -> bool {
         return true
     }
     for arg in call.args {
-        if strings.contains(temp_text(scan.callee.tree, arg), "temp_allocator") {
+        if is_temp_allocator(arg) {
             return true
         }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+is_temp_allocator :: proc(arg: ^ast.Expr) -> bool {
+    value := arg
+    if pair, named := arg.derived.(^ast.Field_Value); named {
+        value = pair.value
+    }
+    #partial switch e in ast.unparen_expr(value).derived {
+    case ^ast.Selector_Expr:
+        return e.field != nil && e.field.name == "temp_allocator"
+    case ^ast.Ident:
+        return e.name == "temp_allocator"
     }
     return false
 }
