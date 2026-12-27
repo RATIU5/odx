@@ -16,6 +16,7 @@ APPENDERS := [?]string{"append", "append_elem", "inject_at", "assign_at", "map_i
 Source_Cache :: struct {
     texts:     map[u32]string,
     trees:     map[u32]^ast.File,
+    decls:     map[u32]map[u32]^ast.Expr,
     allocator: runtime.Allocator,
 }
 
@@ -43,9 +44,8 @@ Store_Search :: struct {
 }
 
 @(private = "file")
-Decl_Search :: struct {
-    offset: u32,
-    value:  ^ast.Expr,
+Decl_Index :: struct {
+    values: ^map[u32]^ast.Expr,
 }
 
 @(require_results)
@@ -150,7 +150,7 @@ find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Cal
     if tree == nil {
         return {}, false
     }
-    value := decl_value(tree, e.offset)
+    value := decl_value(tree, sources, e.file, e.offset)
     if value == nil {
         return {}, false
     }
@@ -159,18 +159,26 @@ find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Cal
 }
 
 @(require_results)
-decl_value :: proc(tree: ^ast.File, offset: u32) -> ^ast.Expr {
-    search := Decl_Search {
-        offset = offset,
+decl_value :: proc(tree: ^ast.File, sources: ^Source_Cache, file, offset: u32) -> ^ast.Expr {
+    index, indexed := &sources.decls[file]
+    if !indexed {
+        if sources.decls == nil {
+            sources.decls = make(map[u32]map[u32]^ast.Expr, sources.allocator)
+        }
+        sources.decls[file] = make(map[u32]^ast.Expr, sources.allocator)
+        index = &sources.decls[file]
+        search := Decl_Index {
+            values = index,
+        }
+        visitor := ast.Visitor {
+            visit = index_decl,
+            data  = &search,
+        }
+        for stmt in tree.decls {
+            ast.walk(&visitor, stmt)
+        }
     }
-    visitor := ast.Visitor {
-        visit = find_decl,
-        data  = &search,
-    }
-    for stmt in tree.decls {
-        ast.walk(&visitor, stmt)
-    }
-    return search.value
+    return index[offset]
 }
 
 @(require_results)
@@ -186,18 +194,18 @@ source_tree :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> ^ast.F
 }
 
 @(private = "file")
-find_decl :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+index_decl :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     if node == nil {
         return nil
     }
-    search := (^Decl_Search)(v.data)
+    search := (^Decl_Index)(v.data)
     decl, is_decl := node.derived.(^ast.Value_Decl)
     if !is_decl {
         return v
     }
     for name, i in decl.names {
-        if u32(name.pos.offset) == search.offset && i < len(decl.values) {
-            search.value = decl.values[i]
+        if i < len(decl.values) {
+            search.values[u32(name.pos.offset)] = decl.values[i]
         }
     }
     return v
