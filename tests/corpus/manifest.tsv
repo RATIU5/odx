@@ -16,4 +16,5 @@ speedrun	https://github.com/hubastard/speedrun	abbed6a7ca30a0656ec1dfa0e1bac8172
 tina	https://github.com/pmbanugo/tina	d129f67d42686286c83783734874e2349b27600d	Apache-2.0	tuning	library	-	-	-	full
 titania	https://github.com/gingerBill/titania	e41994823296feae4312185ce2bd5ed3406665d9	0BSD	tuning	app	-	-	-	full
 wasmshake	https://github.com/sudo-kw/wasmshake	da8d9ab54d59dd0f8960f1679880064841dbbab6	MIT	tuning	app	-	-	-	counts
+runic	https://github.com/kalsprite/runic	3fb2566564e4b10db61d71111cff37154dc45992	BSD-3-Clause	held-out	library	-	-	-	counts
 odx	local:.	-	-	own	app	-	-	-	full
