@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30766}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30749}
 {"rule":"assert-density","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/bench","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/block","count":36}
@@ -50,17 +50,10 @@
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":4}
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/layout","count":5}
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/shared","count":34}
-{"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/block","count":8}
-{"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/c4","count":1}
+{"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/block","count":3}
 {"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/common","count":1}
-{"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/er","count":2}
-{"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":2}
-{"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":1}
 {"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":3}
-{"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":1}
 {"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/venn","count":1}
-{"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/xychart","count":1}
-{"rule":"field-leak","dir":"markdown-core/pkg/diagram/layout","count":4}
 {"rule":"field-leak","dir":"markdown-core/src/extension","count":2}
 {"rule":"format","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"format","dir":"markdown-core/pkg/diagram","count":35}

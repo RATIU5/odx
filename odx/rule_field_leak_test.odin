@@ -821,3 +821,64 @@ judging_many_field_uses_keeps_scratch_memory_small :: proc(t: ^testing.T) {
     testing.expect_value(t, len(result.findings), 0)
     testing.expectf(t, arena.total_used < 1 << 20, "used %d bytes", arena.total_used)
 }
+
+@(test)
+a_package_global_written_inside_its_own_package_is_not_a_leak :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    bank := strings.concatenate(
+        {
+            "package bank\n",
+            ACCOUNT[len("package fx\n"):],
+            "\nstate: Account\n\nfee :: proc(n: int) {\n    state.balance -= n\n}\n",
+        },
+        context.temp_allocator,
+    )
+    app := `package app
+
+import "../bank"
+
+poke :: proc() {
+    bank.state.notes = nil
+}
+`
+    got := leak_lines(
+        t,
+        {{path = "bank/bank.odin", text = bank}, {path = "app/app.odin", text = app}},
+    )
+    expect_leaks(t, got, {leak("bank/bank.odin", 3, "Account", "notes", "poke")})
+}
+
+@(test)
+a_proc_used_as_a_value_has_a_forced_signature_and_is_inside :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    bank := strings.concatenate(
+        {"package bank\n", ACCOUNT[len("package fx\n"):]},
+        context.temp_allocator,
+    )
+    app := `package app
+
+import "../bank"
+
+Hook :: proc(a: ^bank.Account)
+
+hooks: [2]Hook
+
+style :: proc(a: ^bank.Account) {
+    a.balance = 1
+}
+
+reset :: proc(a: ^bank.Account) {
+    a.notes = nil
+}
+
+install :: proc() {
+    hooks[0] = style
+    reset(nil)
+}
+`
+    got := leak_lines(
+        t,
+        {{path = "bank/bank.odin", text = bank}, {path = "app/app.odin", text = app}},
+    )
+    expect_leaks(t, got, {leak("bank/bank.odin", 3, "Account", "notes", "reset")})
+}

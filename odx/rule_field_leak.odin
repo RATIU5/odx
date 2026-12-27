@@ -33,10 +33,13 @@ Proc_Homes :: struct {
 }
 
 Field_Use :: struct {
-    field:   Decl_Key,
-    user:    Decl_Key,
-    literal: Decl_Key,
-    write:   bool,
+    field:      Decl_Key,
+    user:       Decl_Key,
+    literal:    Decl_Key,
+    in_package: u32,
+    write:      bool,
+    global:     bool,
+    forced:     bool,
 }
 
 Field_Facts :: struct {
@@ -115,6 +118,7 @@ add_field_facts :: proc(
     root: string,
 ) {
     assert(index < u32(len(packages)))
+    valued := procs_used_as_values(owners, packages[index], sem, root)
     for file in packages[index].files {
         if !is_source_to_judge(file) {
             continue
@@ -125,8 +129,44 @@ add_field_facts :: proc(
         }
         source := File_Facts{packages[index], index, file, sem, sem_id}
         add_type_facts(facts, owners, source)
-        add_use_facts(facts, owners, source)
+        add_use_facts(facts, owners, source, valued)
     }
+}
+
+@(private = "file", require_results)
+procs_used_as_values :: proc(
+    owners: map[string]File_Owner,
+    pkg: Package,
+    sem: Semantics,
+    root: string,
+) -> map[Decl_Key]struct{} {
+    valued := make(map[Decl_Key]struct{}, 0, context.temp_allocator)
+    assert(len(pkg.files) >= 0)
+    for file in pkg.files {
+        sem_id, mapped := sem_file_index(sem, root, file)
+        if !mapped || !is_source_to_judge(file) {
+            continue
+        }
+        callees := make(map[u32]struct{}, len(file.ir.items), context.temp_allocator)
+        for item in file.ir.items {
+            if item.kind == .Call {
+                callees[item.ident_offset] = {}
+            }
+        }
+        first := ref_index(sem, sem_id, 0)
+        for i := first; i < u32(len(sem.refs)) && sem.refs[i].file == sem_id; i += 1 {
+            ref := sem.refs[i]
+            e := sem.entities[ref.entity]
+            declares := ref.file == e.file && ref.offset == e.offset
+            if e.kind != .Procedure || declares || ref.offset in callees {
+                continue
+            }
+            if home, in_repo := declared_at(owners, sem, e); in_repo {
+                valued[home] = {}
+            }
+        }
+    }
+    return valued
 }
 
 @(private = "file")
@@ -234,7 +274,12 @@ declared_at :: proc(
 }
 
 @(private = "file")
-add_use_facts :: proc(facts: ^Field_Facts, owners: map[string]File_Owner, source: File_Facts) {
+add_use_facts :: proc(
+    facts: ^Field_Facts,
+    owners: map[string]File_Owner,
+    source: File_Facts,
+    valued: map[Decl_Key]struct{},
+) {
     ir := source.file.ir
     made, copies := made_locals(source)
     writes := make(map[u32]IR_Write, len(ir.writes), context.temp_allocator)
@@ -267,11 +312,27 @@ add_use_facts :: proc(facts: ^Field_Facts, owners: map[string]File_Owner, source
         }
         user := Decl_Key{source.file.path, d.start}
         literal := enclosing_literal(ir, source.file.path, item.offset)
-        _, _ = append(&facts.uses, Field_Use{field, user, literal, written})
+        use := Field_Use {
+            field      = field,
+            user       = user,
+            literal    = literal,
+            in_package = source.index,
+            write      = written,
+            global     = written_here && is_package_variable(source, write.base),
+            forced     = Decl_Key{source.file.path, d.name_offset} in valued,
+        }
+        _, _ = append(&facts.uses, use)
         if d.kind == .Proc && user not_in facts.procs {
             facts.procs[user] = new_homes(d.name, facts.allocator)
         }
     }
+}
+
+@(private = "file", require_results)
+is_package_variable :: proc(source: File_Facts, use: u32) -> bool {
+    entity := resolve_at(source.sem, source.sem_id, use) or_return
+    e := source.sem.entities[entity]
+    return e.kind == .Variable && e.pkg != ""
 }
 
 @(private = "file", require_results)
@@ -362,6 +423,7 @@ add_field_leak_findings :: proc(
         if is_own_proc(homes, type) || is_own_proc(literal, type) {
             used_by_own[type] = {}
         }
+
         if is_inside(facts, homes, type, &reaches) ||
            is_inside(facts, literal, type, &reaches) ||
            shares_a_tangle(tangled, homes.owned, type) ||
@@ -369,7 +431,7 @@ add_field_leak_findings :: proc(
             continue
         }
         seen_outside[use.field] = {}
-        if use.write && use.field not_in writers {
+        if use.write && use.field not_in writers && !is_exempt_use(facts, use, type) {
             writers[use.field] = homes.name
         }
     }
@@ -382,6 +444,14 @@ add_field_leak_findings :: proc(
             add_rule_finding(result, &packages[s.package_index], finding)
         }
     }
+}
+
+@(private = "file", require_results)
+is_exempt_use :: proc(facts: Field_Facts, use: Field_Use, type: Decl_Key) -> bool {
+    if use.forced {
+        return true
+    }
+    return use.global && use.in_package == facts.type_packages[type]
 }
 
 @(private = "file", require_results)

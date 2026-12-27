@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4183}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4181}
 {"rule":"assert-density","dir":".","count":1}
 {"rule":"assert-density","dir":"anim","count":3}
 {"rule":"assert-density","dir":"backend","count":7}
@@ -63,8 +63,6 @@
 {"rule":"condition-complexity","dir":"tests","count":1}
 {"rule":"condition-complexity","dir":"text","count":1}
 {"rule":"condition-complexity","dir":"widgets","count":10}
-{"rule":"field-leak","dir":"examples/todo/step3","count":1}
-{"rule":"field-leak","dir":"examples/todo/step4","count":1}
 {"rule":"field-leak","dir":"tools/apidoc","count":2}
 {"rule":"field-leak","dir":"widgets","count":21}
 {"rule":"format","dir":".","count":4}

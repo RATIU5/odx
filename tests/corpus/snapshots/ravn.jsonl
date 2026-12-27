@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":1410}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":1407}
 {"rule":"assert-density","dir":"audio/wav","count":2}
 {"rule":"assert-density","dir":"bvh","count":11}
 {"rule":"assert-density","dir":"cheatsheet","count":1}
@@ -18,8 +18,7 @@
 {"rule":"condition-complexity","dir":"geom","count":3}
 {"rule":"fallthrough","dir":"audio/wav","count":1}
 {"rule":"field-leak","dir":"bvh","count":1}
-{"rule":"field-leak","dir":"coll","count":2}
-{"rule":"field-leak","dir":"debugdraw","count":3}
+{"rule":"field-leak","dir":"debugdraw","count":2}
 {"rule":"format","dir":"audio/wav","count":1}
 {"rule":"format","dir":"bvh","count":2}
 {"rule":"format","dir":"cheatsheet","count":1}

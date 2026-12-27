@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":426}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":422}
 {"path":"body.odin","line":16,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"body.odin","line":27,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
 {"path":"body.odin","line":29,"col":29,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
@@ -240,7 +240,6 @@
 {"path":"request.odin","line":6,"col":1,"rule":"field-leak","message":"field `url_params` of `Request` is mutated outside `Request`, by `routes_try`"}
 {"path":"request.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"request.odin","line":61,"col":98,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
-{"path":"response.odin","line":11,"col":1,"rule":"field-leak","message":"field `cookies` of `Response` is mutated outside `Response`, by `cookies`"}
 {"path":"response.odin","line":11,"col":1,"rule":"field-leak","message":"field `status` of `Response` is mutated outside `Response`, by `main`"}
 {"path":"response.odin","line":12,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"response.odin","line":38,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
@@ -350,9 +349,6 @@
 {"path":"scanner.odin","line":18,"col":101,"rule":"line-length","message":"line is 150 columns wide, over the limit of 100"}
 {"path":"scanner.odin","line":20,"col":7,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"scanner.odin","line":20,"col":11,"rule":"raw-int-width","message":"`uintptr` changes width with the target"}
-{"path":"scanner.odin","line":35,"col":1,"rule":"field-leak","message":"field `_err` of `Scanner` is mutated outside `Scanner`, by `scanner_on_read`"}
-{"path":"scanner.odin","line":35,"col":1,"rule":"field-leak","message":"field `end` of `Scanner` is mutated outside `Scanner`, by `scanner_on_read`"}
-{"path":"scanner.odin","line":35,"col":1,"rule":"field-leak","message":"field `successive_empty_token_count` of `Scanner` is mutated outside `Scanner`, by `scanner_on_read`"}
 {"path":"scanner.odin","line":35,"col":19,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"scanner.odin","line":40,"col":2,"rule":"name-qualifier-order","message":"field 'max_token_size' should end in 'max'"}
 {"path":"scanner.odin","line":40,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}

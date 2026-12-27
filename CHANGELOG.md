@@ -39,6 +39,7 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 ### Changed
 
 - `resource-defer` sees a local released by a project proc that deletes its pointer parameter, and reports it as freed without `defer` instead of never freed.
+- `field-leak` no longer reports a write made through a package-level variable of the type's own package, or by a proc that the package uses as a value (a callback with a forced signature).
 - `loop-bound` accepts a `for {}` whose body adds a nonzero integer to a counter, or subtracts one, and then leaves the loop with `return` or `break` once the counter passes a limit that is a literal or a name.
 - `static-limits` counts a constant only when it is an integer that a condition uses as a direct operand of `<`, `<=`, `>`, `>=` or a range, also through parentheses, a cast or conversion, or `min`, `max`, `clamp` and `abs`. Float constants, constants compared with `==` or `!=`, bit flags, constants used in arithmetic, and `len` of a string literal are no longer reported.
 - `raw-int-width` flags a type alias of `int`, `uint` or `uintptr`.

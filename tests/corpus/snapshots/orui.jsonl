@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":548}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":530}
 {"path":"examples/skinning/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'skinning'"}
 {"path":"examples/skinning/main.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"examples/skinning/main.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
@@ -49,7 +49,6 @@
 {"path":"src/axis_solver.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
 {"path":"src/axis_solver.odin","line":3,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"src/axis_solver.odin","line":44,"col":1,"rule":"static-limits","message":"constant `EPSILON` is used in a condition, and no `assert` or `#assert` names it"}
-{"path":"src/axis_solver.odin","line":46,"col":1,"rule":"field-leak","message":"field `size` of `AxisAllocationItem` is mutated outside `AxisAllocationItem`, by `capped_weighted_allocate`"}
 {"path":"src/axis_solver.odin","line":46,"col":1,"rule":"name-case","message":"type 'AxisAllocationItem' isn't Ada_Case"}
 {"path":"src/axis_solver.odin","line":47,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"src/axis_solver.odin","line":53,"col":1,"rule":"name-case","message":"type 'AxisBreakpoint' isn't Ada_Case"}
@@ -88,22 +87,9 @@
 {"path":"src/element.odin","line":226,"col":1,"rule":"name-case","message":"type 'ElementConfig' isn't Ada_Case"}
 {"path":"src/element.odin","line":269,"col":20,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":343,"col":98,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `_subtree_flags` of `Element` is mutated outside `Element`, by `end_element`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `align` of `Element` is mutated outside `Element`, by `cell_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `background_color` of `Element` is mutated outside `Element`, by `cell_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `border_color` of `Element` is mutated outside `Element`, by `cell_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `border` of `Element` is mutated outside `Element`, by `cell_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `color` of `Element` is mutated outside `Element`, by `cell_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `corner_radius` of `Element` is mutated outside `Element`, by `button_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `cursor` of `Element` is mutated outside `Element`, by `button_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `font_size` of `Element` is mutated outside `Element`, by `cell_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `font` of `Element` is mutated outside `Element`, by `dark_button_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `height` of `Element` is mutated outside `Element`, by `cell_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `letter_spacing` of `Element` is mutated outside `Element`, by `cell_style`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `padding` of `Element` is mutated outside `Element`, by `cell_style`"}
 {"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `placement` of `Element` is mutated outside `Element`, by `main`"}
 {"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `position` of `Element` is mutated outside `Element`, by `main`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `width` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `width` of `Element` is mutated outside `Element`, by `dropdown`"}
 {"path":"src/element.odin","line":387,"col":21,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":460,"col":1,"rule":"assert-density","message":"`configure_element` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/element.odin","line":460,"col":1,"rule":"proc-length","message":"this procedure has 71 counted lines, over the limit of 70"}
@@ -266,10 +252,6 @@
 {"path":"src/orui.odin","line":9,"col":1,"rule":"name-qualifier-order","message":"constant 'MAX_COMMANDS' should end in 'MAX'"}
 {"path":"src/orui.odin","line":13,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"src/orui.odin","line":21,"col":1,"rule":"name-case","message":"type 'IdBuffer' isn't Ada_Case"}
-{"path":"src/orui.odin","line":26,"col":1,"rule":"field-leak","message":"field `current_id` of `Context` is mutated outside `Context`, by `_id_string`"}
-{"path":"src/orui.odin","line":26,"col":1,"rule":"field-leak","message":"field `current` of `Context` is mutated outside `Context`, by `end_element`"}
-{"path":"src/orui.odin","line":26,"col":1,"rule":"field-leak","message":"field `parent` of `Context` is mutated outside `Context`, by `end_element`"}
-{"path":"src/orui.odin","line":26,"col":1,"rule":"field-leak","message":"field `previous` of `Context` is mutated outside `Context`, by `end_element`"}
 {"path":"src/orui.odin","line":33,"col":25,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/orui.odin","line":45,"col":25,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/orui.odin","line":65,"col":25,"rule":"raw-int-width","message":"`int` changes width with the target"}
