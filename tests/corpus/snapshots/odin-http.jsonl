@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":426}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":427}
 {"path":"body.odin","line":16,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"body.odin","line":27,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
 {"path":"body.odin","line":29,"col":29,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
@@ -392,6 +392,7 @@
 {"path":"server.odin","line":207,"col":28,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"server.odin","line":219,"col":42,"rule":"auto-cast","message":"'auto_cast' isn't allowed"}
 {"path":"server.odin","line":264,"col":2,"rule":"loop-bound","message":"this loop has no bound"}
+{"path":"server.odin","line":266,"col":13,"rule":"partial-switch","message":"`#partial switch` on `Connection_State` leaves out 1 of 7 variants and has no `case:` default"}
 {"path":"server.odin","line":284,"col":3,"rule":"assert-on-error","message":"`fmt.assertf` tests an error result"}
 {"path":"server.odin","line":292,"col":2,"rule":"unchecked-error","message":"`nbio.run` returns an error that this call drops"}
 {"path":"server.odin","line":330,"col":1,"rule":"name-case","message":"constant 'Max_Post_Handler_Discard_Bytes' isn't SCREAMING_CASE"}

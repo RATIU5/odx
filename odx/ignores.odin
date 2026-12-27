@@ -41,6 +41,7 @@ RESOLVED_ONLY :: bit_set[Rule] {
     .Field_Leak,
     .Unused_Proc,
     .Temp_Escape,
+    .Partial_Switch,
 }
 
 @(private = "file")

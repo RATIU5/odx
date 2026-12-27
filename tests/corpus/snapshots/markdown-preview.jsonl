@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30786}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30809}
 {"rule":"assert-density","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/bench","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/block","count":36}
@@ -352,6 +352,16 @@
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/venn","count":7}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/wardley","count":5}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/xychart","count":7}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/block","count":1}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/er","count":2}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":1}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":1}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":3}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/railroad","count":9}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":1}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":2}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/venn","count":1}
+{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/shared","count":2}
 {"rule":"pass-through-proc","dir":"markdown-core/pkg/diagram/diagrams/c4","count":1}
 {"rule":"pass-through-proc","dir":"markdown-core/pkg/diagram/diagrams/radar","count":1}
 {"rule":"pass-through-proc","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":1}

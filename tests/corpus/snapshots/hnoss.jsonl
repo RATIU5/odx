@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4180}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4196}
 {"rule":"assert-density","dir":".","count":1}
 {"rule":"assert-density","dir":"anim","count":3}
 {"rule":"assert-density","dir":"backend","count":7}
@@ -468,6 +468,8 @@
 {"rule":"one-line-block","dir":"style","count":5}
 {"rule":"one-line-block","dir":"tests","count":60}
 {"rule":"one-line-block","dir":"widgets","count":434}
+{"rule":"partial-switch","dir":"input","count":2}
+{"rule":"partial-switch","dir":"widgets","count":14}
 {"rule":"proc-length","dir":".","count":1}
 {"rule":"proc-length","dir":"examples/keymap","count":1}
 {"rule":"proc-length","dir":"examples/monitor","count":2}

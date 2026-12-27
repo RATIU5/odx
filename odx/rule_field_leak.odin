@@ -164,7 +164,8 @@ add_home :: proc(
 ) {
     homes := facts.procs[key] or_else new_homes(name, facts.allocator)
     same_package := facts.type_packages[type] == package_index
-    #partial switch role {
+    switch role {
+    case .Held:
     case .First_Param:
         if same_package {
             homes.owned = type

@@ -159,6 +159,7 @@ forwarded_callee :: proc(ir: IR_File, d: IR_Decl) -> (callee: string, forwards: 
                 return "", false
             }
             forwarded += 1
+        case:
         }
     }
     return callee, forwarded > 0 && forwarded == len(args)

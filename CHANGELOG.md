@@ -21,6 +21,7 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 ### Added
 
 - `unused-proc` flags a proc in an imported package that nothing calls, and a proc only tests call.
+- `partial-switch` flags a `#partial switch` over an enum or union that your project declares and that has no `case:` default, because a variant added later is dropped with no error. It says how many variants the switch leaves out, or that it handles all of them, in which case `#partial` can go.
 - `temp-escape` flags memory from the temp allocator that a stored parameter or a store keeps past the next `free_all`.
 - `odx check --json` findings carry a `fix` key with the same fix text as `odx explain <rule>`.
 - `odx.json` field `require_sanitizer`. When it is true and AddressSanitizer can't run on the host, `odx test` exits 2 with the error code `sanitizer-skipped` instead of a note.

@@ -296,6 +296,7 @@ find_release :: proc(
             } else if param_is_stored(sem, sources, entity, item.arg_count, item.text) {
                 return .Done
             }
+        case:
         }
     }
     overwritten := stop < u32(len(items))
@@ -354,6 +355,7 @@ releases_deferred :: proc(
             return use.arg_count == 0
         }
         return param_may_be_released(sem, sources, entity, use.arg_count, use.text)
+    case:
     }
     return true
 }

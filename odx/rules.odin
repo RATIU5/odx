@@ -64,6 +64,7 @@ Rule :: enum u8 {
     Assert_Alias,
     Unused_Proc,
     Temp_Escape,
+    Partial_Switch,
 }
 
 Ignore_Mode :: enum u8 {
@@ -566,6 +567,17 @@ RULES := [Rule]Rule_Info {
         "field that keeps it later reads freed memory.",
         fix = "Clone the value into an allocator that lives as long as the field; an ignore " +
         "with a reason is the exception.",
+    },
+    .Partial_Switch = {
+        id = "partial-switch",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "`#partial` on a switch over your own enum or union silences the compiler's " +
+        "missing case error, so a variant added later is dropped with no error.",
+        fix = "Add a `case:` that says what happens to the rest, or list every variant and drop " +
+        "`#partial`; an ignore with a reason is the exception.",
     },
     .Tangle = {
         id = "tangle",

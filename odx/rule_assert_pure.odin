@@ -147,6 +147,7 @@ may_change_state :: proc(sem: Semantics, file: u32, args: []IR_Item, call: IR_It
         exempt = slice.contains(PURE_BUILTINS[:], e.name) || strings.has_prefix(e.name, "type_")
     case .Procedure, .Group:
         exempt = has_pure_prefix(e.name) || is_pure_qualified(e)
+    case:
     }
     return !exempt || passes_allocator(sem, file, args, call)
 }
@@ -190,6 +191,7 @@ passes_allocator :: proc(sem: Semantics, file: u32, args: []IR_Item, call: IR_It
                found && strings.has_suffix(sem.types[type].text, "Allocator") {
                 return true
             }
+        case:
         }
     }
     return false
