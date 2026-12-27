@@ -78,6 +78,7 @@ Rule_Info :: struct {
     // False for `odin`, whose warnings `finish_compile` holds back itself.
     held_back:       bool,
     needs_parse:     bool,
+    // TODO_UPDATE_COMMENT: --json findings now carry fix
     // What the rule protects, and what to change in the code. Findings carry neither (principle 6).
     why:             string,
     fix:             string,

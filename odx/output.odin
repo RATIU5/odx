@@ -544,6 +544,8 @@ render_json :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, f
         if f.held_back {
             _, _ = strings.write_string(out, `,"held_back":true`)
         }
+        _, _ = strings.write_string(out, `,"fix":`)
+        render_json_string(out, RULES[f.rule].fix)
         _, _ = strings.write_byte(out, '}')
     }
     _, _ = strings.write_string(out, `],"errors":[`)

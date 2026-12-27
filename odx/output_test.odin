@@ -267,6 +267,9 @@ text_error_prints_no_result :: proc(t: ^testing.T) {
     testing.expect_value(t, strings.to_string(w.err), "odx: error: odin-missing: no odin\n")
 }
 
+FIX_LINE_LENGTH :: `"Break the line to fit 100 columns; an ignore with a reason is the exception."`
+FIX_ODIN :: `"Fix the compiler error or warning that the message quotes."`
+
 @(test)
 json_prints_one_document :: proc(t: ^testing.T) {
     result := sample_result()
@@ -281,8 +284,13 @@ json_prints_one_document :: proc(t: ^testing.T) {
         strings.to_string(w.out),
         `{"version":1,"findings":[` +
         `{"path":"a/b.odin","line":3,"col":7,"rule":"line-length",` +
-        `"message":"line is 120 \"wide\""},` +
-        `{"path":"p/q.odin","line":1,"col":1,"rule":"odin","message":"held","held_back":true}],` +
+        `"message":"line is 120 \"wide\"","fix":` +
+        FIX_LINE_LENGTH +
+        `},` +
+        `{"path":"p/q.odin","line":1,"col":1,"rule":"odin","message":"held","held_back":true,` +
+        `"fix":` +
+        FIX_ODIN +
+        `}],` +
         `"errors":[],` +
         `"summary":{"findings":1,"ignored":2,"pending":1,"skipped":3,"rules":1,"release":"` +
         RELEASE +
@@ -366,7 +374,10 @@ json_escapes_control_characters :: proc(t: ^testing.T) {
         t,
         strings.contains(
             strings.to_string(w.out),
-            `{"path":"a\\b.odin","line":1,"col":1,"rule":"odin","message":"tab\tnl\nbell\u0001"}`,
+            `{"path":"a\\b.odin","line":1,"col":1,"rule":"odin",` +
+            `"message":"tab\tnl\nbell\u0001","fix":` +
+            FIX_ODIN +
+            `}`,
         ),
         strings.to_string(w.out),
     )

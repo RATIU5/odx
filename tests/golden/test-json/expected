@@ -1,5 +1,5 @@
 --- stdout
-{"version":1,"findings":[{"path":"lib/lib_test.odin","line":7,"col":1,"rule":"memory-leak","message":"32B leaked in test `lib.leaks`"}],"errors":[],"summary":{"findings":1,"ignored":0,"pending":0,"skipped":0,"rules":1,"release":"<release>","odin":"<odin>","targets":["darwin_arm64","linux_amd64"]}}
+{"version":1,"findings":[{"path":"lib/lib_test.odin","line":7,"col":1,"rule":"memory-leak","message":"32B leaked in test `lib.leaks`","fix":"Free the allocation in the test or in the code it calls, or give the test an arena that it deletes."}],"errors":[],"summary":{"findings":1,"ignored":0,"pending":0,"skipped":0,"rules":1,"release":"<release>","odin":"<odin>","targets":["darwin_arm64","linux_amd64"]}}
 --- stderr
 odx: no odx.json, so rule set 1, the running compiler and every package strict
 odx: random seed <seed>; rerun a package with: odin test <temp>/repo/lib -define:ODIN_TEST_RANDOM_SEED=<seed> -define:ODIN_TEST_THREADS=1
