@@ -26,10 +26,44 @@ check_raw_int_name :: proc(w: ^File_Walk, ident: ^ast.Ident, parent: ^ast.Node) 
     if !is_raw || u32(ident.pos.offset) in w.boundary_casts || names_something(parent, ident) {
         return
     }
-    if is_type_switch_case(w, parent, ident) {
+    if is_type_switch_case(w, parent, ident) || inside_allocator_proc(w) {
         return
     }
     report(w, .Raw_Int_Width, ident.pos, message)
+}
+
+@(private = "file", require_results)
+inside_allocator_proc :: proc(w: ^File_Walk) -> bool {
+    for ancestor in w.ancestors {
+        lit, is_lit := ancestor.node.derived.(^ast.Proc_Lit)
+        if is_lit && takes_allocator_mode(lit) {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+takes_allocator_mode :: proc(lit: ^ast.Proc_Lit) -> bool {
+    if lit.type == nil || lit.type.params == nil {
+        return false
+    }
+    for param in lit.type.params.list {
+        if param.type == nil {
+            continue
+        }
+        #partial switch type in param.type.derived {
+        case ^ast.Ident:
+            if type.name == "Allocator_Mode" {
+                return true
+            }
+        case ^ast.Selector_Expr:
+            if type.field != nil && type.field.name == "Allocator_Mode" {
+                return true
+            }
+        }
+    }
+    return false
 }
 
 defer_call_casts :: proc(w: ^File_Walk, call: ^ast.Call_Expr) {

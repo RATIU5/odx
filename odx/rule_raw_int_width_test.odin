@@ -459,3 +459,34 @@ raw_int_width_leaves_an_alias_in_a_file_with_foreign_declarations :: proc(t: ^te
     lines := checked_raw_int_lines(t, C_ALIAS_SOURCE)
     testing.expectf(t, len(lines) == 0, "got %v", lines)
 }
+
+@(test)
+raw_int_width_allows_the_ints_inside_an_allocator_proc :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    expect_positions(
+        t,
+        {
+            {
+                "signature and body of an allocator proc",
+                "import \"base:runtime\"\n\n" +
+                "p :: proc(data: rawptr, mode: runtime.Allocator_Mode, size, alignment: int,\n" +
+                "    old: rawptr, old_size: int, loc := #caller_location) ->\n" +
+                "    ([]byte, runtime.Allocator_Error) {\n" +
+                "    n: uint = 0\n    address := uintptr(old)\n    helper :: proc(x: int) {}\n" +
+                "    return nil, nil\n}",
+                {},
+            },
+            {"a bare mode type", "p :: proc(mode: Allocator_Mode, size: int) {}", {}},
+            {
+                "a proc that only mentions the mode in its body",
+                "q :: proc(size: int) {\n    m: runtime.Allocator_Mode\n}",
+                {{3, 17}},
+            },
+            {
+                "the next proc is still checked",
+                "p :: proc(mode: runtime.Allocator_Mode, size: int) {}\n\nq :: proc(size: int) {}",
+                {{5, 17}},
+            },
+        },
+    )
+}
