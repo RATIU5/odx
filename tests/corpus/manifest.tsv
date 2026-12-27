@@ -1,0 +1,19 @@
+# Pinned corpus projects. Columns are tab-separated. See tests/corpus/README.md.
+#name	repo	sha	license	role	kind	vendored	collections	defines	snapshot
+markdown-preview	https://github.com/pluk-inc/markdown-preview	869e03d4553f1bc10a6e398893c2ffa237fe8e50	MIT	held-out	app	-	-	-	counts
+no_gfx_api	https://github.com/leotmp/no_gfx_api	7880605a03f492bc12872a2098767eeef77bed35	MIT	held-out	library	-	-	-	counts
+orui	https://github.com/andzdroid/orui	bf7a2cbcdfe9139a5f1bf6560570fa392e46bd73	MIT	held-out	library	-	-	-	full
+ravn	https://github.com/jakubtomsu/ravn	007415c49a051e131b63437fb3fe1676f4cf77d0	MIT	held-out	library	imgui	-	-	counts
+SVC16	https://github.com/JanNeuendorf/SVC16	cd8c1eb1860772d4238b89352924541c9d55fd7d	MIT	held-out	app	-	-	-	full
+hnoss	https://github.com/Huseynteymurzade28/hnoss	45d1950105de75c22e888662f2b3b4f9e338683d	MIT	tuning	library	-	-	-	counts
+karl2d	https://github.com/karl-zylinski/karl2d	8caa0f96e4e61ed032397fc35e8a81875d97f153	Zlib	tuning	library	vorbis	-	-	counts
+odin-http	https://github.com/laytan/odin-http	5e301bef8fbee138548661a92104cb1529eb5e39	MIT	tuning	library	-	-	-	full
+ols	https://github.com/DanielGavin/ols	15b4ebdc6ddb5de54e451f94a032e1c664fa3239	MIT	tuning	app	-	-	-	full
+rivet-engine	https://github.com/wrapperup/rivet-engine	d815837f4a72e91befe2cc4a50405d9cd607fbc0	MIT	tuning	app	deps	-	-	counts
+Skald	https://github.com/BuLEEto/Skald	7f6f2eb39fe80122cd14ea83562d2d1b84117980	Zlib	tuning	library	-	-	-	full
+spall-web	https://github.com/colrdavidson/spall-web	9403174cbefb01f49370bc352d67adb0c4eea948	MIT	tuning	app	-	-	-	full
+speedrun	https://github.com/hubastard/speedrun	abbed6a7ca30a0656ec1dfa0e1bac8172242f7d8	Apache-2.0	tuning	app	-	-	-	full
+tina	https://github.com/pmbanugo/tina	d129f67d42686286c83783734874e2349b27600d	Apache-2.0	tuning	library	-	-	-	full
+titania	https://github.com/gingerBill/titania	e41994823296feae4312185ce2bd5ed3406665d9	0BSD	tuning	app	-	-	-	full
+wasmshake	https://github.com/sudo-kw/wasmshake	da8d9ab54d59dd0f8960f1679880064841dbbab6	MIT	tuning	app	-	-	-	counts
+odx	local:.	-	-	own	app	-	-	-	full

@@ -1,0 +1,706 @@
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":705}
+{"path":"examples/skinning/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'skinning'"}
+{"path":"examples/skinning/main.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
+{"path":"examples/skinning/main.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"examples/skinning/main.odin","line":12,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"examples/skinning/main.odin","line":16,"col":1,"rule":"proc-length","message":"this procedure has 141 counted lines, over the limit of 70"}
+{"path":"examples/skinning/main.odin","line":21,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/skinning/main.odin","line":22,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/skinning/main.odin","line":55,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":66,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":81,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"examples/skinning/main.odin","line":81,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":83,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":93,"col":6,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":98,"col":80,"rule":"line-length","message":"line is 105 columns wide, over the limit of 100"}
+{"path":"examples/skinning/main.odin","line":107,"col":6,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":118,"col":6,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":128,"col":6,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":130,"col":83,"rule":"line-length","message":"line is 494 columns wide, over the limit of 100"}
+{"path":"examples/skinning/main.odin","line":145,"col":7,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":157,"col":7,"rule":"unchecked-error","message":"`button` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":158,"col":7,"rule":"unchecked-error","message":"`button` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":163,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/skinning/main.odin","line":192,"col":95,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"examples/skinning/main.odin","line":202,"col":95,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
+{"path":"examples/text_decoration/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'text_decoration'"}
+{"path":"examples/text_decoration/main.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
+{"path":"examples/text_decoration/main.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"examples/text_decoration/main.odin","line":8,"col":101,"rule":"line-length","message":"line is 259 columns wide, over the limit of 100"}
+{"path":"examples/text_decoration/main.odin","line":13,"col":1,"rule":"name-case","message":"type 'TextRange' isn't Ada_Case"}
+{"path":"examples/text_decoration/main.odin","line":14,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"examples/text_decoration/main.odin","line":14,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"examples/text_decoration/main.odin","line":15,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"examples/text_decoration/main.odin","line":19,"col":1,"rule":"name-case","message":"type 'TextRanges' isn't Ada_Case"}
+{"path":"examples/text_decoration/main.odin","line":21,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"examples/text_decoration/main.odin","line":24,"col":1,"rule":"proc-length","message":"this procedure has 98 counted lines, over the limit of 70"}
+{"path":"examples/text_decoration/main.odin","line":29,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/text_decoration/main.odin","line":30,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/text_decoration/main.odin","line":65,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/text_decoration/main.odin","line":75,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"examples/text_decoration/main.odin","line":89,"col":5,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
+{"path":"examples/text_decoration/main.odin","line":100,"col":5,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
+{"path":"examples/text_decoration/main.odin","line":123,"col":6,"rule":"unchecked-error","message":"`draw_link_decoration` returns a `bool` that this call drops"}
+{"path":"examples/text_decoration/main.odin","line":130,"col":5,"rule":"unchecked-error","message":"`draw_link_underline` returns a `bool` that this call drops"}
+{"path":"examples/text_decoration/main.odin","line":139,"col":1,"rule":"assert-density","message":"`find_all_ranges` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/animation.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/animation.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"src/animation.odin","line":8,"col":1,"rule":"name-case","message":"type 'AnimationId' isn't Ada_Case"}
+{"path":"src/animation.odin","line":8,"col":1,"rule":"tangle","message":"21 declarations know each other in a circle: `AnimationId`, `Context`, `Element`, `ElementConfig`, `ElementModifier`, `Id`, `IdBuffer`, `RenderCommand`, `RenderCommandData`, `RenderCommandDataCustom`, `ScrollConfig`, `ScrollDirection`, `TextWrapIterator`, `_active`, `_clicked`, `_scroll_offset`, `current_context`, `end_element`, `hovered_ids`, `point_in_element`, `to_id_compiled`"}
+{"path":"src/animation.odin","line":13,"col":1,"rule":"name-case","message":"type 'AnimationFactorData' isn't Ada_Case"}
+{"path":"src/animation.odin","line":14,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/animation.odin","line":20,"col":1,"rule":"name-case","message":"type 'AnimationValueData' isn't Ada_Case"}
+{"path":"src/animation.odin","line":26,"col":1,"rule":"name-case","message":"type 'AnimationData' isn't Ada_Case"}
+{"path":"src/animation.odin","line":36,"col":1,"rule":"name-case","message":"type 'AnimationState' isn't Ada_Case"}
+{"path":"src/animation.odin","line":73,"col":1,"rule":"assert-density","message":"`lerp_color` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/animation.odin","line":129,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/animation.odin","line":151,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/animation.odin","line":245,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/animation.odin","line":396,"col":65,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/animation.odin","line":397,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"src/animation.odin","line":400,"col":29,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
+{"path":"src/animation.odin","line":401,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"src/animation.odin","line":404,"col":35,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
+{"path":"src/animation.odin","line":404,"col":64,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/animation.odin","line":405,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"src/animation.odin","line":412,"col":17,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"src/axis_solver.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/axis_solver.odin","line":3,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"src/axis_solver.odin","line":44,"col":1,"rule":"static-limits","message":"constant `EPSILON` is used in a condition, and no `assert` or `#assert` names it"}
+{"path":"src/axis_solver.odin","line":46,"col":1,"rule":"field-leak","message":"field `size` of `AxisAllocationItem` is mutated outside `AxisAllocationItem`, by `capped_weighted_allocate`"}
+{"path":"src/axis_solver.odin","line":46,"col":1,"rule":"name-case","message":"type 'AxisAllocationItem' isn't Ada_Case"}
+{"path":"src/axis_solver.odin","line":47,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/axis_solver.odin","line":53,"col":1,"rule":"name-case","message":"type 'AxisBreakpoint' isn't Ada_Case"}
+{"path":"src/axis_solver.odin","line":55,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/axis_solver.odin","line":93,"col":3,"rule":"name-qualifier-order","message":"variable 'max_size' should end in 'max'"}
+{"path":"src/axis_solver.odin","line":113,"col":2,"rule":"name-qualifier-order","message":"variable 'max_size' should end in 'max'"}
+{"path":"src/axis_solver.odin","line":215,"col":1,"rule":"assert-density","message":"`sort_breakpoints` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/element.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/element.odin","line":5,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"src/element.odin","line":10,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/element.odin","line":23,"col":1,"rule":"name-case","message":"type 'SizeType' isn't Ada_Case"}
+{"path":"src/element.odin","line":44,"col":1,"rule":"name-case","message":"type 'PositionType' isn't Ada_Case"}
+{"path":"src/element.odin","line":68,"col":1,"rule":"name-case","message":"type 'BoundsTarget' isn't Ada_Case"}
+{"path":"src/element.odin","line":73,"col":1,"rule":"name-case","message":"type 'BoundsMode' isn't Ada_Case"}
+{"path":"src/element.odin","line":96,"col":1,"rule":"name-case","message":"type 'LayoutDirection' isn't Ada_Case"}
+{"path":"src/element.odin","line":97,"col":2,"rule":"name-case","message":"enum member 'LeftToRight' isn't Ada_Case"}
+{"path":"src/element.odin","line":98,"col":2,"rule":"name-case","message":"enum member 'TopToBottom' isn't Ada_Case"}
+{"path":"src/element.odin","line":101,"col":1,"rule":"name-case","message":"type 'MainAlignment' isn't Ada_Case"}
+{"path":"src/element.odin","line":109,"col":2,"rule":"name-case","message":"enum member 'SpaceBetween' isn't Ada_Case"}
+{"path":"src/element.odin","line":111,"col":2,"rule":"name-case","message":"enum member 'SpaceAround' isn't Ada_Case"}
+{"path":"src/element.odin","line":113,"col":2,"rule":"name-case","message":"enum member 'SpaceEvenly' isn't Ada_Case"}
+{"path":"src/element.odin","line":116,"col":1,"rule":"name-case","message":"type 'CrossAlignment' isn't Ada_Case"}
+{"path":"src/element.odin","line":125,"col":1,"rule":"name-case","message":"type 'ContentAlignment' isn't Ada_Case"}
+{"path":"src/element.odin","line":131,"col":1,"rule":"name-case","message":"type 'FlexWrap' isn't Ada_Case"}
+{"path":"src/element.odin","line":132,"col":2,"rule":"name-case","message":"enum member 'NoWrap' isn't Ada_Case"}
+{"path":"src/element.odin","line":136,"col":1,"rule":"name-case","message":"type 'InheritedBool' isn't Ada_Case"}
+{"path":"src/element.odin","line":142,"col":1,"rule":"name-case","message":"type 'CursorHint' isn't Ada_Case"}
+{"path":"src/element.odin","line":147,"col":2,"rule":"name-case","message":"enum member 'IBeam' isn't Ada_Case"}
+{"path":"src/element.odin","line":165,"col":1,"rule":"name-case","message":"type 'WhitespaceMode' isn't Ada_Case"}
+{"path":"src/element.odin","line":172,"col":1,"rule":"name-case","message":"type 'TextureFit' isn't Ada_Case"}
+{"path":"src/element.odin","line":182,"col":2,"rule":"name-case","message":"enum member 'ScaleDown' isn't Ada_Case"}
+{"path":"src/element.odin","line":185,"col":1,"rule":"name-case","message":"type 'ClipType' isn't Ada_Case"}
+{"path":"src/element.odin","line":198,"col":1,"rule":"name-case","message":"type 'ClipRectangle' isn't Ada_Case"}
+{"path":"src/element.odin","line":210,"col":1,"rule":"name-case","message":"type 'ScrollDirection' isn't Ada_Case"}
+{"path":"src/element.odin","line":221,"col":1,"rule":"name-case","message":"type 'ScrollConfig' isn't Ada_Case"}
+{"path":"src/element.odin","line":226,"col":1,"rule":"name-case","message":"type 'ElementConfig' isn't Ada_Case"}
+{"path":"src/element.odin","line":269,"col":20,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/element.odin","line":343,"col":98,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `_subtree_flags` of `Element` is mutated outside `Element`, by `end_element`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `align` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `background_color` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `border_color` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `border` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `color` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `corner_radius` of `Element` is mutated outside `Element`, by `button_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `cursor` of `Element` is mutated outside `Element`, by `button_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `font_size` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `font` of `Element` is mutated outside `Element`, by `dark_button_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `height` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `letter_spacing` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `padding` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `placement` of `Element` is mutated outside `Element`, by `main`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `position` of `Element` is mutated outside `Element`, by `main`"}
+{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `width` of `Element` is mutated outside `Element`, by `cell_style`"}
+{"path":"src/element.odin","line":387,"col":21,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/element.odin","line":438,"col":2,"rule":"name-case","message":"field '_position' isn't snake_case"}
+{"path":"src/element.odin","line":439,"col":2,"rule":"name-case","message":"field '_size' isn't snake_case"}
+{"path":"src/element.odin","line":440,"col":2,"rule":"name-case","message":"field '_content_size' isn't snake_case"}
+{"path":"src/element.odin","line":441,"col":2,"rule":"name-case","message":"field '_layer' isn't snake_case"}
+{"path":"src/element.odin","line":442,"col":2,"rule":"name-case","message":"field '_text_width' isn't snake_case"}
+{"path":"src/element.odin","line":443,"col":2,"rule":"name-case","message":"field '_line_count' isn't snake_case"}
+{"path":"src/element.odin","line":444,"col":2,"rule":"name-case","message":"field '_line_height' isn't snake_case"}
+{"path":"src/element.odin","line":445,"col":2,"rule":"name-case","message":"field '_flex_child_count' isn't snake_case"}
+{"path":"src/element.odin","line":446,"col":2,"rule":"name-case","message":"field '_flex_sum_width' isn't snake_case"}
+{"path":"src/element.odin","line":447,"col":2,"rule":"name-case","message":"field '_flex_sum_height' isn't snake_case"}
+{"path":"src/element.odin","line":448,"col":2,"rule":"name-case","message":"field '_flex_max_width' isn't snake_case"}
+{"path":"src/element.odin","line":449,"col":2,"rule":"name-case","message":"field '_flex_max_height' isn't snake_case"}
+{"path":"src/element.odin","line":450,"col":2,"rule":"name-case","message":"field '_flags' isn't snake_case"}
+{"path":"src/element.odin","line":451,"col":2,"rule":"name-case","message":"field '_subtree_flags' isn't snake_case"}
+{"path":"src/element.odin","line":452,"col":2,"rule":"name-case","message":"field '_line' isn't snake_case"}
+{"path":"src/element.odin","line":453,"col":2,"rule":"name-case","message":"field '_grid_state' isn't snake_case"}
+{"path":"src/element.odin","line":454,"col":2,"rule":"name-case","message":"field '_grid_col_index' isn't snake_case"}
+{"path":"src/element.odin","line":455,"col":2,"rule":"name-case","message":"field '_grid_row_index' isn't snake_case"}
+{"path":"src/element.odin","line":456,"col":2,"rule":"name-case","message":"field '_clip' isn't snake_case"}
+{"path":"src/element.odin","line":460,"col":1,"rule":"assert-density","message":"`configure_element` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/element.odin","line":460,"col":1,"rule":"proc-length","message":"this procedure has 71 counted lines, over the limit of 70"}
+{"path":"src/element.odin","line":493,"col":20,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/element.odin","line":499,"col":20,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/element.odin","line":507,"col":3,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"src/element.odin","line":574,"col":58,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/element.odin","line":575,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"src/element.odin","line":578,"col":23,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
+{"path":"src/element.odin","line":579,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"src/element.odin","line":582,"col":28,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
+{"path":"src/element.odin","line":582,"col":57,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/element.odin","line":583,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"src/element.odin","line":586,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/element.odin","line":590,"col":48,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/element.odin","line":591,"col":14,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"src/flags.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/flags.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/flags.odin","line":17,"col":1,"rule":"assert-density","message":"`set_flags` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/flex.odin","line":5,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/flex.odin","line":52,"col":1,"rule":"assert-density","message":"`flex_update_parent_size` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":94,"col":1,"rule":"assert-density","message":"`flex_finalize_base_size` has 16 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":161,"col":1,"rule":"assert-density","message":"`flex_fit_width_row` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":192,"col":2,"rule":"name-qualifier-order","message":"variable 'max_child' should end in 'max'"}
+{"path":"src/flex.odin","line":233,"col":1,"rule":"assert-density","message":"`flex_distribute_widths_row_wrapped` has 12 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":233,"col":1,"rule":"proc-length","message":"this procedure has 77 counted lines, over the limit of 70"}
+{"path":"src/flex.odin","line":237,"col":2,"rule":"name-qualifier-order","message":"variable 'max_line_width' should end in 'max'"}
+{"path":"src/flex.odin","line":262,"col":3,"rule":"name-qualifier-order","message":"variable 'min_width' should end in 'min'"}
+{"path":"src/flex.odin","line":262,"col":14,"rule":"name-qualifier-order","message":"variable 'max_width' should end in 'max'"}
+{"path":"src/flex.odin","line":354,"col":3,"rule":"name-qualifier-order","message":"variable 'min_width' should end in 'min'"}
+{"path":"src/flex.odin","line":354,"col":14,"rule":"name-qualifier-order","message":"variable 'max_width' should end in 'max'"}
+{"path":"src/flex.odin","line":385,"col":1,"rule":"assert-density","message":"`flex_distribute_widths_column` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":389,"col":2,"rule":"name-qualifier-order","message":"variable 'max_width' should end in 'max'"}
+{"path":"src/flex.odin","line":422,"col":2,"rule":"name-qualifier-order","message":"parameter 'total_weight' should end in 'total'"}
+{"path":"src/flex.odin","line":435,"col":19,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"src/flex.odin","line":493,"col":1,"rule":"assert-density","message":"`flex_fit_height_column` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":521,"col":1,"rule":"assert-density","message":"`flex_fit_height_row_wrapped` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":528,"col":2,"rule":"name-qualifier-order","message":"variable 'total_height' should end in 'total'"}
+{"path":"src/flex.odin","line":566,"col":2,"rule":"name-qualifier-order","message":"variable 'max_child' should end in 'max'"}
+{"path":"src/flex.odin","line":607,"col":1,"rule":"assert-density","message":"`flex_distribute_heights_column` has 19 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":634,"col":3,"rule":"name-qualifier-order","message":"variable 'min_height' should end in 'min'"}
+{"path":"src/flex.odin","line":634,"col":15,"rule":"name-qualifier-order","message":"variable 'max_height' should end in 'max'"}
+{"path":"src/flex.odin","line":675,"col":1,"rule":"assert-density","message":"`flex_distribute_heights_row_wrapped` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":684,"col":2,"rule":"name-qualifier-order","message":"variable 'total_height' should end in 'total'"}
+{"path":"src/flex.odin","line":735,"col":1,"rule":"assert-density","message":"`flex_distribute_heights_row_unwrapped` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":739,"col":2,"rule":"name-qualifier-order","message":"variable 'max_height' should end in 'max'"}
+{"path":"src/flex.odin","line":809,"col":1,"rule":"assert-density","message":"`flex_width_limits` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":813,"col":2,"rule":"name-qualifier-order","message":"result 'min_size' should end in 'min'"}
+{"path":"src/flex.odin","line":814,"col":2,"rule":"name-qualifier-order","message":"result 'max_size' should end in 'max'"}
+{"path":"src/flex.odin","line":844,"col":1,"rule":"assert-density","message":"`flex_height_limits` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":848,"col":2,"rule":"name-qualifier-order","message":"result 'min_size' should end in 'min'"}
+{"path":"src/flex.odin","line":849,"col":2,"rule":"name-qualifier-order","message":"result 'max_size' should end in 'max'"}
+{"path":"src/flex.odin","line":879,"col":1,"rule":"assert-density","message":"`flex_distribute_widths_line` has 16 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":898,"col":4,"rule":"name-qualifier-order","message":"variable 'min_width' should end in 'min'"}
+{"path":"src/flex.odin","line":898,"col":15,"rule":"name-qualifier-order","message":"variable 'max_width' should end in 'max'"}
+{"path":"src/flex.odin","line":1000,"col":1,"rule":"assert-density","message":"`flex_compute_position_row_unwrapped` has 17 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":1002,"col":2,"rule":"name-qualifier-order","message":"variable 'total_size' should end in 'total'"}
+{"path":"src/flex.odin","line":1044,"col":1,"rule":"assert-density","message":"`flex_compute_position_column_unwrapped` has 17 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":1046,"col":2,"rule":"name-qualifier-order","message":"variable 'total_size' should end in 'total'"}
+{"path":"src/flex.odin","line":1088,"col":1,"rule":"assert-density","message":"`flex_compute_position_row_wrapped` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":1169,"col":1,"rule":"assert-density","message":"`flex_compute_position_row_line` has 18 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":1227,"col":1,"rule":"assert-density","message":"`flex_compute_position_column_wrapped` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":1308,"col":1,"rule":"assert-density","message":"`flex_compute_position_column_line` has 19 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":1362,"col":1,"rule":"assert-density","message":"`_content_size` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/flex.odin","line":1362,"col":1,"rule":"name-case","message":"procedure '_content_size' isn't snake_case"}
+{"path":"src/flex.odin","line":1385,"col":1,"rule":"name-case","message":"type 'MainAxisOffset' isn't Ada_Case"}
+{"path":"src/flex.odin","line":1392,"col":1,"rule":"assert-density","message":"`main_offset` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/grid.odin","line":3,"col":1,"rule":"name-case","message":"type 'GridState' isn't Ada_Case"}
+{"path":"src/grid.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/grid.odin","line":20,"col":2,"rule":"assert-split","message":"this assert joins conditions with &&"}
+{"path":"src/grid.odin","line":29,"col":20,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/grid.odin","line":33,"col":1,"rule":"assert-density","message":"`grid_state_init` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":60,"col":1,"rule":"assert-density","message":"`grid_finalize_base_size` has 18 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":105,"col":1,"rule":"assert-density","message":"`grid_place_child` has 29 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":105,"col":1,"rule":"proc-length","message":"this procedure has 101 counted lines, over the limit of 70"}
+{"path":"src/grid.odin","line":251,"col":1,"rule":"assert-density","message":"`grid_auto_place` has 19 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":341,"col":4,"rule":"name-qualifier-order","message":"variable 'max_width' should end in 'max'"}
+{"path":"src/grid.odin","line":364,"col":1,"rule":"assert-density","message":"`grid_fit_width` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":386,"col":1,"rule":"assert-density","message":"`grid_distribute_columns` has 22 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":418,"col":2,"rule":"name-qualifier-order","message":"variable 'total_width' should end in 'total'"}
+{"path":"src/grid.odin","line":437,"col":1,"rule":"assert-density","message":"`grid_distribute_widths` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":473,"col":3,"rule":"name-qualifier-order","message":"variable 'min_allowed' should end in 'min'"}
+{"path":"src/grid.odin","line":477,"col":3,"rule":"name-qualifier-order","message":"variable 'max_allowed' should end in 'max'"}
+{"path":"src/grid.odin","line":498,"col":4,"rule":"name-qualifier-order","message":"variable 'max_height' should end in 'max'"}
+{"path":"src/grid.odin","line":521,"col":1,"rule":"assert-density","message":"`grid_fit_height` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":543,"col":1,"rule":"assert-density","message":"`grid_distribute_rows` has 22 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":575,"col":2,"rule":"name-qualifier-order","message":"variable 'total_height' should end in 'total'"}
+{"path":"src/grid.odin","line":594,"col":1,"rule":"assert-density","message":"`grid_distribute_heights` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":629,"col":3,"rule":"name-qualifier-order","message":"variable 'min_allowed' should end in 'min'"}
+{"path":"src/grid.odin","line":633,"col":3,"rule":"name-qualifier-order","message":"variable 'max_allowed' should end in 'max'"}
+{"path":"src/grid.odin","line":642,"col":1,"rule":"assert-density","message":"`grid_compute_position` has 15 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":760,"col":1,"rule":"assert-density","message":"`grid_inner_width` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/grid.odin","line":791,"col":1,"rule":"assert-density","message":"`grid_inner_height` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/helpers.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/helpers.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/helpers.odin","line":10,"col":2,"rule":"name-case","message":"enum member 'IBeam' isn't Ada_Case"}
+{"path":"src/helpers.odin","line":56,"col":1,"rule":"name-case","message":"procedure '_bounding_rect' isn't snake_case"}
+{"path":"src/helpers.odin","line":62,"col":1,"rule":"name-case","message":"procedure '_bounding_rect_string' isn't snake_case"}
+{"path":"src/helpers.odin","line":67,"col":1,"rule":"name-case","message":"procedure '_bounding_rect_id' isn't snake_case"}
+{"path":"src/helpers.odin","line":69,"col":2,"rule":"name-abbreviation","message":"variable 'prev_buf' abbreviates with 'buf'"}
+{"path":"src/helpers.odin","line":98,"col":1,"rule":"name-case","message":"procedure '_hovered' isn't snake_case"}
+{"path":"src/helpers.odin","line":105,"col":1,"rule":"name-case","message":"procedure '_hovered_string' isn't snake_case"}
+{"path":"src/helpers.odin","line":110,"col":1,"rule":"name-case","message":"procedure '_hovered_id' isn't snake_case"}
+{"path":"src/helpers.odin","line":127,"col":1,"rule":"name-case","message":"procedure '_active' isn't snake_case"}
+{"path":"src/helpers.odin","line":146,"col":1,"rule":"name-case","message":"procedure '_active_string' isn't snake_case"}
+{"path":"src/helpers.odin","line":161,"col":1,"rule":"name-case","message":"procedure '_active_id' isn't snake_case"}
+{"path":"src/helpers.odin","line":181,"col":1,"rule":"name-case","message":"procedure '_clicked' isn't snake_case"}
+{"path":"src/helpers.odin","line":186,"col":1,"rule":"name-case","message":"procedure '_clicked_string' isn't snake_case"}
+{"path":"src/helpers.odin","line":191,"col":1,"rule":"name-case","message":"procedure '_clicked_id' isn't snake_case"}
+{"path":"src/helpers.odin","line":204,"col":1,"rule":"name-case","message":"procedure '_focused' isn't snake_case"}
+{"path":"src/helpers.odin","line":212,"col":1,"rule":"name-case","message":"procedure '_focused_string' isn't snake_case"}
+{"path":"src/helpers.odin","line":219,"col":1,"rule":"name-case","message":"procedure '_focused_id' isn't snake_case"}
+{"path":"src/helpers.odin","line":231,"col":1,"rule":"name-case","message":"procedure '_captured' isn't snake_case"}
+{"path":"src/helpers.odin","line":237,"col":1,"rule":"name-case","message":"procedure '_captured_string' isn't snake_case"}
+{"path":"src/helpers.odin","line":244,"col":1,"rule":"name-case","message":"procedure '_captured_id' isn't snake_case"}
+{"path":"src/helpers.odin","line":302,"col":35,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/helpers.odin","line":318,"col":1,"rule":"name-case","message":"type 'AnchorPoint' isn't Ada_Case"}
+{"path":"src/helpers.odin","line":319,"col":2,"rule":"name-case","message":"enum member 'TopLeft' isn't Ada_Case"}
+{"path":"src/helpers.odin","line":320,"col":2,"rule":"name-case","message":"enum member 'TopRight' isn't Ada_Case"}
+{"path":"src/helpers.odin","line":325,"col":2,"rule":"name-case","message":"enum member 'BottomLeft' isn't Ada_Case"}
+{"path":"src/helpers.odin","line":326,"col":2,"rule":"name-case","message":"enum member 'BottomRight' isn't Ada_Case"}
+{"path":"src/helpers.odin","line":368,"col":1,"rule":"name-case","message":"procedure '_scroll_offset' isn't snake_case"}
+{"path":"src/helpers.odin","line":373,"col":1,"rule":"name-case","message":"procedure '_scroll_offset_id' isn't snake_case"}
+{"path":"src/helpers.odin","line":387,"col":1,"rule":"name-case","message":"procedure '_set_scroll_offset' isn't snake_case"}
+{"path":"src/helpers.odin","line":392,"col":1,"rule":"name-case","message":"procedure '_set_scroll_offset_id' isn't snake_case"}
+{"path":"src/helpers.odin","line":404,"col":1,"rule":"assert-density","message":"`scrollbar_handle_params` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/helpers.odin","line":409,"col":3,"rule":"name-qualifier-order","message":"variable 'min_x' should end in 'min'"}
+{"path":"src/helpers.odin","line":409,"col":10,"rule":"name-qualifier-order","message":"variable 'max_x' should end in 'max'"}
+{"path":"src/helpers.odin","line":410,"col":3,"rule":"name-qualifier-order","message":"variable 'min_y' should end in 'min'"}
+{"path":"src/helpers.odin","line":410,"col":10,"rule":"name-qualifier-order","message":"variable 'max_y' should end in 'max'"}
+{"path":"src/helpers.odin","line":549,"col":2,"rule":"name-qualifier-order","message":"variable 'min_x' should end in 'min'"}
+{"path":"src/helpers.odin","line":549,"col":9,"rule":"name-qualifier-order","message":"variable 'max_x' should end in 'max'"}
+{"path":"src/helpers.odin","line":558,"col":2,"rule":"name-qualifier-order","message":"variable 'min_y' should end in 'min'"}
+{"path":"src/helpers.odin","line":558,"col":9,"rule":"name-qualifier-order","message":"variable 'max_y' should end in 'max'"}
+{"path":"src/helpers.odin","line":569,"col":2,"rule":"name-qualifier-order","message":"variable 'min_x' should end in 'min'"}
+{"path":"src/helpers.odin","line":569,"col":9,"rule":"name-qualifier-order","message":"variable 'max_x' should end in 'max'"}
+{"path":"src/helpers.odin","line":570,"col":2,"rule":"name-qualifier-order","message":"variable 'min_y' should end in 'min'"}
+{"path":"src/helpers.odin","line":570,"col":9,"rule":"name-qualifier-order","message":"variable 'max_y' should end in 'max'"}
+{"path":"src/helpers.odin","line":588,"col":48,"rule":"name-qualifier-order","message":"result 'min_x' should end in 'min'"}
+{"path":"src/helpers.odin","line":588,"col":60,"rule":"name-qualifier-order","message":"result 'max_x' should end in 'max'"}
+{"path":"src/helpers.odin","line":599,"col":48,"rule":"name-qualifier-order","message":"result 'min_y' should end in 'min'"}
+{"path":"src/helpers.odin","line":599,"col":60,"rule":"name-qualifier-order","message":"result 'max_y' should end in 'max'"}
+{"path":"src/helpers.odin","line":611,"col":2,"rule":"name-qualifier-order","message":"variable 'min_x' should end in 'min'"}
+{"path":"src/helpers.odin","line":611,"col":9,"rule":"name-qualifier-order","message":"variable 'max_x' should end in 'max'"}
+{"path":"src/helpers.odin","line":612,"col":2,"rule":"name-qualifier-order","message":"variable 'min_y' should end in 'min'"}
+{"path":"src/helpers.odin","line":612,"col":9,"rule":"name-qualifier-order","message":"variable 'max_y' should end in 'max'"}
+{"path":"src/helpers.odin","line":617,"col":56,"rule":"name-qualifier-order","message":"result 'min_x' should end in 'min'"}
+{"path":"src/helpers.odin","line":617,"col":68,"rule":"name-qualifier-order","message":"result 'max_x' should end in 'max'"}
+{"path":"src/helpers.odin","line":643,"col":56,"rule":"name-qualifier-order","message":"result 'min_y' should end in 'min'"}
+{"path":"src/helpers.odin","line":643,"col":68,"rule":"name-qualifier-order","message":"result 'max_y' should end in 'max'"}
+{"path":"src/helpers.odin","line":674,"col":2,"rule":"name-qualifier-order","message":"result 'min_position' should end in 'min'"}
+{"path":"src/helpers.odin","line":675,"col":2,"rule":"name-qualifier-order","message":"result 'max_position' should end in 'max'"}
+{"path":"src/input.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/input.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"src/input.odin","line":12,"col":1,"rule":"assert-density","message":"`handle_input_state` has 31 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/input.odin","line":12,"col":1,"rule":"proc-length","message":"this procedure has 133 counted lines, over the limit of 70"}
+{"path":"src/input.odin","line":13,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/input.odin","line":78,"col":5,"rule":"name-qualifier-order","message":"variable 'min_x' should end in 'min'"}
+{"path":"src/input.odin","line":78,"col":12,"rule":"name-qualifier-order","message":"variable 'max_x' should end in 'max'"}
+{"path":"src/input.odin","line":92,"col":5,"rule":"name-qualifier-order","message":"variable 'min_y' should end in 'min'"}
+{"path":"src/input.odin","line":92,"col":12,"rule":"name-qualifier-order","message":"variable 'max_y' should end in 'max'"}
+{"path":"src/input.odin","line":186,"col":79,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/input.odin","line":217,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/input.odin","line":230,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/input.odin","line":276,"col":1,"rule":"assert-density","message":"`handle_keyboard_input` has 17 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/input.odin","line":276,"col":1,"rule":"proc-length","message":"this procedure has 226 counted lines, over the limit of 70"}
+{"path":"src/input.odin","line":319,"col":86,"rule":"line-length","message":"line is 120 columns wide, over the limit of 100"}
+{"path":"src/input.odin","line":333,"col":86,"rule":"line-length","message":"line is 120 columns wide, over the limit of 100"}
+{"path":"src/input.odin","line":441,"col":6,"rule":"unchecked-error","message":"`delete_range` returns a `bool` that this call drops"}
+{"path":"src/input.odin","line":454,"col":6,"rule":"unchecked-error","message":"`delete_range` returns a `bool` that this call drops"}
+{"path":"src/input.odin","line":499,"col":6,"rule":"unchecked-error","message":"`delete_range` returns a `bool` that this call drops"}
+{"path":"src/input.odin","line":542,"col":2,"rule":"name-qualifier-order","message":"variable 'max_index' should end in 'max'"}
+{"path":"src/input.odin","line":593,"col":66,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/input.odin","line":605,"col":61,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/input.odin","line":605,"col":66,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/input.odin","line":617,"col":82,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/input.odin","line":619,"col":2,"rule":"unchecked-error","message":"`delete_range` returns a `bool` that this call drops"}
+{"path":"src/layout.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/layout.odin","line":4,"col":1,"rule":"no-recursion","message":"`compute_layout` is recursive: compute_layout -> compute_layout"}
+{"path":"src/layout.odin","line":5,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/layout.odin","line":37,"col":1,"rule":"assert-density","message":"`compute_position` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/layout.odin","line":107,"col":1,"rule":"assert-density","message":"`apply_bounds` has 26 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/layout.odin","line":143,"col":3,"rule":"name-qualifier-order","message":"variable 'max_x' should end in 'max'"}
+{"path":"src/layout.odin","line":144,"col":3,"rule":"name-qualifier-order","message":"variable 'max_y' should end in 'max'"}
+{"path":"src/orui.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/orui.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"src/orui.odin","line":8,"col":1,"rule":"name-qualifier-order","message":"constant 'MAX_ELEMENTS' should end in 'MAX'"}
+{"path":"src/orui.odin","line":9,"col":1,"rule":"name-qualifier-order","message":"constant 'MAX_COMMANDS' should end in 'MAX'"}
+{"path":"src/orui.odin","line":13,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/orui.odin","line":21,"col":1,"rule":"name-case","message":"type 'IdBuffer' isn't Ada_Case"}
+{"path":"src/orui.odin","line":26,"col":1,"rule":"field-leak","message":"field `current_id` of `Context` is mutated outside `Context`, by `_id_string`"}
+{"path":"src/orui.odin","line":26,"col":1,"rule":"field-leak","message":"field `current` of `Context` is mutated outside `Context`, by `end_element`"}
+{"path":"src/orui.odin","line":26,"col":1,"rule":"field-leak","message":"field `parent` of `Context` is mutated outside `Context`, by `end_element`"}
+{"path":"src/orui.odin","line":26,"col":1,"rule":"field-leak","message":"field `previous` of `Context` is mutated outside `Context`, by `end_element`"}
+{"path":"src/orui.odin","line":33,"col":25,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":45,"col":25,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":65,"col":25,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":75,"col":25,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":80,"col":25,"rule":"implicit-allocator","message":"`make` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"src/orui.odin","line":88,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"src/orui.odin","line":92,"col":56,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":96,"col":57,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":114,"col":58,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":119,"col":1,"rule":"assert-density","message":"`_begin` has 19 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/orui.odin","line":119,"col":1,"rule":"name-case","message":"procedure '_begin' isn't snake_case"}
+{"path":"src/orui.odin","line":169,"col":1,"rule":"name-case","message":"procedure '_end' isn't snake_case"}
+{"path":"src/orui.odin","line":175,"col":1,"rule":"name-case","message":"procedure '_end_with_context' isn't snake_case"}
+{"path":"src/orui.odin","line":200,"col":1,"rule":"name-case","message":"procedure '_id' isn't snake_case"}
+{"path":"src/orui.odin","line":207,"col":1,"rule":"name-case","message":"procedure '_id_string' isn't snake_case"}
+{"path":"src/orui.odin","line":207,"col":20,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
+{"path":"src/orui.odin","line":215,"col":1,"rule":"name-case","message":"procedure '_id_int' isn't snake_case"}
+{"path":"src/orui.odin","line":215,"col":30,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":223,"col":1,"rule":"name-case","message":"procedure '_id_string_index' isn't snake_case"}
+{"path":"src/orui.odin","line":223,"col":26,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
+{"path":"src/orui.odin","line":223,"col":55,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":231,"col":1,"rule":"name-case","message":"procedure '_id_id_index' isn't snake_case"}
+{"path":"src/orui.odin","line":231,"col":46,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/orui.odin","line":274,"col":1,"rule":"assert-density","message":"`end_element` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/orui.odin","line":287,"col":1,"rule":"name-case","message":"type 'ElementModifier' isn't Ada_Case"}
+{"path":"src/orui.odin","line":306,"col":52,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/render.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/render.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/render.odin","line":53,"col":1,"rule":"assert-density","message":"`render` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/render.odin","line":104,"col":1,"rule":"assert-density","message":"`collect_elements` has 13 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/render.odin","line":104,"col":1,"rule":"no-recursion","message":"`collect_elements` is recursive: collect_elements -> collect_elements"}
+{"path":"src/render.odin","line":158,"col":1,"rule":"assert-density","message":"`sort_elements` has 13 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/render.odin","line":173,"col":1,"rule":"assert-density","message":"`render_element` has 12 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/render.odin","line":252,"col":1,"rule":"assert-density","message":"`render_rounded_rectangle` has 46 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/render.odin","line":252,"col":1,"rule":"proc-length","message":"this procedure has 112 counted lines, over the limit of 70"}
+{"path":"src/render.odin","line":423,"col":1,"rule":"assert-density","message":"`render_rounded_border` has 32 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/render.odin","line":423,"col":1,"rule":"proc-length","message":"this procedure has 73 counted lines, over the limit of 70"}
+{"path":"src/render.odin","line":516,"col":2,"rule":"name-abbreviation","message":"parameter 'src' abbreviates with 'src'"}
+{"path":"src/render.odin","line":517,"col":2,"rule":"name-abbreviation","message":"parameter 'dst' abbreviates with 'dst'"}
+{"path":"src/render.odin","line":523,"col":1,"rule":"assert-density","message":"`render_texture` has 34 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/render.odin","line":525,"col":2,"rule":"name-abbreviation","message":"variable 'dest_size' abbreviates with 'dest'"}
+{"path":"src/render.odin","line":541,"col":2,"rule":"name-abbreviation","message":"variable 'dest' abbreviates with 'dest'"}
+{"path":"src/render.odin","line":576,"col":2,"rule":"name-abbreviation","message":"variable 'adjusted_dest' abbreviates with 'dest'"}
+{"path":"src/render.odin","line":599,"col":1,"rule":"assert-density","message":"`clamp_corner_radius` has 12 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/render.odin","line":611,"col":16,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"src/render.odin","line":615,"col":16,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"src/render.odin","line":619,"col":16,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"src/render.odin","line":623,"col":16,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"src/render_command.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/render_command.odin","line":5,"col":1,"rule":"name-case","message":"type 'RenderCommand' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":6,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/render_command.odin","line":11,"col":1,"rule":"name-case","message":"type 'RenderCommandType' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":17,"col":2,"rule":"name-case","message":"enum member 'ScissorStart' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":18,"col":2,"rule":"name-case","message":"enum member 'ScissorEnd' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":22,"col":1,"rule":"name-case","message":"type 'RenderCommandData' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":32,"col":1,"rule":"name-case","message":"type 'RenderCommandDataRectangle' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":40,"col":1,"rule":"name-case","message":"type 'RenderCommandDataBorder' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":48,"col":1,"rule":"name-case","message":"type 'RenderCommandDataText' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":55,"col":18,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/render_command.odin","line":56,"col":18,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/render_command.odin","line":59,"col":1,"rule":"name-case","message":"type 'RenderCommandDataImage' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":62,"col":2,"rule":"name-abbreviation","message":"field 'src' abbreviates with 'src'"}
+{"path":"src/render_command.odin","line":63,"col":2,"rule":"name-abbreviation","message":"field 'dst' abbreviates with 'dst'"}
+{"path":"src/render_command.odin","line":66,"col":1,"rule":"name-case","message":"type 'RenderCommandDataScissorStart' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":70,"col":1,"rule":"name-case","message":"type 'RenderCommandDataScissorEnd' isn't Ada_Case"}
+{"path":"src/render_command.odin","line":72,"col":1,"rule":"name-case","message":"type 'RenderCommandDataCustom' isn't Ada_Case"}
+{"path":"src/sizing.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/sizing.odin","line":3,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"src/sizing.odin","line":11,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/sizing.odin","line":49,"col":1,"rule":"no-recursion","message":"`fit_widths` is recursive: fit_widths -> fit_widths"}
+{"path":"src/sizing.odin","line":75,"col":1,"rule":"no-recursion","message":"`distribute_widths` is recursive: distribute_widths -> distribute_widths"}
+{"path":"src/sizing.odin","line":106,"col":1,"rule":"no-recursion","message":"`wrap` is recursive: wrap -> wrap"}
+{"path":"src/sizing.odin","line":130,"col":1,"rule":"no-recursion","message":"`fit_heights` is recursive: fit_heights -> fit_heights"}
+{"path":"src/sizing.odin","line":156,"col":1,"rule":"no-recursion","message":"`distribute_heights` is recursive: distribute_heights -> distribute_heights"}
+{"path":"src/text.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/text.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"src/text.odin","line":8,"col":1,"rule":"name-case","message":"type 'TextCacheLine' isn't Ada_Case"}
+{"path":"src/text.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/text.odin","line":9,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":10,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":15,"col":1,"rule":"name-case","message":"type 'TextCache' isn't Ada_Case"}
+{"path":"src/text.odin","line":17,"col":2,"rule":"name-qualifier-order","message":"field 'max_line_width' should end in 'max'"}
+{"path":"src/text.odin","line":20,"col":1,"rule":"name-case","message":"type 'TextCacheKey' isn't Ada_Case"}
+{"path":"src/text.odin","line":29,"col":1,"rule":"name-case","message":"type 'TextWidthKey' isn't Ada_Case"}
+{"path":"src/text.odin","line":37,"col":1,"rule":"name-case","message":"procedure '_letter_spacing' isn't snake_case"}
+{"path":"src/text.odin","line":90,"col":2,"rule":"name-qualifier-order","message":"variable 'max_width' should end in 'max'"}
+{"path":"src/text.odin","line":92,"col":2,"rule":"loop-bound","message":"this loop has no bound"}
+{"path":"src/text.odin","line":98,"col":3,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"src/text.odin","line":114,"col":3,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"src/text.odin","line":124,"col":1,"rule":"assert-density","message":"`get_text_cache` has 9 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":131,"col":2,"rule":"name-abbreviation","message":"variable 'curr' abbreviates with 'curr'"}
+{"path":"src/text.odin","line":140,"col":3,"rule":"name-abbreviation","message":"variable 'cache_curr' abbreviates with 'curr'"}
+{"path":"src/text.odin","line":162,"col":1,"rule":"name-case","message":"type 'TextLine' isn't Ada_Case"}
+{"path":"src/text.odin","line":163,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":164,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":170,"col":1,"rule":"name-case","message":"type 'TextWrapIterator' isn't Ada_Case"}
+{"path":"src/text.odin","line":178,"col":21,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":179,"col":21,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":181,"col":21,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":190,"col":1,"rule":"assert-density","message":"`measure_text_width_cached` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":252,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":253,"col":13,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":288,"col":1,"rule":"assert-density","message":"`glyph_advance` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":307,"col":1,"rule":"assert-density","message":"`find_break_index` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":310,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":311,"col":7,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":315,"col":2,"rule":"name-qualifier-order","message":"parameter 'max_width' should end in 'max'"}
+{"path":"src/text.odin","line":317,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":352,"col":1,"rule":"assert-density","message":"`find_next_space` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":352,"col":52,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":352,"col":68,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":352,"col":78,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":379,"col":1,"rule":"assert-density","message":"`_text_wrap_iterator_next_preserve` has 14 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":379,"col":1,"rule":"name-case","message":"procedure '_text_wrap_iterator_next_preserve' isn't snake_case"}
+{"path":"src/text.odin","line":379,"col":1,"rule":"proc-length","message":"this procedure has 118 counted lines, over the limit of 70"}
+{"path":"src/text.odin","line":527,"col":1,"rule":"assert-density","message":"`_text_wrap_iterator_next_collapse` has 14 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":527,"col":1,"rule":"name-case","message":"procedure '_text_wrap_iterator_next_collapse' isn't snake_case"}
+{"path":"src/text.odin","line":527,"col":1,"rule":"proc-length","message":"this procedure has 117 counted lines, over the limit of 70"}
+{"path":"src/text.odin","line":679,"col":1,"rule":"assert-density","message":"`wrap_text_element` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":752,"col":1,"rule":"name-case","message":"procedure '_render_text_line' isn't snake_case"}
+{"path":"src/text.odin","line":756,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":757,"col":13,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":791,"col":1,"rule":"assert-density","message":"`render_text` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":848,"col":1,"rule":"assert-density","message":"`render_wrapped_text` has 9 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":933,"col":1,"rule":"assert-density","message":"`render_caret` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":937,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":938,"col":12,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":993,"col":1,"rule":"assert-density","message":"`render_selection` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text.odin","line":997,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text.odin","line":998,"col":12,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/text_input.odin","line":7,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"src/text_input.odin","line":9,"col":1,"rule":"name-case","message":"type 'TextSelection' isn't Ada_Case"}
+{"path":"src/text_input.odin","line":10,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/text_input.odin","line":10,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":11,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":14,"col":1,"rule":"name-case","message":"type 'TextSelectionMode' isn't Ada_Case"}
+{"path":"src/text_input.odin","line":21,"col":1,"rule":"name-case","message":"type 'TextSelectionClass' isn't Ada_Case"}
+{"path":"src/text_input.odin","line":45,"col":58,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":45,"col":66,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":65,"col":58,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":65,"col":66,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":79,"col":1,"rule":"assert-density","message":"`utf8_prev_word` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text_input.odin","line":79,"col":55,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":79,"col":63,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":95,"col":55,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":95,"col":63,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":111,"col":45,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":111,"col":53,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":125,"col":45,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":125,"col":53,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":139,"col":39,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":139,"col":47,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":155,"col":49,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":175,"col":53,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":175,"col":61,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":189,"col":46,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":224,"col":1,"rule":"assert-density","message":"`text_line_range` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text_input.odin","line":224,"col":44,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":254,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":263,"col":59,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":263,"col":81,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":283,"col":56,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":283,"col":66,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":294,"col":1,"rule":"assert-density","message":"`text_index_from_point` has 15 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text_input.odin","line":294,"col":87,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":320,"col":3,"rule":"name-qualifier-order","message":"variable 'total_lines' should end in 'total'"}
+{"path":"src/text_input.odin","line":321,"col":18,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":322,"col":39,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":338,"col":1,"rule":"assert-density","message":"`text_caret_from_point` has 23 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text_input.odin","line":338,"col":1,"rule":"proc-length","message":"this procedure has 71 counted lines, over the limit of 70"}
+{"path":"src/text_input.odin","line":338,"col":87,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":370,"col":3,"rule":"name-qualifier-order","message":"variable 'total_lines' should end in 'total'"}
+{"path":"src/text_input.odin","line":371,"col":18,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":372,"col":39,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":428,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":432,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":433,"col":7,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":447,"col":1,"rule":"assert-density","message":"`text_index_in_line` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text_input.odin","line":450,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":451,"col":7,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":454,"col":6,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":484,"col":1,"rule":"assert-density","message":"`caret_index_in_line` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text_input.odin","line":487,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":488,"col":7,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":491,"col":6,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":515,"col":91,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":521,"col":93,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":527,"col":82,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":527,"col":90,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":542,"col":80,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":542,"col":88,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":571,"col":77,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":580,"col":88,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":609,"col":2,"rule":"name-qualifier-order","message":"variable 'min_scroll' should end in 'min'"}
+{"path":"src/text_input.odin","line":609,"col":14,"rule":"name-qualifier-order","message":"variable 'max_scroll' should end in 'max'"}
+{"path":"src/text_input.odin","line":617,"col":1,"rule":"assert-density","message":"`ensure_caret_visible_vertical` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/text_input.odin","line":617,"col":86,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":641,"col":2,"rule":"name-qualifier-order","message":"variable 'min_scroll' should end in 'min'"}
+{"path":"src/text_input.odin","line":641,"col":14,"rule":"name-qualifier-order","message":"variable 'max_scroll' should end in 'max'"}
+{"path":"src/text_input.odin","line":652,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/text_input.odin","line":655,"col":6,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"src/widgets.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
+{"path":"src/widgets.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"src/widgets.odin","line":10,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"src/widgets.odin","line":110,"col":1,"rule":"assert-density","message":"`scrollbar` has 27 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"src/widgets.odin","line":161,"col":4,"rule":"name-qualifier-order","message":"variable 'min_y' should end in 'min'"}
+{"path":"src/widgets.odin","line":161,"col":11,"rule":"name-qualifier-order","message":"variable 'max_y' should end in 'max'"}
+{"path":"src/widgets.odin","line":170,"col":4,"rule":"name-qualifier-order","message":"variable 'min_x' should end in 'min'"}
+{"path":"src/widgets.odin","line":170,"col":11,"rule":"name-qualifier-order","message":"variable 'max_x' should end in 'max'"}
+{"path":"test/flex_test.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
+{"path":"test/flex_test.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
+{"path":"test/flex_test.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"test/flex_test.odin","line":8,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":9,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":14,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":26,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":31,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":36,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":52,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":53,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":58,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":70,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":75,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":80,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":85,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":101,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":102,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":107,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":118,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/flex_test.odin","line":118,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":119,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/flex_test.odin","line":119,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":134,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":135,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":140,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":150,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":163,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/flex_test.odin","line":163,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":165,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/flex_test.odin","line":165,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":190,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":191,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":196,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":206,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":211,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":224,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":254,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":255,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/flex_test.odin","line":260,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":270,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":275,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/flex_test.odin","line":288,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
+{"path":"test/grid_test.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
+{"path":"test/grid_test.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"test/grid_test.odin","line":11,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":12,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":17,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":30,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":34,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":38,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":38,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":39,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":77,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":78,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":83,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":97,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":97,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":98,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":98,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":99,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":99,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":122,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":123,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":128,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":140,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":151,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":151,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":152,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":152,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":173,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":174,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":179,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":191,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":201,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":201,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":202,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":202,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":223,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":224,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":229,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":241,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":251,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":251,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":252,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":252,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":273,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":274,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":279,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":291,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":296,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"test/grid_test.odin","line":296,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":326,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":327,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":332,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":346,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":370,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":371,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/grid_test.odin","line":376,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/grid_test.odin","line":390,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/helpers.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
+{"path":"test/helpers.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
+{"path":"test/helpers.odin","line":8,"col":1,"rule":"unused-proc","message":"`expect_f32` is used only by tests"}
+{"path":"test/helpers.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"test/helpers.odin","line":16,"col":1,"rule":"assert-density","message":"`find_element` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"test/helpers.odin","line":16,"col":1,"rule":"unused-proc","message":"`find_element` is used only by tests"}
+{"path":"test/helpers.odin","line":27,"col":1,"rule":"unused-proc","message":"`find_grid_state` is used only by tests"}
+{"path":"test/input_test.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
+{"path":"test/input_test.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
+{"path":"test/input_test.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"test/input_test.odin","line":9,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/input_test.odin","line":10,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/input_test.odin","line":28,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/input_test.odin","line":29,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/input_test.odin","line":43,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/input_test.odin","line":44,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/input_test.odin","line":47,"col":2,"rule":"unchecked-allocator-error","message":"`strings.builder_init` returns an allocator error that this call drops"}
+{"path":"test/input_test.odin","line":49,"col":2,"rule":"unchecked-allocator-error","message":"`strings.write_string` returns an allocator error that this call drops"}
+{"path":"test/position_bounds_test.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
+{"path":"test/position_bounds_test.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
+{"path":"test/position_bounds_test.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"test/position_bounds_test.odin","line":8,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/position_bounds_test.odin","line":9,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/position_bounds_test.odin","line":14,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/position_bounds_test.odin","line":35,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/position_bounds_test.odin","line":36,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/position_bounds_test.odin","line":41,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/position_bounds_test.odin","line":50,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
+{"path":"test/scroll_layout_test.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
+{"path":"test/scroll_layout_test.odin","line":5,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
+{"path":"test/scroll_layout_test.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"test/scroll_layout_test.odin","line":45,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":46,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":51,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":63,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":74,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":101,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":102,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":107,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":119,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":130,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":158,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":159,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":164,"col":2,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":176,"col":2,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":218,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":219,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":224,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":236,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":242,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":254,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":292,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":293,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"test/scroll_layout_test.odin","line":298,"col":2,"rule":"unchecked-error","message":"`orui.image` returns a `bool` that this call drops"}
+{"path":"test/scroll_layout_test.odin","line":310,"col":2,"rule":"unchecked-error","message":"`orui.image` returns a `bool` that this call drops"}
