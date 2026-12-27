@@ -270,3 +270,67 @@ field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagra
 field-leak	karl2d	tuning	field-leak|karl2d.odin|field `height` of `Texture_Object` is mutated outside `Textu|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 field-leak	karl2d	tuning	field-leak|karl2d.odin|field `width` of `Texture_Object` is mutated outside `Textur|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 field-leak	ravn	held-out	field-leak|bvh/bvh.odin|field `nodes_used` of `BVH` is mutated outside `BVH`, by `be|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	SVC16	held-out	unchecked-allocator-error|source/main_web/emscripten_logger.odin|`strings.write_string` returns an allocator error that this |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|24	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|23	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|22	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|21	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|20	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/diagrams/treeview/render.odin|`strings.write_string` returns an allocator error that this |61	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/diagrams/treeview/render.odin|`strings.write_string` returns an allocator error that this |60	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/diagrams/treeview/render.odin|`strings.write_string` returns an allocator error that this |63	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/diagrams/treeview/render.odin|`strings.write_string` returns an allocator error that this |62	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|src/text.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|src/text.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|src/element.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|test/input_test.odin|`strings.write_string` returns an allocator error that this |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|test/input_test.odin|`strings.builder_init` returns an allocator error that this |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|debugdraw/debugdraw.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|debugdraw/debugdraw.odin|`append` returns an allocator error that this call drops|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|debugdraw/debugdraw.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|4	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|5	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|cheatsheet/cheatsheet.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/grapheme_test.odin|`strings.write_rune` returns an allocator error that this ca|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/itemize.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/itemize.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/grapheme_test.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/grapheme_test.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/bidi_test.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/bidi_rules.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/bidi_rules.odin|`append` returns an allocator error that this call drops|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/bidi_rules.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	SVC16	held-out	name-case|source/main_web/emscripten_logger.odin|constant 'Emscripten_Logger_Opts' isn't SCREAMING_CASE|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	SVC16	held-out	name-case|source/main_web/emscripten_logger.odin|package-level literal variable 'Level_Headers' isn't SCREAMI|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/sankey/parser.odin|procedure 'RE_INVALID_XML' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/c4/lexer.odin|enum member 'acc_descr_multiline' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/railroad/ir.odin|enum member 'keyword' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/flowchart/lexer.odin|procedure 'RE_INVIS_LINK' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/layout/layered.odin|parameter 'ETK' isn't snake_case|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/layout/layered.odin|parameter 'ETK' isn't snake_case|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/layout/layered.odin|parameter 'ETK' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/gantt/js_date.odin|variable 'COMMON' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/common/outline.odin|procedure 'RE_DESCR' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/element.odin|type 'MainAlignment' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|examples/text_decoration/main.odin|type 'TextRange' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/orui.odin|type 'ElementModifier' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/render_command.odin|enum member 'ScissorEnd' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/text_input.odin|type 'TextSelectionMode' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/helpers.odin|enum member 'TopRight' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/element.odin|type 'BoundsMode' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/animation.odin|type 'AnimationData' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/axis_solver.odin|type 'AxisBreakpoint' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	ravn	held-out	name-case|debugdraw/debugdraw_shape_data.odin|package-level literal variable '_buffer_shape_verts' isn't S|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	ravn	held-out	name-case|examples/triangle_gpu_sdl3/triangle_gpu_sdl3_example.odin|package-level literal variable 'verts' isn't SCREAMING_CASE|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'bracket_cp' isn't SCREAMING_|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'mirror_to' isn't SCREAMING_C|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|enum member 'ALetter' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'bracket_kind' isn't SCREAMIN|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'script_iso' isn't SCREAMING_|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|renderer/opengl.odin|type 'OpenGL_Renderer' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|enum member 'MidNum' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'bracket_pair' isn't SCREAMIN|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|enum member 'SignWriting' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
