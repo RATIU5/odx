@@ -150,6 +150,9 @@ static_limits_counts_only_an_integer_used_as_an_ordering_bound :: proc(t: ^testi
         "if LIMIT <= n {}",
         "for _ in 0 ..< LIMIT {}",
         "for n < LIMIT {}",
+        "if n < LIMIT - 1 {}",
+        "if 2 * LIMIT <= n {}",
+        "if n > (LIMIT + 1) {}",
     }
     for use in flagged {
         got := limit_findings("LIMIT :: 4", in_proc(use))
@@ -164,6 +167,9 @@ static_limits_counts_only_an_integer_used_as_an_ordering_bound :: proc(t: ^testi
         "if xs[LIMIT] > 0 {}",
         "switch n {\n    case LIMIT:\n    }",
         "if min(n, 2) == LIMIT {}",
+        "if n < LIMIT - n {}",
+        "if n < LIMIT * LIMIT {}",
+        "x := LIMIT + 1",
     }
     for use in quiet {
         got := limit_findings("LIMIT :: 4", in_proc(use))

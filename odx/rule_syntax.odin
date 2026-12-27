@@ -408,7 +408,7 @@ has_counter_limit :: proc(body: ^ast.Stmt) -> bool {
     return false
 }
 
-@(private = "file", require_results)
+@(require_results)
 is_integer_literal :: proc(expr: ^ast.Expr) -> bool {
     lit, is_lit := expr.derived.(^ast.Basic_Lit)
     return is_lit && lit.tok.kind == .Integer

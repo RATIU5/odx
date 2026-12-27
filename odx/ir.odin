@@ -1018,6 +1018,7 @@ is_string_literal :: proc(expr: ^ast.Expr) -> bool {
 @(private = "file", require_results)
 is_limit_operand :: proc(low: ^Lowering) -> bool {
     assert(len(low.open) > 0)
+    child := low.open[len(low.open) - 1]
     #reverse for node in low.open[:len(low.open) - 1] {
         #partial switch p in node.derived {
         case ^ast.Paren_Expr, ^ast.Type_Cast:
@@ -1029,13 +1030,26 @@ is_limit_operand :: proc(low: ^Lowering) -> bool {
             #partial switch p.op.kind {
             case .Lt, .Gt, .Lt_Eq, .Gt_Eq, .Range_Half, .Range_Full:
                 return true
+            case .Add, .Sub, .Mul:
+                if !beside_integer_literal(p, child) {
+                    return false
+                }
+            case:
+                return false
             }
-            return false
         case:
             return false
         }
+        child = node
     }
     return false
+}
+
+@(private = "file", require_results)
+beside_integer_literal :: proc(binary: ^ast.Binary_Expr, child: ^ast.Node) -> bool {
+    on_left := child == &binary.left.expr_base
+    other := binary.right if on_left else binary.left
+    return is_integer_literal(other)
 }
 
 @(private = "file", require_results)

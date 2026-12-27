@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4028}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4030}
 {"rule":"assert-density","dir":".","count":90}
 {"rule":"assert-density","dir":"examples/audio","count":3}
 {"rule":"assert-density","dir":"examples/audio_bus","count":1}
@@ -404,7 +404,8 @@
 {"rule":"shallow-module","dir":"log","count":1}
 {"rule":"shallow-module","dir":"platform_bindings/linux/wayland","count":1}
 {"rule":"static-limits","dir":".","count":6}
-{"rule":"static-limits","dir":"examples/box2d","count":1}
+{"rule":"static-limits","dir":"examples/box2d","count":2}
+{"rule":"static-limits","dir":"examples/dual_grid_tilemap","count":1}
 {"rule":"static-limits","dir":"examples/image_atlas","count":1}
 {"rule":"static-limits","dir":"examples/snake","count":1}
 {"rule":"static-limits","dir":"examples/space_cat","count":4}
