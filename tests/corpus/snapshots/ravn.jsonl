@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":2137}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":1505}
 {"rule":"assert-density","dir":"audio/wav","count":2}
 {"rule":"assert-density","dir":"bvh","count":11}
 {"rule":"assert-density","dir":"cheatsheet","count":1}
@@ -33,7 +33,6 @@
 {"rule":"format","dir":"examples/triangle_gpu_sdl3","count":1}
 {"rule":"format","dir":"geom","count":7}
 {"rule":"format","dir":"scene","count":5}
-{"rule":"format","dir":"shaderc/slang","count":1}
 {"rule":"format","dir":"vfs","count":1}
 {"rule":"format","dir":"web_export","count":1}
 {"rule":"implicit-allocator","dir":"cheatsheet","count":7}
@@ -65,7 +64,6 @@
 {"rule":"line-length","dir":"examples/triangle_gpu_sdl3","count":8}
 {"rule":"line-length","dir":"geom","count":58}
 {"rule":"line-length","dir":"scene","count":71}
-{"rule":"line-length","dir":"shaderc/slang","count":86}
 {"rule":"line-length","dir":"vfs","count":1}
 {"rule":"line-length","dir":"web_export","count":1}
 {"rule":"loop-bound","dir":"bvh","count":4}
@@ -83,7 +81,6 @@
 {"rule":"name-abbreviation","dir":"examples/imgui","count":1}
 {"rule":"name-abbreviation","dir":"examples/triangle_gpu_sdl3","count":1}
 {"rule":"name-abbreviation","dir":"scene","count":2}
-{"rule":"name-abbreviation","dir":"shaderc/slang","count":1}
 {"rule":"name-abbreviation","dir":"web_export","count":2}
 {"rule":"name-case","dir":"bvh","count":11}
 {"rule":"name-case","dir":"coll","count":12}
@@ -91,7 +88,6 @@
 {"rule":"name-case","dir":"examples/triangle_gpu_sdl3","count":2}
 {"rule":"name-case","dir":"geom","count":23}
 {"rule":"name-case","dir":"scene","count":2}
-{"rule":"name-case","dir":"shaderc/slang","count":479}
 {"rule":"name-case","dir":"web_export","count":1}
 {"rule":"name-qualifier-order","dir":"bvh","count":13}
 {"rule":"name-qualifier-order","dir":"coll","count":13}
@@ -103,7 +99,6 @@
 {"rule":"no-using","dir":"audio/wav","count":3}
 {"rule":"no-using","dir":"bvh","count":1}
 {"rule":"no-using","dir":"coll","count":4}
-{"rule":"no-using","dir":"shaderc/slang","count":29}
 {"rule":"one-line-block","dir":"coll","count":6}
 {"rule":"one-line-block","dir":"geom","count":3}
 {"rule":"one-line-block","dir":"scene","count":37}
@@ -136,7 +131,6 @@
 {"rule":"raw-int-width","dir":"debugdraw","count":13}
 {"rule":"raw-int-width","dir":"geom","count":1}
 {"rule":"raw-int-width","dir":"scene","count":14}
-{"rule":"raw-int-width","dir":"shaderc/slang","count":36}
 {"rule":"static-limits","dir":"coll","count":4}
 {"rule":"static-limits","dir":"scene","count":3}
 {"rule":"struct-size-assert","dir":"scene","count":14}
