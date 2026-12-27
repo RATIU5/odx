@@ -1,6 +1,7 @@
 package odx
 
 import "base:runtime"
+import "core:os"
 import "core:testing"
 
 @(private = "file")
@@ -163,4 +164,27 @@ a_skipped_sanitizer_is_an_error_only_when_the_config_requires_it :: proc(t: ^tes
         context.temp_allocator,
     )
     testing.expect(t, !ran)
+}
+
+@(test)
+an_unwritable_sanitizer_note_is_an_error_not_a_silent_stop :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    closed, open_error := os.open("/dev/null", {.Read})
+    testing.expect_value(t, open_error, nil)
+    defer _ = os.close(closed)
+    result: Result
+    plan := Sanitizer_Plan {
+        note = "note\n",
+    }
+    go_on := settle_sanitizer_plan(plan, Config{}, &result, context.temp_allocator, closed)
+    testing.expect(t, !go_on)
+    testing.expect_value(t, len(result.errors), 1)
+    if len(result.errors) == 1 {
+        testing.expect_value(t, result.errors[0].code, Error_Code.Sanitizer_Skipped)
+    }
+
+    result = {}
+    go_on = settle_sanitizer_plan(plan, Config{}, &result, context.temp_allocator, os.stdout)
+    testing.expect(t, go_on)
+    testing.expect_value(t, len(result.errors), 0)
 }

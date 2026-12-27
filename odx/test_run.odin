@@ -487,12 +487,12 @@ settle_test_runs :: proc(
     }
 }
 
-@(private = "file")
 settle_sanitizer_plan :: proc(
     plan: Sanitizer_Plan,
     config: Config,
     result: ^Result,
     allocator: runtime.Allocator,
+    note_to: ^os.File = os.stderr,
 ) -> (
     go_on: bool,
 ) {
@@ -501,8 +501,16 @@ settle_sanitizer_plan :: proc(
         return false
     }
     if plan.note != "" {
-        _, err := os.write_string(os.stderr, plan.note)
-        return err == nil
+        _, err := os.write_string(note_to, plan.note)
+        if err != nil {
+            message := fmt.aprintf(
+                "cannot write the sanitizer note, so no tests ran: %v",
+                err,
+                allocator = allocator,
+            )
+            _, _ = append(&result.errors, Error{.Sanitizer_Skipped, message})
+            return false
+        }
     }
     return true
 }
