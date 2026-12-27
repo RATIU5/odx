@@ -98,6 +98,7 @@ IR_Decl :: struct {
     is_test:             bool,
     has_require_results: bool,
     has_other_attribute: bool,
+    is_init:             bool,
     has_body:            bool,
     is_generic:          bool,
     has_convention:      bool,
@@ -228,6 +229,7 @@ IR_File :: struct {
     names:     [dynamic]IR_Name,
     constants: [dynamic]IR_Const,
     mentions:  [dynamic]IR_Mention,
+    callbacks: [dynamic]IR_Range,
     degraded:  bool,
 }
 
@@ -253,6 +255,7 @@ lower_file :: proc(
     ir.names = make([dynamic]IR_Name, allocator)
     ir.constants = make([dynamic]IR_Const, allocator)
     ir.mentions = make([dynamic]IR_Mention, allocator)
+    ir.callbacks = make([dynamic]IR_Range, allocator)
     ir.procs = make([dynamic]IR_Proc, allocator)
     low := Lowering {
         ir           = &ir,
@@ -309,6 +312,7 @@ Attribute_Facts :: struct {
     is_test:             bool,
     has_require_results: bool,
     has_other:           bool,
+    is_init:             bool,
 }
 
 @(private = "file")
@@ -630,6 +634,8 @@ read_attribute_elem :: proc(facts: ^Attribute_Facts, elem: ^ast.Expr) {
         facts.is_test = true
     case "require_results":
         facts.has_require_results = true
+    case "init":
+        facts.is_init, facts.has_other = true, true
     case:
         facts.has_other = true
     }
@@ -650,6 +656,7 @@ new_decl :: proc(node: ^ast.Node, name: string, attrs: Attribute_Facts, parent: 
         is_test = attrs.is_test,
         has_require_results = attrs.has_require_results,
         has_other_attribute = attrs.has_other,
+        is_init = attrs.is_init,
     }
 }
 
@@ -819,6 +826,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         add_signature(low, n.type)
         add_made_results(low, n.type)
         add_first_param_type(low, n.type, u32(n.pos.offset), u32(n.end.offset))
+        add_callback_literal(low, n)
     case ^ast.Defer_Stmt:
         low.defers += 1
     case ^ast.Return_Stmt:
@@ -1501,18 +1509,6 @@ add_made_range :: proc(low: ^Lowering, n: ^ast.Range_Stmt) {
     }
 }
 
-@(private = "file", require_results)
-is_pointer_type :: proc(type: ^ast.Expr) -> bool {
-    if type == nil {
-        return false
-    }
-    #partial switch _ in type.derived {
-    case ^ast.Pointer_Type, ^ast.Multi_Pointer_Type:
-        return true
-    }
-    return false
-}
-
 @(private = "file")
 add_signature_types :: proc(low: ^Lowering, signature: ^ast.Proc_Type) {
     if signature == nil {
@@ -1548,26 +1544,6 @@ add_first_param_type :: proc(low: ^Lowering, signature: ^ast.Proc_Type, from, to
         type, role = strip_pointer(t.elem), .Slice_Param
     }
     add_type_use(low, type, role, from, to)
-}
-
-@(private = "file", require_results)
-is_polymorphic_name :: proc(field: ^ast.Field) -> bool {
-    if len(field.names) == 0 || field.names[0] == nil {
-        return false
-    }
-    _, polymorphic := field.names[0].derived.(^ast.Poly_Type)
-    return polymorphic
-}
-
-@(private = "file", require_results)
-strip_pointer :: proc(type: ^ast.Expr) -> ^ast.Expr {
-    if type != nil {
-        if pointer, is_pointer := type.derived.(^ast.Pointer_Type);
-           is_pointer && pointer.elem != nil {
-            return pointer.elem
-        }
-    }
-    return type
 }
 
 @(private = "file")

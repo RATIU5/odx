@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":530}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":527}
 {"path":"examples/skinning/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'skinning'"}
 {"path":"examples/skinning/main.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"examples/skinning/main.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
@@ -87,9 +87,6 @@
 {"path":"src/element.odin","line":226,"col":1,"rule":"name-case","message":"type 'ElementConfig' isn't Ada_Case"}
 {"path":"src/element.odin","line":269,"col":20,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":343,"col":98,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `placement` of `Element` is mutated outside `Element`, by `main`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `position` of `Element` is mutated outside `Element`, by `main`"}
-{"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `width` of `Element` is mutated outside `Element`, by `dropdown`"}
 {"path":"src/element.odin","line":387,"col":21,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":460,"col":1,"rule":"assert-density","message":"`configure_element` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/element.odin","line":460,"col":1,"rule":"proc-length","message":"this procedure has 71 counted lines, over the limit of 70"}

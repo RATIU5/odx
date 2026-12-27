@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30749}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30747}
 {"rule":"assert-density","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/bench","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/block","count":36}
@@ -54,7 +54,6 @@
 {"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/common","count":1}
 {"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":3}
 {"rule":"field-leak","dir":"markdown-core/pkg/diagram/diagrams/venn","count":1}
-{"rule":"field-leak","dir":"markdown-core/src/extension","count":2}
 {"rule":"format","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"format","dir":"markdown-core/pkg/diagram","count":35}
 {"rule":"format","dir":"markdown-core/pkg/diagram/bench","count":1}

@@ -1439,6 +1439,7 @@ destroy_ir_file :: proc(ir: ^IR_File) {
     delete(ir.names)
     delete(ir.constants)
     delete(ir.mentions)
+    delete(ir.callbacks)
     delete(ir.procs)
     ir^ = {}
 }

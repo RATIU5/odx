@@ -882,3 +882,72 @@ install :: proc() {
     )
     expect_leaks(t, got, {leak("bank/bank.odin", 3, "Account", "notes", "reset")})
 }
+
+@(test)
+a_proc_literal_passed_as_an_argument_has_a_forced_signature_and_is_inside :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    bank := strings.concatenate(
+        {"package bank\n", ACCOUNT[len("package fx\n"):]},
+        context.temp_allocator,
+    )
+    app := `package app
+
+import "../bank"
+
+Hook :: proc(a: ^bank.Account)
+
+register :: proc(h: Hook) {
+    h(nil)
+}
+
+install :: proc() {
+    register(proc(a: ^bank.Account) {
+        a.balance = 1
+    })
+    register(h = proc(a: ^bank.Account) {
+        a.balance = 2
+    })
+}
+
+other :: proc() {
+    f := proc(a: ^bank.Account) {
+        a.notes = nil
+    }
+    f(nil)
+}
+`
+    got := leak_lines(
+        t,
+        {{path = "bank/bank.odin", text = bank}, {path = "app/app.odin", text = app}},
+    )
+    expect_leaks(t, got, {leak("bank/bank.odin", 3, "Account", "notes", "other")})
+}
+
+@(test)
+an_init_proc_has_a_fixed_signature_and_is_inside :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    bank := strings.concatenate(
+        {"package bank\n", ACCOUNT[len("package fx\n"):]},
+        context.temp_allocator,
+    )
+    app := `package app
+
+import "../bank"
+
+account: bank.Account
+
+@(init)
+setup :: proc "contextless" () {
+    account.balance = 1
+}
+
+reset :: proc() {
+    account.notes = nil
+}
+`
+    got := leak_lines(
+        t,
+        {{path = "bank/bank.odin", text = bank}, {path = "app/app.odin", text = app}},
+    )
+    expect_leaks(t, got, {leak("bank/bank.odin", 3, "Account", "notes", "reset")})
+}

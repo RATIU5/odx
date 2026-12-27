@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":422}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":421}
 {"path":"body.odin","line":16,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"body.odin","line":27,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
 {"path":"body.odin","line":29,"col":29,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
@@ -240,7 +240,6 @@
 {"path":"request.odin","line":6,"col":1,"rule":"field-leak","message":"field `url_params` of `Request` is mutated outside `Request`, by `routes_try`"}
 {"path":"request.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"request.odin","line":61,"col":98,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
-{"path":"response.odin","line":11,"col":1,"rule":"field-leak","message":"field `status` of `Response` is mutated outside `Response`, by `main`"}
 {"path":"response.odin","line":12,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"response.odin","line":38,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"response.odin","line":42,"col":9,"rule":"assert-pure","message":"`assert` calls `bytes.buffer_length`, which may change state, so turning asserts off changes the program"}

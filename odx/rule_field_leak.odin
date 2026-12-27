@@ -319,13 +319,37 @@ add_use_facts :: proc(
             in_package = source.index,
             write      = written,
             global     = written_here && is_package_variable(source, write.base),
-            forced     = Decl_Key{source.file.path, d.name_offset} in valued,
+            forced     = is_forced(source, d, item.offset, valued),
         }
         _, _ = append(&facts.uses, use)
         if d.kind == .Proc && user not_in facts.procs {
             facts.procs[user] = new_homes(d.name, facts.allocator)
         }
     }
+}
+
+@(private = "file", require_results)
+is_forced :: proc(
+    source: File_Facts,
+    d: IR_Decl,
+    offset: u32,
+    valued: map[Decl_Key]struct{},
+) -> bool {
+    return(
+        d.is_init ||
+        in_callback(source.file.ir.callbacks[:], offset) ||
+        Decl_Key{source.file.path, d.name_offset} in valued \
+    )
+}
+
+@(private = "file", require_results)
+in_callback :: proc(callbacks: []IR_Range, offset: u32) -> bool {
+    for range in callbacks {
+        if range.from <= offset && offset < range.to {
+            return true
+        }
+    }
+    return false
 }
 
 @(private = "file", require_results)
