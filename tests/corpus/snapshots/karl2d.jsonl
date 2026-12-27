@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4079}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4078}
 {"rule":"assert-density","dir":".","count":90}
 {"rule":"assert-density","dir":"examples/audio","count":3}
 {"rule":"assert-density","dir":"examples/audio_bus","count":1}
@@ -228,7 +228,7 @@
 {"rule":"long-file","dir":"shader_compiler","count":1}
 {"rule":"loop-bound","dir":".","count":6}
 {"rule":"loop-bound","dir":"examples/custom_frame_update","count":1}
-{"rule":"loop-bound","dir":"opentype","count":2}
+{"rule":"loop-bound","dir":"opentype","count":1}
 {"rule":"loop-bound","dir":"shader_compiler","count":5}
 {"rule":"name-abbreviation","dir":".","count":89}
 {"rule":"name-abbreviation","dir":"build_android","count":1}

@@ -8,7 +8,7 @@ SVC16	https://github.com/JanNeuendorf/SVC16	cd8c1eb1860772d4238b89352924541c9d55
 hnoss	https://github.com/Huseynteymurzade28/hnoss	45d1950105de75c22e888662f2b3b4f9e338683d	MIT	tuning	library	-	-	-	counts
 karl2d	https://github.com/karl-zylinski/karl2d	8caa0f96e4e61ed032397fc35e8a81875d97f153	Zlib	tuning	library	vorbis	-	-	counts
 odin-http	https://github.com/laytan/odin-http	5e301bef8fbee138548661a92104cb1529eb5e39	MIT	tuning	library	-	-	-	full
-ols	https://github.com/DanielGavin/ols	15b4ebdc6ddb5de54e451f94a032e1c664fa3239	MIT	tuning	app	-	-	-	full
+ols	https://github.com/DanielGavin/ols	15b4ebdc6ddb5de54e451f94a032e1c664fa3239	MIT	tuning	app	tools/odinfmt/tests/random	-	-	full
 rivet-engine	https://github.com/wrapperup/rivet-engine	d815837f4a72e91befe2cc4a50405d9cd607fbc0	MIT	tuning	app	deps	-	-	counts
 Skald	https://github.com/BuLEEto/Skald	7f6f2eb39fe80122cd14ea83562d2d1b84117980	Zlib	tuning	library	skald/third_party/runa	-	-	full
 spall-web	https://github.com/colrdavidson/spall-web	9403174cbefb01f49370bc352d67adb0c4eea948	MIT	tuning	app	-	-	-	full

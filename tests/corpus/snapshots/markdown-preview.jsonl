@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30768}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30766}
 {"rule":"assert-density","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/bench","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/block","count":36}
@@ -230,7 +230,7 @@
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/er","count":5}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":1}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":9}
-{"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":5}
+{"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":4}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/git","count":3}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":1}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/journey","count":1}
@@ -245,7 +245,7 @@
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/wardley","count":2}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/xychart","count":3}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/layout","count":1}
-{"rule":"loop-bound","dir":"markdown-core/pkg/diagram/shared","count":18}
+{"rule":"loop-bound","dir":"markdown-core/pkg/diagram/shared","count":17}
 {"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/common","count":2}
 {"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/er","count":2}
 {"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":4}

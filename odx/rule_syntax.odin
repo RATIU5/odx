@@ -5,6 +5,7 @@ import "core:fmt"
 import "core:odin/ast"
 import "core:odin/tokenizer"
 import "core:slice"
+import "core:strconv"
 import "core:strings"
 
 AUTO_CAST_MESSAGE :: "'auto_cast' isn't allowed"
@@ -378,9 +379,102 @@ check_loop_bound :: proc(w: ^File_Walk, loop: ^ast.For_Stmt) {
         cond, is_ident := loop.cond.derived.(^ast.Ident)
         unbounded = is_ident && cond.name == "true"
     }
-    if unbounded {
+    if unbounded && !has_counter_limit(loop.body) {
         report(w, .Loop_Bound, loop.for_pos, LOOP_BOUND_MESSAGE)
     }
+}
+
+@(private = "file", require_results)
+has_counter_limit :: proc(body: ^ast.Stmt) -> bool {
+    block, is_block := body.derived.(^ast.Block_Stmt)
+    if !is_block {
+        return false
+    }
+    for stmt in block.stmts {
+        step, is_step := stmt.derived.(^ast.Assign_Stmt)
+        if !is_step || len(step.lhs) != 1 || len(step.rhs) != 1 {
+            continue
+        }
+        counter, is_ident := step.lhs[0].derived.(^ast.Ident)
+        if !is_ident || !is_nonzero_integer(step.rhs[0]) {
+            continue
+        }
+        counts_up := step.op.kind == .Add_Eq
+        if (counts_up || step.op.kind == .Sub_Eq) &&
+           exits_at_limit(block, counter.name, counts_up) {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+is_integer_literal :: proc(expr: ^ast.Expr) -> bool {
+    lit, is_lit := expr.derived.(^ast.Basic_Lit)
+    return is_lit && lit.tok.kind == .Integer
+}
+
+@(private = "file", require_results)
+is_nonzero_integer :: proc(expr: ^ast.Expr) -> bool {
+    lit, is_lit := expr.derived.(^ast.Basic_Lit)
+    if !is_lit || lit.tok.kind != .Integer {
+        return false
+    }
+    value, parsed := strconv.parse_i64_maybe_prefixed(lit.tok.text)
+    return parsed && value != 0
+}
+
+@(private = "file", require_results)
+exits_at_limit :: proc(block: ^ast.Block_Stmt, name: string, counts_up: bool) -> bool {
+    for stmt in block.stmts {
+        test, is_if := stmt.derived.(^ast.If_Stmt)
+        if !is_if || test.cond == nil || !tests_limit(test.cond, name, counts_up) {
+            continue
+        }
+        body, is_block := test.body.derived.(^ast.Block_Stmt)
+        if !is_block {
+            continue
+        }
+        for inner in body.stmts {
+            #partial switch exit in inner.derived {
+            case ^ast.Return_Stmt:
+                return true
+            case ^ast.Branch_Stmt:
+                if exit.tok.kind == .Break {
+                    return true
+                }
+            }
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+tests_limit :: proc(cond: ^ast.Expr, name: string, counts_up: bool) -> bool {
+    binary, is_binary := ast.unparen_expr(cond).derived.(^ast.Binary_Expr)
+    if !is_binary {
+        return false
+    }
+    left, left_is_name := binary.left.derived.(^ast.Ident)
+    right, right_is_name := binary.right.derived.(^ast.Ident)
+    counter_on_left := left_is_name && left.name == name
+    if !counter_on_left && !(right_is_name && right.name == name) {
+        return false
+    }
+    other := binary.right if counter_on_left else binary.left
+    _, other_is_name := other.derived.(^ast.Ident)
+    if !other_is_name && !is_integer_literal(other) {
+        return false
+    }
+    if binary.op.kind == .Cmp_Eq {
+        return true
+    }
+    reaches_past := binary.op.kind == .Gt || binary.op.kind == .Gt_Eq
+    reaches_under := binary.op.kind == .Lt || binary.op.kind == .Lt_Eq
+    if counter_on_left {
+        return reaches_past if counts_up else reaches_under
+    }
+    return reaches_under if counts_up else reaches_past
 }
 
 @(private = "file")
