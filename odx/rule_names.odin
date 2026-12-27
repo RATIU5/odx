@@ -59,6 +59,9 @@ check_name :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_K
 
 @(private = "file")
 check_name_case :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_Kind) {
+    if w.generated {
+        return
+    }
     want := NAME_CASES[kind]
     cased := name[1:] if len(name) > 1 && name[0] == '_' else name
     if name == "_" || has_case(cased, want) {
@@ -424,6 +427,33 @@ name_joins_directory_path :: proc(name, dir: string) -> bool {
             }
         }
         if joined {
+            return true
+        }
+    }
+    return false
+}
+
+has_generated_header :: proc(source: string) -> bool {
+    rest := source
+    saw_generated, saw_do_not_edit := false, false
+    for line in strings.split_lines_iterator(&rest) {
+        text := strings.trim_space(line)
+        if len(text) == 0 {
+            continue
+        }
+        if !strings.has_prefix(text, "//") && !strings.has_prefix(text, "/*") {
+            break
+        }
+        saw_generated ||= contains_fold(text, "generated")
+        saw_do_not_edit ||= contains_fold(text, "do not edit")
+    }
+    return saw_generated && saw_do_not_edit
+}
+
+@(private = "file")
+contains_fold :: proc(text, word: string) -> bool {
+    for start in 0 ..= len(text) - len(word) {
+        if strings.equal_fold(text[start:start + len(word)], word) {
             return true
         }
     }

@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":1405}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":1404}
 {"rule":"assert-density","dir":"audio/wav","count":2}
 {"rule":"assert-density","dir":"bvh","count":11}
 {"rule":"assert-density","dir":"cheatsheet","count":1}
@@ -78,7 +78,6 @@
 {"rule":"name-abbreviation","dir":"examples/hot_simple","count":1}
 {"rule":"name-abbreviation","dir":"examples/imgui","count":1}
 {"rule":"name-abbreviation","dir":"scene","count":1}
-{"rule":"name-case","dir":"debugdraw","count":1}
 {"rule":"name-case","dir":"examples/triangle_gpu_sdl3","count":1}
 {"rule":"name-qualifier-order","dir":"bvh","count":13}
 {"rule":"name-qualifier-order","dir":"coll","count":13}

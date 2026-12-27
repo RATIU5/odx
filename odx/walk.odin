@@ -25,6 +25,7 @@ File_Walk :: struct {
     casts:          ^[dynamic]Boundary_Cast,
     boundary_casts: map[u32]struct{},
     non_values:     map[^ast.Node]struct{},
+    generated:      bool,
 }
 
 // Runs every rule that reads the AST on `file`, and records in `layout` what `line-length` needs
@@ -54,6 +55,7 @@ walk_file :: proc(
         casts          = casts,
         boundary_casts = make(map[u32]struct{}, context.allocator),
         non_values     = make(map[^ast.Node]struct{}, context.allocator),
+        generated      = has_generated_header(file.src),
     }
     defer {
         delete(w.ancestors)

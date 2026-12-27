@@ -52,6 +52,7 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 - `raw-int-width` no longer flags an `int`, `uint` or `uintptr` inside a proc that takes an `Allocator_Mode`, since an allocator proc's signature is fixed by `Allocator_Proc`.
 - `name-abbreviation` no longer flags `buf`, `ptr`, `src`, `dst` or `str`, the names the Odin core library uses.
 - `name-case` accepts one leading underscore on a name, such as `_init`, `_State` and `_LIMIT`.
+- `name-case` skips a file whose leading comments say it is generated and not to be edited, such as `// Machine generated. Do not edit.`.
 - `package-name` accepts a package named for its directory path joined by underscores, such as `encoding_json` in `encoding/json`.
 - `unused-proc` no longer reports a proc as used only by tests when it sits in a package named `*_test`, since the whole package is test code.
 - `unchecked-error` follows a proc that returns another proc's result through the files of an imported package, so `button` returning `label` returning `clicked()` is no longer judged unresolved and flagged.
