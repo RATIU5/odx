@@ -150,3 +150,33 @@ name-abbreviation	orui	held-out	name-abbreviation|src/render.odin|variable 'dest
 name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|loop variable 'buf' abbreviates with 'buf'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|loop variable 'buf' abbreviates with 'buf'|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|loop variable 'buf' abbreviates with 'buf'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/svg_test.odin|procedure 'dump_nums' abbreviates with 'nums'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/text_test.odin|package-level literal variable 'NUM_CASES' abbreviates with |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/js_math.odin|variable 'fn' abbreviates with 'fn'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/sequence/tokens.odin|enum member 'NUM' abbreviates with 'NUM'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/sequence/render.odin|field 'msg_pad' abbreviates with 'msg'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/flowchart/db.odin|variable 'text_obj' abbreviates with 'obj'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/er/tokens.odin|enum member 'NUM' abbreviates with 'NUM'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/radar/render.odin|procedure 'num' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/js_math.odin|variable 'val_hi' abbreviates with 'val'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/sequence/db.odin|variable 'fn' abbreviates with 'fn'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/flowchart/parser.odin|procedure 'alpha_num' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/preprocess_test.odin|variable 'obj' abbreviates with 'obj'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/git/parser.odin|enum member 'msg' abbreviates with 'msg'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/svg_test.odin|procedure 'cfg' abbreviates with 'cfg'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/render.odin|variable 'adjusted_dest' abbreviates with 'dest'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/text.odin|variable 'curr' abbreviates with 'curr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_new_triangles' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_new_triangles' abbreviates with 'num'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll.odin|parameter 'val' abbreviates with 'val'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|audio/wav/wav.odin|field 'num_channels' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_tris' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_shape.odin|result 'num_contacts' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|audio/wav/wav.odin|variable 'val' abbreviates with 'val'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'curr_index' abbreviates with 'curr'|4	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'curr_index' abbreviates with 'curr'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'curr_index' abbreviates with 'curr'|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'curr_index' abbreviates with 'curr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|parameter 'depth_clear_val' abbreviates with 'val'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_triangles' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|field 'upload_elem_num' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
