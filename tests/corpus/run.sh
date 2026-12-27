@@ -153,6 +153,10 @@ run_row() {
 		fail "$name: the result can't be normalized"
 		return 0
 	}
+	"$normalize" "$raw" >"$work/new/$name.full.jsonl" || {
+		fail "$name: the full result can't be normalized"
+		return 0
+	}
 	size=$(wc -c <"$new" | tr -d ' ')
 	if [ "$mode" = "full" ] && [ "$size" -gt "$limit_bytes" ]; then
 		fail "$name: the snapshot is $size bytes; set its snapshot column to counts"
