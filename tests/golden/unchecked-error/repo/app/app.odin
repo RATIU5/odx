@@ -23,7 +23,7 @@ g :: proc() -> (i64, Error) {
 }
 
 h :: proc() -> bool {
-    return true
+    return len(os.args) > 0
 }
 
 forwarded :: proc() -> Error {

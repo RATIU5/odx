@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":475}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":474}
 {"path":"body.odin","line":16,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"body.odin","line":27,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
 {"path":"body.odin","line":29,"col":29,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
@@ -136,7 +136,6 @@
 {"path":"handlers.odin","line":55,"col":12,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"handlers.odin","line":57,"col":98,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
 {"path":"handlers.odin","line":64,"col":30,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"handlers.odin","line":69,"col":2,"rule":"unchecked-error","message":"`sync.guard` returns a `bool` that this call drops"}
 {"path":"handlers.odin","line":74,"col":101,"rule":"line-length","message":"line is 127 columns wide, over the limit of 100"}
 {"path":"handlers.odin","line":81,"col":35,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"handlers.odin","line":104,"col":4,"rule":"name-abbreviation","message":"variable 'buf' abbreviates with 'buf'"}

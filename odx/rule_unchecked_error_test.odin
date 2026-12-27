@@ -28,7 +28,7 @@ g :: proc() -> (int, Error) {
 }
 
 h :: proc() -> bool {
-    return true
+    return len(os.args) > 0
 }
 
 run :: proc() -> Error {
@@ -552,12 +552,14 @@ BOOL_SOURCE :: `package fx
 
 import "core:testing"
 
+enabled := true
+
 one :: proc() -> bool {
-    return true
+    return enabled
 }
 
 named :: proc() -> (ok: bool) {
-    return true
+    return enabled
 }
 
 pair :: proc() -> (int, bool) {
@@ -599,13 +601,118 @@ a_dropped_lone_bool_result_is_reported_and_a_pair_or_a_used_result_is_not :: pro
     fx, _ := checked_fixture(t, {{path = "main.odin", text = BOOL_SOURCE}})
     result := semantic_findings(&fx)
     want := []string {
-        "main.odin:31:5 `one` returns a `bool` that this call drops",
-        "main.odin:32:5 `named` returns a `bool` that this call drops",
-        "main.odin:36:5 `hook` returns a `bool` that this call drops",
+        "main.odin:33:5 `one` returns a `bool` that this call drops",
+        "main.odin:34:5 `named` returns a `bool` that this call drops",
+        "main.odin:38:5 `hook` returns a `bool` that this call drops",
     }
     got := shown(result)
     testing.expectf(t, slice.equal(got, want), "got %v", got)
     for f in result.findings {
         testing.expect_value(t, f.rule, Rule.Unchecked_Error)
     }
+}
+
+@(private = "file")
+ALWAYS_TRUE_SOURCE :: `package fx
+
+enabled := true
+
+always :: proc() -> bool {
+    return true
+}
+
+branches :: proc(x: i32) -> bool {
+    if x > 0 {
+        return true
+    }
+    return true
+}
+
+named_true :: proc() -> (ok: bool) {
+    return true
+}
+
+through :: proc() -> bool {
+    return always()
+}
+
+through_twice :: proc() -> bool {
+    return through()
+}
+
+inner_false :: proc() -> bool {
+    inner := proc() -> bool {
+        return false
+    }
+    _ = inner
+    return true
+}
+
+sometimes :: proc(x: i32) -> bool {
+    if x > 0 {
+        return true
+    }
+    return false
+}
+
+compares :: proc(x: i32) -> bool {
+    return x > 0
+}
+
+flag :: proc() -> bool {
+    return enabled
+}
+
+through_flag :: proc() -> bool {
+    return flag()
+}
+
+maybe :: proc() -> (i32, bool) {
+    return 0, enabled
+}
+
+tries :: proc() -> bool {
+    _ = maybe() or_return
+    return true
+}
+
+ping :: proc() -> bool {
+    return pong()
+}
+
+pong :: proc() -> bool {
+    return ping()
+}
+
+main :: proc() {
+    always()
+    branches(1)
+    named_true()
+    through()
+    through_twice()
+    inner_false()
+    sometimes(1)
+    compares(1)
+    flag()
+    through_flag()
+    tries()
+    ping()
+}
+`
+
+@(test)
+a_dropped_bool_from_a_proc_that_always_returns_true_is_not_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = ALWAYS_TRUE_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    want := []string {
+        "main.odin:79:5 `sometimes` returns a `bool` that this call drops",
+        "main.odin:80:5 `compares` returns a `bool` that this call drops",
+        "main.odin:81:5 `flag` returns a `bool` that this call drops",
+        "main.odin:82:5 `through_flag` returns a `bool` that this call drops",
+        "main.odin:83:5 `tries` returns a `bool` that this call drops",
+        "main.odin:84:5 `ping` returns a `bool` that this call drops",
+    }
+    got := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
 }

@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":31378}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":31364}
 {"rule":"assert-density","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/bench","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/block","count":36}
@@ -506,7 +506,7 @@
 {"rule":"unchecked-allocator-error","dir":"markdown-core/src/base","count":11}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/src/extension","count":3}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/src/history","count":15}
-{"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/block","count":15}
+{"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/block","count":1}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/common","count":3}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":5}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":15}

@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":705}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":626}
 {"path":"examples/skinning/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'skinning'"}
 {"path":"examples/skinning/main.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"examples/skinning/main.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
@@ -6,21 +6,13 @@
 {"path":"examples/skinning/main.odin","line":16,"col":1,"rule":"proc-length","message":"this procedure has 141 counted lines, over the limit of 70"}
 {"path":"examples/skinning/main.odin","line":21,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"examples/skinning/main.odin","line":22,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"examples/skinning/main.odin","line":55,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"examples/skinning/main.odin","line":66,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":81,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"examples/skinning/main.odin","line":81,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"examples/skinning/main.odin","line":83,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"examples/skinning/main.odin","line":93,"col":6,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":98,"col":80,"rule":"line-length","message":"line is 105 columns wide, over the limit of 100"}
 {"path":"examples/skinning/main.odin","line":107,"col":6,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
-{"path":"examples/skinning/main.odin","line":118,"col":6,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":128,"col":6,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":130,"col":83,"rule":"line-length","message":"line is 494 columns wide, over the limit of 100"}
-{"path":"examples/skinning/main.odin","line":145,"col":7,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":157,"col":7,"rule":"unchecked-error","message":"`button` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":158,"col":7,"rule":"unchecked-error","message":"`button` returns a `bool` that this call drops"}
-{"path":"examples/skinning/main.odin","line":163,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":192,"col":95,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
 {"path":"examples/skinning/main.odin","line":202,"col":95,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
 {"path":"examples/text_decoration/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'text_decoration'"}
@@ -36,8 +28,6 @@
 {"path":"examples/text_decoration/main.odin","line":24,"col":1,"rule":"proc-length","message":"this procedure has 98 counted lines, over the limit of 70"}
 {"path":"examples/text_decoration/main.odin","line":29,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"examples/text_decoration/main.odin","line":30,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"examples/text_decoration/main.odin","line":65,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"examples/text_decoration/main.odin","line":75,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"examples/text_decoration/main.odin","line":89,"col":5,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
 {"path":"examples/text_decoration/main.odin","line":100,"col":5,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
 {"path":"examples/text_decoration/main.odin","line":123,"col":6,"rule":"unchecked-error","message":"`draw_link_decoration` returns a `bool` that this call drops"}
@@ -311,15 +301,11 @@
 {"path":"src/input.odin","line":276,"col":1,"rule":"proc-length","message":"this procedure has 226 counted lines, over the limit of 70"}
 {"path":"src/input.odin","line":319,"col":86,"rule":"line-length","message":"line is 120 columns wide, over the limit of 100"}
 {"path":"src/input.odin","line":333,"col":86,"rule":"line-length","message":"line is 120 columns wide, over the limit of 100"}
-{"path":"src/input.odin","line":441,"col":6,"rule":"unchecked-error","message":"`delete_range` returns a `bool` that this call drops"}
-{"path":"src/input.odin","line":454,"col":6,"rule":"unchecked-error","message":"`delete_range` returns a `bool` that this call drops"}
-{"path":"src/input.odin","line":499,"col":6,"rule":"unchecked-error","message":"`delete_range` returns a `bool` that this call drops"}
 {"path":"src/input.odin","line":542,"col":2,"rule":"name-qualifier-order","message":"variable 'max_index' should end in 'max'"}
 {"path":"src/input.odin","line":593,"col":66,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/input.odin","line":605,"col":61,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/input.odin","line":605,"col":66,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/input.odin","line":617,"col":82,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"src/input.odin","line":619,"col":2,"rule":"unchecked-error","message":"`delete_range` returns a `bool` that this call drops"}
 {"path":"src/layout.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
 {"path":"src/layout.odin","line":4,"col":1,"rule":"no-recursion","message":"`compute_layout` is recursive: compute_layout -> compute_layout"}
 {"path":"src/layout.odin","line":5,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
@@ -552,102 +538,50 @@
 {"path":"test/flex_test.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"test/flex_test.odin","line":8,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/flex_test.odin","line":9,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/flex_test.odin","line":14,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":26,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":31,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":36,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":52,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/flex_test.odin","line":53,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/flex_test.odin","line":58,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":70,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":75,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":80,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":85,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":101,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/flex_test.odin","line":102,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/flex_test.odin","line":107,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":118,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/flex_test.odin","line":118,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":119,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/flex_test.odin","line":119,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":134,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/flex_test.odin","line":135,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/flex_test.odin","line":140,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":150,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":163,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/flex_test.odin","line":163,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":165,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/flex_test.odin","line":165,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":190,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/flex_test.odin","line":191,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/flex_test.odin","line":196,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":206,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":211,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":224,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/flex_test.odin","line":254,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/flex_test.odin","line":255,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/flex_test.odin","line":260,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":270,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":275,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/flex_test.odin","line":288,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
 {"path":"test/grid_test.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"test/grid_test.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"test/grid_test.odin","line":11,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/grid_test.odin","line":12,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/grid_test.odin","line":17,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":30,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":34,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":38,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":38,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":39,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":77,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/grid_test.odin","line":78,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/grid_test.odin","line":83,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":97,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":97,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":98,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":98,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":99,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":99,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":122,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/grid_test.odin","line":123,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/grid_test.odin","line":128,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":140,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":151,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":151,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":152,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":152,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":173,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/grid_test.odin","line":174,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/grid_test.odin","line":179,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":191,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":201,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":201,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":202,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":202,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":223,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/grid_test.odin","line":224,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/grid_test.odin","line":229,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":241,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":251,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":251,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":252,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":252,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":273,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/grid_test.odin","line":274,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/grid_test.odin","line":279,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":291,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":296,"col":3,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"test/grid_test.odin","line":296,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":326,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/grid_test.odin","line":327,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/grid_test.odin","line":332,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":346,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/grid_test.odin","line":370,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/grid_test.odin","line":371,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/grid_test.odin","line":376,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/grid_test.odin","line":390,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/helpers.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
 {"path":"test/helpers.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"test/helpers.odin","line":8,"col":1,"rule":"unused-proc","message":"`expect_f32` is used only by tests"}
@@ -671,35 +605,22 @@
 {"path":"test/position_bounds_test.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"test/position_bounds_test.odin","line":8,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/position_bounds_test.odin","line":9,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/position_bounds_test.odin","line":14,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/position_bounds_test.odin","line":35,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/position_bounds_test.odin","line":36,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/position_bounds_test.odin","line":41,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/position_bounds_test.odin","line":50,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/scroll_layout_test.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
 {"path":"test/scroll_layout_test.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"test/scroll_layout_test.odin","line":5,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
 {"path":"test/scroll_layout_test.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"test/scroll_layout_test.odin","line":45,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":46,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/scroll_layout_test.odin","line":51,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":63,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":74,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/scroll_layout_test.odin","line":101,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":102,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/scroll_layout_test.odin","line":107,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":119,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":130,"col":5,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/scroll_layout_test.odin","line":158,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":159,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":164,"col":2,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
 {"path":"test/scroll_layout_test.odin","line":176,"col":2,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
 {"path":"test/scroll_layout_test.odin","line":218,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":219,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/scroll_layout_test.odin","line":224,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":236,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":242,"col":3,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":254,"col":4,"rule":"unchecked-error","message":"`orui.container` returns a `bool` that this call drops"}
 {"path":"test/scroll_layout_test.odin","line":292,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":293,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":298,"col":2,"rule":"unchecked-error","message":"`orui.image` returns a `bool` that this call drops"}

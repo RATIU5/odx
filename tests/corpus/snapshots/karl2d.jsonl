@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4437}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4393}
 {"rule":"assert-density","dir":".","count":90}
 {"rule":"assert-density","dir":"examples/audio","count":3}
 {"rule":"assert-density","dir":"examples/audio_bus","count":1}
@@ -449,7 +449,7 @@
 {"rule":"unchecked-allocator-error","dir":"tools/api_doc_builder","count":2}
 {"rule":"unchecked-allocator-error","dir":"tools/make_sublime_examples_project","count":7}
 {"rule":"unchecked-allocator-error","dir":"tools/test_examples","count":2}
-{"rule":"unchecked-error","dir":".","count":93}
+{"rule":"unchecked-error","dir":".","count":49}
 {"rule":"unchecked-error","dir":"build_android","count":10}
 {"rule":"unchecked-error","dir":"build_android/setup","count":10}
 {"rule":"unchecked-error","dir":"build_web","count":5}

@@ -197,10 +197,96 @@ dropped_error_rule :: proc(
             required = true
         }
     }
-    if (required || returns_lone_bool(sem, entity)) && sem.entities[entity].pkg != "runtime" {
+    lone_bool := returns_lone_bool(sem, entity) && !always_true(sem, sources, entity, 0)
+    if (required || lone_bool) && sem.entities[entity].pkg != "runtime" {
         return .Unchecked_Error, true
     }
     return .Unchecked_Allocator_Error, optional
+}
+
+@(private = "file")
+ALWAYS_TRUE_DEPTH :: 3
+
+#assert(ALWAYS_TRUE_DEPTH > 0)
+
+@(private = "file")
+Return_Scan :: struct {
+    sem:     Semantics,
+    sources: ^Source_Cache,
+    file:    u32,
+    depth:   u32,
+    returns: u32,
+    escapes: bool,
+}
+
+@(private = "file", require_results)
+always_true :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, depth: u32) -> bool {
+    assert(depth <= ALWAYS_TRUE_DEPTH)
+    if depth >= ALWAYS_TRUE_DEPTH {
+        return false
+    }
+    callee, found := find_callee(sem, sources, entity)
+    if !found || callee.lit.body == nil {
+        return false
+    }
+    scan := Return_Scan {
+        sem     = sem,
+        sources = sources,
+        file    = callee.file,
+        depth   = depth,
+    }
+    visitor := ast.Visitor {
+        visit = scan_returns,
+        data  = &scan,
+    }
+    ast.walk(&visitor, callee.lit.body)
+    return scan.returns > 0 && !scan.escapes
+}
+
+@(private = "file")
+scan_returns :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    scan := (^Return_Scan)(v.data)
+    #partial switch n in node.derived {
+    case ^ast.Proc_Lit:
+        return nil
+    case ^ast.Or_Return_Expr:
+        scan.escapes = true
+    case ^ast.Return_Stmt:
+        scan.returns += 1
+        if len(n.results) != 1 || !returns_true(scan, n.results[0]) {
+            scan.escapes = true
+        }
+    }
+    return v
+}
+
+@(private = "file", require_results)
+returns_true :: proc(scan: ^Return_Scan, expr: ^ast.Expr) -> bool {
+    ident, is_ident := expr.derived.(^ast.Ident)
+    if is_ident {
+        return ident.name == "true"
+    }
+    call, is_call := expr.derived.(^ast.Call_Expr)
+    if !is_call {
+        return false
+    }
+    offset: u32
+    #partial switch callee in call.expr.derived {
+    case ^ast.Ident:
+        offset = u32(callee.pos.offset)
+    case ^ast.Selector_Expr:
+        offset = u32(callee.field.pos.offset)
+    case:
+        return false
+    }
+    entity, resolved := resolve_at(scan.sem, scan.file, offset)
+    if !resolved || entity_kind(scan.sem, entity) != .Procedure {
+        return false
+    }
+    return always_true(scan.sem, scan.sources, entity, scan.depth + 1)
 }
 
 @(private = "file", require_results)
