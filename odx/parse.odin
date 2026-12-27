@@ -62,6 +62,36 @@ Parse_Error :: struct {
 
 NO_PACKAGE_MESSAGE :: "Expected a package declaration at the start of the file"
 
+// The compiler refuses a file nested past 100 levels with a clean syntax error, so odx refuses one
+// past ten times that before the parser recurses into it.
+NEST_LIMIT :: 1000
+
+#assert(NEST_LIMIT > 100)
+
+NEST_MESSAGE :: "Code nested too deeply: the limit is 1000 levels of brackets"
+
+@(require_results)
+find_deep_nesting :: proc(source: string) -> (offset: u32, found: bool) {
+    scanner: tokenizer.Tokenizer
+    tokenizer.init(&scanner, source, "", nil)
+    depth: u32
+    for _ in 0 ..= len(source) {
+        token := tokenizer.scan(&scanner)
+        #partial switch token.kind {
+        case .EOF:
+            return 0, false
+        case .Open_Paren, .Open_Bracket, .Open_Brace:
+            depth += 1
+            if depth > NEST_LIMIT {
+                return u32(token.pos.offset), true
+            }
+        case .Close_Paren, .Close_Bracket, .Close_Brace:
+            depth -= 1 if depth > 0 else 0
+        }
+    }
+    return 0, false
+}
+
 // TODO-UPDATE-COMMENT: `src` is now named `source`
 // ---
 // Parses `src` with `core:odin/parser` and returns its AST, or the error at the smallest offset
@@ -78,6 +108,9 @@ parse_source :: proc(
     file: ^ast.File,
     parse_error: Maybe(Parse_Error),
 ) {
+    if offset, too_deep := find_deep_nesting(source); too_deep {
+        return nil, Parse_Error{offset, NEST_MESSAGE}
+    }
     first: Maybe(Parse_Error)
     p := parser.default_parser()
     p.warn = nil

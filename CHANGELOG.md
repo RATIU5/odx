@@ -25,6 +25,10 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 - `odx.json` field `require_sanitizer`. When it is true and AddressSanitizer can't run on the host, `odx test` exits 2 with the error code `sanitizer-skipped` instead of a note.
 - The text output is colored on a terminal. `NO_COLOR` and `TERM=dumb` turn it off, and JSON and SARIF are never colored.
 
+### Fixed
+
+- A file with more than 1000 levels of nested brackets now reports `parse-unsupported` instead of ending odx with a crash and no findings.
+
 ### Changed
 
 - `raw-int-width` flags a type alias of `int`, `uint` or `uintptr`.

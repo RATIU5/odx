@@ -11,6 +11,7 @@ main :: proc() {
     os.exit(int(run_on_work_stack(run)))
 }
 
+// TODO_UPDATE_COMMENT: the compiler refuses deep nesting cleanly, so see NEST_LIMIT in parse.odin
 // The stack of the thread that does odx's work. `core:odin/parser`, odx's walk and the printer each
 // recurse once per level of nesting in a source file, and none has a limit. With this much, the
 // compiler's own stack ends at less than half the depth odx's does, for every shape of nesting
