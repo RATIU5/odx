@@ -53,31 +53,18 @@ name_abbreviation_reports_each_declared_name_once :: proc(t: ^testing.T) {
             },
             {
                 "plural, digits and capitals",
-                "MSGS2 :: 1\nRead_Bufs :: struct {}",
+                "MSGS2 :: 1\nRead_Msgs :: struct {}",
                 {
                     "constant 'MSGS2' abbreviates with 'MSGS'",
-                    "type 'Read_Bufs' abbreviates with 'Bufs'",
+                    "type 'Read_Msgs' abbreviates with 'Msgs'",
                 },
             },
-            {"two banned words", "src_buf: int", {"variable 'src_buf' abbreviates with 'src'"}},
+            {"two banned words", "tmp_val: int", {"variable 'tmp_val' abbreviates with 'tmp'"}},
             {
-                "kinds",
-                "import str \"core:strings\"\n" +
-                "foreign import obj \"system:c\"\n" +
-                "f :: proc(ptr: int) -> (ret: int) {\n" +
-                "    cur: for val in 0 ..< 1 {}\n    switch num in ptr {}\n" +
-                "}\nS :: struct {\n    cb: int,\n}\nE :: enum {\n    Dst,\n}",
-                {
-                    "import alias 'str' abbreviates with 'str'",
-                    "foreign import name 'obj' abbreviates with 'obj'",
-                    "parameter 'ptr' abbreviates with 'ptr'",
-                    "result 'ret' abbreviates with 'ret'",
-                    "label 'cur' abbreviates with 'cur'",
-                    "loop variable 'val' abbreviates with 'val'",
-                    "type-switch variable 'num' abbreviates with 'num'",
-                    "field 'cb' abbreviates with 'cb'",
-                    "enum member 'Dst' abbreviates with 'Dst'",
-                },
+                "names the core library uses",
+                "buf: int\nptr: int\nsrc: int\ndst: int\nstr: int\n" +
+                "src_buf_ptrs: int\nDst_Str :: struct {}",
+                {},
             },
             {
                 "words not on the list",
@@ -99,14 +86,43 @@ name_abbreviation_reports_each_declared_name_once :: proc(t: ^testing.T) {
             {"parametric", "f :: proc($Val: typeid, x: [$num]int) {}", {}},
             {
                 "foreign block",
-                "foreign lib {\n    str_len :: proc(str: cstring) -> int ---\n" +
+                "foreign lib {\n    tmp_len :: proc(tmp: cstring) -> int ---\n" +
                 "    errno_val: int\n}",
                 {},
             },
             {
                 "test proc name",
-                "@(test)\nbuf_is_empty :: proc(t: ^testing.T) {\n    tmp := 1\n}",
+                "@(test)\ntmp_is_empty :: proc(t: ^testing.T) {\n    tmp := 1\n}",
                 {"variable 'tmp' abbreviates with 'tmp'"},
+            },
+        },
+    )
+}
+
+@(test)
+name_abbreviation_reports_every_kind_of_declared_name :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    expect_name_findings(
+        t,
+        .Name_Abbreviation,
+        {
+            {
+                "kinds",
+                "import fn \"core:strings\"\n" +
+                "foreign import obj \"system:c\"\n" +
+                "f :: proc(ptr: int) -> (ret: int) {\n" +
+                "    cur: for val in 0 ..< 1 {}\n    switch num in ptr {}\n" +
+                "}\nS :: struct {\n    cb: int,\n}\nE :: enum {\n    Dest,\n}",
+                {
+                    "import alias 'fn' abbreviates with 'fn'",
+                    "foreign import name 'obj' abbreviates with 'obj'",
+                    "result 'ret' abbreviates with 'ret'",
+                    "label 'cur' abbreviates with 'cur'",
+                    "loop variable 'val' abbreviates with 'val'",
+                    "type-switch variable 'num' abbreviates with 'num'",
+                    "field 'cb' abbreviates with 'cb'",
+                    "enum member 'Dest' abbreviates with 'Dest'",
+                },
             },
         },
     )
@@ -148,4 +164,61 @@ name_qualifier_order_reports_a_qualifier_out_of_place :: proc(t: ^testing.T) {
             {"test proc name", "@(test)\nmax_is_kept :: proc(t: ^testing.T) {}", {}},
         },
     )
+}
+
+@(test)
+name_case_lets_one_leading_underscore_mark_a_backend_hook :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    expect_name_findings(
+        t,
+        .Name_Case,
+        {
+            {
+                "hooks keep their kind's case",
+                "_init :: proc() {}\n_State :: struct {\n    _used: int,\n}\n" +
+                "_LIMIT :: 4\n_value: int",
+                {},
+            },
+            {
+                "the case after the underscore still counts",
+                "_Init :: proc() {}\n_state :: struct {}\n_limit :: 4",
+                {
+                    "procedure '_Init' isn't snake_case",
+                    "type '_state' isn't Ada_Case",
+                    "constant '_limit' isn't SCREAMING_CASE",
+                },
+            },
+            {
+                "only one underscore and never a bare name",
+                "__init :: proc() {}\n_ :: 1",
+                {"procedure '__init' isn't snake_case"},
+            },
+        },
+    )
+}
+
+@(test)
+a_package_may_be_named_for_its_directory_path_joined_by_underscores :: proc(t: ^testing.T) {
+    Row :: struct {
+        name: string,
+        dir:  string,
+        want: bool,
+    }
+    rows := [?]Row {
+        {"json", "json", true},
+        {"encoding_json", "core/encoding/json", true},
+        {"core_encoding_json", "core/encoding/json", true},
+        {"encoding_json", "encoding/json", true},
+        {"sys_windows", "windows", false},
+        {"encoding_json", "json", false},
+        {"coding_json", "encoding/json", false},
+        {"json_encoding", "encoding/json", false},
+        {"util", "lib", false},
+        {"encoding_", "encoding/json", false},
+        {"", "json", false},
+    }
+    for r in rows {
+        got := name_joins_directory_path(r.name, r.dir)
+        testing.expectf(t, got == r.want, "%q in %q: got %v, want %v", r.name, r.dir, got, r.want)
+    }
 }

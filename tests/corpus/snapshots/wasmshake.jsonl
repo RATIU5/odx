@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":2199}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":2126}
 {"rule":"assert-density","dir":"scripts/ml_relocs_src","count":12}
 {"rule":"assert-density","dir":"src/wasm_api","count":7}
 {"rule":"format","dir":"scripts/ml_relocs_src","count":1}
@@ -14,9 +14,9 @@
 {"rule":"line-length","dir":"tests","count":440}
 {"rule":"long-file","dir":"tests","count":1}
 {"rule":"loop-bound","dir":"tests","count":2}
-{"rule":"name-abbreviation","dir":"scripts/ml_relocs_src","count":34}
-{"rule":"name-abbreviation","dir":"src/wasm_api","count":24}
-{"rule":"name-abbreviation","dir":"tests","count":65}
+{"rule":"name-abbreviation","dir":"scripts/ml_relocs_src","count":1}
+{"rule":"name-abbreviation","dir":"src/wasm_api","count":5}
+{"rule":"name-abbreviation","dir":"tests","count":44}
 {"rule":"name-qualifier-order","dir":"src/wasm_api","count":2}
 {"rule":"name-qualifier-order","dir":"tests","count":17}
 {"rule":"one-line-block","dir":"scripts/ml_relocs_src","count":12}

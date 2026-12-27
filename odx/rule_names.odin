@@ -29,14 +29,12 @@ UNITS := [?]string {
 ABBREVIATIONS := [?]string {
     "arr",
     "asts",
-    "buf",
     "cb",
     "cfg",
     "cnt",
     "cur",
     "curr",
     "dest",
-    "dst",
     "edtr",
     "fn",
     "func",
@@ -44,10 +42,7 @@ ABBREVIATIONS := [?]string {
     "num",
     "obj",
     "prj",
-    "ptr",
     "ret",
-    "src",
-    "str",
     "tmp",
     "val",
 }
@@ -65,7 +60,8 @@ check_name :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_K
 @(private = "file")
 check_name_case :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_Kind) {
     want := NAME_CASES[kind]
-    if name == "_" || has_case(name, want) {
+    cased := name[1:] if len(name) > 1 && name[0] == '_' else name
+    if name == "_" || has_case(cased, want) {
         return
     }
     message := fmt.aprintf(
@@ -381,7 +377,9 @@ check_package_name :: proc(file: ^Source_File, dir: string) {
             directory,
             allocator = allocator,
         )
-    case file.name != directory && file.name != "main":
+    case file.name != directory &&
+         file.name != "main" &&
+         !name_joins_directory_path(file.name, dir):
         message = fmt.aprintf(
             "package '%s' differs from its directory '%s'",
             file.name,
@@ -399,4 +397,35 @@ check_package_name :: proc(file: ^Source_File, dir: string) {
         message = message,
     }
     add_file_finding(file, finding)
+}
+
+@(require_results)
+name_joins_directory_path :: proc(name, dir: string) -> bool {
+    if name == "" {
+        return false
+    }
+    for start in 0 ..< len(dir) {
+        if start > 0 && dir[start - 1] != '/' {
+            continue
+        }
+        tail := dir[start:]
+        if len(tail) != len(name) {
+            continue
+        }
+        joined := true
+        for i in 0 ..< len(tail) {
+            want := tail[i]
+            if want == '/' {
+                want = '_'
+            }
+            if name[i] != want {
+                joined = false
+                break
+            }
+        }
+        if joined {
+            return true
+        }
+    }
+    return false
 }

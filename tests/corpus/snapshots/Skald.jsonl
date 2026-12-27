@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":773}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":753}
 {"path":"skald/third_party/runa/bidi/bidi.odin","line":1,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"skald/third_party/runa/bidi/bidi.odin","line":28,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"skald/third_party/runa/bidi/bidi.odin","line":53,"col":25,"rule":"one-line-block","message":"this block opens and closes on one line"}
@@ -370,20 +370,17 @@
 {"path":"skald/third_party/runa/raster/atlas.odin","line":26,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":109,"col":26,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":110,"col":26,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"skald/third_party/runa/raster/atlas.odin","line":126,"col":37,"rule":"name-abbreviation","message":"parameter 'src' abbreviates with 'src'"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":126,"col":101,"rule":"line-length","message":"line is 116 columns wide, over the limit of 100"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":127,"col":5,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":127,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":127,"col":31,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":127,"col":40,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"skald/third_party/runa/raster/atlas.odin","line":136,"col":36,"rule":"name-abbreviation","message":"parameter 'src' abbreviates with 'src'"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":136,"col":101,"rule":"line-length","message":"line is 115 columns wide, over the limit of 100"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":137,"col":5,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":137,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":137,"col":31,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":137,"col":40,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":145,"col":1,"rule":"assert-density","message":"`atlas_pack` has 9 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"skald/third_party/runa/raster/atlas.odin","line":145,"col":31,"rule":"name-abbreviation","message":"parameter 'src' abbreviates with 'src'"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":145,"col":101,"rule":"line-length","message":"line is 132 columns wide, over the limit of 100"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":153,"col":92,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":160,"col":19,"rule":"one-line-block","message":"this block opens and closes on one line"}
@@ -405,14 +402,11 @@
 {"path":"skald/third_party/runa/raster/atlas.odin","line":202,"col":42,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":203,"col":2,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":208,"col":1,"rule":"assert-density","message":"`page_copy_into` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"skald/third_party/runa/raster/atlas.odin","line":208,"col":40,"rule":"name-abbreviation","message":"parameter 'src' abbreviates with 'src'"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":210,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":211,"col":16,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"skald/third_party/runa/raster/atlas.odin","line":212,"col":3,"rule":"name-abbreviation","message":"variable 'dst_off' abbreviates with 'dst'"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":212,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":212,"col":30,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":212,"col":51,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"skald/third_party/runa/raster/atlas.odin","line":213,"col":3,"rule":"name-abbreviation","message":"variable 'src_off' abbreviates with 'src'"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":221,"col":1,"rule":"assert-density","message":"`mark_dirty` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":231,"col":25,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/atlas.odin","line":232,"col":25,"rule":"one-line-block","message":"this block opens and closes on one line"}
@@ -489,8 +483,6 @@
 {"path":"skald/third_party/runa/raster/color.odin","line":125,"col":30,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/color.odin","line":128,"col":30,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/color.odin","line":130,"col":18,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"skald/third_party/runa/raster/color.odin","line":133,"col":5,"rule":"name-abbreviation","message":"variable 'src_a' abbreviates with 'src'"}
-{"path":"skald/third_party/runa/raster/color.odin","line":135,"col":5,"rule":"name-abbreviation","message":"variable 'dst_a' abbreviates with 'dst'"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":24,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":28,"col":1,"rule":"assert-density","message":"`rasterize_colr_brush_layers` has 37 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":28,"col":1,"rule":"proc-length","message":"this procedure has 98 counted lines, over the limit of 70"}
@@ -523,12 +515,8 @@
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":147,"col":86,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":178,"col":24,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":211,"col":1,"rule":"unused-proc","message":"`test_composite_pixel` is never used"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":211,"col":30,"rule":"name-abbreviation","message":"parameter 'dst' abbreviates with 'dst'"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":216,"col":1,"rule":"assert-density","message":"`composite_pixel` has 195 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":216,"col":1,"rule":"proc-length","message":"this procedure has 125 counted lines, over the limit of 70"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":216,"col":25,"rule":"name-abbreviation","message":"parameter 'dst' abbreviates with 'dst'"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":217,"col":2,"rule":"name-abbreviation","message":"variable 'src_a' abbreviates with 'src'"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":228,"col":2,"rule":"name-abbreviation","message":"variable 'dst_a' abbreviates with 'dst'"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":244,"col":17,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":250,"col":17,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":269,"col":17,"rule":"one-line-block","message":"this block opens and closes on one line"}
@@ -539,9 +527,6 @@
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":361,"col":11,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":362,"col":11,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":373,"col":1,"rule":"assert-density","message":"`blend_src_over` has 39 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":373,"col":1,"rule":"name-abbreviation","message":"procedure 'blend_src_over' abbreviates with 'src'"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":373,"col":24,"rule":"name-abbreviation","message":"parameter 'src_a' abbreviates with 'src'"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":373,"col":31,"rule":"name-abbreviation","message":"parameter 'dst_a' abbreviates with 'dst'"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":375,"col":16,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":395,"col":1,"rule":"assert-density","message":"`blend_overlay` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":396,"col":14,"rule":"one-line-block","message":"this block opens and closes on one line"}
@@ -558,9 +543,6 @@
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":490,"col":1,"rule":"assert-density","message":"`hsl_set_sat` has 33 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":496,"col":12,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":497,"col":2,"rule":"name-abbreviation","message":"variable 'vals' abbreviates with 'vals'"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":519,"col":51,"rule":"name-abbreviation","message":"parameter 'src_r' abbreviates with 'src'"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":519,"col":58,"rule":"name-abbreviation","message":"parameter 'src_g' abbreviates with 'src'"}
-{"path":"skald/third_party/runa/raster/color_brush.odin","line":519,"col":65,"rule":"name-abbreviation","message":"parameter 'src_b' abbreviates with 'src'"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":530,"col":101,"rule":"line-length","message":"line is 110 columns wide, over the limit of 100"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":558,"col":13,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"skald/third_party/runa/raster/color_brush.odin","line":562,"col":1,"rule":"assert-density","message":"`init_linear_eval` has 13 index, arithmetic and dereference operations and no `assert` or `ensure`"}
@@ -718,8 +700,6 @@
 {"path":"skald/third_party/runa/shape/joining.odin","line":194,"col":9,"rule":"implicit-allocator","message":"`make` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"skald/third_party/runa/shape/joining.odin","line":197,"col":45,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/shape/joining.odin","line":203,"col":21,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"skald/third_party/runa/shape/joining.odin","line":204,"col":3,"rule":"name-abbreviation","message":"variable 'cp_str' abbreviates with 'str'"}
-{"path":"skald/third_party/runa/shape/joining.odin","line":205,"col":3,"rule":"name-abbreviation","message":"variable 'jt_str' abbreviates with 'str'"}
 {"path":"skald/third_party/runa/shape/joining.odin","line":216,"col":10,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"skald/third_party/runa/shape/joining.odin","line":220,"col":3,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
 {"path":"skald/third_party/runa/shape/joining.odin","line":227,"col":1,"rule":"assert-density","message":"`sort_ranges` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}

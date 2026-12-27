@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":345}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":341}
 {"path":"builtin/builtin.odin","line":9,"col":71,"rule":"parse-unsupported","message":"odx can't parse this file: variadic field missing type after '..'"}
 {"path":"builtin/intrinsics.odin","line":33,"col":42,"rule":"parse-unsupported","message":"odx can't parse this file: 'where' clauses are not allowed on procedure literals without a defined body (replaced with ---"}
 {"path":"tests/builtin/builtin.odin","line":7,"col":71,"rule":"parse-unsupported","message":"odx can't parse this file: variadic field missing type after '..'"}
@@ -172,8 +172,6 @@
 {"path":"tools/odinfmt/tests/random/demo.odin","line":868,"col":22,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":884,"col":1,"rule":"proc-length","message":"this procedure has 98 counted lines, over the limit of 70"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":891,"col":6,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"tools/odinfmt/tests/random/demo.odin","line":921,"col":21,"rule":"name-abbreviation","message":"parameter 'dst' abbreviates with 'dst'"}
-{"path":"tools/odinfmt/tests/random/demo.odin","line":921,"col":26,"rule":"name-abbreviation","message":"parameter 'src' abbreviates with 'src'"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":921,"col":40,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":946,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":952,"col":44,"rule":"raw-int-width","message":"`int` changes width with the target"}
@@ -260,10 +258,8 @@
 {"path":"tools/odinfmt/tests/random/demo.odin","line":2248,"col":3,"rule":"name-abbreviation","message":"variable 'cb' abbreviates with 'cb'"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":2264,"col":98,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":2284,"col":95,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
-{"path":"tools/odinfmt/tests/random/demo.odin","line":2289,"col":2,"rule":"name-abbreviation","message":"variable 'buf' abbreviates with 'buf'"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":2292,"col":11,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":2296,"col":98,"rule":"line-length","message":"line is 120 columns wide, over the limit of 100"}
-{"path":"tools/odinfmt/tests/random/demo.odin","line":2300,"col":2,"rule":"name-abbreviation","message":"variable 'byte_buf' abbreviates with 'buf'"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":2304,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":2319,"col":1,"rule":"proc-length","message":"this procedure has 106 counted lines, over the limit of 70"}
 {"path":"tools/odinfmt/tests/random/demo.odin","line":2444,"col":3,"rule":"name-case","message":"type 'mat2' isn't Ada_Case"}

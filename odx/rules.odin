@@ -638,7 +638,7 @@ RULES := [Rule]Rule_Info {
         held_back = true,
         needs_parse = true,
         why = "A whole word reads the same to everyone, but an abbreviation has to be decoded.",
-        fix = "Write the word out, such as buffer for buf or message for msg.",
+        fix = "Write the word out, such as message for msg.",
     },
     .Assert_Alias = {
         id = "assert-alias",

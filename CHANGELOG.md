@@ -32,6 +32,10 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 - `unchecked-error` flags a call that drops a lone `bool` result.
 - `name-abbreviation` flags `prj`, `edtr` and `asts`.
 - `wide-directory` allows 40 files per directory, or 100 with test files.
+- `unchecked-error` flags a dropped `bool` only when the proc can signal failure, and no longer flags a proc that always returns `true`.
+- `name-abbreviation` no longer flags `buf`, `ptr`, `src`, `dst` or `str`, the names the Odin core library uses.
+- `name-case` accepts one leading underscore on a name, such as `_init`, `_State` and `_LIMIT`.
+- `package-name` accepts a package named for its directory path joined by underscores, such as `encoding_json` in `encoding/json`.
 
 ## 0.6.0
 

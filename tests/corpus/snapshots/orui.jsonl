@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":626}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":561}
 {"path":"examples/skinning/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'skinning'"}
 {"path":"examples/skinning/main.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"examples/skinning/main.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
@@ -48,9 +48,7 @@
 {"path":"src/animation.odin","line":245,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/animation.odin","line":396,"col":65,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/animation.odin","line":397,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
-{"path":"src/animation.odin","line":400,"col":29,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
 {"path":"src/animation.odin","line":401,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
-{"path":"src/animation.odin","line":404,"col":35,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
 {"path":"src/animation.odin","line":404,"col":64,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/animation.odin","line":405,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"src/animation.odin","line":412,"col":17,"rule":"transmute","message":"'transmute' isn't allowed"}
@@ -113,25 +111,6 @@
 {"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `position` of `Element` is mutated outside `Element`, by `main`"}
 {"path":"src/element.odin","line":363,"col":1,"rule":"field-leak","message":"field `width` of `Element` is mutated outside `Element`, by `cell_style`"}
 {"path":"src/element.odin","line":387,"col":21,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"src/element.odin","line":438,"col":2,"rule":"name-case","message":"field '_position' isn't snake_case"}
-{"path":"src/element.odin","line":439,"col":2,"rule":"name-case","message":"field '_size' isn't snake_case"}
-{"path":"src/element.odin","line":440,"col":2,"rule":"name-case","message":"field '_content_size' isn't snake_case"}
-{"path":"src/element.odin","line":441,"col":2,"rule":"name-case","message":"field '_layer' isn't snake_case"}
-{"path":"src/element.odin","line":442,"col":2,"rule":"name-case","message":"field '_text_width' isn't snake_case"}
-{"path":"src/element.odin","line":443,"col":2,"rule":"name-case","message":"field '_line_count' isn't snake_case"}
-{"path":"src/element.odin","line":444,"col":2,"rule":"name-case","message":"field '_line_height' isn't snake_case"}
-{"path":"src/element.odin","line":445,"col":2,"rule":"name-case","message":"field '_flex_child_count' isn't snake_case"}
-{"path":"src/element.odin","line":446,"col":2,"rule":"name-case","message":"field '_flex_sum_width' isn't snake_case"}
-{"path":"src/element.odin","line":447,"col":2,"rule":"name-case","message":"field '_flex_sum_height' isn't snake_case"}
-{"path":"src/element.odin","line":448,"col":2,"rule":"name-case","message":"field '_flex_max_width' isn't snake_case"}
-{"path":"src/element.odin","line":449,"col":2,"rule":"name-case","message":"field '_flex_max_height' isn't snake_case"}
-{"path":"src/element.odin","line":450,"col":2,"rule":"name-case","message":"field '_flags' isn't snake_case"}
-{"path":"src/element.odin","line":451,"col":2,"rule":"name-case","message":"field '_subtree_flags' isn't snake_case"}
-{"path":"src/element.odin","line":452,"col":2,"rule":"name-case","message":"field '_line' isn't snake_case"}
-{"path":"src/element.odin","line":453,"col":2,"rule":"name-case","message":"field '_grid_state' isn't snake_case"}
-{"path":"src/element.odin","line":454,"col":2,"rule":"name-case","message":"field '_grid_col_index' isn't snake_case"}
-{"path":"src/element.odin","line":455,"col":2,"rule":"name-case","message":"field '_grid_row_index' isn't snake_case"}
-{"path":"src/element.odin","line":456,"col":2,"rule":"name-case","message":"field '_clip' isn't snake_case"}
 {"path":"src/element.odin","line":460,"col":1,"rule":"assert-density","message":"`configure_element` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/element.odin","line":460,"col":1,"rule":"proc-length","message":"this procedure has 71 counted lines, over the limit of 70"}
 {"path":"src/element.odin","line":493,"col":20,"rule":"raw-int-width","message":"`int` changes width with the target"}
@@ -139,9 +118,7 @@
 {"path":"src/element.odin","line":507,"col":3,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
 {"path":"src/element.odin","line":574,"col":58,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":575,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
-{"path":"src/element.odin","line":578,"col":23,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
 {"path":"src/element.odin","line":579,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
-{"path":"src/element.odin","line":582,"col":28,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
 {"path":"src/element.odin","line":582,"col":57,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":583,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"src/element.odin","line":586,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
@@ -196,7 +173,6 @@
 {"path":"src/flex.odin","line":1227,"col":1,"rule":"assert-density","message":"`flex_compute_position_column_wrapped` has 11 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/flex.odin","line":1308,"col":1,"rule":"assert-density","message":"`flex_compute_position_column_line` has 19 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/flex.odin","line":1362,"col":1,"rule":"assert-density","message":"`_content_size` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"src/flex.odin","line":1362,"col":1,"rule":"name-case","message":"procedure '_content_size' isn't snake_case"}
 {"path":"src/flex.odin","line":1385,"col":1,"rule":"name-case","message":"type 'MainAxisOffset' isn't Ada_Case"}
 {"path":"src/flex.odin","line":1392,"col":1,"rule":"assert-density","message":"`main_offset` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/grid.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
@@ -229,35 +205,12 @@
 {"path":"src/helpers.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
 {"path":"src/helpers.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"src/helpers.odin","line":10,"col":2,"rule":"name-case","message":"enum member 'IBeam' isn't Ada_Case"}
-{"path":"src/helpers.odin","line":56,"col":1,"rule":"name-case","message":"procedure '_bounding_rect' isn't snake_case"}
-{"path":"src/helpers.odin","line":62,"col":1,"rule":"name-case","message":"procedure '_bounding_rect_string' isn't snake_case"}
-{"path":"src/helpers.odin","line":67,"col":1,"rule":"name-case","message":"procedure '_bounding_rect_id' isn't snake_case"}
-{"path":"src/helpers.odin","line":69,"col":2,"rule":"name-abbreviation","message":"variable 'prev_buf' abbreviates with 'buf'"}
-{"path":"src/helpers.odin","line":98,"col":1,"rule":"name-case","message":"procedure '_hovered' isn't snake_case"}
-{"path":"src/helpers.odin","line":105,"col":1,"rule":"name-case","message":"procedure '_hovered_string' isn't snake_case"}
-{"path":"src/helpers.odin","line":110,"col":1,"rule":"name-case","message":"procedure '_hovered_id' isn't snake_case"}
-{"path":"src/helpers.odin","line":127,"col":1,"rule":"name-case","message":"procedure '_active' isn't snake_case"}
-{"path":"src/helpers.odin","line":146,"col":1,"rule":"name-case","message":"procedure '_active_string' isn't snake_case"}
-{"path":"src/helpers.odin","line":161,"col":1,"rule":"name-case","message":"procedure '_active_id' isn't snake_case"}
-{"path":"src/helpers.odin","line":181,"col":1,"rule":"name-case","message":"procedure '_clicked' isn't snake_case"}
-{"path":"src/helpers.odin","line":186,"col":1,"rule":"name-case","message":"procedure '_clicked_string' isn't snake_case"}
-{"path":"src/helpers.odin","line":191,"col":1,"rule":"name-case","message":"procedure '_clicked_id' isn't snake_case"}
-{"path":"src/helpers.odin","line":204,"col":1,"rule":"name-case","message":"procedure '_focused' isn't snake_case"}
-{"path":"src/helpers.odin","line":212,"col":1,"rule":"name-case","message":"procedure '_focused_string' isn't snake_case"}
-{"path":"src/helpers.odin","line":219,"col":1,"rule":"name-case","message":"procedure '_focused_id' isn't snake_case"}
-{"path":"src/helpers.odin","line":231,"col":1,"rule":"name-case","message":"procedure '_captured' isn't snake_case"}
-{"path":"src/helpers.odin","line":237,"col":1,"rule":"name-case","message":"procedure '_captured_string' isn't snake_case"}
-{"path":"src/helpers.odin","line":244,"col":1,"rule":"name-case","message":"procedure '_captured_id' isn't snake_case"}
 {"path":"src/helpers.odin","line":302,"col":35,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/helpers.odin","line":318,"col":1,"rule":"name-case","message":"type 'AnchorPoint' isn't Ada_Case"}
 {"path":"src/helpers.odin","line":319,"col":2,"rule":"name-case","message":"enum member 'TopLeft' isn't Ada_Case"}
 {"path":"src/helpers.odin","line":320,"col":2,"rule":"name-case","message":"enum member 'TopRight' isn't Ada_Case"}
 {"path":"src/helpers.odin","line":325,"col":2,"rule":"name-case","message":"enum member 'BottomLeft' isn't Ada_Case"}
 {"path":"src/helpers.odin","line":326,"col":2,"rule":"name-case","message":"enum member 'BottomRight' isn't Ada_Case"}
-{"path":"src/helpers.odin","line":368,"col":1,"rule":"name-case","message":"procedure '_scroll_offset' isn't snake_case"}
-{"path":"src/helpers.odin","line":373,"col":1,"rule":"name-case","message":"procedure '_scroll_offset_id' isn't snake_case"}
-{"path":"src/helpers.odin","line":387,"col":1,"rule":"name-case","message":"procedure '_set_scroll_offset' isn't snake_case"}
-{"path":"src/helpers.odin","line":392,"col":1,"rule":"name-case","message":"procedure '_set_scroll_offset_id' isn't snake_case"}
 {"path":"src/helpers.odin","line":404,"col":1,"rule":"assert-density","message":"`scrollbar_handle_params` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/helpers.odin","line":409,"col":3,"rule":"name-qualifier-order","message":"variable 'min_x' should end in 'min'"}
 {"path":"src/helpers.odin","line":409,"col":10,"rule":"name-qualifier-order","message":"variable 'max_x' should end in 'max'"}
@@ -333,18 +286,8 @@
 {"path":"src/orui.odin","line":96,"col":57,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/orui.odin","line":114,"col":58,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/orui.odin","line":119,"col":1,"rule":"assert-density","message":"`_begin` has 19 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"src/orui.odin","line":119,"col":1,"rule":"name-case","message":"procedure '_begin' isn't snake_case"}
-{"path":"src/orui.odin","line":169,"col":1,"rule":"name-case","message":"procedure '_end' isn't snake_case"}
-{"path":"src/orui.odin","line":175,"col":1,"rule":"name-case","message":"procedure '_end_with_context' isn't snake_case"}
-{"path":"src/orui.odin","line":200,"col":1,"rule":"name-case","message":"procedure '_id' isn't snake_case"}
-{"path":"src/orui.odin","line":207,"col":1,"rule":"name-case","message":"procedure '_id_string' isn't snake_case"}
-{"path":"src/orui.odin","line":207,"col":20,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
-{"path":"src/orui.odin","line":215,"col":1,"rule":"name-case","message":"procedure '_id_int' isn't snake_case"}
 {"path":"src/orui.odin","line":215,"col":30,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"src/orui.odin","line":223,"col":1,"rule":"name-case","message":"procedure '_id_string_index' isn't snake_case"}
-{"path":"src/orui.odin","line":223,"col":26,"rule":"name-abbreviation","message":"parameter 'str' abbreviates with 'str'"}
 {"path":"src/orui.odin","line":223,"col":55,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"src/orui.odin","line":231,"col":1,"rule":"name-case","message":"procedure '_id_id_index' isn't snake_case"}
 {"path":"src/orui.odin","line":231,"col":46,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/orui.odin","line":274,"col":1,"rule":"assert-density","message":"`end_element` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/orui.odin","line":287,"col":1,"rule":"name-case","message":"type 'ElementModifier' isn't Ada_Case"}
@@ -360,8 +303,6 @@
 {"path":"src/render.odin","line":252,"col":1,"rule":"proc-length","message":"this procedure has 112 counted lines, over the limit of 70"}
 {"path":"src/render.odin","line":423,"col":1,"rule":"assert-density","message":"`render_rounded_border` has 32 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/render.odin","line":423,"col":1,"rule":"proc-length","message":"this procedure has 73 counted lines, over the limit of 70"}
-{"path":"src/render.odin","line":516,"col":2,"rule":"name-abbreviation","message":"parameter 'src' abbreviates with 'src'"}
-{"path":"src/render.odin","line":517,"col":2,"rule":"name-abbreviation","message":"parameter 'dst' abbreviates with 'dst'"}
 {"path":"src/render.odin","line":523,"col":1,"rule":"assert-density","message":"`render_texture` has 34 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"src/render.odin","line":525,"col":2,"rule":"name-abbreviation","message":"variable 'dest_size' abbreviates with 'dest'"}
 {"path":"src/render.odin","line":541,"col":2,"rule":"name-abbreviation","message":"variable 'dest' abbreviates with 'dest'"}
@@ -384,8 +325,6 @@
 {"path":"src/render_command.odin","line":55,"col":18,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/render_command.odin","line":56,"col":18,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/render_command.odin","line":59,"col":1,"rule":"name-case","message":"type 'RenderCommandDataImage' isn't Ada_Case"}
-{"path":"src/render_command.odin","line":62,"col":2,"rule":"name-abbreviation","message":"field 'src' abbreviates with 'src'"}
-{"path":"src/render_command.odin","line":63,"col":2,"rule":"name-abbreviation","message":"field 'dst' abbreviates with 'dst'"}
 {"path":"src/render_command.odin","line":66,"col":1,"rule":"name-case","message":"type 'RenderCommandDataScissorStart' isn't Ada_Case"}
 {"path":"src/render_command.odin","line":70,"col":1,"rule":"name-case","message":"type 'RenderCommandDataScissorEnd' isn't Ada_Case"}
 {"path":"src/render_command.odin","line":72,"col":1,"rule":"name-case","message":"type 'RenderCommandDataCustom' isn't Ada_Case"}
@@ -407,7 +346,6 @@
 {"path":"src/text.odin","line":17,"col":2,"rule":"name-qualifier-order","message":"field 'max_line_width' should end in 'max'"}
 {"path":"src/text.odin","line":20,"col":1,"rule":"name-case","message":"type 'TextCacheKey' isn't Ada_Case"}
 {"path":"src/text.odin","line":29,"col":1,"rule":"name-case","message":"type 'TextWidthKey' isn't Ada_Case"}
-{"path":"src/text.odin","line":37,"col":1,"rule":"name-case","message":"procedure '_letter_spacing' isn't snake_case"}
 {"path":"src/text.odin","line":90,"col":2,"rule":"name-qualifier-order","message":"variable 'max_width' should end in 'max'"}
 {"path":"src/text.odin","line":92,"col":2,"rule":"loop-bound","message":"this loop has no bound"}
 {"path":"src/text.odin","line":98,"col":3,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
@@ -436,13 +374,10 @@
 {"path":"src/text.odin","line":352,"col":68,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/text.odin","line":352,"col":78,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/text.odin","line":379,"col":1,"rule":"assert-density","message":"`_text_wrap_iterator_next_preserve` has 14 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"src/text.odin","line":379,"col":1,"rule":"name-case","message":"procedure '_text_wrap_iterator_next_preserve' isn't snake_case"}
 {"path":"src/text.odin","line":379,"col":1,"rule":"proc-length","message":"this procedure has 118 counted lines, over the limit of 70"}
 {"path":"src/text.odin","line":527,"col":1,"rule":"assert-density","message":"`_text_wrap_iterator_next_collapse` has 14 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"src/text.odin","line":527,"col":1,"rule":"name-case","message":"procedure '_text_wrap_iterator_next_collapse' isn't snake_case"}
 {"path":"src/text.odin","line":527,"col":1,"rule":"proc-length","message":"this procedure has 117 counted lines, over the limit of 70"}
 {"path":"src/text.odin","line":679,"col":1,"rule":"assert-density","message":"`wrap_text_element` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"src/text.odin","line":752,"col":1,"rule":"name-case","message":"procedure '_render_text_line' isn't snake_case"}
 {"path":"src/text.odin","line":756,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/text.odin","line":757,"col":13,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/text.odin","line":791,"col":1,"rule":"assert-density","message":"`render_text` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}

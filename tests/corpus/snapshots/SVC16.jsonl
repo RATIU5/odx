@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":35}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":30}
 {"path":"source/main_desktop/main_desktop.odin","line":3,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"source/main_desktop/main_desktop.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
 {"path":"source/main_desktop/main_desktop.odin","line":7,"col":1,"rule":"import-order","message":"a vendor import and a relative import aren't separated by one blank line"}
@@ -9,12 +9,8 @@
 {"path":"source/main_web/emscripten_allocator.odin","line":29,"col":12,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"source/main_web/emscripten_allocator.odin","line":33,"col":2,"rule":"assert-density","message":"`aligned_alloc` has 12 index, arithmetic and dereference operations and no `assert` or `ensure`"}
 {"path":"source/main_web/emscripten_allocator.odin","line":33,"col":41,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"source/main_web/emscripten_allocator.odin","line":33,"col":65,"rule":"name-abbreviation","message":"parameter 'old_ptr' abbreviates with 'ptr'"}
 {"path":"source/main_web/emscripten_allocator.odin","line":33,"col":98,"rule":"line-length","message":"line is 124 columns wide, over the limit of 100"}
-{"path":"source/main_web/emscripten_allocator.odin","line":39,"col":4,"rule":"name-abbreviation","message":"variable 'original_old_ptr' abbreviates with 'ptr'"}
-{"path":"source/main_web/emscripten_allocator.odin","line":48,"col":3,"rule":"name-abbreviation","message":"variable 'ptr' abbreviates with 'ptr'"}
 {"path":"source/main_web/emscripten_allocator.odin","line":48,"col":10,"rule":"raw-int-width","message":"`uintptr` changes width with the target"}
-{"path":"source/main_web/emscripten_allocator.odin","line":49,"col":3,"rule":"name-abbreviation","message":"variable 'aligned_ptr' abbreviates with 'ptr'"}
 {"path":"source/main_web/emscripten_allocator.odin","line":49,"col":29,"rule":"raw-int-width","message":"`uintptr` changes width with the target"}
 {"path":"source/main_web/emscripten_allocator.odin","line":49,"col":44,"rule":"raw-int-width","message":"`uintptr` changes width with the target"}
 {"path":"source/main_web/emscripten_allocator.odin","line":50,"col":11,"rule":"raw-int-width","message":"`int` changes width with the target"}
@@ -29,7 +25,6 @@
 {"path":"source/main_web/emscripten_logger.odin","line":31,"col":2,"rule":"unchecked-allocator-error","message":"`strings.write_string` returns an allocator error that this call drops"}
 {"path":"source/main_web/emscripten_logger.odin","line":41,"col":1,"rule":"name-case","message":"package-level literal variable 'Level_Headers' isn't SCREAMING_CASE"}
 {"path":"source/main_web/emscripten_logger.odin","line":50,"col":1,"rule":"assert-density","message":"`do_location_header` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"source/main_web/emscripten_logger.odin","line":50,"col":47,"rule":"name-abbreviation","message":"parameter 'buf' abbreviates with 'buf'"}
 {"path":"source/main_web/main_web.odin","line":1,"col":101,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
 {"path":"source/main_web/main_web.odin","line":6,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"source/main_web/main_web.odin","line":8,"col":1,"rule":"import-order","message":"a base or core import and a relative import aren't separated by one blank line"}
