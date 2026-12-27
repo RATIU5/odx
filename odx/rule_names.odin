@@ -435,19 +435,42 @@ name_joins_directory_path :: proc(name, dir: string) -> bool {
 
 has_generated_header :: proc(source: string) -> bool {
     rest := source
-    saw_generated, saw_do_not_edit := false, false
+    in_block, saw_generated := false, false
     for line in strings.split_lines_iterator(&rest) {
         text := strings.trim_space(line)
-        if len(text) == 0 {
+        if !in_block && (len(text) == 0 || strings.has_prefix(text, "#+")) {
             continue
         }
-        if !strings.has_prefix(text, "//") && !strings.has_prefix(text, "/*") {
+        if !in_block && !strings.has_prefix(text, "//") && !strings.has_prefix(text, "/*") {
             break
         }
-        saw_generated ||= contains_fold(text, "generated")
-        saw_do_not_edit ||= contains_fold(text, "do not edit")
+        in_block = comment_continues_block(text, in_block)
+        body := comment_body(text)
+        saw_generated ||= contains_fold(body, "generated")
+        if saw_generated &&
+           strings.has_suffix(strings.to_lower(body, context.temp_allocator), "do not edit") {
+            return true
+        }
     }
-    return saw_generated && saw_do_not_edit
+    return false
+}
+
+@(private = "file")
+comment_continues_block :: proc(text: string, in_block: bool) -> bool {
+    opens := in_block || strings.has_prefix(text, "/*")
+    return opens && !strings.contains(text, "*/")
+}
+
+@(private = "file")
+comment_body :: proc(text: string) -> string {
+    body := strings.trim_left(text, "/*# ")
+    body = strings.trim_right(body, "*/ ")
+    return strings.trim_right(body, ".")
+}
+
+@(private = "file")
+ends_with_fold :: proc(text, word: string) -> bool {
+    return len(text) >= len(word) && strings.equal_fold(text[len(text) - len(word):], word)
 }
 
 @(private = "file")
