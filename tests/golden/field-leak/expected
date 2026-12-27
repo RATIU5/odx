@@ -8,7 +8,7 @@ bank/bank.odin:28:1: unused-proc: `settle` is never used
 bank/bank.odin:32:1: unused-proc: `deposit` is never used
 bank/bank.odin:34:5: unchecked-allocator-error: `append` returns an allocator error that this call drops
 bank/bank.odin:37:1: unused-proc: `limit_of` is never used
-odx: 9 findings, 0 ignored, 0 pending, 0 skipped (rules 4, odx <release>, odin <odin>)
+odx: 9 findings, 0 ignored, 0 pending, 0 skipped (rules 1, odx <release>, odin <odin>)
 --- stderr
-odx: no odx.json, so rule set 4, the running compiler and every package strict
+odx: no odx.json, so rule set 1, the running compiler and every package strict
 --- exit 1

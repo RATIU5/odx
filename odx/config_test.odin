@@ -101,14 +101,6 @@ parse_config_takes_only_the_rule_set_this_release_runs :: proc(t: ^testing.T) {
     } {
         {RULE_SET, ""},
         {
-            RULE_SET - 1,
-            fmt.tprintf(
-                "'version' %d is older than rule set %d, the oldest this release supports",
-                RULE_SET - 1,
-                RULE_SET,
-            ),
-        },
-        {
             RULE_SET + 1,
             fmt.tprintf(
                 "'version' %d is newer than rule set %d, the newest this release supports",

@@ -4,6 +4,7 @@ All notable changes to odx are listed here, newest first. The format follows [Ke
 
 | Release | Rule set | Compiler                      |
 | ------- | -------- | ----------------------------- |
+| 0.7.0   | 1        | `dev-2026-12-nightly:709b1cf` |
 | 0.6.0   | 4        | `dev-2026-12-nightly:709b1cf` |
 | 0.5.0   | 3        | `dev-2026-12-nightly:709b1cf` |
 | 0.4.0   | 2        | `dev-2026-10-nightly:84bc3fc` |
@@ -12,6 +13,25 @@ All notable changes to odx are listed here, newest first. The format follows [Ke
 | 0.1.0   | 1        | `dev-2026-09-nightly:a2fb372` |
 
 A project on `dev-2026-09` stays on odx 0.1.0.
+
+## 0.7.0
+
+Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings can change between 0.x releases without a new number. Set `"version": 1` in `odx.json` in the same commit as the `mise.toml` change, and set `"github:RATIU5/odx"` to `0.7.0`. This resets the rule set number from the 2 to 4 that releases 0.2.0 to 0.6.0 used. Then fix new findings or list their packages under `pending`.
+
+### Added
+
+- `unused-proc` flags a proc in an imported package that nothing calls, and a proc only tests call.
+- `temp-escape` flags memory from the temp allocator that a stored parameter or a store keeps past the next `free_all`.
+- `odx.json` field `require_sanitizer`. When it is true and AddressSanitizer can't run on the host, `odx test` exits 2 with the error code `sanitizer-skipped` instead of a note.
+- The text output is colored on a terminal. `NO_COLOR` and `TERM=dumb` turn it off, and JSON and SARIF are never colored.
+
+### Changed
+
+- `raw-int-width` flags a type alias of `int`, `uint` or `uintptr`.
+- `raw-int-width` no longer flags an `int` cast that fills a fixed-array field of a core, base or vendor struct whose element type is `int`.
+- `unchecked-error` flags a call that drops a lone `bool` result.
+- `name-abbreviation` flags `prj`, `edtr` and `asts`.
+- `wide-directory` allows 40 files per directory, or 100 with test files.
 
 ## 0.6.0
 
