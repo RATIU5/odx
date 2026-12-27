@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":102}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":98}
 {"path":"scripts/check_test_hygiene.odin","line":14,"col":19,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"scripts/check_test_hygiene.odin","line":15,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"scripts/check_test_hygiene.odin","line":40,"col":107,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
@@ -6,10 +6,6 @@
 {"path":"scripts/check_test_hygiene.odin","line":63,"col":101,"rule":"line-length","message":"line is 118 columns wide, over the limit of 100"}
 {"path":"scripts/check_test_hygiene.odin","line":64,"col":101,"rule":"line-length","message":"line is 117 columns wide, over the limit of 100"}
 {"path":"scripts/check_test_hygiene.odin","line":66,"col":101,"rule":"line-length","message":"line is 103 columns wide, over the limit of 100"}
-{"path":"scripts/check_test_hygiene.odin","line":90,"col":1,"rule":"static-limits","message":"constant `INPUT_FILE_SIZE_MAX` is used in a condition, and no `assert` or `#assert` names it"}
-{"path":"scripts/check_test_hygiene.odin","line":91,"col":1,"rule":"static-limits","message":"constant `COLLECTED_FILE_COUNT_MAX` is used in a condition, and no `assert` or `#assert` names it"}
-{"path":"scripts/check_test_hygiene.odin","line":92,"col":1,"rule":"static-limits","message":"constant `DIRECTORY_ENTRY_COUNT_MAX` is used in a condition, and no `assert` or `#assert` names it"}
-{"path":"scripts/check_test_hygiene.odin","line":93,"col":1,"rule":"static-limits","message":"constant `VIOLATION_COUNT_MAX` is used in a condition, and no `assert` or `#assert` names it"}
 {"path":"scripts/check_test_hygiene.odin","line":132,"col":53,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"scripts/check_test_hygiene.odin","line":136,"col":65,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"scripts/check_test_hygiene.odin","line":140,"col":53,"rule":"raw-int-width","message":"`int` changes width with the target"}

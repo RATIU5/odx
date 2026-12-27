@@ -209,11 +209,11 @@ decls_in_every_branch_of_a_file_level_when_are_file_level_decls :: proc(t: ^test
     ir := lower_source(
         `package a
 
-when A {
+when A > 0 {
     @(test)
     f :: proc(t: ^T) {}
-} else when B {
-    when C {
+} else when B > 0 {
+    when C > 0 {
         S :: struct {}
     }
 } else {

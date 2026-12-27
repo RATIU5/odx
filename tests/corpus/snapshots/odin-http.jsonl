@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":427}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":426}
 {"path":"body.odin","line":16,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"body.odin","line":27,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
 {"path":"body.odin","line":29,"col":29,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
@@ -185,7 +185,6 @@
 {"path":"http.odin","line":166,"col":2,"rule":"name-abbreviation","message":"variable 'tmp_key' abbreviates with 'tmp'"}
 {"path":"http.odin","line":167,"col":15,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"http.odin","line":219,"col":3,"rule":"condition-complexity","message":"this condition joins 26 operands with && and ||, more than 4"}
-{"path":"http.odin","line":254,"col":1,"rule":"static-limits","message":"constant `DATE_LENGTH` is used in a condition, and no `assert` or `#assert` names it"}
 {"path":"http.odin","line":282,"col":1,"rule":"unused-proc","message":"`date_string` is never used"}
 {"path":"http.odin","line":288,"col":2,"rule":"unchecked-error","message":"`date_write` returns an error that this call drops"}
 {"path":"http.odin","line":293,"col":1,"rule":"assert-density","message":"`date_parse` has 16 index, arithmetic and dereference operations and no `assert` or `ensure`"}

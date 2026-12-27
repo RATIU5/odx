@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":3038}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":3037}
 {"rule":"assert-density","dir":"renderer","count":6}
 {"rule":"assert-density","dir":"text","count":19}
 {"rule":"assert-on-error","dir":"renderer","count":4}
@@ -25,7 +25,7 @@
 {"rule":"proc-length","dir":"text","count":7}
 {"rule":"raw-int-width","dir":"renderer","count":8}
 {"rule":"raw-int-width","dir":"text","count":69}
-{"rule":"static-limits","dir":"text","count":7}
+{"rule":"static-limits","dir":"text","count":6}
 {"rule":"transmute","dir":"text","count":1}
 {"rule":"unchecked-allocator-error","dir":"renderer","count":9}
 {"rule":"unchecked-allocator-error","dir":"text","count":33}

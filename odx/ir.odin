@@ -904,7 +904,7 @@ classify_number :: proc(value: ^ast.Expr) -> (is_number: bool, ref: string) {
         #partial switch v in e.derived {
         case ^ast.Basic_Lit:
             #partial switch v.tok.kind {
-            case .Integer, .Float, .Imag:
+            case .Integer:
                 return true, ""
             }
             return false, ""
@@ -940,7 +940,12 @@ classify_number :: proc(value: ^ast.Expr) -> (is_number: bool, ref: string) {
             }
         case ^ast.Call_Expr:
             switch callee_name(v.expr) {
-            case "len", "cap", "size_of", "align_of", "offset_of", "min", "max", "abs", "clamp":
+            case "len":
+                if len(v.args) == 1 && is_string_literal(v.args[0]) {
+                    return false, ""
+                }
+                return true, ""
+            case "cap", "size_of", "align_of", "offset_of", "min", "max", "abs", "clamp":
                 return true, ""
             }
             directive, is_directive := v.expr.derived.(^ast.Basic_Directive)
@@ -965,6 +970,7 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
     }
     assert(len(low.open) > 0)
     conditioned, claimed := false, false
+    limit_operand := is_limit_operand(low)
     #reverse for node, i in low.open[:len(low.open) - 1] {
         child := low.open[i + 1]
         #partial switch p in node.derived {
@@ -986,12 +992,51 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
             claimed |= child != p.expr && assert_callee_kind(low.asserts, p.expr) != .None
         }
     }
+    conditioned &&= limit_operand
     if conditioned || claimed {
         _, _ = append(
             &low.ir.mentions,
             IR_Mention{ident.name, low.owner, u32(ident.pos.offset), claimed},
         )
     }
+}
+
+@(private = "file", require_results)
+is_string_literal :: proc(expr: ^ast.Expr) -> bool {
+    lit, is_lit := expr.derived.(^ast.Basic_Lit)
+    return is_lit && lit.tok.kind == .String
+}
+
+@(private = "file", require_results)
+is_limit_operand :: proc(low: ^Lowering) -> bool {
+    assert(len(low.open) > 0)
+    #reverse for node in low.open[:len(low.open) - 1] {
+        #partial switch p in node.derived {
+        case ^ast.Paren_Expr, ^ast.Type_Cast:
+        case ^ast.Call_Expr:
+            if !wraps_a_limit(p) {
+                return false
+            }
+        case ^ast.Binary_Expr:
+            #partial switch p.op.kind {
+            case .Lt, .Gt, .Lt_Eq, .Gt_Eq, .Range_Half, .Range_Full:
+                return true
+            }
+            return false
+        case:
+            return false
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+wraps_a_limit :: proc(call: ^ast.Call_Expr) -> bool {
+    switch callee_name(call.expr) {
+    case "min", "max", "clamp", "abs":
+        return true
+    }
+    return is_number_type(callee_name(call.expr))
 }
 
 @(private = "file", require_results)

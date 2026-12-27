@@ -38,6 +38,7 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 
 ### Changed
 
+- `static-limits` counts a constant only when it is an integer that a condition uses as a direct operand of `<`, `<=`, `>`, `>=` or a range, also through parentheses, a cast or conversion, or `min`, `max`, `clamp` and `abs`. Float constants, constants compared with `==` or `!=`, bit flags, constants used in arithmetic, and `len` of a string literal are no longer reported.
 - `raw-int-width` flags a type alias of `int`, `uint` or `uintptr`.
 - `raw-int-width` no longer flags an `int` cast that fills a fixed-array field of a core, base or vendor struct whose element type is `int`.
 - `unchecked-error` flags a call that drops a lone `bool` result.
