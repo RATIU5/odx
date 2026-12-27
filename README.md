@@ -9,7 +9,7 @@ A strict, opinionated checker for Odin projects. `odx check` runs the compiler w
 
 ## Why
 
-I want one standard for Odin code that a team can't argue its way out of: no rule settings, no severities, no plugins. The compiler and the printer are pinned, so the same code gives the same result on every machine. Terms are in [GLOSSARY.md](docs/GLOSSARY.md), the principles in [docs/adr/0004-principles.md](docs/adr/0004-principles.md).
+I want one standard for Odin code that a team can't argue its way out of: no rule settings, no severities, no plugins. The compiler and the printer are pinned, so the same code gives the same result on every machine.
 
 ## Get started
 
@@ -46,7 +46,7 @@ git checkout dd0f85d31c91e9d04202cc422288d15b52206474
 
 In a terminal, `odx check`, `odx test` and `odx run` color their text output: locations in bold, rule IDs in yellow, the summary green or red, and notes dim. The words are the same with or without color. Piped output, `--json` and `--sarif` are never colored. Set `NO_COLOR=1` to turn color off.
 
-Useful commands: `odx --help`, `odx rules`, `odx explain <rule>`. The rest of the behavior, such as `odx.json`, ignores and output, is in [docs/reference.md](docs/reference.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
+Useful commands: `odx --help`, `odx rules`, `odx explain <rule>`. `odx --help` covers `odx.json`, ignores and output. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Develop
 
