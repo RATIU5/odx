@@ -22,6 +22,10 @@ add_semantic_findings :: proc(
     arena_init_or_die(&kept)
     defer virtual.arena_destroy(&kept)
     keep := virtual.arena_allocator(&kept)
+    source_arena: virtual.Arena
+    arena_init_or_die(&source_arena)
+    defer virtual.arena_destroy(&source_arena)
+    sources := new_source_cache(virtual.arena_allocator(&source_arena))
     owners := file_owners(packages, root, keep)
     shown := make(map[Proc_Ref]struct{}, 0, keep)
     fields := field_facts(packages, keep)
@@ -44,11 +48,7 @@ add_semantic_findings :: proc(
                 _, _ = append(&result.errors, error)
                 return
             }
-            sources := Source_Cache {
-                texts     = make(map[u32]string, virtual.arena_allocator(&arena)),
-                trees     = make(map[u32]^ast.File, virtual.arena_allocator(&arena)),
-                allocator = virtual.arena_allocator(&arena),
-            }
+            reset_source_cache_over(&sources, &source_arena, SOURCE_CACHE_BUDGET)
             add_unchecked_errors(&found, &pkg, sem, root, &sources)
             add_raw_int_aliases(&found, &pkg, sem, root, &sources)
             add_temp_escapes(&found, &pkg, sem, root, &sources)

@@ -25,6 +25,10 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 - `odx.json` field `require_sanitizer`. When it is true and AddressSanitizer can't run on the host, `odx test` exits 2 with the error code `sanitizer-skipped` instead of a note.
 - The text output is colored on a terminal. `NO_COLOR` and `TERM=dumb` turn it off, and JSON and SARIF are never colored.
 
+### Performance
+
+- Semantic rules share parsed files across packages and index declarations once per file, which cut a check of a large project by about 10 percent with the same findings and the same peak memory. The parsed-file cache is capped at 256 MiB.
+
 ### Fixed
 
 - An `odx.json` nested more than 128 levels deep now reports `config-invalid` instead of ending odx with a crash.

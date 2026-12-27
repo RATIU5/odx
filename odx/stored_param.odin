@@ -1,6 +1,7 @@
 package odx
 
 import "base:runtime"
+import "core:mem/virtual"
 import "core:odin/ast"
 import "core:os"
 import "core:slice"
@@ -14,10 +15,32 @@ CALLEES_MAX :: 8
 APPENDERS := [?]string{"append", "append_elem", "inject_at", "assign_at", "map_insert"}
 
 Source_Cache :: struct {
-    texts:     map[u32]string,
-    trees:     map[u32]^ast.File,
-    decls:     map[u32]map[u32]^ast.Expr,
+    texts:     map[string]string,
+    trees:     map[string]^ast.File,
+    decls:     map[string]map[u32]^ast.Expr,
     allocator: runtime.Allocator,
+}
+
+SOURCE_CACHE_BUDGET :: 256 * 1024 * 1024
+
+#assert(SOURCE_CACHE_BUDGET > 0)
+
+@(require_results)
+new_source_cache :: proc(allocator: runtime.Allocator) -> Source_Cache {
+    return Source_Cache {
+        texts = make(map[string]string, allocator),
+        trees = make(map[string]^ast.File, allocator),
+        decls = make(map[string]map[u32]^ast.Expr, allocator),
+        allocator = allocator,
+    }
+}
+
+reset_source_cache_over :: proc(sources: ^Source_Cache, arena: ^virtual.Arena, budget: u64) {
+    if u64(virtual.arena_total_used(arena)) <= budget {
+        return
+    }
+    virtual.arena_free_all(arena)
+    sources^ = new_source_cache(sources.allocator)
 }
 
 Callee :: struct {
@@ -50,17 +73,19 @@ Decl_Index :: struct {
 
 @(require_results)
 source_text :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> string {
-    if text, cached := sources.texts[file]; cached {
+    if file >= u32(len(sem.files)) {
+        return ""
+    }
+    path := sem.files[file]
+    if text, cached := sources.texts[path]; cached {
         return text
     }
     text := ""
-    if file < u32(len(sem.files)) {
-        data, err := os.read_entire_file(sem.files[file], sources.allocator)
-        if err == nil {
-            text = string(data)
-        }
+    data, err := os.read_entire_file(path, sources.allocator)
+    if err == nil {
+        text = string(data)
     }
-    sources.texts[file] = text
+    sources.texts[strings.clone(path, sources.allocator)] = text
     return text
 }
 
@@ -150,7 +175,7 @@ find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Cal
     if tree == nil {
         return {}, false
     }
-    value := decl_value(tree, sources, e.file, e.offset)
+    value := decl_value(tree, sources, sem.files[e.file], e.offset)
     if value == nil {
         return {}, false
     }
@@ -159,14 +184,17 @@ find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Cal
 }
 
 @(require_results)
-decl_value :: proc(tree: ^ast.File, sources: ^Source_Cache, file, offset: u32) -> ^ast.Expr {
-    index, indexed := &sources.decls[file]
+decl_value :: proc(
+    tree: ^ast.File,
+    sources: ^Source_Cache,
+    path: string,
+    offset: u32,
+) -> ^ast.Expr {
+    index, indexed := &sources.decls[path]
     if !indexed {
-        if sources.decls == nil {
-            sources.decls = make(map[u32]map[u32]^ast.Expr, sources.allocator)
-        }
-        sources.decls[file] = make(map[u32]^ast.Expr, sources.allocator)
-        index = &sources.decls[file]
+        key := strings.clone(path, sources.allocator)
+        sources.decls[key] = make(map[u32]^ast.Expr, sources.allocator)
+        index = &sources.decls[key]
         search := Decl_Index {
             values = index,
         }
@@ -183,12 +211,16 @@ decl_value :: proc(tree: ^ast.File, sources: ^Source_Cache, file, offset: u32) -
 
 @(require_results)
 source_tree :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> ^ast.File {
-    tree, cached := sources.trees[file]
+    if file >= u32(len(sem.files)) {
+        return nil
+    }
+    path := sem.files[file]
+    tree, cached := sources.trees[path]
     if !cached {
         context.allocator = sources.allocator
         parsed, parse_error := parse_source(source_text(sem, sources, file), sources.allocator)
         tree = parsed if parse_error == nil else nil
-        sources.trees[file] = tree
+        sources.trees[strings.clone(path, sources.allocator)] = tree
     }
     return tree
 }

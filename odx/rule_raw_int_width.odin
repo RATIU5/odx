@@ -246,7 +246,7 @@ is_unspelled_raw_alias :: proc(sem: Semantics, sources: ^Source_Cache, entity: u
     if tree == nil || maps_c_types(tree) {
         return false
     }
-    value := decl_value(tree, sources, e.file, e.offset)
+    value := decl_value(tree, sources, sem.files[e.file], e.offset)
     if value == nil {
         return false
     }
@@ -437,7 +437,7 @@ fills_library_field :: proc(
     if c.into == .Element {
         return(
             target.kind == .Type &&
-            element_declares(sources, target.file, tree, target.offset, c.arg, c.type) \
+            element_declares(sources, sem.files[target.file], tree, target.offset, c.arg, c.type) \
         )
     }
     if c.into == .Array_Field {
@@ -449,12 +449,12 @@ fills_library_field :: proc(
 @(private = "file", require_results)
 element_declares :: proc(
     sources: ^Source_Cache,
-    file: u32,
+    path: string,
     tree: ^ast.File,
     offset, element: u32,
     type: string,
 ) -> bool {
-    value := decl_value(tree, sources, file, offset)
+    value := decl_value(tree, sources, path, offset)
     if value == nil {
         return false
     }
