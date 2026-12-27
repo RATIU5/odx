@@ -218,6 +218,9 @@ check_temp_call :: proc(scan: ^Temp_Scan, call: ^ast.Call_Expr) {
 @(private = "file", require_results)
 stores_beyond_proc :: proc(scan: ^Temp_Scan, target: ^ast.Expr) -> bool {
     root := ast.unparen_expr(target)
+    if is_out_parameter_store(scan, root) {
+        return false
+    }
     for _ in 0 ..< TEMP_ROOT_DEPTH_MAX {
         next: ^ast.Expr
         #partial switch e in root.derived {
@@ -257,6 +260,16 @@ stores_beyond_proc :: proc(scan: ^Temp_Scan, target: ^ast.Expr) -> bool {
         strings.has_prefix(text, "[dynamic]") ||
         strings.has_prefix(text, "map[")
     return holds_caller_data && entity_kind(scan.shared.sem, entity) == .Parameter
+}
+
+@(private = "file", require_results)
+is_out_parameter_store :: proc(scan: ^Temp_Scan, target: ^ast.Expr) -> bool {
+    deref, is_deref := target.derived.(^ast.Deref_Expr)
+    if !is_deref {
+        return false
+    }
+    ident, is_ident := ast.unparen_expr(deref.expr).derived.(^ast.Ident)
+    return is_ident && !is_package_scope(scan.shared.sem, scan.callee.file, ident)
 }
 
 @(private = "file", require_results)
@@ -301,7 +314,13 @@ is_temp_allocator :: proc(arg: ^ast.Expr) -> bool {
     }
     #partial switch e in ast.unparen_expr(value).derived {
     case ^ast.Selector_Expr:
-        return e.field != nil && e.field.name == "temp_allocator"
+        base, is_implicit := ast.unparen_expr(e.expr).derived.(^ast.Implicit)
+        return(
+            is_implicit &&
+            base.tok.text == "context" &&
+            e.field != nil &&
+            e.field.name == "temp_allocator" \
+        )
     case ^ast.Ident:
         return e.name == "temp_allocator"
     }

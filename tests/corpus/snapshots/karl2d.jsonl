@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4030}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4026}
 {"rule":"assert-density","dir":".","count":90}
 {"rule":"assert-density","dir":"examples/audio","count":3}
 {"rule":"assert-density","dir":"examples/audio_bus","count":1}
@@ -415,7 +415,6 @@
 {"rule":"static-limits","dir":"tests/shader_compiler","count":1}
 {"rule":"struct-size-assert","dir":"shader_compiler","count":1}
 {"rule":"tangle","dir":".","count":1}
-{"rule":"temp-escape","dir":"shader_compiler","count":4}
 {"rule":"transmute","dir":".","count":3}
 {"rule":"transmute","dir":"shader_compiler","count":21}
 {"rule":"unchecked-allocator-error","dir":".","count":116}

@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4149}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4148}
 {"rule":"assert-density","dir":".","count":1}
 {"rule":"assert-density","dir":"anim","count":3}
 {"rule":"assert-density","dir":"backend","count":7}
@@ -527,7 +527,6 @@
 {"rule":"static-limits","dir":"tests","count":2}
 {"rule":"static-limits","dir":"tools/apidoc","count":1}
 {"rule":"static-limits","dir":"widgets","count":4}
-{"rule":"temp-escape","dir":"widgets","count":1}
 {"rule":"time-in-test","dir":"tests","count":1}
 {"rule":"transmute","dir":"input","count":1}
 {"rule":"transmute","dir":"tests","count":2}
