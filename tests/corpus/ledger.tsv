@@ -247,3 +247,26 @@ partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial swit
 partial-switch	runic	held-out	partial-switch|text/word.odin|`#partial switch` on `Word_Class` leaves out 14 of 19 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 partial-switch	runic	held-out	partial-switch|text/bidi.odin|`#partial switch` on `Bidi_Class` leaves out 12 of 23 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 partial-switch	runic	held-out	partial-switch|text/word.odin|`#partial switch` on `Word_Class` leaves out 15 of 19 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	odin-http	tuning	field-leak|response.odin|field `status` of `Response` is mutated outside `Response`, |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/venn/render.odin|field `lines` of `Region` is mutated outside `Region`, by `r|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	ravn	held-out	field-leak|debugdraw/debugdraw.odin|field `upload_elem_num` of `Buffer` is mutated outside `Buff|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	orui	held-out	field-leak|src/element.odin|field `width` of `Element` is mutated outside `Element`, by |1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	orui	held-out	field-leak|src/element.odin|field `position` of `Element` is mutated outside `Element`, |1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	karl2d	tuning	field-leak|karl2d.odin|field `rb_texture` of `Texture_Object` is mutated outside `T|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/src/extension/extension.odin|field `main` of `Colors` is mutated outside `Colors`, by `li|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/block/layout.odin|field `nw` of `Cell` is mutated outside `Cell`, by `draw`|1	false	A+B+C	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	orui	held-out	field-leak|src/element.odin|field `placement` of `Element` is mutated outside `Element`,|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/sequence/render.odin|field `activations` of `Column` is mutated outside `Column`,|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/common/tokens.odin|field `i` of `Reader` is mutated outside `Reader`, by `parse|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/block/layout.odin|field `nh` of `Cell` is mutated outside `Cell`, by `draw`|1	false	A+B+C	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/src/extension/extension.odin|field `languages` of `Colors` is mutated outside `Colors`, b|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	hnoss	tuning	field-leak|widgets/list.odin|field `offset` of `List_State` is mutated outside `List_Stat|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/block/layout.odin|field `children` of `Cell` is mutated outside `Cell`, by `dr|1	real	A+B+C	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	odin-http	tuning	field-leak|request.odin|field `url_params` of `Request` is mutated outside `Request`|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	ravn	held-out	field-leak|debugdraw/debugdraw.odin|field `upload_elem_offset` of `Buffer` is mutated outside `B|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	hnoss	tuning	field-leak|widgets/list.odin|field `selected` of `List_State` is mutated outside `List_St|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/sequence/render.odin|field `life_start` of `Column` is mutated outside `Column`, |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/sequence/render.odin|field `top` of `Column` is mutated outside `Column`, by `dra|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	karl2d	tuning	field-leak|karl2d.odin|field `height` of `Texture_Object` is mutated outside `Textu|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	karl2d	tuning	field-leak|karl2d.odin|field `width` of `Texture_Object` is mutated outside `Textur|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	ravn	held-out	field-leak|bvh/bvh.odin|field `nodes_used` of `BVH` is mutated outside `BVH`, by `be|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
