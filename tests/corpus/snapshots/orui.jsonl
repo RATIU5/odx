@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":527}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":523}
 {"path":"examples/skinning/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'skinning'"}
 {"path":"examples/skinning/main.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"examples/skinning/main.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
@@ -42,9 +42,7 @@
 {"path":"src/animation.odin","line":245,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/animation.odin","line":396,"col":65,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/animation.odin","line":397,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
-{"path":"src/animation.odin","line":401,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"src/animation.odin","line":404,"col":64,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"src/animation.odin","line":405,"col":33,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"src/animation.odin","line":412,"col":17,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"src/axis_solver.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui' differs from its directory 'src'"}
 {"path":"src/axis_solver.odin","line":3,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
@@ -95,9 +93,7 @@
 {"path":"src/element.odin","line":507,"col":3,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
 {"path":"src/element.odin","line":574,"col":58,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":575,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
-{"path":"src/element.odin","line":579,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"src/element.odin","line":582,"col":57,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"src/element.odin","line":583,"col":24,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"src/element.odin","line":586,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":590,"col":48,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"src/element.odin","line":591,"col":14,"rule":"transmute","message":"'transmute' isn't allowed"}

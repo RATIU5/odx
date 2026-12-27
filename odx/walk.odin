@@ -165,7 +165,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         check_condition_complexity(w, n)
     case ^ast.Type_Cast:
         if n.tok.kind == .Transmute {
-            report(w, .Transmute, n.tok.pos, TRANSMUTE_MESSAGE)
+            check_transmute(w, n)
         }
     case ^ast.Branch_Stmt:
         if n.tok.kind == .Fallthrough {

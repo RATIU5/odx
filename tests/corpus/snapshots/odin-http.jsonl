@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":421}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":417}
 {"path":"body.odin","line":16,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"body.odin","line":27,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
 {"path":"body.odin","line":29,"col":29,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
@@ -54,12 +54,9 @@
 {"path":"cookie.odin","line":117,"col":98,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
 {"path":"cookie.odin","line":186,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"cookie.odin","line":191,"col":2,"rule":"assert-density","message":"`iter_delim` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"cookie.odin","line":193,"col":28,"rule":"transmute","message":"'transmute' isn't allowed"}
-{"path":"cookie.odin","line":208,"col":26,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"cookie.odin","line":223,"col":48,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"cookie.odin","line":223,"col":76,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"cookie.odin","line":224,"col":10,"rule":"raw-int-width","message":"`int` changes width with the target"}
-{"path":"cookie.odin","line":225,"col":13,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"cookie.odin","line":245,"col":20,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"cookie.odin","line":247,"col":20,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"cookie.odin","line":257,"col":48,"rule":"raw-int-width","message":"`int` changes width with the target"}
@@ -245,7 +242,6 @@
 {"path":"response.odin","line":42,"col":9,"rule":"assert-pure","message":"`assert` calls `bytes.buffer_length`, which may change state, so turning asserts off changes the program"}
 {"path":"response.odin","line":44,"col":2,"rule":"unchecked-error","message":"`bytes.buffer_write` returns an error that this call drops"}
 {"path":"response.odin","line":47,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
-{"path":"response.odin","line":52,"col":20,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"response.odin","line":55,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"response.odin","line":67,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"response.odin","line":71,"col":24,"rule":"one-line-block","message":"this block opens and closes on one line"}

@@ -744,3 +744,74 @@ check_using :: proc(w: ^File_Walk, list: ^ast.Field_List) {
         }
     }
 }
+
+check_transmute :: proc(w: ^File_Walk, n: ^ast.Type_Cast) {
+    finding := walk_finding(w, .Transmute, n.tok.pos, TRANSMUTE_MESSAGE)
+    kind, offset, deref := Operand_Kind.Other, NO_OFFSET, false
+    if w.casts != nil && is_byte_slice_type(n.type) {
+        kind, offset, deref = string_operand(n.expr)
+    }
+    switch kind {
+    case .Other:
+        _, _ = append(w.findings, finding)
+    case .String_Value:
+    case .Named:
+        cast_site := Boundary_Cast {
+            finding       = finding,
+            target_offset = offset,
+            arg           = 1 if deref else 0,
+            into          = .Bytes_View,
+        }
+        _, _ = append(w.casts, cast_site)
+    }
+}
+
+@(private = "file")
+Operand_Kind :: enum u8 {
+    Other,
+    String_Value,
+    Named,
+}
+
+@(private = "file", require_results)
+is_byte_slice_type :: proc(type: ^ast.Expr) -> bool {
+    slice_type, is_slice := type.derived.(^ast.Array_Type)
+    if !is_slice || slice_type.len != nil {
+        return false
+    }
+    elem, is_ident := slice_type.elem.derived.(^ast.Ident)
+    return is_ident && (elem.name == "u8" || elem.name == "byte")
+}
+
+@(private = "file", require_results)
+string_operand :: proc(expr: ^ast.Expr) -> (kind: Operand_Kind, offset: u32, deref: bool) {
+    for e := expr; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Slice_Expr:
+            e = v.expr
+        case ^ast.Deref_Expr:
+            if deref {
+                return .Other, NO_OFFSET, false
+            }
+            deref, e = true, v.expr
+        case ^ast.Ident:
+            return .Named, u32(v.pos.offset), deref
+        case ^ast.Selector_Expr:
+            if v.field == nil {
+                return .Other, NO_OFFSET, false
+            }
+            return .Named, u32(v.field.pos.offset), deref
+        case ^ast.Call_Expr:
+            callee, is_ident := v.expr.derived.(^ast.Ident)
+            if is_ident && callee.name == "string" && len(v.args) > 0 && !deref {
+                return .String_Value, NO_OFFSET, false
+            }
+            return .Other, NO_OFFSET, false
+        case:
+            return .Other, NO_OFFSET, false
+        }
+    }
+    return .Other, NO_OFFSET, false
+}

@@ -8,7 +8,7 @@ b :: proc(f: f32) -> i32 {
     return transmute(i32)f
 }
 
-c :: proc(s: string) -> []u8 {
+c :: proc(s: []u16) -> []u8 {
     return transmute([]u8)s
 }
 

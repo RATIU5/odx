@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":98}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":97}
 {"path":"scripts/check_test_hygiene.odin","line":14,"col":19,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"scripts/check_test_hygiene.odin","line":15,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"scripts/check_test_hygiene.odin","line":40,"col":107,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
@@ -21,7 +21,6 @@
 {"path":"scripts/check_test_hygiene.odin","line":189,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"scripts/check_test_hygiene.odin","line":194,"col":2,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"scripts/check_test_hygiene.odin","line":199,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
-{"path":"scripts/check_test_hygiene.odin","line":209,"col":20,"rule":"transmute","message":"'transmute' isn't allowed"}
 {"path":"scripts/check_test_hygiene.odin","line":216,"col":101,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
 {"path":"scripts/check_test_hygiene.odin","line":250,"col":95,"rule":"line-length","message":"line is 112 columns wide, over the limit of 100"}
 {"path":"scripts/check_test_hygiene.odin","line":274,"col":95,"rule":"line-length","message":"line is 101 columns wide, over the limit of 100"}

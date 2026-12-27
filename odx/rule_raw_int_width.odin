@@ -9,6 +9,7 @@ Cast_Target :: enum u8 {
     Field,
     Element,
     Array_Field,
+    Bytes_View,
 }
 
 Boundary_Cast :: struct {
@@ -382,6 +383,9 @@ cast_is_allowed :: proc(
     if !resolved {
         return false
     }
+    if c.into == .Bytes_View {
+        return has_string_type(sem, entity, c.arg == 1)
+    }
     if c.into != .Param {
         return fills_library_field(sem, sources, entity, c, odin_root)
     }
@@ -415,6 +419,12 @@ cast_is_allowed :: proc(
         }
     }
     return false
+}
+
+@(private = "file", require_results)
+has_string_type :: proc(sem: Semantics, entity: u32, behind_pointer: bool) -> bool {
+    type, typed := entity_type(sem, entity)
+    return typed && sem.types[type].text == ("^string" if behind_pointer else "string")
 }
 
 @(private = "file", require_results)

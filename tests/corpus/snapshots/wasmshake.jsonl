@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":2122}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":2101}
 {"rule":"assert-density","dir":"scripts/ml_relocs_src","count":12}
 {"rule":"assert-density","dir":"src/wasm_api","count":7}
 {"rule":"format","dir":"scripts/ml_relocs_src","count":1}
@@ -29,7 +29,6 @@
 {"rule":"proc-length","dir":"tests","count":32}
 {"rule":"raw-int-width","dir":"src/wasm_api","count":78}
 {"rule":"raw-int-width","dir":"tests","count":25}
-{"rule":"transmute","dir":"src/wasm_api","count":8}
-{"rule":"transmute","dir":"tests","count":15}
+{"rule":"transmute","dir":"tests","count":2}
 {"rule":"unchecked-allocator-error","dir":"src/wasm_api","count":41}
 {"rule":"unchecked-allocator-error","dir":"tests","count":354}
