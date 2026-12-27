@@ -124,6 +124,41 @@ a_proc_nothing_calls_is_reported_in_an_imported_package_and_a_test_only_proc_any
 }
 
 @(private = "file")
+EXTERNAL_HELPERS_SOURCE :: `package ext_test
+
+helper :: proc() {}
+
+shared :: proc() {}
+
+unused_helper :: proc() {}
+`
+
+@(private = "file")
+EXTERNAL_TEST_SOURCE :: `package ext_test
+
+import "core:testing"
+
+@(test)
+checks :: proc(_: ^testing.T) {
+    helper()
+    shared()
+}
+`
+
+@(test)
+a_helper_in_a_test_package_used_only_by_its_tests_is_not_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    got := unused_lines(
+        t,
+        {
+            {path = "ext/helpers.odin", text = EXTERNAL_HELPERS_SOURCE},
+            {path = "ext/checks_test.odin", text = EXTERNAL_TEST_SOURCE},
+        },
+    )
+    testing.expectf(t, len(got) == 0, "got %v", got)
+}
+
+@(private = "file")
 REACH_SOURCE :: `package reach
 
 chain_a :: proc() {

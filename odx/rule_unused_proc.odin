@@ -182,6 +182,9 @@ check_unused_procs :: proc(
         if outside > 0 || tests == 0 && (!imported || d.privacy != .Public) {
             continue
         }
+        if tests > 0 && strings.has_suffix(file.name, "_test") {
+            continue
+        }
         message := fmt.aprintf("`%s` is never used", d.name, allocator = context.allocator)
         if tests > 0 {
             message = fmt.aprintf(

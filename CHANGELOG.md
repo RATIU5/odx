@@ -46,6 +46,7 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 - `name-abbreviation` no longer flags `buf`, `ptr`, `src`, `dst` or `str`, the names the Odin core library uses.
 - `name-case` accepts one leading underscore on a name, such as `_init`, `_State` and `_LIMIT`.
 - `package-name` accepts a package named for its directory path joined by underscores, such as `encoding_json` in `encoding/json`.
+- `unused-proc` no longer reports a proc as used only by tests when it sits in a package named `*_test`, since the whole package is test code.
 
 ## 0.6.0
 
