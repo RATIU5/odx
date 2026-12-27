@@ -214,6 +214,7 @@ Return_Scan :: struct {
     sem:     Semantics,
     sources: ^Source_Cache,
     file:    u32,
+    path:    string,
     depth:   u32,
     returns: u32,
     status:  bool,
@@ -225,14 +226,32 @@ is_status_proc :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, dept
     if depth >= STATUS_DEPTH {
         return true
     }
+    if is_predicate_name(sem.entities[entity].name) {
+        return false
+    }
     callee, found := find_callee(sem, sources, entity)
     if !found || callee.lit.body == nil {
+        return true
+    }
+    return lit_signals_failure(sem, sources, callee, sem.files[callee.file], depth)
+}
+
+@(private = "file", require_results)
+lit_signals_failure :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    callee: Callee,
+    path: string,
+    depth: u32,
+) -> bool {
+    if depth >= STATUS_DEPTH {
         return true
     }
     scan := Return_Scan {
         sem     = sem,
         sources = sources,
         file    = callee.file,
+        path    = path,
         depth   = depth,
     }
     visitor := ast.Visitor {
@@ -241,6 +260,19 @@ is_status_proc :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, dept
     }
     ast.walk(&visitor, callee.lit.body)
     return scan.status || scan.returns == 0
+}
+
+@(private = "file")
+PREDICATE_PREFIXES :: [?]string{"is_", "has_", "can_", "should_"}
+
+@(private = "file", require_results)
+is_predicate_name :: proc(name: string) -> bool {
+    for prefix in PREDICATE_PREFIXES {
+        if strings.has_prefix(name, prefix) {
+            return true
+        }
+    }
+    return name == "accept" || strings.has_suffix(name, "_accept")
 }
 
 @(private = "file")
@@ -298,9 +330,11 @@ returns_failure :: proc(scan: ^Return_Scan, expr: ^ast.Expr) -> bool {
         return false
     }
     offset: u32
+    name: string
     #partial switch callee in call.expr.derived {
     case ^ast.Ident:
         offset = u32(callee.pos.offset)
+        name = callee.name
     case ^ast.Selector_Expr:
         offset = u32(callee.field.pos.offset)
     case:
@@ -308,7 +342,7 @@ returns_failure :: proc(scan: ^Return_Scan, expr: ^ast.Expr) -> bool {
     }
     entity, resolved := resolve_at(scan.sem, scan.file, offset)
     if !resolved {
-        return true
+        return name == "" || sibling_signals_failure(scan, name)
     }
     kind := entity_kind(scan.sem, entity)
     if kind == .Group {
@@ -318,6 +352,59 @@ returns_failure :: proc(scan: ^Return_Scan, expr: ^ast.Expr) -> bool {
         return true
     }
     return is_status_proc(scan.sem, scan.sources, entity, scan.depth + 1)
+}
+
+Sibling :: enum {
+    Missing,
+    Group,
+    Procedure,
+}
+
+@(private = "file", require_results)
+sibling_signals_failure :: proc(scan: ^Return_Scan, name: string) -> bool {
+    callee, path, kind := find_sibling(scan.path, name, scan.sources)
+    switch kind {
+    case .Group:
+        return false
+    case .Procedure:
+        if callee.lit.body == nil || callee.lit.type == nil {
+            return true
+        }
+        return lit_signals_failure(scan.sem, scan.sources, callee, path, scan.depth + 1)
+    case .Missing:
+        return true
+    }
+    return true
+}
+
+@(private = "file", require_results)
+find_sibling :: proc(from, name: string, sources: ^Source_Cache) -> (Callee, string, Sibling) {
+    cut := strings.last_index_any(from, "/\\")
+    dir := from[:cut] if cut > 0 else "."
+    for path in sibling_files(dir, sources) {
+        tree := source_tree_at(path, sources)
+        if tree == nil {
+            continue
+        }
+        for decl in tree.decls {
+            value_decl, is_value := decl.derived.(^ast.Value_Decl)
+            if !is_value || len(value_decl.names) != 1 || len(value_decl.values) != 1 {
+                continue
+            }
+            ident, is_ident := value_decl.names[0].derived.(^ast.Ident)
+            if !is_ident || ident.name != name {
+                continue
+            }
+            #partial switch value in value_decl.values[0].derived {
+            case ^ast.Proc_Lit:
+                return {NO_SEMANTIC, tree, value}, path, .Procedure
+            case ^ast.Proc_Group:
+                return {}, "", .Group
+            }
+            return {}, "", .Missing
+        }
+    }
+    return {}, "", .Missing
 }
 
 @(private = "file", require_results)

@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30790}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30786}
 {"rule":"assert-density","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/bench","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/block","count":36}
@@ -486,9 +486,6 @@
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/block","count":1}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":5}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":15}
-{"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/git","count":1}
-{"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/radar","count":2}
-{"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":1}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/venn","count":1}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/layout","count":2}
 {"rule":"unchecked-error","dir":"markdown-core/src/history","count":23}

@@ -804,3 +804,145 @@ only_a_dropped_bool_that_can_signal_failure_is_reported :: proc(t: ^testing.T) {
     got := rule_lines(&fx, .Unchecked_Error)
     testing.expectf(t, slice.equal(got, want), "got %v", got)
 }
+
+@(private = "file")
+IMPORTED_SOURCE :: `package ui
+
+current: i32
+
+through_sibling :: proc() -> bool {
+    return active()
+}
+
+pressed_none :: proc() -> bool {
+    return current > 0
+}
+
+pressed_id :: proc(id: i32) -> bool {
+    return current == id
+}
+
+pressed :: proc {
+    pressed_none,
+    pressed_id,
+}
+
+through_group :: proc() -> bool {
+    return pressed()
+}
+
+through_chain :: proc() -> bool {
+    return through_sibling()
+}
+
+check :: proc(x: i32) -> bool {
+    if x > 0 {
+        return true
+    }
+    return false
+}
+
+through_failing :: proc() -> bool {
+    return check(1)
+}
+`
+
+@(private = "file")
+IMPORTED_HELPERS :: `package ui
+
+active :: proc() -> bool {
+    return current > 0
+}
+`
+
+@(private = "file")
+IMPORTED_APP :: `package main
+
+import "../ui"
+
+main :: proc() {
+    ui.through_sibling()
+    ui.through_group()
+    ui.through_chain()
+    ui.through_failing()
+}
+`
+
+@(test)
+a_proc_in_an_imported_package_is_judged_by_the_procs_it_returns :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(
+        t,
+        {
+            {path = "ui/ui.odin", text = IMPORTED_SOURCE},
+            {path = "ui/helpers.odin", text = IMPORTED_HELPERS},
+            {path = "app/main.odin", text = IMPORTED_APP},
+        },
+    )
+    want := []string {
+        "app/main.odin:9:5 `ui.through_failing` returns a `bool` that this call drops",
+    }
+    got := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}
+
+@(private = "file")
+PREDICATE_SOURCE :: `package fx
+
+accept :: proc(n: ^i32) -> bool {
+    if n^ < 0 {
+        return false
+    }
+    n^ += 1
+    return true
+}
+
+reader_accept :: proc(n: ^i32) -> bool {
+    if n^ < 0 {
+        return false
+    }
+    n^ += 1
+    return true
+}
+
+is_ready :: proc(n: i32) -> bool {
+    if n < 0 {
+        return false
+    }
+    return true
+}
+
+has_room :: proc(n: i32) -> bool {
+    if n < 0 {
+        return false
+    }
+    return true
+}
+
+load :: proc(n: ^i32) -> bool {
+    if n^ < 0 {
+        return false
+    }
+    n^ += 1
+    return true
+}
+
+main :: proc() {
+    n: i32
+    accept(&n)
+    reader_accept(&n)
+    is_ready(n)
+    has_room(n)
+    load(&n)
+}
+`
+
+@(test)
+a_dropped_bool_from_an_accept_or_predicate_named_proc_is_not_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = PREDICATE_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    want := []string{"main.odin:47:5 `load` returns a `bool` that this call drops"}
+    got := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}

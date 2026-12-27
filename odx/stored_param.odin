@@ -18,6 +18,7 @@ Source_Cache :: struct {
     texts:     map[string]string,
     trees:     map[string]^ast.File,
     decls:     map[string]map[u32]^ast.Expr,
+    dirs:      map[string][]string,
     allocator: runtime.Allocator,
 }
 
@@ -31,6 +32,7 @@ new_source_cache :: proc(allocator: runtime.Allocator) -> Source_Cache {
         texts = make(map[string]string, allocator),
         trees = make(map[string]^ast.File, allocator),
         decls = make(map[string]map[u32]^ast.Expr, allocator),
+        dirs = make(map[string][]string, allocator),
         allocator = allocator,
     }
 }
@@ -76,7 +78,11 @@ source_text :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> string
     if file >= u32(len(sem.files)) {
         return ""
     }
-    path := sem.files[file]
+    return source_text_at(sem.files[file], sources)
+}
+
+@(require_results)
+source_text_at :: proc(path: string, sources: ^Source_Cache) -> string {
     if text, cached := sources.texts[path]; cached {
         return text
     }
@@ -87,6 +93,28 @@ source_text :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> string
     }
     sources.texts[strings.clone(path, sources.allocator)] = text
     return text
+}
+
+@(require_results)
+sibling_files :: proc(dir: string, sources: ^Source_Cache) -> []string {
+    if files, cached := sources.dirs[dir]; cached {
+        return files
+    }
+    found := make([dynamic]string, sources.allocator)
+    entries, err := os.read_all_directory_by_path(dir, sources.allocator)
+    if err == nil {
+        for entry in entries {
+            is_source :=
+                entry.type == .Regular &&
+                strings.has_suffix(entry.name, ".odin") &&
+                !strings.has_suffix(entry.name, "_test.odin")
+            if is_source {
+                _, _ = append(&found, entry.fullpath)
+            }
+        }
+    }
+    sources.dirs[strings.clone(dir, sources.allocator)] = found[:]
+    return found[:]
 }
 
 @(require_results)
@@ -214,11 +242,15 @@ source_tree :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> ^ast.F
     if file >= u32(len(sem.files)) {
         return nil
     }
-    path := sem.files[file]
+    return source_tree_at(sem.files[file], sources)
+}
+
+@(require_results)
+source_tree_at :: proc(path: string, sources: ^Source_Cache) -> ^ast.File {
     tree, cached := sources.trees[path]
     if !cached {
         context.allocator = sources.allocator
-        parsed, parse_error := parse_source(source_text(sem, sources, file), sources.allocator)
+        parsed, parse_error := parse_source(source_text_at(path, sources), sources.allocator)
         tree = parsed if parse_error == nil else nil
         sources.trees[strings.clone(path, sources.allocator)] = tree
     }

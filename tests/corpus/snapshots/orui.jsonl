@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":561}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":548}
 {"path":"examples/skinning/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'skinning'"}
 {"path":"examples/skinning/main.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"examples/skinning/main.odin","line":6,"col":1,"rule":"import-order","message":"a base or core import and a vendor import aren't separated by one blank line"}
@@ -8,11 +8,7 @@
 {"path":"examples/skinning/main.odin","line":22,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"examples/skinning/main.odin","line":81,"col":4,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"examples/skinning/main.odin","line":98,"col":80,"rule":"line-length","message":"line is 105 columns wide, over the limit of 100"}
-{"path":"examples/skinning/main.odin","line":107,"col":6,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
-{"path":"examples/skinning/main.odin","line":128,"col":6,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":130,"col":83,"rule":"line-length","message":"line is 494 columns wide, over the limit of 100"}
-{"path":"examples/skinning/main.odin","line":157,"col":7,"rule":"unchecked-error","message":"`button` returns a `bool` that this call drops"}
-{"path":"examples/skinning/main.odin","line":158,"col":7,"rule":"unchecked-error","message":"`button` returns a `bool` that this call drops"}
 {"path":"examples/skinning/main.odin","line":192,"col":95,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
 {"path":"examples/skinning/main.odin","line":202,"col":95,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
 {"path":"examples/text_decoration/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'demo' differs from its directory 'text_decoration'"}
@@ -28,8 +24,6 @@
 {"path":"examples/text_decoration/main.odin","line":24,"col":1,"rule":"proc-length","message":"this procedure has 98 counted lines, over the limit of 70"}
 {"path":"examples/text_decoration/main.odin","line":29,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"examples/text_decoration/main.odin","line":30,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"examples/text_decoration/main.odin","line":89,"col":5,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
-{"path":"examples/text_decoration/main.odin","line":100,"col":5,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
 {"path":"examples/text_decoration/main.odin","line":123,"col":6,"rule":"unchecked-error","message":"`draw_link_decoration` returns a `bool` that this call drops"}
 {"path":"examples/text_decoration/main.odin","line":130,"col":5,"rule":"unchecked-error","message":"`draw_link_underline` returns a `bool` that this call drops"}
 {"path":"examples/text_decoration/main.odin","line":139,"col":1,"rule":"assert-density","message":"`find_all_ranges` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
@@ -519,11 +513,8 @@
 {"path":"test/grid_test.odin","line":371,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/helpers.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
 {"path":"test/helpers.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
-{"path":"test/helpers.odin","line":8,"col":1,"rule":"unused-proc","message":"`expect_f32` is used only by tests"}
 {"path":"test/helpers.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"test/helpers.odin","line":16,"col":1,"rule":"assert-density","message":"`find_element` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
-{"path":"test/helpers.odin","line":16,"col":1,"rule":"unused-proc","message":"`find_element` is used only by tests"}
-{"path":"test/helpers.odin","line":27,"col":1,"rule":"unused-proc","message":"`find_grid_state` is used only by tests"}
 {"path":"test/input_test.odin","line":1,"col":1,"rule":"package-name","message":"package 'orui_test' differs from its directory 'test'"}
 {"path":"test/input_test.odin","line":4,"col":1,"rule":"import-order","message":"a base or core import comes after a relative import"}
 {"path":"test/input_test.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
@@ -552,11 +543,7 @@
 {"path":"test/scroll_layout_test.odin","line":102,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":158,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":159,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/scroll_layout_test.odin","line":164,"col":2,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":176,"col":2,"rule":"unchecked-error","message":"`orui.label` returns a `bool` that this call drops"}
 {"path":"test/scroll_layout_test.odin","line":218,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":219,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":292,"col":9,"rule":"implicit-allocator","message":"`new` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"test/scroll_layout_test.odin","line":293,"col":8,"rule":"implicit-allocator","message":"`free` takes an allocator that this call leaves out, so it uses context.allocator"}
-{"path":"test/scroll_layout_test.odin","line":298,"col":2,"rule":"unchecked-error","message":"`orui.image` returns a `bool` that this call drops"}
-{"path":"test/scroll_layout_test.odin","line":310,"col":2,"rule":"unchecked-error","message":"`orui.image` returns a `bool` that this call drops"}
