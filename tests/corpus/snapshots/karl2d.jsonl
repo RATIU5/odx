@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4393}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4389}
 {"rule":"assert-density","dir":".","count":90}
 {"rule":"assert-density","dir":"examples/audio","count":3}
 {"rule":"assert-density","dir":"examples/audio_bus","count":1}
@@ -472,9 +472,7 @@
 {"rule":"unchecked-error","dir":"platform_bindings/linux/xkbcommon","count":1}
 {"rule":"unchecked-error","dir":"shader_compiler","count":2}
 {"rule":"unchecked-error","dir":"tests/image","count":1}
-{"rule":"unchecked-error","dir":"tests/image_readback","count":1}
-{"rule":"unchecked-error","dir":"tests/memory_leak","count":1}
-{"rule":"unchecked-error","dir":"tests/shader_compiler","count":3}
+{"rule":"unchecked-error","dir":"tests/shader_compiler","count":1}
 {"rule":"unchecked-error","dir":"tools/api_doc_builder","count":1}
 {"rule":"unused-proc","dir":".","count":53}
 {"rule":"unused-proc","dir":"log","count":5}

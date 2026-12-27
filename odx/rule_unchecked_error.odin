@@ -197,7 +197,7 @@ dropped_error_rule :: proc(
             required = true
         }
     }
-    lone_bool := returns_lone_bool(sem, entity) && !always_true(sem, sources, entity, 0)
+    lone_bool := returns_lone_bool(sem, entity) && is_status_proc(sem, sources, entity, 0)
     if (required || lone_bool) && sem.entities[entity].pkg != "runtime" {
         return .Unchecked_Error, true
     }
@@ -205,9 +205,9 @@ dropped_error_rule :: proc(
 }
 
 @(private = "file")
-ALWAYS_TRUE_DEPTH :: 3
+STATUS_DEPTH :: 3
 
-#assert(ALWAYS_TRUE_DEPTH > 0)
+#assert(STATUS_DEPTH > 0)
 
 @(private = "file")
 Return_Scan :: struct {
@@ -216,18 +216,18 @@ Return_Scan :: struct {
     file:    u32,
     depth:   u32,
     returns: u32,
-    escapes: bool,
+    status:  bool,
 }
 
 @(private = "file", require_results)
-always_true :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, depth: u32) -> bool {
-    assert(depth <= ALWAYS_TRUE_DEPTH)
-    if depth >= ALWAYS_TRUE_DEPTH {
-        return false
+is_status_proc :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, depth: u32) -> bool {
+    assert(depth <= STATUS_DEPTH)
+    if depth >= STATUS_DEPTH {
+        return true
     }
     callee, found := find_callee(sem, sources, entity)
     if !found || callee.lit.body == nil {
-        return false
+        return true
     }
     scan := Return_Scan {
         sem     = sem,
@@ -240,7 +240,7 @@ always_true :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32, depth: 
         data  = &scan,
     }
     ast.walk(&visitor, callee.lit.body)
-    return scan.returns > 0 && !scan.escapes
+    return scan.status || scan.returns == 0
 }
 
 @(private = "file")
@@ -253,21 +253,45 @@ scan_returns :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     case ^ast.Proc_Lit:
         return nil
     case ^ast.Or_Return_Expr:
-        scan.escapes = true
+        scan.status = true
+    case ^ast.Assign_Stmt:
+        scan.status ||= any_false(n.rhs) && assigns_names(n.lhs)
+    case ^ast.Value_Decl:
+        scan.status ||= any_false(n.values)
     case ^ast.Return_Stmt:
         scan.returns += 1
-        if len(n.results) != 1 || !returns_true(scan, n.results[0]) {
-            scan.escapes = true
-        }
+        scan.status ||= len(n.results) != 1 || returns_failure(scan, n.results[0])
     }
     return v
 }
 
 @(private = "file", require_results)
-returns_true :: proc(scan: ^Return_Scan, expr: ^ast.Expr) -> bool {
+assigns_names :: proc(exprs: []^ast.Expr) -> bool {
+    for expr in exprs {
+        _, is_ident := expr.derived.(^ast.Ident)
+        if !is_ident {
+            return false
+        }
+    }
+    return len(exprs) > 0
+}
+
+@(private = "file", require_results)
+any_false :: proc(exprs: []^ast.Expr) -> bool {
+    for expr in exprs {
+        ident, is_ident := expr.derived.(^ast.Ident)
+        if is_ident && ident.name == "false" {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+returns_failure :: proc(scan: ^Return_Scan, expr: ^ast.Expr) -> bool {
     ident, is_ident := expr.derived.(^ast.Ident)
     if is_ident {
-        return ident.name == "true"
+        return ident.name == "false"
     }
     call, is_call := expr.derived.(^ast.Call_Expr)
     if !is_call {
@@ -283,10 +307,17 @@ returns_true :: proc(scan: ^Return_Scan, expr: ^ast.Expr) -> bool {
         return false
     }
     entity, resolved := resolve_at(scan.sem, scan.file, offset)
-    if !resolved || entity_kind(scan.sem, entity) != .Procedure {
+    if !resolved {
+        return true
+    }
+    kind := entity_kind(scan.sem, entity)
+    if kind == .Group {
         return false
     }
-    return always_true(scan.sem, scan.sources, entity, scan.depth + 1)
+    if kind != .Procedure {
+        return true
+    }
+    return is_status_proc(scan.sem, scan.sources, entity, scan.depth + 1)
 }
 
 @(private = "file", require_results)

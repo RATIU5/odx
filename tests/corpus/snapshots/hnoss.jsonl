@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4396}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4238}
 {"rule":"assert-density","dir":".","count":1}
 {"rule":"assert-density","dir":"anim","count":3}
 {"rule":"assert-density","dir":"backend","count":7}
@@ -604,7 +604,7 @@
 {"rule":"unchecked-error","dir":"examples/w_code_view","count":3}
 {"rule":"unchecked-error","dir":"examples/w_diff","count":1}
 {"rule":"unchecked-error","dir":"examples/w_file_picker","count":1}
-{"rule":"unchecked-error","dir":"examples/w_form","count":5}
+{"rule":"unchecked-error","dir":"examples/w_form","count":4}
 {"rule":"unchecked-error","dir":"examples/w_gauge","count":1}
 {"rule":"unchecked-error","dir":"examples/w_heatmap","count":1}
 {"rule":"unchecked-error","dir":"examples/w_image","count":1}
@@ -634,8 +634,8 @@
 {"rule":"unchecked-error","dir":"examples/w_tree","count":2}
 {"rule":"unchecked-error","dir":"examples/w_virtual","count":3}
 {"rule":"unchecked-error","dir":"input","count":2}
-{"rule":"unchecked-error","dir":"tests","count":408}
-{"rule":"unchecked-error","dir":"widgets","count":26}
+{"rule":"unchecked-error","dir":"tests","count":252}
+{"rule":"unchecked-error","dir":"widgets","count":25}
 {"rule":"unused-proc","dir":".","count":5}
 {"rule":"unused-proc","dir":"layout","count":2}
 {"rule":"unused-proc","dir":"style","count":2}
