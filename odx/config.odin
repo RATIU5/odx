@@ -453,7 +453,12 @@ Json_Reader :: struct {
     data:      string,
     tokenizer: json.Tokenizer,
     token:     json.Token,
+    depth:     u32,
 }
+
+JSON_DEPTH_LIMIT :: 128
+
+#assert(JSON_DEPTH_LIMIT > 0)
 
 // Reads one strict JSON document with `core:encoding/json`'s tokenizer. Its parser accepts trailing
 // commas, trailing text and tokens the tokenizer flagged, even under `.JSON`. Allocates with
@@ -512,10 +517,15 @@ expected :: proc(r: ^Json_Reader, what: string) -> Syntax_Error {
     return {i64(r.token.offset), what}
 }
 
-// odx:ignore no-recursion JSON values nest; depth is bounded by the file
+// odx:ignore no-recursion JSON values nest; depth is bounded by JSON_DEPTH_LIMIT
 @(private = "file", require_results)
 read_value :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     token := r.token
+    r.depth += 1
+    defer r.depth -= 1
+    if r.depth > JSON_DEPTH_LIMIT {
+        return nil, Syntax_Error{i64(token.offset), "nested too deeply"}
+    }
     #partial switch token.kind {
     case .Open_Brace:
         return read_object(r)
@@ -546,7 +556,7 @@ read_value :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Err
     return
 }
 
-// odx:ignore no-recursion JSON values nest; depth is bounded by the file
+// odx:ignore no-recursion JSON values nest; depth is bounded by JSON_DEPTH_LIMIT
 @(private = "file", require_results)
 read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     object := make(Json_Object, context.allocator)
@@ -595,7 +605,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
     }
 }
 
-// odx:ignore no-recursion JSON values nest; depth is bounded by the file
+// odx:ignore no-recursion JSON values nest; depth is bounded by JSON_DEPTH_LIMIT
 @(private = "file", require_results)
 read_array :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     array := make(Json_Array, context.allocator)

@@ -2,6 +2,7 @@ package odx
 
 import "core:fmt"
 import "core:os"
+import "core:strings"
 import "core:testing"
 
 PIN :: "dev-2026-12-nightly:709b1cf"
@@ -319,4 +320,69 @@ parse_config_reads_require_sanitizer_as_a_boolean_that_defaults_to_false :: proc
             testing.expect_value(t, errors[0].message, "'require_sanitizer' must be true or false")
         }
     }
+}
+
+@(test)
+parse_config_stops_nesting_past_the_json_depth_limit :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    prefix := `{"version": 1, "x": `
+    for depth in ([]i32{1, JSON_DEPTH_LIMIT - 1}) {
+        text := strings.concatenate(
+            {
+                prefix,
+                strings.repeat("[", int(depth), context.allocator),
+                strings.repeat("]", int(depth), context.allocator),
+                "}",
+            },
+            context.allocator,
+        )
+        _, errors := parse_config(text, ".", context.allocator)
+        for e in errors {
+            testing.expectf(
+                t,
+                !strings.contains(e.message, "nested too deeply"),
+                "depth %d: %q",
+                depth,
+                e.message,
+            )
+        }
+    }
+    over := JSON_DEPTH_LIMIT
+    text := strings.concatenate(
+        {
+            prefix,
+            strings.repeat("[", over, context.allocator),
+            strings.repeat("]", over, context.allocator),
+            "}",
+        },
+        context.allocator,
+    )
+    _, errors := parse_config(text, ".", context.allocator)
+    want := fmt.aprintf(
+        "odx.json:1:%d: not strict JSON: nested too deeply",
+        len(prefix) + JSON_DEPTH_LIMIT,
+        allocator = context.allocator,
+    )
+    testing.expectf(
+        t,
+        len(errors) == 1 && errors[0].message == want,
+        "got %v, want %q",
+        errors,
+        want,
+    )
+    objects := strings.concatenate(
+        {
+            strings.repeat(`{"a":`, over, context.allocator),
+            "1",
+            strings.repeat("}", over, context.allocator),
+        },
+        context.allocator,
+    )
+    _, object_errors := parse_config(objects, ".", context.allocator)
+    testing.expectf(
+        t,
+        len(object_errors) == 1 && strings.contains(object_errors[0].message, "nested too deeply"),
+        "objects: got %v",
+        object_errors,
+    )
 }
