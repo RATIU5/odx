@@ -16,7 +16,7 @@
 {"path":"scripts/check_test_hygiene.odin","line":155,"col":61,"rule":"one-line-block","message":"this block opens and closes on one line"}
 {"path":"scripts/check_test_hygiene.odin","line":159,"col":49,"rule":"raw-int-width","message":"`int` changes width with the target"}
 {"path":"scripts/check_test_hygiene.odin","line":160,"col":49,"rule":"one-line-block","message":"this block opens and closes on one line"}
-{"path":"scripts/check_test_hygiene.odin","line":182,"col":28,"rule":"resource-defer","message":"`violations` holds memory from `make` that nothing frees"}
+{"path":"scripts/check_test_hygiene.odin","line":182,"col":28,"rule":"resource-defer","message":"`violations` holds memory from `make` that is freed without `defer`"}
 {"path":"scripts/check_test_hygiene.odin","line":184,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"scripts/check_test_hygiene.odin","line":189,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
 {"path":"scripts/check_test_hygiene.odin","line":194,"col":2,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}

@@ -287,14 +287,16 @@ find_release :: proc(
             if entity_kind(sem, entity) != .Procedure {
                 continue
             }
-            if item.arg_count == 0 && frees(sem.entities[entity]) {
+            direct := item.arg_count == 0 && frees(sem.entities[entity])
+            if !direct && param_is_stored(sem, sources, entity, item.arg_count, item.text) {
+                return .Done
+            }
+            if direct || param_is_deleted(sem, sources, entity, item.arg_count, item.text) {
                 if .Deferred in item.flags {
                     freed_in_defer = true
                 } else {
                     release = .Not_Deferred
                 }
-            } else if param_is_stored(sem, sources, entity, item.arg_count, item.text) {
-                return .Done
             }
         case:
         }

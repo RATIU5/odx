@@ -133,6 +133,61 @@ param_is_stored :: proc(
     return name != "" && follow_param(sem, sources, {first, name}, false)
 }
 
+@(private = "file")
+Delete_Search :: struct {
+    name:    string,
+    deleted: bool,
+}
+
+@(require_results)
+param_is_deleted :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    entity: u32,
+    index: u32,
+    label: string,
+) -> bool {
+    first, found := find_callee(sem, sources, entity)
+    if !found || first.lit.body == nil {
+        return false
+    }
+    name := param_name(first, index, label)
+    if name == "" {
+        return false
+    }
+    search := Delete_Search {
+        name = name,
+    }
+    visitor := ast.Visitor {
+        visit = find_delete,
+        data  = &search,
+    }
+    ast.walk(&visitor, first.lit.body)
+    return search.deleted
+}
+
+@(private = "file")
+find_delete :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    search := (^Delete_Search)(v.data)
+    #partial switch n in node.derived {
+    case ^ast.Proc_Lit:
+        return nil
+    case ^ast.Call_Expr:
+        name := callee_name(n.expr)
+        if (name == "delete" || name == "free") && len(n.args) > 0 {
+            target := n.args[0]
+            if pair, named := target.derived.(^ast.Field_Value); named {
+                target = pair.value
+            }
+            search.deleted ||= roots_in(target, {search.name})
+        }
+    }
+    return v
+}
+
 @(require_results)
 param_may_be_released :: proc(
     sem: Semantics,

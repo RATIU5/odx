@@ -1139,6 +1139,11 @@ add_sent :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
         if pair, named := arg.derived.(^ast.Field_Value); named {
             value, label = pair.value, text_of(low.ir.source, pair.field)
         }
+        if taken, is_taken := value.derived.(^ast.Unary_Expr); is_taken && taken.op.kind == .And {
+            if ident := as_ident(taken.expr); ident != nil {
+                add_item(low, .Sent_Ident, call, ident.name, label, u32(i), flags)
+            }
+        }
         clear(&low.stack)
         _, _ = append(&low.stack, value)
         for len(low.stack) > 0 {
