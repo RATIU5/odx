@@ -7,6 +7,10 @@ import "core:strings"
 import "core:unicode"
 
 @(private = "file")
+PARTIAL_INDEX_DEPTH_MAX :: 8
+#assert(PARTIAL_INDEX_DEPTH_MAX > 0)
+
+@(private = "file")
 Partial_Type :: struct {
     is_union: bool,
     variants: []string,
@@ -110,7 +114,7 @@ check_partial_switch :: proc(
         return
     }
     name := strings.trim_left(text, "^")
-    declared, found := declared_variants(scan, name)
+    declared, found := declared_variants(scan, name, block, by_type)
     if !found || declared.is_union != by_type {
         return
     }
@@ -165,6 +169,15 @@ subject_type_text :: proc(scan: ^Partial_Scan, expr: ^ast.Expr) -> (string, bool
     if deref, is_deref := subject.derived.(^ast.Deref_Expr); is_deref {
         subject = ast.unparen_expr(deref.expr)
     }
+    indexed: i32
+    for _ in 0 ..< PARTIAL_INDEX_DEPTH_MAX {
+        index, is_index := subject.derived.(^ast.Index_Expr)
+        if !is_index {
+            break
+        }
+        subject = ast.unparen_expr(index.expr)
+        indexed += 1
+    }
     entity := NO_SEMANTIC
     resolved := false
     #partial switch e in subject.derived {
@@ -181,7 +194,7 @@ subject_type_text :: proc(scan: ^Partial_Scan, expr: ^ast.Expr) -> (string, bool
         if len(results) != 1 {
             return "", false
         }
-        return results[0], true
+        return element_after(results[0], indexed)
     }
     if !resolved {
         return "", false
@@ -190,11 +203,46 @@ subject_type_text :: proc(scan: ^Partial_Scan, expr: ^ast.Expr) -> (string, bool
     if !typed {
         return "", false
     }
-    return scan.sem.types[type].text, true
+    return element_after(scan.sem.types[type].text, indexed)
 }
 
 @(private = "file", require_results)
-declared_variants :: proc(scan: ^Partial_Scan, name: string) -> (Partial_Type, bool) {
+element_after :: proc(text: string, indexed: i32) -> (string, bool) {
+    assert(indexed >= 0)
+    element := text
+    for _ in 0 ..< indexed {
+        element = strings.trim_left(element, "^")
+        open := strings.index_byte(element, '[')
+        if open < 0 || !(open == 0 || element[:open] == "map") {
+            return "", false
+        }
+        depth: i32
+        close := -1
+        for r, i in element[open:] {
+            depth += i32(r == '[') - i32(r == ']')
+            if depth == 0 {
+                close = open + i
+                break
+            }
+        }
+        if close < 0 {
+            return "", false
+        }
+        element = element[close + 1:]
+    }
+    return element, element != ""
+}
+
+@(private = "file", require_results)
+declared_variants :: proc(
+    scan: ^Partial_Scan,
+    name: string,
+    block: ^ast.Block_Stmt,
+    by_type: bool,
+) -> (
+    Partial_Type,
+    bool,
+) {
     if !scan.indexed {
         index_partial_types(scan)
     }
@@ -204,25 +252,60 @@ declared_variants :: proc(scan: ^Partial_Scan, name: string) -> (Partial_Type, b
     }
     assert(len(candidates) > 0)
     first := scan.sem.types[scan.sem.entities[candidates[0]].type].text
+    survivors := candidates[:]
     for candidate in candidates {
+        if scan.sem.types[scan.sem.entities[candidate].type].text != first {
+            survivors = covering_candidates(scan, candidates[:], block, by_type)
+            break
+        }
+    }
+    if len(survivors) == 0 {
+        return {}, false
+    }
+    chosen := scan.sem.types[scan.sem.entities[survivors[0]].type].text
+    for candidate in survivors {
         e := scan.sem.entities[candidate]
         if !strings.has_prefix(scan.sem.files[e.file], scan.prefix) {
             return {}, false
         }
-        if scan.sem.types[e.type].text != first {
+        if scan.sem.types[e.type].text != chosen {
             return {}, false
         }
     }
+    declared := partial_type_of(scan, chosen)
+    return declared, len(declared.variants) > 0
+}
+
+@(private = "file", require_results)
+covering_candidates :: proc(
+    scan: ^Partial_Scan,
+    candidates: []u32,
+    block: ^ast.Block_Stmt,
+    by_type: bool,
+) -> []u32 {
+    kept := make([dynamic]u32, scan.sources.allocator)
+    for candidate in candidates {
+        declared := partial_type_of(scan, scan.sem.types[scan.sem.entities[candidate].type].text)
+        _, exact := handled_variants(scan, block, declared)
+        if exact && declared.is_union == by_type {
+            _, _ = append(&kept, candidate)
+        }
+    }
+    return kept[:]
+}
+
+@(private = "file", require_results)
+partial_type_of :: proc(scan: ^Partial_Scan, text: string) -> Partial_Type {
     allocator := scan.sources.allocator
     declared := Partial_Type {
-        is_union = strings.has_prefix(first, "union"),
-        variants = split_variants(first, allocator),
+        is_union = strings.has_prefix(text, "union"),
+        variants = split_variants(text, allocator),
     }
     declared.keys = make([]string, len(declared.variants), allocator)
     for variant, i in declared.variants {
         declared.keys[i] = variant_key(variant, allocator)
     }
-    return declared, len(declared.variants) > 0
+    return declared
 }
 
 @(private = "file")
