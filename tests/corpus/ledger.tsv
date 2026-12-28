@@ -336,3 +336,34 @@ name-case	runic	held-out	name-case|text/tables.odin|package-level literal variab
 name-case	runic	held-out	name-case|text/tables.odin|enum member 'SignWriting' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 partial-switch	runic	held-out	partial-switch|text/joining.odin|`#partial switch` on `Joining_Form` leaves out 3 of 5 varian|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 partial-switch	runic	held-out	partial-switch|text/joining.odin|`#partial switch` on `Joining_Form` leaves out 3 of 5 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/er/parser.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/er/parser.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/er/parser.odin|this loop has no bound|3	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/er/parser.odin|this loop has no bound|4	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|4	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|5	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|3	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/venn/lexer.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/common/scan.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/treeview/parser.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/treeview/parser.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/block/lexer.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	orui	held-out	loop-bound|src/text.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|geom/geom_test.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|geom/geom_test.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|examples/debugdraw/debugdraw_example.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|examples/hot_simple/hot_simple_example.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|examples/imgui/imgui_example.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|bvh/bvh.odin|this loop has no bound|4	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|bvh/bvh.odin|this loop has no bound|3	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|bvh/bvh.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|bvh/bvh.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/grapheme_test.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/linebreak_test.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/linebreak_test.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/bidi_rules.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/grapheme.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/grapheme.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/word_test.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
