@@ -22,8 +22,8 @@ g :: proc() -> (i64, Error) {
     return 0, nil
 }
 
-h :: proc() -> bool {
-    return true
+h :: proc() -> (ok: bool) {
+    return
 }
 
 forwarded :: proc() -> Error {

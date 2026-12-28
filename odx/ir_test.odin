@@ -18,7 +18,7 @@ parse_unchecked :: proc(source: string) -> ^ast.File {
     p := parser.default_parser()
     p.warn = nil
     p.err = proc(pos: tokenizer.Pos, message: string, args: ..any) {}
-    parser.parse_file(&p, file)
+    _ = parser.parse_file(&p, file)
     return file
 }
 
@@ -209,11 +209,11 @@ decls_in_every_branch_of_a_file_level_when_are_file_level_decls :: proc(t: ^test
     ir := lower_source(
         `package a
 
-when A {
+when A > 0 {
     @(test)
     f :: proc(t: ^T) {}
-} else when B {
-    when C {
+} else when B > 0 {
+    when C > 0 {
         S :: struct {}
     }
 } else {
@@ -1424,4 +1424,22 @@ f :: proc() {
         }
     }
     testing.expect(t, found)
+}
+
+destroy_ir_file :: proc(ir: ^IR_File) {
+    delete(ir.decls)
+    delete(ir.members)
+    delete(ir.items)
+    delete(ir.imports)
+    delete(ir.comments)
+    delete(ir.writes)
+    delete(ir.made)
+    delete(ir.copies)
+    delete(ir.type_uses)
+    delete(ir.names)
+    delete(ir.constants)
+    delete(ir.mentions)
+    delete(ir.callbacks)
+    delete(ir.procs)
+    ir^ = {}
 }

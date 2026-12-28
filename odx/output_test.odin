@@ -267,6 +267,9 @@ text_error_prints_no_result :: proc(t: ^testing.T) {
     testing.expect_value(t, strings.to_string(w.err), "odx: error: odin-missing: no odin\n")
 }
 
+FIX_LINE_LENGTH :: `"Break the line to fit 100 columns; an ignore with a reason is the exception."`
+FIX_ODIN :: `"Fix the compiler error or warning that the message quotes."`
+
 @(test)
 json_prints_one_document :: proc(t: ^testing.T) {
     result := sample_result()
@@ -281,8 +284,13 @@ json_prints_one_document :: proc(t: ^testing.T) {
         strings.to_string(w.out),
         `{"version":1,"findings":[` +
         `{"path":"a/b.odin","line":3,"col":7,"rule":"line-length",` +
-        `"message":"line is 120 \"wide\""},` +
-        `{"path":"p/q.odin","line":1,"col":1,"rule":"odin","message":"held","held_back":true}],` +
+        `"message":"line is 120 \"wide\"","fix":` +
+        FIX_LINE_LENGTH +
+        `},` +
+        `{"path":"p/q.odin","line":1,"col":1,"rule":"odin","message":"held","held_back":true,` +
+        `"fix":` +
+        FIX_ODIN +
+        `}],` +
         `"errors":[],` +
         `"summary":{"findings":1,"ignored":2,"pending":1,"skipped":3,"rules":1,"release":"` +
         RELEASE +
@@ -366,7 +374,10 @@ json_escapes_control_characters :: proc(t: ^testing.T) {
         t,
         strings.contains(
             strings.to_string(w.out),
-            `{"path":"a\\b.odin","line":1,"col":1,"rule":"odin","message":"tab\tnl\nbell\u0001"}`,
+            `{"path":"a\\b.odin","line":1,"col":1,"rule":"odin",` +
+            `"message":"tab\tnl\nbell\u0001","fix":` +
+            FIX_ODIN +
+            `}`,
         ),
         strings.to_string(w.out),
     )
@@ -722,7 +733,7 @@ max_findings_note_follows_the_run_notes_and_hides_the_notes_of_cut_findings :: p
 }
 
 @(test)
-help_names_every_command_and_exit_code_in_under_49_lines :: proc(t: ^testing.T) {
+help_names_every_command_and_exit_code_in_under_50_lines :: proc(t: ^testing.T) {
     wanted := []string {
         "odx check",
         "odx test",
@@ -747,7 +758,7 @@ help_names_every_command_and_exit_code_in_under_49_lines :: proc(t: ^testing.T) 
         testing.expectf(t, !strings.contains(HELP, unwanted), "the help text names %q", unwanted)
     }
     testing.expect(t, strings.has_suffix(HELP, "\n"), "the help text must end its last line")
-    testing.expect(t, strings.count(HELP, "\n") < 49, "the help text must stay under 49 lines")
+    testing.expect(t, strings.count(HELP, "\n") < 50, "the help text must stay under 50 lines")
 }
 
 @(test)
@@ -767,7 +778,7 @@ help_lists_every_error_code_in_enum_order :: proc(t: ^testing.T) {
 version_line_names_the_release_the_rule_set_and_the_compiler :: proc(t: ^testing.T) {
     line := version_line(context.allocator)
     defer delete(line, context.allocator)
-    testing.expect_value(t, line, "odx 0.6.0, rule set 4, odin dev-2026-12-nightly:709b1cf\n")
+    testing.expect_value(t, line, "odx 0.7.0, rule set 1, odin dev-2026-12-nightly:709b1cf\n")
 }
 
 MUTED_ROOT_LINE :: "odx: .: compile errors hide this package's other findings\n"
@@ -991,5 +1002,170 @@ rules_output_prints_every_rule_as_json_in_enum_order :: proc(t: ^testing.T) {
             info.fix,
         )
         testing.expectf(t, strings.contains(text, object), "the JSON lacks %s", object)
+    }
+}
+
+@(test)
+color_needs_a_terminal_enabled_color_and_human_text :: proc(t: ^testing.T) {
+    cases := []struct {
+        is_terminal, enabled, human, want: bool,
+    } {
+        {true, true, true, true},
+        {false, true, true, false},
+        {true, false, true, false},
+        {true, true, false, false},
+        {false, false, false, false},
+    }
+    for c in cases {
+        got := use_color(c.is_terminal, c.enabled, c.human)
+        testing.expectf(t, got == c.want, "%v: got %v, want %v", c, got, c.want)
+    }
+}
+
+@(test)
+write_styled_wraps_the_text_only_when_enabled :: proc(t: ^testing.T) {
+    TEXT :: "a\\b \e[31m \"x\" %s"
+    cases := []struct {
+        enabled: bool,
+        style:   Style,
+        want:    string,
+    } {
+        {false, .Bold, TEXT},
+        {true, .Bold, "\e[1m" + TEXT + "\e[0m"},
+        {true, .Dim, "\e[2m" + TEXT + "\e[0m"},
+        {true, .Red, "\e[31m" + TEXT + "\e[0m"},
+        {true, .Green, "\e[32m" + TEXT + "\e[0m"},
+        {true, .Yellow, "\e[33m" + TEXT + "\e[0m"},
+    }
+    for c in cases {
+        b := strings.builder_make(context.allocator)
+        defer strings.builder_destroy(&b)
+        write_styled(&b, c.enabled, c.style, TEXT)
+        testing.expect_value(t, strings.to_string(b), c.want)
+    }
+}
+
+strip_escapes :: proc(s: string) -> string {
+    b := strings.builder_make(context.temp_allocator)
+    i := 0
+    for i < len(s) {
+        if s[i] == 0x1b && i + 1 < len(s) && s[i + 1] == '[' {
+            for i < len(s) && s[i] != 'm' {
+                i += 1
+            }
+            i += 1
+            continue
+        }
+        _, _ = strings.write_byte(&b, s[i])
+        i += 1
+    }
+    return strings.to_string(b)
+}
+
+@(test)
+a_styled_line_resets_before_its_own_newline :: proc(t: ^testing.T) {
+    b := strings.builder_make(context.temp_allocator)
+    write_styled(&b, true, .Dim, "odx: note\n")
+    testing.expect_value(t, strings.to_string(b), "\e[2modx: note\e[0m\n")
+}
+
+@(test)
+colored_text_output_keeps_the_plain_visible_text :: proc(t: ^testing.T) {
+    result := sample_result()
+    defer delete(result.findings)
+    _, _ = append(&result.errors, Error{.Usage, "bad"})
+    defer delete(result.errors)
+    _, _ = append(&result.notes, Note{text = "odx: a note"})
+    defer delete(result.notes)
+
+    plain: Written
+    colored: Written
+    defer destroy_written(&plain)
+    defer destroy_written(&colored)
+    cmd := Check_Command {
+        pending = true,
+    }
+    write_to_builders(t, &plain, result, cmd)
+    _, _ = strings.builder_init(&colored.out, context.allocator)
+    _, _ = strings.builder_init(&colored.err, context.allocator)
+    err := write_result(
+        strings.to_writer(&colored.out),
+        strings.to_writer(&colored.err),
+        result,
+        cmd,
+        Color{out = true, err = true},
+    )
+    testing.expect_value(t, err, nil)
+
+    testing.expect(
+        t,
+        strings.contains(strings.to_string(colored.err), "\e[31modx: error: usage: bad\e[0m\n"),
+    )
+    testing.expect_value(
+        t,
+        strip_escapes(strings.to_string(colored.out)),
+        strings.to_string(plain.out),
+    )
+    testing.expect_value(
+        t,
+        strip_escapes(strings.to_string(colored.err)),
+        strings.to_string(plain.err),
+    )
+}
+
+@(test)
+colored_findings_style_location_rule_and_summary :: proc(t: ^testing.T) {
+    findings := Finding {
+        path    = "a.odin",
+        line    = 3,
+        col     = 7,
+        rule    = .Line_Length,
+        message = "m",
+    }
+    b := strings.builder_make(context.allocator)
+    defer strings.builder_destroy(&b)
+    render_finding_text(&b, findings, true)
+    testing.expect_value(
+        t,
+        strings.to_string(b),
+        "\e[1ma.odin:3:7\e[0m: \e[33mline-length\e[0m: m\n",
+    )
+
+    clean: Result
+    clean.rule_set = 1
+    clean.odin = "dev-x"
+    w: Written
+    defer destroy_written(&w)
+    _, _ = strings.builder_init(&w.out, context.allocator)
+    _, _ = strings.builder_init(&w.err, context.allocator)
+    io_err := write_result(
+        strings.to_writer(&w.out),
+        strings.to_writer(&w.err),
+        clean,
+        {},
+        Color{out = true},
+    )
+    testing.expect_value(t, io_err, nil)
+    testing.expect(t, strings.has_prefix(strings.to_string(w.out), "\e[32modx: 0 findings"))
+}
+
+@(test)
+json_and_sarif_never_carry_escapes_even_with_color_requested :: proc(t: ^testing.T) {
+    result := sample_result()
+    defer delete(result.findings)
+    for cmd in ([]Check_Command{{json = true}, {sarif = true}}) {
+        w: Written
+        defer destroy_written(&w)
+        _, _ = strings.builder_init(&w.out, context.allocator)
+        _, _ = strings.builder_init(&w.err, context.allocator)
+        err := write_result(
+            strings.to_writer(&w.out),
+            strings.to_writer(&w.err),
+            result,
+            cmd,
+            Color{out = false, err = false},
+        )
+        testing.expect_value(t, err, nil)
+        testing.expect(t, !strings.contains(strings.to_string(w.out), "\e["))
     }
 }

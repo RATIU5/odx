@@ -1,0 +1,13 @@
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":33}
+{"rule":"format","dir":".","count":1}
+{"rule":"format","dir":"example","count":1}
+{"rule":"implicit-allocator","dir":".","count":3}
+{"rule":"import-alias","dir":"example","count":1}
+{"rule":"line-length","dir":".","count":1}
+{"rule":"line-length","dir":"example","count":2}
+{"rule":"name-case","dir":".","count":3}
+{"rule":"name-case","dir":"example","count":3}
+{"rule":"proc-length","dir":".","count":1}
+{"rule":"raw-int-width","dir":".","count":1}
+{"rule":"unchecked-allocator-error","dir":".","count":15}
+{"rule":"unchecked-error","dir":".","count":1}

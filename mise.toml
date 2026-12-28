@@ -28,7 +28,7 @@ run = "$OUT/odx"
 [tasks.test]
 description = "Run the tests"
 alias = "t"
-run = "mkdir -p $OUT && odin test odx $ODIN_VET -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -out:$OUT/odx_test && odin test tests/runner $ODIN_VET -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -out:$OUT/runner_test"
+run = "mkdir -p $OUT && odin test odx $ODIN_VET -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -out:$OUT/odx_test && odin test tests/runner $ODIN_VET -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -out:$OUT/runner_test && odin test tests/corpus/normalize $ODIN_VET -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -out:$OUT/normalize_test && odin test tests/corpus/ledger $ODIN_VET -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -out:$OUT/ledger_test"
 
 [tasks.golden]
 description = "Run the golden cases against the built binary"
@@ -61,7 +61,22 @@ run = "$OUT/fixture-fmt"
 description = "Format the Odin sources with the vendored printer, which is left as upstream wrote it"
 alias = "f"
 depends = ["build-fixture-fmt"]
-run = "$OUT/fixture-fmt odx tests/runner tests/selection tests/fixture_fmt"
+run = "$OUT/fixture-fmt odx tests/runner tests/selection tests/fixture_fmt tests/corpus/normalize tests/corpus/ledger"
+
+[tasks.corpus]
+description = "Run odx over the pinned corpus projects and diff against tests/corpus/snapshots; the first run clones them, and `-- --update` rewrites the snapshots"
+depends = ["build"]
+run = "mkdir -p $OUT && odin build tests/corpus/normalize -out:$OUT/normalize $ODIN_VET && tests/corpus/rubric.sh --check && tests/corpus/run.sh"
+
+[tasks.corpus-sample]
+description = "Print the review sample for the precision record; arguments are role, rule or -, limit and seed"
+depends = ["build"]
+run = "mkdir -p $OUT && odin build tests/corpus/ledger -out:$OUT/ledger $ODIN_VET && tests/corpus/sample.sh"
+
+[tasks.corpus-precision]
+description = "Print each rule's held-out precision from tests/corpus/ledger.tsv"
+depends = ["build"]
+run = "mkdir -p $OUT && odin build tests/corpus/ledger -out:$OUT/ledger $ODIN_VET && tests/corpus/precision.sh"
 
 [tasks.e2e]
 description = "Follow the README with the release build and the pinned odinfmt; the first run clones OLS and builds odinfmt"

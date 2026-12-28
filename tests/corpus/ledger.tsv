@@ -1,0 +1,369 @@
+# rule	project	role	key	verdict	reviewer	compiler	release	date
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/journey/db.odin|`get_actors` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/shared/ordered.odin|`ordered_clear` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/mindmap/parser.odin|`tokenize` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/treeview/parser.odin|`indentation_value` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/shared/dump.odin|`dump_steps` is used only by tests|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/shared/dump.odin|`dump_value` is used only by tests|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagram.odin|`supports` is used only by tests|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/kanban/parser.odin|`tokenize` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/block/layout.odin|`cell` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/shared/text_measurer.odin|`forget_text_widths` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/flowchart/db.odin|`make_uniq` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/sequence/lexer.odin|`line_run_of` is used only by tests|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/railroad/db.odin|`get_rule` is used only by tests|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/shared/detect.odin|`detect` is used only by tests|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	markdown-preview	held-out	unused-proc|markdown-core/pkg/diagram/diagrams/flowchart/db.odin|`exists` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	no_gfx_api	held-out	unused-proc|examples/third_party/dear_imgui/odin-imgui/imgui.odin|`CHECKVERSION` is never used|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	orui	held-out	unused-proc|test/helpers.odin|`expect_f32` is used only by tests|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	orui	held-out	unused-proc|test/helpers.odin|`find_grid_state` is used only by tests|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	orui	held-out	unused-proc|test/helpers.odin|`find_element` is used only by tests|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_overlap.odin|`test_aabb_vs_aabb` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_dist.odin|`dist_plane` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|bvh/bvh.odin|`build_mean_sah` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_dist.odin|`dist_aabb` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|bvh/bvh.odin|`build_sah` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|coll/coll.odin|`add_mesh_shape` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_dist.odin|`dist_cylinder` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|bvh/bvh.odin|`calc_height` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_dist.odin|`dist_obb` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_sweep.odin|`sweep_point_vs_cylinder` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|coll/coll.odin|`shutdown` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_dist.odin|`dist_triangle` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_closest.odin|`closest_point_sphere` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|geom/geom_sweep.odin|`sweep_point_vs_aabb_simd` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unused-proc	ravn	held-out	unused-proc|debugdraw/debugdraw_3d.odin|`box_line` is never used|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/pkg/diagram/layout/layered.odin|`sort_rank` returns a `bool` that this call drops|2	real	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/pkg/diagram/layout/layered.odin|`sort_rank` returns a `bool` that this call drops|1	real	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/pkg/diagram/diagrams/git/parser.odin|`common.reader_accept` returns a `bool` that this call drops|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/pkg/diagram/diagrams/radar/parser.odin|`common.reader_accept` returns a `bool` that this call drops|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/pkg/diagram/diagrams/radar/parser.odin|`common.reader_accept` returns a `bool` that this call drops|2	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/src/history/history_test.odin|`take_back` returns a `bool` that this call drops|13	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/src/history/history_test.odin|`take_back` returns a `bool` that this call drops|12	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/src/history/history_test.odin|`take_back` returns a `bool` that this call drops|11	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/src/history/history_test.odin|`take_back` returns a `bool` that this call drops|10	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/src/history/history_test.odin|`take_back` returns a `bool` that this call drops|16	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/src/history/history_test.odin|`take_back` returns a `bool` that this call drops|15	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	markdown-preview	held-out	unchecked-error|markdown-core/src/history/history_test.odin|`take_back` returns a `bool` that this call drops|14	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|examples/text_decoration/main.odin|`orui.label` returns a `bool` that this call drops|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|examples/text_decoration/main.odin|`orui.label` returns a `bool` that this call drops|2	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|src/input.odin|`delete_range` returns a `bool` that this call drops|4	real	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|src/input.odin|`delete_range` returns a `bool` that this call drops|3	real	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|src/input.odin|`delete_range` returns a `bool` that this call drops|2	real	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|src/input.odin|`delete_range` returns a `bool` that this call drops|1	real	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|examples/text_decoration/main.odin|`draw_link_decoration` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|test/scroll_layout_test.odin|`orui.label` returns a `bool` that this call drops|2	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|test/scroll_layout_test.odin|`orui.label` returns a `bool` that this call drops|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|examples/skinning/main.odin|`button` returns a `bool` that this call drops|2	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|examples/skinning/main.odin|`button` returns a `bool` that this call drops|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	orui	held-out	unchecked-error|examples/skinning/main.odin|`orui.container` returns a `bool` that this call drops|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|coll/coll.odin|`destroy_mesh` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/debugdraw/debugdraw_example.odin|`debugdraw.init` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/triangle_gpu_sdl3/triangle_gpu_sdl3_example.odin|`gpu.update_buffer` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/triangle_gpu_sdl3/triangle_gpu_sdl3_example.odin|`gpu.begin_frame` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/triangle_gpu_sdl3/triangle_gpu_sdl3_example.odin|`sdl.SetHintWithPriority` returns a `bool` that this call dr|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/triangle_gpu_sdl3/triangle_gpu_sdl3_example.odin|`gpu.resize_swapchain` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/debugdraw/debugdraw_example.odin|`gpu.init` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/triangle_gpu_sdl3/triangle_gpu_sdl3_example.odin|`sdl.ShowWindow` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/triangle_gpu_sdl3/triangle_gpu_sdl3_example.odin|`gpu.init` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/debugdraw/debugdraw_example.odin|`gpu.resize_swapchain` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/imgui/imgui_example.odin|`gpu.begin_frame` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-error	ravn	held-out	unchecked-error|examples/imgui/imgui_example.odin|`gpu.init` returns a `bool` that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	SVC16	held-out	raw-int-width|source/main_web/emscripten_allocator.odin|`uintptr` changes width with the target|2	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	SVC16	held-out	raw-int-width|source/main_web/emscripten_allocator.odin|`uintptr` changes width with the target|3	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	SVC16	held-out	raw-int-width|source/main_web/emscripten_allocator.odin|`uintptr` changes width with the target|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	SVC16	held-out	raw-int-width|source/main_web/emscripten_allocator.odin|`int` changes width with the target|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	SVC16	held-out	raw-int-width|source/main_web/emscripten_allocator.odin|`int` changes width with the target|3	false	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	SVC16	held-out	raw-int-width|source/main_web/emscripten_allocator.odin|`int` changes width with the target|2	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	SVC16	held-out	raw-int-width|source/main_web/emscripten_allocator.odin|`int` changes width with the target|5	false	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	SVC16	held-out	raw-int-width|source/main_web/emscripten_allocator.odin|`int` changes width with the target|4	false	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	markdown-preview	held-out	raw-int-width|markdown-core/pkg/diagram/diagrams/treemap/parser.odin|`int` changes width with the target|43	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	markdown-preview	held-out	raw-int-width|markdown-core/pkg/diagram/diagrams/treemap/parser.odin|`int` changes width with the target|42	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	markdown-preview	held-out	raw-int-width|markdown-core/pkg/diagram/diagrams/treemap/parser.odin|`int` changes width with the target|41	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	markdown-preview	held-out	raw-int-width|markdown-core/pkg/diagram/diagrams/treemap/parser.odin|`int` changes width with the target|40	real	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	markdown-preview	held-out	raw-int-width|markdown-core/pkg/diagram/diagrams/treemap/parser.odin|`int` changes width with the target|46	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	markdown-preview	held-out	raw-int-width|markdown-core/pkg/diagram/diagrams/treemap/parser.odin|`int` changes width with the target|45	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	markdown-preview	held-out	raw-int-width|markdown-core/pkg/diagram/diagrams/treemap/parser.odin|`int` changes width with the target|44	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	markdown-preview	held-out	raw-int-width|markdown-core/pkg/diagram/diagrams/block/arrows.odin|`int` changes width with the target|5	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	no_gfx_api	held-out	raw-int-width|gpu/vma/vma.odin|`uint` changes width with the target|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	no_gfx_api	held-out	raw-int-width|gpu/vma/vma.odin|`uint` changes width with the target|2	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	no_gfx_api	held-out	raw-int-width|examples/third_party/dear_imgui/odin-imgui/imgui.odin|`uint` changes width with the target|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	orui	held-out	raw-int-width|src/orui.odin|`int` changes width with the target|8	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	orui	held-out	raw-int-width|src/orui.odin|`int` changes width with the target|9	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	orui	held-out	raw-int-width|src/orui.odin|`int` changes width with the target|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	orui	held-out	raw-int-width|src/orui.odin|`int` changes width with the target|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	orui	held-out	raw-int-width|src/orui.odin|`int` changes width with the target|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	orui	held-out	raw-int-width|src/orui.odin|`int` changes width with the target|6	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	orui	held-out	raw-int-width|src/orui.odin|`int` changes width with the target|7	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	orui	held-out	raw-int-width|src/orui.odin|`int` changes width with the target|4	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	ravn	held-out	raw-int-width|bvh/bvh.odin|`int` changes width with the target|69	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	ravn	held-out	raw-int-width|bvh/bvh.odin|`int` changes width with the target|68	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	ravn	held-out	raw-int-width|bvh/bvh.odin|`int` changes width with the target|67	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	ravn	held-out	raw-int-width|bvh/bvh.odin|`int` changes width with the target|66	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	ravn	held-out	raw-int-width|bvh/bvh.odin|`int` changes width with the target|65	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	ravn	held-out	raw-int-width|bvh/bvh.odin|`int` changes width with the target|64	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	ravn	held-out	raw-int-width|bvh/bvh.odin|`int` changes width with the target|63	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+raw-int-width	ravn	held-out	raw-int-width|bvh/bvh.odin|`int` changes width with the target|62	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	SVC16	held-out	name-abbreviation|source/main_web/emscripten_allocator.odin|variable 'original_old_ptr' abbreviates with 'ptr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	SVC16	held-out	name-abbreviation|source/main_web/emscripten_allocator.odin|parameter 'old_ptr' abbreviates with 'ptr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	SVC16	held-out	name-abbreviation|source/main_web/emscripten_allocator.odin|variable 'aligned_ptr' abbreviates with 'ptr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	SVC16	held-out	name-abbreviation|source/main_web/emscripten_allocator.odin|variable 'ptr' abbreviates with 'ptr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	SVC16	held-out	name-abbreviation|source/main_web/emscripten_logger.odin|parameter 'buf' abbreviates with 'buf'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/svg_builder.odin|procedure 'num' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/er/render.odin|variable 'src' abbreviates with 'src'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/timeline/parser.odin|parameter 'src' abbreviates with 'src'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/timeline/parser.odin|parameter 'src' abbreviates with 'src'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/xychart/lexer.odin|parameter 'src' abbreviates with 'src'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/c4/tokens.odin|enum member 'STR' abbreviates with 'STR'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/gantt/db.odin|variable 'str' abbreviates with 'str'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/gantt/db.odin|variable 'str' abbreviates with 'str'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	no_gfx_api	held-out	name-abbreviation|examples/third_party/dear_imgui/odin-imgui/imgui.odin|enum member 'Display_Empty_Ref_Val' abbreviates with 'Val'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	no_gfx_api	held-out	name-abbreviation|examples/third_party/dear_imgui/odin-imgui/imgui.odin|field 'dst_font' abbreviates with 'dst'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	no_gfx_api	held-out	name-abbreviation|examples/third_party/dear_imgui/odin-imgui/imgui.odin|enum member 'Parse_Empty_Ref_Val' abbreviates with 'Val'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	no_gfx_api	held-out	name-abbreviation|examples/third_party/dear_imgui/odin-imgui/imgui.odin|parameter 'ptr' abbreviates with 'ptr'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	no_gfx_api	held-out	name-abbreviation|examples/third_party/dear_imgui/odin-imgui/imgui.odin|field 'val_p' abbreviates with 'val'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	no_gfx_api	held-out	name-abbreviation|examples/third_party/dear_imgui/odin-imgui/imgui_impl_vulkan/imgui_impl_vulkan.odin|field 'check_vk_result_fn' abbreviates with 'fn'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	no_gfx_api	held-out	name-abbreviation|examples/third_party/dear_imgui/odin-imgui/imgui.odin|type 'Vector_Font_Ptr' abbreviates with 'Ptr'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	no_gfx_api	held-out	name-abbreviation|examples/third_party/dear_imgui/odin-imgui/imgui.odin|field 'val_f' abbreviates with 'val'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/render.odin|parameter 'dst' abbreviates with 'dst'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/orui.odin|parameter 'str' abbreviates with 'str'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/orui.odin|parameter 'str' abbreviates with 'str'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/helpers.odin|variable 'prev_buf' abbreviates with 'buf'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/animation.odin|parameter 'str' abbreviates with 'str'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/animation.odin|parameter 'str' abbreviates with 'str'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/render_command.odin|field 'src' abbreviates with 'src'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/render_command.odin|field 'dst' abbreviates with 'dst'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|field 'vert_buf' abbreviates with 'buf'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|scene/scene_validation.odin|variable 'curr' abbreviates with 'curr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|parameter 'curr_index' abbreviates with 'curr'|4	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_tri_contacts' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|parameter 'curr_index' abbreviates with 'curr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|parameter 'curr_index' abbreviates with 'curr'|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|parameter 'curr_index' abbreviates with 'curr'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'bins_num' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/block/tokens.odin|enum member 'MD_STR' abbreviates with 'STR'|1	false	A+B+T	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/xychart/lexer.odin|field 'src' abbreviates with 'src'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/layout/compound_test.odin|parameter 'dst' abbreviates with 'dst'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/text.odin|variable 'cache_curr' abbreviates with 'curr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/render.odin|variable 'dest_size' abbreviates with 'dest'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/render.odin|variable 'dest' abbreviates with 'dest'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|loop variable 'buf' abbreviates with 'buf'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|loop variable 'buf' abbreviates with 'buf'|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|loop variable 'buf' abbreviates with 'buf'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/svg_test.odin|procedure 'dump_nums' abbreviates with 'nums'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/text_test.odin|package-level literal variable 'NUM_CASES' abbreviates with |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/js_math.odin|variable 'fn' abbreviates with 'fn'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/sequence/tokens.odin|enum member 'NUM' abbreviates with 'NUM'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/sequence/render.odin|field 'msg_pad' abbreviates with 'msg'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/flowchart/db.odin|variable 'text_obj' abbreviates with 'obj'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/er/tokens.odin|enum member 'NUM' abbreviates with 'NUM'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/radar/render.odin|procedure 'num' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/js_math.odin|variable 'val_hi' abbreviates with 'val'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/sequence/db.odin|variable 'fn' abbreviates with 'fn'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/flowchart/parser.odin|procedure 'alpha_num' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/preprocess_test.odin|variable 'obj' abbreviates with 'obj'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/diagrams/git/parser.odin|enum member 'msg' abbreviates with 'msg'|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	markdown-preview	held-out	name-abbreviation|markdown-core/pkg/diagram/shared/svg_test.odin|procedure 'cfg' abbreviates with 'cfg'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/render.odin|variable 'adjusted_dest' abbreviates with 'dest'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	orui	held-out	name-abbreviation|src/text.odin|variable 'curr' abbreviates with 'curr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_new_triangles' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_new_triangles' abbreviates with 'num'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll.odin|parameter 'val' abbreviates with 'val'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|audio/wav/wav.odin|field 'num_channels' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_tris' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_shape.odin|result 'num_contacts' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|audio/wav/wav.odin|variable 'val' abbreviates with 'val'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'curr_index' abbreviates with 'curr'|4	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'curr_index' abbreviates with 'curr'|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'curr_index' abbreviates with 'curr'|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|bvh/bvh.odin|variable 'curr_index' abbreviates with 'curr'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|parameter 'depth_clear_val' abbreviates with 'val'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|coll/coll_query.odin|variable 'num_triangles' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-abbreviation	ravn	held-out	name-abbreviation|debugdraw/debugdraw.odin|field 'upload_elem_num' abbreviates with 'num'|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/flowchart/lexer.odin|`#partial switch` on `S` leaves out 11 of 18 variants and ha|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/ir.odin|`#partial switch` on `Syntax_Type` leaves out 32 of 37 varia|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/block/lexer.odin|`#partial switch` on `S` leaves out 8 of 16 variants and has|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/abnf.odin|`#partial switch` on `Syntax_Type` leaves out 29 of 37 varia|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/render.odin|`#partial switch` on `Node_Type` leaves out 3 of 7 variants |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/ebnf.odin|`#partial switch` on `Syntax_Type` leaves out 28 of 37 varia|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/sequence/db.odin|`#partial switch` on `Yaml_Value` leaves out 3 of 6 variants|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/gantt/axis.odin|`#partial switch` on `Tick_Unit` leaves out 3 of 8 variants |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/peg.odin|`#partial switch` on `Syntax_Type` leaves out 29 of 37 varia|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/gantt/dates.odin|`#partial switch` on `Unit` leaves out 1 of 8 variants and h|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/gantt/lexer.odin|`#partial switch` on `S` leaves out 1 of 8 variants and has |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/venn/parser.odin|`#partial switch` on `T` leaves out 14 of 20 variants and ha|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/common.odin|`#partial switch` on `Node_Type` leaves out 3 of 7 variants |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/er/parser.odin|`#partial switch` on `T` leaves out 41 of 46 variants and ha|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/er/lexer.odin|`#partial switch` on `S` leaves out 3 of 7 variants and has |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/sankey/render.odin|`#partial switch` on `Yaml_Value` leaves out 4 of 6 variants|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/ir.odin|`#partial switch` on `Syntax_Type` leaves out 31 of 37 varia|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/shared/util_yaml.odin|`#partial switch` on `Yaml_Value` leaves out 4 of 6 variants|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/peg.odin|`#partial switch` on `Node_Type` leaves out 4 of 7 variants |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/shared/svg_palette.odin|`#partial switch` on `Diagram_Type` leaves out 26 of 33 vari|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/sequence/lexer.odin|`#partial switch` on `S` leaves out 2 of 8 variants and has |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/eventmodeling/render.odin|`#partial switch` on `Entity_Kind` leaves out 1 of 5 variant|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	markdown-preview	held-out	partial-switch|markdown-core/pkg/diagram/diagrams/railroad/ir.odin|`#partial switch` on `Syntax_Type` leaves out 34 of 37 varia|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	hnoss	tuning	partial-switch|widgets/calendar.odin|`#partial switch` on `Calendar_Action` leaves out 1 of 3 var|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	hnoss	tuning	partial-switch|widgets/menu.odin|`#partial switch` on `Event` leaves out 3 of 5 variants and |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	hnoss	tuning	partial-switch|input/keyname.odin|`#partial switch` on `Key_Code` leaves out 27 of 29 variants|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	hnoss	tuning	partial-switch|widgets/select.odin|`#partial switch` on `Event` leaves out 3 of 5 variants and |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	hnoss	tuning	partial-switch|input/click.odin|`#partial switch` on `Mouse_Kind` leaves out 2 of 5 variants|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	hnoss	tuning	partial-switch|widgets/calendar.odin|`#partial switch` on `Event` leaves out 3 of 5 variants and |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	hnoss	tuning	partial-switch|widgets/tooltip.odin|`#partial switch` on `Event` leaves out 3 of 5 variants and |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	hnoss	tuning	partial-switch|widgets/diff_view.odin|`#partial switch` on `Diff_Kind` leaves out 3 of 5 variants |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	karl2d	tuning	partial-switch|shader_compiler/optimize.odin|`#partial switch` on `Expr_Kind` leaves out 7 of 14 variants|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	karl2d	tuning	partial-switch|shader_compiler/emit_glsl.odin|`#partial switch` on `Token_Kind` leaves out 44 of 78 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	karl2d	tuning	partial-switch|shader_compiler/emit_spirv_expr.odin|`#partial switch` on `Type_Kind` leaves out 5 of 8 variants |2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	karl2d	tuning	partial-switch|shader_compiler/emit_spirv_expr.odin|`#partial switch` on `Type_Kind` leaves out 5 of 8 variants |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	karl2d	tuning	partial-switch|shader_compiler/parser.odin|`#partial switch` on `Token_Kind` leaves out 59 of 78 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	karl2d	tuning	partial-switch|examples/space_cat/space_cat.odin|`#partial switch` on `Direction` leaves out 2 of 4 variants |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	karl2d	tuning	partial-switch|shader_compiler/emit_dxbc.odin|`#partial switch` on `Stmt_Kind` leaves out 12 of 15 variant|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	karl2d	tuning	partial-switch|shader_compiler/parser.odin|`#partial switch` on `Token_Kind` leaves out 64 of 78 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	odin-http	tuning	partial-switch|server.odin|`#partial switch` on `Connection_State` leaves out 1 of 7 va|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial switch` on `Bidi_Class` leaves out 17 of 23 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 40 of 49 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/grapheme.odin|`#partial switch` on `Grapheme_Class` leaves out 11 of 14 va|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 44 of 49 varian|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/grapheme.odin|`#partial switch` on `Grapheme_Class` leaves out 11 of 14 va|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 44 of 49 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/grapheme.odin|`#partial switch` on `Grapheme_Class` leaves out 10 of 14 va|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 45 of 49 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 45 of 49 varian|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 45 of 49 varian|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 45 of 49 varian|5	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 45 of 49 varian|4	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial switch` on `Bidi_Class` leaves out 20 of 23 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial switch` on `Bidi_Class` leaves out 20 of 23 varian|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi.odin|`#partial switch` on `Bidi_Class` leaves out 20 of 23 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial switch` on `Bidi_Class` leaves out 15 of 23 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial switch` on `Bracket_Kind` leaves out 1 of 3 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/linebreak.odin|`#partial switch` on `Line_Class` leaves out 42 of 49 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/word.odin|`#partial switch` on `Word_Class` leaves out 16 of 19 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/word.odin|`#partial switch` on `Word_Class` leaves out 16 of 19 varian|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi.odin|`#partial switch` on `Bidi_Class` leaves out 17 of 23 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial switch` on `Bidi_Class` leaves out 19 of 23 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial switch` on `Bidi_Class` leaves out 19 of 23 varian|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi_rules.odin|`#partial switch` on `Bidi_Class` leaves out 19 of 23 varian|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/word.odin|`#partial switch` on `Word_Class` leaves out 14 of 19 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/bidi.odin|`#partial switch` on `Bidi_Class` leaves out 12 of 23 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/word.odin|`#partial switch` on `Word_Class` leaves out 15 of 19 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	odin-http	tuning	field-leak|response.odin|field `status` of `Response` is mutated outside `Response`, |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/venn/render.odin|field `lines` of `Region` is mutated outside `Region`, by `r|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	ravn	held-out	field-leak|debugdraw/debugdraw.odin|field `upload_elem_num` of `Buffer` is mutated outside `Buff|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	orui	held-out	field-leak|src/element.odin|field `width` of `Element` is mutated outside `Element`, by |1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	orui	held-out	field-leak|src/element.odin|field `position` of `Element` is mutated outside `Element`, |1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	karl2d	tuning	field-leak|karl2d.odin|field `rb_texture` of `Texture_Object` is mutated outside `T|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/src/extension/extension.odin|field `main` of `Colors` is mutated outside `Colors`, by `li|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/block/layout.odin|field `nw` of `Cell` is mutated outside `Cell`, by `draw`|1	false	A+B+C	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	orui	held-out	field-leak|src/element.odin|field `placement` of `Element` is mutated outside `Element`,|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/sequence/render.odin|field `activations` of `Column` is mutated outside `Column`,|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/common/tokens.odin|field `i` of `Reader` is mutated outside `Reader`, by `parse|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/block/layout.odin|field `nh` of `Cell` is mutated outside `Cell`, by `draw`|1	false	A+B+C	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/src/extension/extension.odin|field `languages` of `Colors` is mutated outside `Colors`, b|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	hnoss	tuning	field-leak|widgets/list.odin|field `offset` of `List_State` is mutated outside `List_Stat|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/block/layout.odin|field `children` of `Cell` is mutated outside `Cell`, by `dr|1	real	A+B+C	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	odin-http	tuning	field-leak|request.odin|field `url_params` of `Request` is mutated outside `Request`|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	ravn	held-out	field-leak|debugdraw/debugdraw.odin|field `upload_elem_offset` of `Buffer` is mutated outside `B|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	hnoss	tuning	field-leak|widgets/list.odin|field `selected` of `List_State` is mutated outside `List_St|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/sequence/render.odin|field `life_start` of `Column` is mutated outside `Column`, |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	markdown-preview	held-out	field-leak|markdown-core/pkg/diagram/diagrams/sequence/render.odin|field `top` of `Column` is mutated outside `Column`, by `dra|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	karl2d	tuning	field-leak|karl2d.odin|field `height` of `Texture_Object` is mutated outside `Textu|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	karl2d	tuning	field-leak|karl2d.odin|field `width` of `Texture_Object` is mutated outside `Textur|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+field-leak	ravn	held-out	field-leak|bvh/bvh.odin|field `nodes_used` of `BVH` is mutated outside `BVH`, by `be|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	SVC16	held-out	unchecked-allocator-error|source/main_web/emscripten_logger.odin|`strings.write_string` returns an allocator error that this |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|24	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|23	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|22	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|21	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/layout/compound.odin|`append` returns an allocator error that this call drops|20	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/diagrams/treeview/render.odin|`strings.write_string` returns an allocator error that this |61	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/diagrams/treeview/render.odin|`strings.write_string` returns an allocator error that this |60	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/diagrams/treeview/render.odin|`strings.write_string` returns an allocator error that this |63	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	markdown-preview	held-out	unchecked-allocator-error|markdown-core/pkg/diagram/diagrams/treeview/render.odin|`strings.write_string` returns an allocator error that this |62	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|src/text.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|src/text.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|src/element.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|test/input_test.odin|`strings.write_string` returns an allocator error that this |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	orui	held-out	unchecked-allocator-error|test/input_test.odin|`strings.builder_init` returns an allocator error that this |1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|debugdraw/debugdraw.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|debugdraw/debugdraw.odin|`append` returns an allocator error that this call drops|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|debugdraw/debugdraw.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|4	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|web_export/web_export.odin|`append` returns an allocator error that this call drops|5	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	ravn	held-out	unchecked-allocator-error|cheatsheet/cheatsheet.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/grapheme_test.odin|`strings.write_rune` returns an allocator error that this ca|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/itemize.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/itemize.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/grapheme_test.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/grapheme_test.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/bidi_test.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/bidi_rules.odin|`append` returns an allocator error that this call drops|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/bidi_rules.odin|`append` returns an allocator error that this call drops|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+unchecked-allocator-error	runic	held-out	unchecked-allocator-error|text/bidi_rules.odin|`append` returns an allocator error that this call drops|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	SVC16	held-out	name-case|source/main_web/emscripten_logger.odin|constant 'Emscripten_Logger_Opts' isn't SCREAMING_CASE|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	SVC16	held-out	name-case|source/main_web/emscripten_logger.odin|package-level literal variable 'Level_Headers' isn't SCREAMI|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/sankey/parser.odin|procedure 'RE_INVALID_XML' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/c4/lexer.odin|enum member 'acc_descr_multiline' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/railroad/ir.odin|enum member 'keyword' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/flowchart/lexer.odin|procedure 'RE_INVIS_LINK' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/layout/layered.odin|parameter 'ETK' isn't snake_case|3	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/layout/layered.odin|parameter 'ETK' isn't snake_case|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/layout/layered.odin|parameter 'ETK' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/gantt/js_date.odin|variable 'COMMON' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	markdown-preview	held-out	name-case|markdown-core/pkg/diagram/diagrams/common/outline.odin|procedure 'RE_DESCR' isn't snake_case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/element.odin|type 'MainAlignment' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|examples/text_decoration/main.odin|type 'TextRange' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/orui.odin|type 'ElementModifier' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/render_command.odin|enum member 'ScissorEnd' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/text_input.odin|type 'TextSelectionMode' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/helpers.odin|enum member 'TopRight' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/element.odin|type 'BoundsMode' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/animation.odin|type 'AnimationData' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	orui	held-out	name-case|src/axis_solver.odin|type 'AxisBreakpoint' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	ravn	held-out	name-case|debugdraw/debugdraw_shape_data.odin|package-level literal variable '_buffer_shape_verts' isn't S|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	ravn	held-out	name-case|examples/triangle_gpu_sdl3/triangle_gpu_sdl3_example.odin|package-level literal variable 'verts' isn't SCREAMING_CASE|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'bracket_cp' isn't SCREAMING_|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'mirror_to' isn't SCREAMING_C|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|enum member 'ALetter' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'bracket_kind' isn't SCREAMIN|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'script_iso' isn't SCREAMING_|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|renderer/opengl.odin|type 'OpenGL_Renderer' isn't Ada_Case|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|enum member 'MidNum' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'bracket_pair' isn't SCREAMIN|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+name-case	runic	held-out	name-case|text/tables.odin|enum member 'SignWriting' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/joining.odin|`#partial switch` on `Joining_Form` leaves out 3 of 5 varian|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/joining.odin|`#partial switch` on `Joining_Form` leaves out 3 of 5 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/er/parser.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/er/parser.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/er/parser.odin|this loop has no bound|3	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/er/parser.odin|this loop has no bound|4	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|4	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|5	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/requirement/parser.odin|this loop has no bound|3	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/venn/lexer.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/common/scan.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/treeview/parser.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/treeview/parser.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	markdown-preview	held-out	loop-bound|markdown-core/pkg/diagram/diagrams/block/lexer.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	orui	held-out	loop-bound|src/text.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|geom/geom_test.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|geom/geom_test.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|examples/debugdraw/debugdraw_example.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|examples/hot_simple/hot_simple_example.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|examples/imgui/imgui_example.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|bvh/bvh.odin|this loop has no bound|4	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|bvh/bvh.odin|this loop has no bound|3	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|bvh/bvh.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	ravn	held-out	loop-bound|bvh/bvh.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/grapheme_test.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/linebreak_test.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/linebreak_test.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/bidi_rules.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/grapheme.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/grapheme.odin|this loop has no bound|2	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+loop-bound	runic	held-out	loop-bound|text/word_test.odin|this loop has no bound|1	real	strict-rubric	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27

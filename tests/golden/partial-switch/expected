@@ -1,0 +1,8 @@
+--- stdout
+app/main.odin:15:14: partial-switch: `#partial switch` on `Kind` leaves out 2 of 3 variants and has no `case:` default
+app/main.odin:19:14: partial-switch: `#partial switch` on `Kind` handles all 3 variants, so `#partial` hides a new one
+app/main.odin:33:14: partial-switch: `#partial switch` on `Shape` leaves out 1 of 2 variants and has no `case:` default
+odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 1, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 1, the running compiler and every package strict
+--- exit 1

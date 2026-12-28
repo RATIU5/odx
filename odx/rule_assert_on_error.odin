@@ -18,6 +18,7 @@ tests_error_result :: proc(sem: Semantics, file: u32, args: []IR_Item) -> bool {
                 if found && is_error_result(sem.types[type].text) {
                     return true
                 }
+            case:
             }
         case .Call, .Branch_Call:
             for text in proc_results(sem, entity) {
@@ -25,6 +26,7 @@ tests_error_result :: proc(sem: Semantics, file: u32, args: []IR_Item) -> bool {
                     return true
                 }
             }
+        case:
         }
     }
     return false

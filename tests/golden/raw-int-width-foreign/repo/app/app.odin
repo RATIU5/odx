@@ -2,6 +2,7 @@ package app
 
 import "core:os"
 import "core:sys/posix"
+import "core:text/edit"
 
 foreign import libc "system:c"
 
@@ -23,3 +24,13 @@ quit :: proc(n: i64) {
 }
 
 own :: proc(n: int) {}
+
+Box :: struct {
+    edit: edit.State,
+}
+
+select :: proc(b: ^Box, head, anchor: i64) {
+    b.edit.selection = {int(head), int(anchor)}
+    b.edit.selection[0] = int(head)
+    b.edit.selection = [2]int{int(head), int(anchor)}
+}

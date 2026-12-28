@@ -15,6 +15,7 @@ Proc_Ref :: struct {
 File_Owner :: struct {
     package_index: u32,
     path:          string,
+    is_test:       bool,
 }
 
 @(require_results)
@@ -26,7 +27,7 @@ file_owners :: proc(
     owners := make(map[string]File_Owner, len(packages), allocator)
     for p, i in packages {
         for file in p.files {
-            owner := File_Owner{u32(i), file.path}
+            owner := File_Owner{u32(i), file.path, is_test_file(file)}
             owners[fmt.aprintf("%s/%s", root, file.path, allocator = allocator)] = owner
             if file.link_target != "" {
                 owners[file.link_target] = owner
@@ -152,8 +153,7 @@ count_shown :: proc(
 
 @(require_results)
 is_source_to_judge :: proc(file: Source_File) -> bool {
-    test_file := file.is_test || strings.has_suffix(file.path, "_test.odin")
-    return file.parsed && !file.ir.degraded && !test_file
+    return file.parsed && !file.ir.degraded && !is_test_file(file)
 }
 
 @(private = "file", require_results)

@@ -419,15 +419,34 @@ loop_bound_positions :: proc(t: ^testing.T, source: string) -> [dynamic][2]u32 {
     return positions
 }
 
+@(private = "file")
+Loop_Case :: struct {
+    name:  string,
+    body:  string,
+    wants: [][2]u32,
+}
+
+@(private = "file")
+expect_loop_cases :: proc(t: ^testing.T, cases: []Loop_Case) {
+    head := "package a\n\nf :: proc(cond: bool, n: int, xs: []int) {\n"
+    for c in cases {
+        got := loop_bound_positions(
+            t,
+            strings.concatenate({head, c.body, "}\n"}, context.temp_allocator),
+        )
+        testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
+        if len(got) == len(c.wants) {
+            for want, i in c.wants {
+                testing.expectf(t, got[i] == want, "%s: got %v, want %v", c.name, got[i], want)
+            }
+        }
+    }
+}
+
 @(test)
 loop_bound_reports_a_for_with_no_init_condition_or_post_statement :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
-    head := "package a\n\nf :: proc(cond: bool, n: int, xs: []int) {\n"
-    cases := []struct {
-        name:  string,
-        body:  string,
-        wants: [][2]u32,
-    } {
+    cases := []Loop_Case {
         {"a bare for", "    for {\n        break\n    }\n", {{4, 5}}},
         {"a for on true", "    for true {\n        break\n    }\n", {{4, 5}}},
         {"a for with empty clauses", "    for ;; {\n        break\n    }\n", {{4, 5}}},
@@ -455,18 +474,120 @@ loop_bound_reports_a_for_with_no_init_condition_or_post_statement :: proc(t: ^te
         {"a range over numbers", "    for i in 0 ..< n {\n    }\n", {}},
         {"a condition on a literal other than true", "    for false {\n    }\n", {}},
     }
-    for c in cases {
-        got := loop_bound_positions(
-            t,
-            strings.concatenate({head, c.body, "}\n"}, context.temp_allocator),
-        )
-        testing.expectf(t, len(got) == len(c.wants), "%s: got %v, want %v", c.name, got, c.wants)
-        if len(got) == len(c.wants) {
-            for want, i in c.wants {
-                testing.expectf(t, got[i] == want, "%s: got %v, want %v", c.name, got[i], want)
-            }
-        }
+    expect_loop_cases(t, cases)
+}
+
+@(test)
+loop_bound_accepts_a_counter_that_exits_at_a_limit :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []Loop_Case {
+        {
+            "a counter limit that returns",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if rounds > 32 {\n" +
+            "            return\n        }\n    }\n",
+            {},
+        },
+        {
+            "a counter limit that breaks",
+            "    rounds := 0\n    for {\n        rounds += 2\n        if rounds >= 32 {\n" +
+            "            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a counter limit on a variable",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if rounds >= n {\n" +
+            "            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a countdown",
+            "    left := 8\n    for {\n        left -= 1\n        if left <= 0 {\n" +
+            "            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a counter that nothing tests",
+            "    rounds := 0\n    for {\n        rounds += 1\n    }\n",
+            {{5, 5}},
+        },
+        {
+            "a limit test that does not exit",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if rounds > 32 {\n" +
+            "            rounds = 0\n        }\n    }\n",
+            {{5, 5}},
+        },
+        {
+            "a counter tested in the wrong direction",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if rounds < 32 {\n" +
+            "            break\n        }\n    }\n",
+            {{5, 5}},
+        },
+        {
+            "an increment by zero",
+            "    rounds := 0\n    for {\n        rounds += 0\n        if rounds > 32 {\n" +
+            "            break\n        }\n    }\n",
+            {{5, 5}},
+        },
+        {
+            "a test of another variable",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if n > 32 {\n" +
+            "            break\n        }\n    }\n",
+            {{5, 5}},
+        },
     }
+    expect_loop_cases(t, cases)
+}
+
+@(test)
+loop_bound_rejects_a_counter_that_can_miss_the_limit :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []Loop_Case {
+        {
+            "a step of two tested for equality",
+            "    rounds := 1\n    for {\n        rounds += 2\n        if rounds == 10 {\n" +
+            "            break\n        }\n    }\n",
+            {{5, 5}},
+        },
+        {
+            "a continue before the step",
+            "    rounds := 0\n    for {\n        if cond {\n            continue\n        }\n" +
+            "        rounds += 1\n        if rounds >= 3 {\n            break\n        }\n    }\n",
+            {{5, 5}},
+        },
+        {
+            "a counter declared inside the loop",
+            "    for {\n        rounds := 0\n        rounds += 1\n        if rounds >= 10 {\n" +
+            "            break\n        }\n    }\n",
+            {{4, 5}},
+        },
+        {
+            "a step of one tested for equality",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if rounds == 32 {\n" +
+            "            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a countdown by one tested for equality",
+            "    left := 8\n    for {\n        left -= 1\n        if left == 0 {\n" +
+            "            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a continue inside a nested loop before the step",
+            "    rounds := 0\n    for {\n        for x in xs {\n            if x == 0 {\n" +
+            "                continue\n            }\n        }\n        rounds += 1\n" +
+            "        if rounds >= 8 {\n            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a continue after the limit test",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if rounds >= 8 {\n" +
+            "            break\n        }\n        if cond {\n            continue\n        }\n" +
+            "    }\n",
+            {},
+        },
+    }
+    expect_loop_cases(t, cases)
 }
 
 @(private = "file")

@@ -5,11 +5,13 @@ import "core:fmt"
 import "core:os"
 import "core:strings"
 import "core:sys/posix"
+import "core:terminal"
 
 main :: proc() {
     os.exit(int(run_on_work_stack(run)))
 }
 
+// TODO_UPDATE_COMMENT: the compiler refuses deep nesting cleanly, so see NEST_LIMIT in parse.odin
 // The stack of the thread that does odx's work. `core:odin/parser`, odx's walk and the printer each
 // recurse once per level of nesting in a source file, and none has a limit. With this much, the
 // compiler's own stack ends at less than half the depth odx's does, for every shape of nesting
@@ -95,10 +97,20 @@ run :: proc() -> i32 {
     if note_err != nil {
         return 2
     }
-    if write_result(os.to_writer(os.stdout), os.to_writer(os.stderr), result, cmd) != nil {
+    color := output_color(cmd)
+    if write_result(os.to_writer(os.stdout), os.to_writer(os.stderr), result, cmd, color) != nil {
         return 2
     }
     return exit_code(result)
+}
+
+@(private = "file")
+output_color :: proc(cmd: Check_Command) -> Color {
+    human := !cmd.json && !cmd.sarif
+    return {
+        out = use_color(terminal.is_terminal(os.stdout), terminal.color_enabled, human),
+        err = use_color(terminal.is_terminal(os.stderr), terminal.color_enabled, human),
+    }
 }
 
 @(private = "file")

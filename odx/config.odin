@@ -19,13 +19,14 @@ Repo :: struct {
 }
 
 Config :: struct {
-    rule_set:     u32,
-    odin:         string,
-    pending:      [dynamic]Pending_Entry,
-    vendored:     [dynamic]string,
-    exclude_dirs: [dynamic]string,
-    collections:  [dynamic]Collection,
-    defines:      [dynamic]Define,
+    rule_set:          u32,
+    odin:              string,
+    pending:           [dynamic]Pending_Entry,
+    vendored:          [dynamic]string,
+    exclude_dirs:      [dynamic]string,
+    collections:       [dynamic]Collection,
+    defines:           [dynamic]Define,
+    require_sanitizer: bool,
 }
 
 // `line` and `col` locate the key in odx.json, where `pending-stale` reports.
@@ -55,6 +56,7 @@ Config_Key :: enum u8 {
     Exclude_Dirs,
     Collections,
     Defines,
+    Require_Sanitizer,
 }
 
 Config_Key_Info :: struct {
@@ -65,13 +67,14 @@ Config_Key_Info :: struct {
 
 @(rodata)
 CONFIG_KEYS := [Config_Key]Config_Key_Info {
-    .Version      = {"version", true, "an integer"},
-    .Odin         = {"odin", true, "a string"},
-    .Pending      = {"pending", false, "an object of dir to reason"},
-    .Vendored     = {"vendored", false, "an array of dirs"},
-    .Exclude_Dirs = {"exclude_dirs", false, "an array of dirs"},
-    .Collections  = {"collections", false, "an array of 'name=path' strings"},
-    .Defines      = {"defines", false, "an array of 'NAME=value' strings"},
+    .Version           = {"version", true, "an integer"},
+    .Odin              = {"odin", true, "a string"},
+    .Pending           = {"pending", false, "an object of dir to reason"},
+    .Vendored          = {"vendored", false, "an array of dirs"},
+    .Exclude_Dirs      = {"exclude_dirs", false, "an array of dirs"},
+    .Collections       = {"collections", false, "an array of 'name=path' strings"},
+    .Defines           = {"defines", false, "an array of 'NAME=value' strings"},
+    .Require_Sanitizer = {"require_sanitizer", false, "true or false"},
 }
 
 // The Odin root provides these, so a collection by one of these names would shadow it or escape the
@@ -269,6 +272,8 @@ decode_key :: proc(
         for entry in decode_strings(value) or_return {
             decode_define(config, errors, entry)
         }
+    case .Require_Sanitizer:
+        config.require_sanitizer = value.(bool) or_return
     }
     return true
 }
@@ -448,7 +453,12 @@ Json_Reader :: struct {
     data:      string,
     tokenizer: json.Tokenizer,
     token:     json.Token,
+    depth:     u32,
 }
+
+JSON_DEPTH_LIMIT :: 128
+
+#assert(JSON_DEPTH_LIMIT > 0)
 
 // Reads one strict JSON document with `core:encoding/json`'s tokenizer. Its parser accepts trailing
 // commas, trailing text and tokens the tokenizer flagged, even under `.JSON`. Allocates with
@@ -507,10 +517,15 @@ expected :: proc(r: ^Json_Reader, what: string) -> Syntax_Error {
     return {i64(r.token.offset), what}
 }
 
-// odx:ignore no-recursion JSON values nest; depth is bounded by the file
+// odx:ignore no-recursion JSON values nest; depth is bounded by JSON_DEPTH_LIMIT
 @(private = "file", require_results)
 read_value :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     token := r.token
+    r.depth += 1
+    defer r.depth -= 1
+    if r.depth > JSON_DEPTH_LIMIT {
+        return nil, Syntax_Error{i64(token.offset), "nested too deeply"}
+    }
     #partial switch token.kind {
     case .Open_Brace:
         return read_object(r)
@@ -541,7 +556,7 @@ read_value :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Err
     return
 }
 
-// odx:ignore no-recursion JSON values nest; depth is bounded by the file
+// odx:ignore no-recursion JSON values nest; depth is bounded by JSON_DEPTH_LIMIT
 @(private = "file", require_results)
 read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     object := make(Json_Object, context.allocator)
@@ -590,7 +605,7 @@ read_object :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Er
     }
 }
 
-// odx:ignore no-recursion JSON values nest; depth is bounded by the file
+// odx:ignore no-recursion JSON values nest; depth is bounded by JSON_DEPTH_LIMIT
 @(private = "file", require_results)
 read_array :: proc(r: ^Json_Reader) -> (value: Json_Value, err: Maybe(Syntax_Error)) {
     array := make(Json_Array, context.allocator)

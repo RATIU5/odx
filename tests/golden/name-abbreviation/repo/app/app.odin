@@ -3,7 +3,7 @@ package app
 import str "core:strings"
 
 Msg_Kind :: enum {
-    Dst_Path,
+    Dest_Path,
 }
 
 Holder :: struct {
@@ -11,12 +11,12 @@ Holder :: struct {
     package_dir: string,
 }
 
-READ_BUFS2 :: 2
+READ_MSGS2 :: 2
 
-joined :: proc(src_str: []string, kind: Msg_Kind) -> (ret: string) {
-    tmp := str.join(src_str, "", context.temp_allocator)
+joined :: proc(tmp_str: []string, kind: Msg_Kind) -> (ret: string) {
+    tmp := str.join(tmp_str, "", context.temp_allocator)
     tmp = str.trim_space(tmp)
-    if kind == .Dst_Path {
+    if kind == .Dest_Path {
         ret = tmp
     }
     return

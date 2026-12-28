@@ -2,10 +2,10 @@ package odx
 
 import "core:fmt"
 
-RELEASE :: "0.6.0"
+RELEASE :: "0.7.0"
 
 // The one rule set this release runs, with or without `odx.json`.
-RULE_SET :: 4
+RULE_SET :: 1
 
 Rule :: enum u8 {
     Odin,
@@ -62,6 +62,9 @@ Rule :: enum u8 {
     Name_Qualifier_Order,
     Name_Abbreviation,
     Assert_Alias,
+    Unused_Proc,
+    Temp_Escape,
+    Partial_Switch,
 }
 
 Ignore_Mode :: enum u8 {
@@ -76,6 +79,7 @@ Rule_Info :: struct {
     // False for `odin`, whose warnings `finish_compile` holds back itself.
     held_back:       bool,
     needs_parse:     bool,
+    // TODO_UPDATE_COMMENT: --json findings now carry fix
     // What the rule protects, and what to change in the code. Findings carry neither (principle 6).
     why:             string,
     fix:             string,
@@ -237,7 +241,8 @@ RULES := [Rule]Rule_Info {
         held_back = true,
         needs_parse = true,
         why = "transmute reinterprets bits with no check that they make sense as the new type.",
-        fix = "Use a cast or a conversion; an ignore with a reason is the exception.",
+        fix = "Use a cast, a conversion, or `simd.from_array`; " +
+        "an ignore with a reason is the exception.",
     },
     .Format = {
         id = "format",
@@ -353,8 +358,8 @@ RULES := [Rule]Rule_Info {
         runs_when_muted = false,
         held_back = true,
         needs_parse = false,
-        why = "A directory of over 15 files and directories is hard to scan, and its package " +
-        "likely does more than one job.",
+        why = "A directory of over 40 files and directories, or over 100 with its test files, is " +
+        "hard to scan, and its package likely does more than one job.",
         fix = "Move files into subpackages; an ignore with a reason is the exception.",
     },
     .Pass_Through_Proc = {
@@ -462,7 +467,7 @@ RULES := [Rule]Rule_Info {
         runs_when_muted = false,
         held_back = true,
         needs_parse = true,
-        why = "Odin compiles a dropped multi-result call, so a failure is silently lost.",
+        why = "Odin compiles a dropped error or `bool` result, so a failure is silently lost.",
         fix = "Bind the error and handle it, return it with or_return, or discard it visibly " +
         "with _ =.",
     },
@@ -542,6 +547,39 @@ RULES := [Rule]Rule_Info {
         fix = "Add a proc on the type that makes the change; an ignore with a reason is the " +
         "exception.",
     },
+    .Unused_Proc = {
+        id = "unused-proc",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "A proc that nothing but tests calls, or that no package calls, is code to read " +
+        "and keep working for no caller.",
+        fix = "Delete it, or call it from the code that needs it; an ignore with a reason is " +
+        "the exception.",
+    },
+    .Temp_Escape = {
+        id = "temp-escape",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "Memory from the temp allocator is freed at the next `free_all`, so a long-lived " +
+        "field that keeps it later reads freed memory.",
+        fix = "Clone the value into an allocator that lives as long as the field; an ignore " +
+        "with a reason is the exception.",
+    },
+    .Partial_Switch = {
+        id = "partial-switch",
+        ignore = .With_Reason,
+        runs_when_muted = false,
+        held_back = true,
+        needs_parse = true,
+        why = "`#partial` on a switch over your own enum or union silences the compiler's " +
+        "missing case error, so a variant added later is dropped with no error.",
+        fix = "Add a `case:` that says what happens to the rest, or list every variant and drop " +
+        "`#partial`; an ignore with a reason is the exception.",
+    },
     .Tangle = {
         id = "tangle",
         ignore = .With_Reason,
@@ -614,7 +652,7 @@ RULES := [Rule]Rule_Info {
         held_back = true,
         needs_parse = true,
         why = "A whole word reads the same to everyone, but an abbreviation has to be decoded.",
-        fix = "Write the word out, such as buffer for buf or message for msg.",
+        fix = "Write the word out, such as message for msg.",
     },
     .Assert_Alias = {
         id = "assert-alias",
@@ -650,6 +688,7 @@ Error_Code :: enum u8 {
     Dir_Unreadable,
     Format_Timeout,
     Format_Failed,
+    Sanitizer_Skipped,
 }
 
 // Codes are permanent and never reused.
@@ -666,6 +705,7 @@ ERROR_CODES := [Error_Code]string {
     .Dir_Unreadable       = "dir-unreadable",
     .Format_Timeout       = "format-timeout",
     .Format_Failed        = "format-failed",
+    .Sanitizer_Skipped    = "sanitizer-skipped",
 }
 
 // Adds `finding` as `pkg`'s. A nil `pkg` leaves it unowned and adds it as given, with no mute or

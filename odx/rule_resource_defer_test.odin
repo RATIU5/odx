@@ -470,3 +470,53 @@ scratch_allocators_and_a_deferred_free_all_release_a_local :: proc(t: ^testing.T
     got := rule_lines(&fx, .Resource_Defer)
     testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
 }
+
+@(private = "file")
+HELPER_SOURCE :: `package fx
+
+Item :: struct {
+    name: string,
+}
+
+release_items :: proc(items: ^[dynamic]Item) {
+    for item in items {
+        delete(item.name, items.allocator)
+    }
+    delete(items^)
+}
+
+release_plain :: proc(items: ^[dynamic]Item) {
+    delete(items^)
+}
+
+keep_items :: proc(items: ^[dynamic]Item) -> i64 {
+    return i64(len(items))
+}
+
+use :: proc() {
+    a := make([dynamic]Item, context.allocator)
+    release_plain(&a)
+    b := make([dynamic]Item, context.allocator)
+    release_items(&b)
+    c := make([dynamic]Item, context.allocator)
+    _ = keep_items(&c)
+}
+
+main :: proc() {
+    use()
+}
+`
+
+@(test)
+a_helper_that_deletes_its_pointer_parameter_releases_the_local_it_is_given :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = HELPER_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    want := []string {
+        "main.odin:23:10 `a` holds memory from `make` that is freed without `defer`",
+        "main.odin:25:10 `b` holds memory from `make` that is freed without `defer`",
+        resource_line(27, 10, "c", "make"),
+    }
+    got := rule_lines(&fx, .Resource_Defer)
+    testing.expectf(t, slice.equal(got, want), "got %v\nwant %v", got, want)
+}

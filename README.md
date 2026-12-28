@@ -9,7 +9,7 @@ A strict, opinionated checker for Odin projects. `odx check` runs the compiler w
 
 ## Why
 
-I want one standard for Odin code that a team can't argue its way out of: no rule settings, no severities, no plugins. The compiler and the printer are pinned, so the same code gives the same result on every machine. Terms are in [GLOSSARY.md](docs/GLOSSARY.md), the principles in [docs/adr/0004-principles.md](docs/adr/0004-principles.md).
+I want one standard for Odin code that a team can't argue its way out of: no rule settings, no severities, no plugins. The compiler and the printer are pinned, so the same code gives the same result on every machine.
 
 ## Get started
 
@@ -18,7 +18,7 @@ odx installs through [mise](https://mise.jdx.dev), beside the compiler a project
 ```toml
 [tools]
 odin = "dev-2026-12"
-"github:RATIU5/odx" = "0.6.0"
+"github:RATIU5/odx" = "0.7.0"
 ```
 
 If the repository is private, mise needs a GitHub token that can read it, set as `MISE_GITHUB_TOKEN`.
@@ -33,6 +33,8 @@ odx test     # runs the tests under a memory tracker
 odx run      # runs the program under a memory tracker
 ```
 
+In CI, run `mise run check`, `odx check` and `odx test` as separate steps. `odx test` runs without `-sanitize:address` when the sanitizer can't link or run on the host, and says so in a note on stderr with exit code 0. Set `"require_sanitizer": true` in `odx.json` to make that an error: `odx test` then exits 2 with the code `sanitizer-skipped`. ASan does not see reuse of the temp allocator in this compiler, because the `address_poison` calls in its arena are commented out, so it won't catch temp-arena bugs either way.
+
 Commit `odx.json` and `odinfmt.json`. Format code with an `odinfmt` built from OLS commit `dd0f85d31c91e9d04202cc422288d15b52206474`, which reads the `odinfmt.json`:
 
 ```sh
@@ -42,7 +44,9 @@ git checkout dd0f85d31c91e9d04202cc422288d15b52206474
 ./odinfmt.sh   # builds ./odinfmt with the odin on PATH, which must be the pinned compiler
 ```
 
-Useful commands: `odx --help`, `odx rules`, `odx explain <rule>`. The rest of the behavior, such as `odx.json`, ignores and output, is in [docs/reference.md](docs/reference.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
+In a terminal, `odx check`, `odx test` and `odx run` color their text output: locations in bold, rule IDs in yellow, the summary green or red, and notes dim. The words are the same with or without color. Piped output, `--json` and `--sarif` are never colored. Set `NO_COLOR=1` to turn color off.
+
+Useful commands: `odx --help`, `odx rules`, `odx explain <rule>`. `odx --help` covers `odx.json`, ignores and output. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Develop
 

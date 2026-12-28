@@ -28,23 +28,21 @@ UNITS := [?]string {
 @(private = "file", rodata)
 ABBREVIATIONS := [?]string {
     "arr",
-    "buf",
+    "asts",
     "cb",
     "cfg",
     "cnt",
     "cur",
     "curr",
     "dest",
-    "dst",
+    "edtr",
     "fn",
     "func",
     "msg",
     "num",
     "obj",
-    "ptr",
+    "prj",
     "ret",
-    "src",
-    "str",
     "tmp",
     "val",
 }
@@ -61,8 +59,12 @@ check_name :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_K
 
 @(private = "file")
 check_name_case :: proc(w: ^File_Walk, name: string, pos: tokenizer.Pos, kind: Name_Kind) {
+    if w.generated {
+        return
+    }
     want := NAME_CASES[kind]
-    if name == "_" || has_case(name, want) {
+    cased := name[1:] if len(name) > 1 && name[0] == '_' else name
+    if name == "_" || has_case(cased, want) {
         return
     }
     message := fmt.aprintf(
@@ -378,7 +380,9 @@ check_package_name :: proc(file: ^Source_File, dir: string) {
             directory,
             allocator = allocator,
         )
-    case file.name != directory && file.name != "main":
+    case file.name != directory &&
+         file.name != "main" &&
+         !name_joins_directory_path(file.name, dir):
         message = fmt.aprintf(
             "package '%s' differs from its directory '%s'",
             file.name,
@@ -396,4 +400,85 @@ check_package_name :: proc(file: ^Source_File, dir: string) {
         message = message,
     }
     add_file_finding(file, finding)
+}
+
+@(require_results)
+name_joins_directory_path :: proc(name, dir: string) -> bool {
+    if name == "" {
+        return false
+    }
+    for start in 0 ..< len(dir) {
+        if start > 0 && dir[start - 1] != '/' {
+            continue
+        }
+        tail := dir[start:]
+        if len(tail) != len(name) {
+            continue
+        }
+        joined := true
+        for i in 0 ..< len(tail) {
+            want := tail[i]
+            if want == '/' {
+                want = '_'
+            }
+            if name[i] != want {
+                joined = false
+                break
+            }
+        }
+        if joined {
+            return true
+        }
+    }
+    return false
+}
+
+has_generated_header :: proc(source: string) -> bool {
+    rest := source
+    in_block, saw_generated := false, false
+    for line in strings.split_lines_iterator(&rest) {
+        text := strings.trim_space(line)
+        if !in_block && (len(text) == 0 || strings.has_prefix(text, "#+")) {
+            continue
+        }
+        if !in_block && !strings.has_prefix(text, "//") && !strings.has_prefix(text, "/*") {
+            break
+        }
+        in_block = comment_continues_block(text, in_block)
+        body := comment_body(text)
+        saw_generated ||= contains_fold(body, "generated")
+        if saw_generated &&
+           strings.has_suffix(strings.to_lower(body, context.temp_allocator), "do not edit") {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file")
+comment_continues_block :: proc(text: string, in_block: bool) -> bool {
+    opens := in_block || strings.has_prefix(text, "/*")
+    return opens && !strings.contains(text, "*/")
+}
+
+@(private = "file")
+comment_body :: proc(text: string) -> string {
+    body := strings.trim_left(text, "/*# ")
+    body = strings.trim_right(body, "*/ ")
+    return strings.trim_right(body, ".")
+}
+
+@(private = "file")
+ends_with_fold :: proc(text, word: string) -> bool {
+    return len(text) >= len(word) && strings.equal_fold(text[len(text) - len(word):], word)
+}
+
+@(private = "file")
+contains_fold :: proc(text, word: string) -> bool {
+    for start in 0 ..= len(text) - len(word) {
+        if strings.equal_fold(text[start:start + len(word)], word) {
+            return true
+        }
+    }
+    return false
 }

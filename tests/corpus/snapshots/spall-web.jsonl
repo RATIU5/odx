@@ -1,0 +1,13 @@
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":12}
+{"path":"formats/spall/spall.odin","line":6,"col":1,"rule":"struct-size-assert","message":"packed struct `Manual_Header` has no assert on `size_of(Manual_Header)`"}
+{"path":"formats/spall/spall.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"formats/spall/spall.odin","line":16,"col":2,"rule":"name-case","message":"enum member 'StreamOver' isn't Ada_Case"}
+{"path":"formats/spall/spall.odin","line":22,"col":98,"rule":"line-length","message":"line is 122 columns wide, over the limit of 100"}
+{"path":"formats/spall/spall.odin","line":29,"col":1,"rule":"struct-size-assert","message":"packed struct `Manual_Buffer_Header` has no assert on `size_of(Manual_Buffer_Header)`"}
+{"path":"formats/spall/spall.odin","line":36,"col":1,"rule":"struct-size-assert","message":"packed struct `Begin_Event_V1` has no assert on `size_of(Begin_Event_V1)`"}
+{"path":"formats/spall/spall.odin","line":46,"col":1,"rule":"struct-size-assert","message":"packed struct `End_Event_V1` has no assert on `size_of(End_Event_V1)`"}
+{"path":"formats/spall/spall.odin","line":54,"col":1,"rule":"struct-size-assert","message":"packed struct `Begin_Event_V2` has no assert on `size_of(Begin_Event_V2)`"}
+{"path":"formats/spall/spall.odin","line":61,"col":1,"rule":"struct-size-assert","message":"packed struct `End_Event_V2` has no assert on `size_of(End_Event_V2)`"}
+{"path":"formats/spall/spall.odin","line":66,"col":1,"rule":"struct-size-assert","message":"packed struct `Pad_Skip` has no assert on `size_of(Pad_Skip)`"}
+{"path":"formats/spall/spall.odin","line":71,"col":1,"rule":"struct-size-assert","message":"packed struct `Name_Container` has no assert on `size_of(Name_Container)`"}
+{"path":"src/config.odin","line":558,"col":26,"rule":"import-escape","message":"#load path must be a string literal"}

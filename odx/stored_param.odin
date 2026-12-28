@@ -1,6 +1,7 @@
 package odx
 
 import "base:runtime"
+import "core:mem/virtual"
 import "core:odin/ast"
 import "core:os"
 import "core:slice"
@@ -14,9 +15,34 @@ CALLEES_MAX :: 8
 APPENDERS := [?]string{"append", "append_elem", "inject_at", "assign_at", "map_insert"}
 
 Source_Cache :: struct {
-    texts:     map[u32]string,
-    trees:     map[u32]^ast.File,
+    texts:     map[string]string,
+    trees:     map[string]^ast.File,
+    decls:     map[string]map[u32]^ast.Expr,
+    dirs:      map[string][]string,
     allocator: runtime.Allocator,
+}
+
+SOURCE_CACHE_BUDGET :: 256 * 1024 * 1024
+
+#assert(SOURCE_CACHE_BUDGET > 0)
+
+@(require_results)
+new_source_cache :: proc(allocator: runtime.Allocator) -> Source_Cache {
+    return Source_Cache {
+        texts = make(map[string]string, allocator),
+        trees = make(map[string]^ast.File, allocator),
+        decls = make(map[string]map[u32]^ast.Expr, allocator),
+        dirs = make(map[string][]string, allocator),
+        allocator = allocator,
+    }
+}
+
+reset_source_cache_over :: proc(sources: ^Source_Cache, arena: ^virtual.Arena, budget: u64) {
+    if u64(virtual.arena_total_used(arena)) <= budget {
+        return
+    }
+    virtual.arena_free_all(arena)
+    sources^ = new_source_cache(sources.allocator)
 }
 
 Callee :: struct {
@@ -43,25 +69,52 @@ Store_Search :: struct {
 }
 
 @(private = "file")
-Decl_Search :: struct {
-    offset: u32,
-    value:  ^ast.Expr,
+Decl_Index :: struct {
+    values: ^map[u32]^ast.Expr,
 }
 
 @(require_results)
 source_text :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> string {
-    if text, cached := sources.texts[file]; cached {
+    if file >= u32(len(sem.files)) {
+        return ""
+    }
+    return source_text_at(sem.files[file], sources)
+}
+
+@(require_results)
+source_text_at :: proc(path: string, sources: ^Source_Cache) -> string {
+    if text, cached := sources.texts[path]; cached {
         return text
     }
     text := ""
-    if file < u32(len(sem.files)) {
-        data, err := os.read_entire_file(sem.files[file], sources.allocator)
-        if err == nil {
-            text = string(data)
+    data, err := os.read_entire_file(path, sources.allocator)
+    if err == nil {
+        text = string(data)
+    }
+    sources.texts[strings.clone(path, sources.allocator)] = text
+    return text
+}
+
+@(require_results)
+sibling_files :: proc(dir: string, sources: ^Source_Cache) -> []string {
+    if files, cached := sources.dirs[dir]; cached {
+        return files
+    }
+    found := make([dynamic]string, sources.allocator)
+    entries, err := os.read_all_directory_by_path(dir, sources.allocator)
+    if err == nil {
+        for entry in entries {
+            is_source :=
+                entry.type == .Regular &&
+                strings.has_suffix(entry.name, ".odin") &&
+                !strings.has_suffix(entry.name, "_test.odin")
+            if is_source {
+                _, _ = append(&found, entry.fullpath)
+            }
         }
     }
-    sources.texts[file] = text
-    return text
+    sources.dirs[strings.clone(dir, sources.allocator)] = found[:]
+    return found[:]
 }
 
 @(require_results)
@@ -78,6 +131,61 @@ param_is_stored :: proc(
     }
     name := param_name(first, index, label)
     return name != "" && follow_param(sem, sources, {first, name}, false)
+}
+
+@(private = "file")
+Delete_Search :: struct {
+    name:    string,
+    deleted: bool,
+}
+
+@(require_results)
+param_is_deleted :: proc(
+    sem: Semantics,
+    sources: ^Source_Cache,
+    entity: u32,
+    index: u32,
+    label: string,
+) -> bool {
+    first, found := find_callee(sem, sources, entity)
+    if !found || first.lit.body == nil {
+        return false
+    }
+    name := param_name(first, index, label)
+    if name == "" {
+        return false
+    }
+    search := Delete_Search {
+        name = name,
+    }
+    visitor := ast.Visitor {
+        visit = find_delete,
+        data  = &search,
+    }
+    ast.walk(&visitor, first.lit.body)
+    return search.deleted
+}
+
+@(private = "file")
+find_delete :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    if node == nil {
+        return nil
+    }
+    search := (^Delete_Search)(v.data)
+    #partial switch n in node.derived {
+    case ^ast.Proc_Lit:
+        return nil
+    case ^ast.Call_Expr:
+        name := callee_name(n.expr)
+        if (name == "delete" || name == "free") && len(n.args) > 0 {
+            target := n.args[0]
+            if pair, named := target.derived.(^ast.Field_Value); named {
+                target = pair.value
+            }
+            search.deleted ||= roots_in(target, {search.name})
+        }
+    }
+    return v
 }
 
 @(require_results)
@@ -132,7 +240,7 @@ declared_param :: proc(callee: Callee, at: u32) -> (name: string, fallback: stri
     return "", ""
 }
 
-@(private = "file", require_results)
+@(require_results)
 node_text :: proc(tree: ^ast.File, node: ^ast.Node) -> string {
     if node == nil || node.pos.offset < 0 || node.end.offset > len(tree.src) {
         return ""
@@ -150,7 +258,7 @@ find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Cal
     if tree == nil {
         return {}, false
     }
-    value := decl_value(tree, e.offset)
+    value := decl_value(tree, sources, sem.files[e.file], e.offset)
     if value == nil {
         return {}, false
     }
@@ -159,45 +267,64 @@ find_callee :: proc(sem: Semantics, sources: ^Source_Cache, entity: u32) -> (Cal
 }
 
 @(require_results)
-decl_value :: proc(tree: ^ast.File, offset: u32) -> ^ast.Expr {
-    search := Decl_Search {
-        offset = offset,
+decl_value :: proc(
+    tree: ^ast.File,
+    sources: ^Source_Cache,
+    path: string,
+    offset: u32,
+) -> ^ast.Expr {
+    index, indexed := &sources.decls[path]
+    if !indexed {
+        key := strings.clone(path, sources.allocator)
+        sources.decls[key] = make(map[u32]^ast.Expr, sources.allocator)
+        index = &sources.decls[key]
+        search := Decl_Index {
+            values = index,
+        }
+        visitor := ast.Visitor {
+            visit = index_decl,
+            data  = &search,
+        }
+        for stmt in tree.decls {
+            ast.walk(&visitor, stmt)
+        }
     }
-    visitor := ast.Visitor {
-        visit = find_decl,
-        data  = &search,
-    }
-    for stmt in tree.decls {
-        ast.walk(&visitor, stmt)
-    }
-    return search.value
+    return index[offset]
 }
 
 @(require_results)
 source_tree :: proc(sem: Semantics, sources: ^Source_Cache, file: u32) -> ^ast.File {
-    tree, cached := sources.trees[file]
+    if file >= u32(len(sem.files)) {
+        return nil
+    }
+    return source_tree_at(sem.files[file], sources)
+}
+
+@(require_results)
+source_tree_at :: proc(path: string, sources: ^Source_Cache) -> ^ast.File {
+    tree, cached := sources.trees[path]
     if !cached {
         context.allocator = sources.allocator
-        parsed, parse_error := parse_source(source_text(sem, sources, file), sources.allocator)
+        parsed, parse_error := parse_source(source_text_at(path, sources), sources.allocator)
         tree = parsed if parse_error == nil else nil
-        sources.trees[file] = tree
+        sources.trees[strings.clone(path, sources.allocator)] = tree
     }
     return tree
 }
 
 @(private = "file")
-find_decl :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+index_decl :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
     if node == nil {
         return nil
     }
-    search := (^Decl_Search)(v.data)
+    search := (^Decl_Index)(v.data)
     decl, is_decl := node.derived.(^ast.Value_Decl)
     if !is_decl {
         return v
     }
     for name, i in decl.names {
-        if u32(name.pos.offset) == search.offset && i < len(decl.values) {
-            search.value = decl.values[i]
+        if i < len(decl.values) {
+            search.values[u32(name.pos.offset)] = decl.values[i]
         }
     }
     return v
@@ -328,7 +455,7 @@ find_assigned :: proc(search: ^Store_Search, n: ^ast.Assign_Stmt) {
             continue
         }
         if ident, is_ident := target.derived.(^ast.Ident);
-           !is_ident || names_global(search, ident) {
+           !is_ident || is_package_scope(search.sem, search.callee.file, ident) {
             search.stored = true
         } else if ident.name != "_" {
             _, _ = append(&search.names, ident.name)
@@ -336,10 +463,10 @@ find_assigned :: proc(search: ^Store_Search, n: ^ast.Assign_Stmt) {
     }
 }
 
-@(private = "file", require_results)
-names_global :: proc(search: ^Store_Search, ident: ^ast.Ident) -> bool {
-    entity, found := resolve_at(search.sem, search.callee.file, u32(ident.pos.offset))
-    return found && search.sem.entities[entity].pkg != ""
+@(require_results)
+is_package_scope :: proc(sem: Semantics, file: u32, ident: ^ast.Ident) -> bool {
+    entity, found := resolve_at(sem, file, u32(ident.pos.offset))
+    return found && sem.entities[entity].pkg != ""
 }
 
 @(private = "file")

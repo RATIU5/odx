@@ -8,6 +8,45 @@ import "core:strings"
 
 JSON_VERSION :: 1
 
+Style :: enum {
+    Bold,
+    Dim,
+    Red,
+    Green,
+    Yellow,
+}
+
+Color :: struct {
+    out: bool,
+    err: bool,
+}
+
+use_color :: proc(is_terminal, color_enabled, human_text: bool) -> bool {
+    return is_terminal && color_enabled && human_text
+}
+
+write_styled :: proc(b: ^strings.Builder, enabled: bool, style: Style, text: string) {
+    if !enabled {
+        _, _ = strings.write_string(b, text)
+        return
+    }
+    code: string
+    switch style {
+    case .Bold:
+        code = "1"
+    case .Dim:
+        code = "2"
+    case .Red:
+        code = "31"
+    case .Green:
+        code = "32"
+    case .Yellow:
+        code = "33"
+    }
+    body := strings.trim_suffix(text, "\n")
+    fmt.sbprintf(b, "\e[%sm%s\e[0m%s", code, body, text[len(body):])
+}
+
 SARIF_SCHEMA ::
     "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/" +
     "sarif-schema-2.1.0.json"
@@ -68,6 +107,7 @@ Error codes, printed on stderr as "odx: error: <code>: <message>":
   dir-unreadable        odx can't list a directory it scans.
   format-timeout        Checking one file's format took too long.
   format-failed         odx can't run the formatter or read a file to check its format.
+  sanitizer-skipped     odx test can't use -sanitize:address and odx.json sets require_sanitizer.
 `
 
 Finding :: struct {
@@ -290,12 +330,17 @@ exit_code :: proc(result: Result) -> i32 {
 // Any error means no result, so findings and counts are not written.
 // fmt's writer procs drop io errors, so each stream is built in memory and written once.
 @(require_results)
-write_result :: proc(out, err: io.Writer, result: Result, cmd: Check_Command) -> io.Error {
+write_result :: proc(
+    out, err: io.Writer,
+    result: Result,
+    cmd: Check_Command,
+    color: Color = {},
+) -> io.Error {
     o := strings.builder_make(context.allocator)
     defer strings.builder_destroy(&o)
     e := strings.builder_make(context.allocator)
     defer strings.builder_destroy(&e)
-    held_out, held_err := render_result(&o, &e, result, cmd)
+    held_out, held_err := render_result(&o, &e, result, cmd, color)
     io.write_string(err, strings.to_string(e)[:held_err]) or_return
     io.write_string(out, strings.to_string(o)[:held_out]) or_return
     io.write_string(err, strings.to_string(e)[held_err:]) or_return
@@ -308,11 +353,18 @@ render_result :: proc(
     out, err: ^strings.Builder,
     result: Result,
     cmd: Check_Command,
+    color: Color,
 ) -> (
     held_out, held_err: u32,
 ) {
     for e in result.errors {
-        fmt.sbprintf(err, "odx: error: %s: %s\n", ERROR_CODES[e.code], e.message)
+        write_styled(
+            err,
+            color.err,
+            .Red,
+            fmt.tprintf("odx: error: %s: %s", ERROR_CODES[e.code], e.message),
+        )
+        _, _ = strings.write_byte(err, '\n')
     }
     failed := len(result.errors) > 0
     total := cmd.pending ? u32(len(result.findings)) : count_shown_findings(result.findings[:])
@@ -321,13 +373,13 @@ render_result :: proc(
         lines = lines[:cmd.findings_max]
     }
     if !failed {
-        render_notes(err, result, cmd, u32(len(lines)), total)
+        render_notes(err, result, cmd, u32(len(lines)), total, color.err)
     }
     // A run that ends in an error still says how often the compiler crashed.
     if result.compiler_retries > 0 {
-        fmt.sbprintf(err, RETRIES_LINE, result.compiler_retries)
+        write_styled(err, color.err, .Dim, fmt.tprintf(RETRIES_LINE, result.compiler_retries))
     }
-    return render_findings(out, err, result, cmd, lines, failed)
+    return render_findings(out, err, result, cmd, lines, failed, color)
 }
 
 @(private = "file")
@@ -336,14 +388,22 @@ render_notes :: proc(
     result: Result,
     cmd: Check_Command,
     printed, total: u32,
+    colored: bool,
 ) {
     for note in result.notes {
         if cmd.pending || !note.held_back {
-            fmt.sbprintf(err, "%s\n", note.text)
+            write_styled(err, colored, .Dim, note.text)
+            _, _ = strings.write_byte(err, '\n')
         }
     }
     if printed < total {
-        fmt.sbprintf(err, "odx: showing %d of %d findings\n", printed, total)
+        write_styled(
+            err,
+            colored,
+            .Dim,
+            fmt.tprintf("odx: showing %d of %d findings", printed, total),
+        )
+        _, _ = strings.write_byte(err, '\n')
     }
 }
 
@@ -354,15 +414,16 @@ render_findings :: proc(
     cmd: Check_Command,
     lines: []Finding,
     failed: bool,
+    color: Color,
 ) -> (
     held_out, held_err: u32,
 ) {
     if !failed {
-        render_finding_notes(err, lines, false)
+        render_finding_notes(err, lines, false, color.err)
     }
     if cmd.json || cmd.sarif {
         if !failed && cmd.pending {
-            render_finding_notes(err, lines, true)
+            render_finding_notes(err, lines, true, color.err)
         }
         if cmd.sarif {
             render_sarif(out, result, cmd, failed)
@@ -374,7 +435,7 @@ render_findings :: proc(
     if failed {
         return
     }
-    return render_text(out, err, result, cmd, lines)
+    return render_text(out, err, result, cmd, lines, color)
 }
 
 @(private = "file")
@@ -383,6 +444,7 @@ render_text :: proc(
     result: Result,
     cmd: Check_Command,
     lines: []Finding,
+    color: Color,
 ) -> (
     held_out, held_err: u32,
 ) {
@@ -390,27 +452,33 @@ render_text :: proc(
     shown := lines[:min(count, u32(len(lines)))]
     held := lines[len(shown):]
     for f in shown {
-        render_finding_text(out, f)
+        render_finding_text(out, f, color.out)
     }
     if len(held) > 0 {
         held_out, held_err = u32(strings.builder_len(out^)), u32(strings.builder_len(err^))
-        _, _ = strings.write_string(err, "odx: held-back findings:\n")
-        render_finding_notes(err, held, true)
+        write_styled(err, color.err, .Dim, "odx: held-back findings:")
+        _, _ = strings.write_byte(err, '\n')
+        render_finding_notes(err, held, true, color.err)
         for f in held {
-            render_finding_text(out, f)
+            render_finding_text(out, f, color.out)
         }
     }
-    fmt.sbprintf(
+    write_styled(
         out,
-        "odx: %d findings, %d ignored, %d pending, %d skipped (rules %d, odx %s, odin %s)\n",
-        count,
-        result.ignored,
-        result.pending,
-        result.skipped,
-        result.rule_set,
-        RELEASE,
-        result.odin,
+        color.out,
+        .Green if count == 0 else .Red,
+        fmt.tprintf(
+            "odx: %d findings, %d ignored, %d pending, %d skipped (rules %d, odx %s, odin %s)",
+            count,
+            result.ignored,
+            result.pending,
+            result.skipped,
+            result.rule_set,
+            RELEASE,
+            result.odin,
+        ),
     )
+    _, _ = strings.write_byte(out, '\n')
     if cmd.summary_line {
         fmt.sbprintf(
             out,
@@ -429,16 +497,25 @@ render_text :: proc(
 }
 
 @(private = "file")
-render_finding_notes :: proc(err: ^strings.Builder, findings: []Finding, held_back: bool) {
+render_finding_notes :: proc(
+    err: ^strings.Builder,
+    findings: []Finding,
+    held_back: bool,
+    colored: bool,
+) {
     for f in findings {
         if f.held_back == held_back && f.note != "" {
-            fmt.sbprintf(err, "%s\n", f.note)
+            write_styled(err, colored, .Dim, f.note)
+            _, _ = strings.write_byte(err, '\n')
         }
     }
 }
 
-render_finding_text :: proc(out: ^strings.Builder, f: Finding) {
-    fmt.sbprintf(out, "%s:%d:%d: %s: %s\n", f.path, f.line, f.col, RULES[f.rule].id, f.message)
+render_finding_text :: proc(out: ^strings.Builder, f: Finding, colored := false) {
+    write_styled(out, colored, .Bold, fmt.tprintf("%s:%d:%d", f.path, f.line, f.col))
+    _, _ = strings.write_string(out, ": ")
+    write_styled(out, colored, .Yellow, RULES[f.rule].id)
+    fmt.sbprintf(out, ": %s\n", f.message)
 }
 
 @(private = "file")
@@ -467,6 +544,8 @@ render_json :: proc(out: ^strings.Builder, result: Result, cmd: Check_Command, f
         if f.held_back {
             _, _ = strings.write_string(out, `,"held_back":true`)
         }
+        _, _ = strings.write_string(out, `,"fix":`)
+        render_json_string(out, RULES[f.rule].fix)
         _, _ = strings.write_byte(out, '}')
     }
     _, _ = strings.write_string(out, `],"errors":[`)

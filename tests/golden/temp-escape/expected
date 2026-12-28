@@ -1,0 +1,15 @@
+--- stdout
+app/app.odin:21:1: pass-through-proc: `owned` only forwards its parameters to `strings.clone`
+app/app.odin:22:12: implicit-allocator: `strings.clone` takes an allocator that this call leaves out, so it uses context.allocator
+app/app.odin:29:1: pass-through-proc: `relay` only forwards its parameters to `focus`
+app/app.odin:33:1: pass-through-proc: `show` only forwards its parameters to `fmt.println`
+app/app.odin:39:14: temp-escape: `sub_id` returns temp-allocator memory that `focus` keeps
+app/app.odin:40:14: temp-escape: `formatted` returns temp-allocator memory that `focus` keeps
+app/app.odin:41:14: temp-escape: `sub_id` returns temp-allocator memory that `relay` keeps
+app/app.odin:42:5: temp-escape: `formatted` returns temp-allocator memory that this store keeps
+app/app.odin:43:5: temp-escape: `sub_id` returns temp-allocator memory that this store keeps
+app/app.odin:45:14: implicit-allocator: `strings.clone` takes an allocator that this call leaves out, so it uses context.allocator
+odx: 10 findings, 0 ignored, 0 pending, 0 skipped (rules 1, odx <release>, odin <odin>)
+--- stderr
+odx: no odx.json, so rule set 1, the running compiler and every package strict
+--- exit 1

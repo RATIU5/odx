@@ -490,7 +490,7 @@ foreign_procedure_names :: proc(path: string, allocator: runtime.Allocator) -> [
     p := parser.default_parser()
     p.err = proc(pos: tokenizer.Pos, message: string, args: ..any) {}
     p.warn = nil
-    parser.parse_file(&p, &file)
+    _ = parser.parse_file(&p, &file)
 
     names := make([dynamic]Position, allocator)
     for decl in file.decls {

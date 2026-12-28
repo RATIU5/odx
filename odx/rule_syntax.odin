@@ -5,6 +5,7 @@ import "core:fmt"
 import "core:odin/ast"
 import "core:odin/tokenizer"
 import "core:slice"
+import "core:strconv"
 import "core:strings"
 
 AUTO_CAST_MESSAGE :: "'auto_cast' isn't allowed"
@@ -378,9 +379,164 @@ check_loop_bound :: proc(w: ^File_Walk, loop: ^ast.For_Stmt) {
         cond, is_ident := loop.cond.derived.(^ast.Ident)
         unbounded = is_ident && cond.name == "true"
     }
-    if unbounded {
+    if unbounded && !has_counter_limit(loop.body) {
         report(w, .Loop_Bound, loop.for_pos, LOOP_BOUND_MESSAGE)
     }
+}
+
+@(private = "file", require_results)
+has_counter_limit :: proc(body: ^ast.Stmt) -> bool {
+    block, is_block := body.derived.(^ast.Block_Stmt)
+    if !is_block {
+        return false
+    }
+    for stmt, at in block.stmts {
+        step, is_step := stmt.derived.(^ast.Assign_Stmt)
+        if !is_step || len(step.lhs) != 1 || len(step.rhs) != 1 {
+            continue
+        }
+        counter, is_ident := step.lhs[0].derived.(^ast.Ident)
+        if !is_ident || !is_nonzero_integer(step.rhs[0]) {
+            continue
+        }
+        counts_up := step.op.kind == .Add_Eq
+        if !counts_up && step.op.kind != .Sub_Eq {
+            continue
+        }
+        before := block.stmts[:at]
+        if skips_the_step(before) || declares_name(before, counter.name) {
+            continue
+        }
+        if exits_at_limit(block, counter.name, counts_up, is_unit_integer(step.rhs[0])) {
+            return true
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+skips_the_step :: proc(before: []^ast.Stmt) -> bool {
+    skipped := false
+    visitor := ast.Visitor {
+        visit = find_continue,
+        data  = &skipped,
+    }
+    for stmt in before {
+        ast.walk(&visitor, stmt)
+    }
+    return skipped
+}
+
+@(private = "file")
+find_continue :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    skipped := (^bool)(v.data)
+    if node == nil || skipped^ {
+        return nil
+    }
+    #partial switch n in node.derived {
+    case ^ast.Proc_Lit, ^ast.For_Stmt, ^ast.Range_Stmt:
+        return nil
+    case ^ast.Branch_Stmt:
+        skipped^ = n.tok.kind == .Continue
+    }
+    return v
+}
+
+@(private = "file", require_results)
+declares_name :: proc(before: []^ast.Stmt, name: string) -> bool {
+    for stmt in before {
+        decl, is_decl := stmt.derived.(^ast.Value_Decl)
+        if !is_decl {
+            continue
+        }
+        for declared in decl.names {
+            ident, is_ident := declared.derived.(^ast.Ident)
+            if is_ident && ident.name == name {
+                return true
+            }
+        }
+    }
+    return false
+}
+
+@(require_results)
+is_integer_literal :: proc(expr: ^ast.Expr) -> bool {
+    lit, is_lit := expr.derived.(^ast.Basic_Lit)
+    return is_lit && lit.tok.kind == .Integer
+}
+
+@(private = "file", require_results)
+integer_value :: proc(expr: ^ast.Expr) -> (value: i64, ok: bool) {
+    lit, is_lit := expr.derived.(^ast.Basic_Lit)
+    if !is_lit || lit.tok.kind != .Integer {
+        return 0, false
+    }
+    return strconv.parse_i64_maybe_prefixed(lit.tok.text)
+}
+
+@(private = "file", require_results)
+is_nonzero_integer :: proc(expr: ^ast.Expr) -> bool {
+    value, parsed := integer_value(expr)
+    return parsed && value != 0
+}
+
+@(private = "file", require_results)
+is_unit_integer :: proc(expr: ^ast.Expr) -> bool {
+    value, parsed := integer_value(expr)
+    return parsed && value == 1
+}
+
+@(private = "file", require_results)
+exits_at_limit :: proc(block: ^ast.Block_Stmt, name: string, counts_up, unit_step: bool) -> bool {
+    for stmt in block.stmts {
+        test, is_if := stmt.derived.(^ast.If_Stmt)
+        if !is_if || test.cond == nil || !tests_limit(test.cond, name, counts_up, unit_step) {
+            continue
+        }
+        body, is_block := test.body.derived.(^ast.Block_Stmt)
+        if !is_block {
+            continue
+        }
+        for inner in body.stmts {
+            #partial switch exit in inner.derived {
+            case ^ast.Return_Stmt:
+                return true
+            case ^ast.Branch_Stmt:
+                if exit.tok.kind == .Break {
+                    return true
+                }
+            }
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+tests_limit :: proc(cond: ^ast.Expr, name: string, counts_up, unit_step: bool) -> bool {
+    binary, is_binary := ast.unparen_expr(cond).derived.(^ast.Binary_Expr)
+    if !is_binary {
+        return false
+    }
+    left, left_is_name := binary.left.derived.(^ast.Ident)
+    right, right_is_name := binary.right.derived.(^ast.Ident)
+    counter_on_left := left_is_name && left.name == name
+    if !counter_on_left && !(right_is_name && right.name == name) {
+        return false
+    }
+    other := binary.right if counter_on_left else binary.left
+    _, other_is_name := other.derived.(^ast.Ident)
+    if !other_is_name && !is_integer_literal(other) {
+        return false
+    }
+    if binary.op.kind == .Cmp_Eq {
+        return unit_step
+    }
+    reaches_past := binary.op.kind == .Gt || binary.op.kind == .Gt_Eq
+    reaches_under := binary.op.kind == .Lt || binary.op.kind == .Lt_Eq
+    if counter_on_left {
+        return reaches_past if counts_up else reaches_under
+    }
+    return reaches_under if counts_up else reaches_past
 }
 
 @(private = "file")
@@ -649,4 +805,75 @@ check_using :: proc(w: ^File_Walk, list: ^ast.Field_List) {
             report(w, .No_Using, field.names[0].pos, USING_MESSAGE)
         }
     }
+}
+
+check_transmute :: proc(w: ^File_Walk, n: ^ast.Type_Cast) {
+    finding := walk_finding(w, .Transmute, n.tok.pos, TRANSMUTE_MESSAGE)
+    kind, offset, deref := Operand_Kind.Other, NO_OFFSET, false
+    if w.casts != nil && is_byte_slice_type(n.type) {
+        kind, offset, deref = string_operand(n.expr)
+    }
+    switch kind {
+    case .Other:
+        _, _ = append(w.findings, finding)
+    case .String_Value:
+    case .Named:
+        cast_site := Boundary_Cast {
+            finding       = finding,
+            target_offset = offset,
+            arg           = 1 if deref else 0,
+            into          = .Bytes_View,
+        }
+        _, _ = append(w.casts, cast_site)
+    }
+}
+
+@(private = "file")
+Operand_Kind :: enum u8 {
+    Other,
+    String_Value,
+    Named,
+}
+
+@(private = "file", require_results)
+is_byte_slice_type :: proc(type: ^ast.Expr) -> bool {
+    slice_type, is_slice := type.derived.(^ast.Array_Type)
+    if !is_slice || slice_type.len != nil {
+        return false
+    }
+    elem, is_ident := slice_type.elem.derived.(^ast.Ident)
+    return is_ident && (elem.name == "u8" || elem.name == "byte")
+}
+
+@(private = "file", require_results)
+string_operand :: proc(expr: ^ast.Expr) -> (kind: Operand_Kind, offset: u32, deref: bool) {
+    for e := expr; e != nil; {
+        #partial switch v in e.derived {
+        case ^ast.Paren_Expr:
+            e = v.expr
+        case ^ast.Slice_Expr:
+            e = v.expr
+        case ^ast.Deref_Expr:
+            if deref {
+                return .Other, NO_OFFSET, false
+            }
+            deref, e = true, v.expr
+        case ^ast.Ident:
+            return .Named, u32(v.pos.offset), deref
+        case ^ast.Selector_Expr:
+            if v.field == nil {
+                return .Other, NO_OFFSET, false
+            }
+            return .Named, u32(v.field.pos.offset), deref
+        case ^ast.Call_Expr:
+            callee, is_ident := v.expr.derived.(^ast.Ident)
+            if is_ident && callee.name == "string" && len(v.args) > 0 && !deref {
+                return .String_Value, NO_OFFSET, false
+            }
+            return .Other, NO_OFFSET, false
+        case:
+            return .Other, NO_OFFSET, false
+        }
+    }
+    return .Other, NO_OFFSET, false
 }

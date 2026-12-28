@@ -308,3 +308,185 @@ raw_int_width_allows_a_cast_into_a_library_struct_field_of_that_type :: proc(t: 
     lines := checked_raw_int_lines(t, FIELD_SOURCE)
     testing.expectf(t, slice.equal(lines[:], []u32{8, 24, 25, 26, 27, 28, 29}), "got %v", lines)
 }
+
+@(private = "file")
+ARRAY_FIELD_SOURCE :: `package fx
+
+import "core:text/edit"
+
+Own :: struct {
+    sel: [2]int,
+}
+
+Box :: struct {
+    edit: edit.State,
+}
+
+fill :: proc(b: ^Box, o: ^Own, h, a: i64) {
+    b.edit.selection = {int(h), int(a)}
+    b.edit.selection[0] = int(h)
+    b.edit.selection = [2]int{int(h), int(a)}
+    b.edit.selection = {int(h) + 1, int(a)}
+    o.sel = {int(h), int(a)}
+    v := int(h)
+    b.edit.selection = {v, v}
+    b.edit.selection = {0 = int(h)}
+}
+
+main :: proc() {
+    fill(nil, nil, 0, 0)
+}
+`
+
+@(test)
+raw_int_width_allows_a_cast_into_a_library_fixed_array_field_of_that_type :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, ARRAY_FIELD_SOURCE)
+    want := []u32{6, 16, 16, 16, 17, 18, 18, 19, 21}
+    testing.expectf(t, slice.equal(lines[:], want), "got %v", lines)
+}
+
+@(private = "file")
+ARRAY_FIELD_FLAGGED_SOURCE :: `package fx
+
+import "core:encoding/csv"
+
+Unrelated :: struct {
+    selection: [2]int,
+}
+
+poke :: proc(r: ^csv.Reader, u: ^Unrelated, h, a: i64) {
+    r.field_indices[0] = int(h)
+    u.selection = {int(h), int(a)}
+}
+
+main :: proc() {
+    poke(nil, nil, 0, 0)
+}
+`
+
+@(test)
+raw_int_width_flags_casts_into_a_library_dynamic_array_and_a_project_field_named_like_it :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, ARRAY_FIELD_FLAGGED_SOURCE)
+    testing.expectf(t, slice.equal(lines[:], []u32{6, 10, 11, 11}), "got %v", lines)
+}
+
+@(private = "file")
+ALIAS_SOURCE :: `package fx
+
+import "core:c"
+
+data: []u8
+
+Offset :: type_of(len(data))
+Copy :: Offset
+Plain :: int
+Wide :: type_of(i64(0))
+size_t :: type_of(len(data))
+
+use :: proc(a: Offset, b: Copy, w: Wide, d: size_t, e: c.int) -> (Plain, Plain) {
+    _, _, _, _, _ = a, b, w, d, e
+    return 0, 0
+}
+
+main :: proc() {
+    _, _ = use(0, 0, 0, 0, 0)
+}
+`
+
+@(test)
+raw_int_width_flags_an_alias_of_a_raw_int_once_at_its_declaration :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, ALIAS_SOURCE)
+    testing.expectf(t, slice.equal(lines[:], []u32{7, 9}), "got %v", lines)
+}
+
+@(private = "file")
+ALIAS_KINDS_SOURCE :: `package fx
+
+Count :: uint
+Address :: uintptr
+Pair :: struct {
+    a, b: i32,
+}
+Pair_Alias :: Pair
+Wide_Alias :: i64
+Distinct_Count :: distinct int
+
+use :: proc(c: Count, a: Address, p: Pair_Alias, w: Wide_Alias, d: Distinct_Count) {
+    _, _, _, _, _ = c, a, p, w, d
+}
+
+main :: proc() {
+    use(0, 0, {}, 0, 0)
+}
+`
+
+@(test)
+raw_int_width_flags_uint_uintptr_and_distinct_aliases_and_not_struct_or_sized_ones :: proc(
+    t: ^testing.T,
+) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, ALIAS_KINDS_SOURCE)
+    testing.expectf(t, slice.equal(lines[:], []u32{3, 4, 10}), "got %v", lines)
+}
+
+@(private = "file")
+C_ALIAS_SOURCE :: `package fx
+
+foreign import lib "system:c"
+
+foreign lib {
+    odx_one :: proc "c" (x: i32) ---
+}
+
+data: []u8
+
+Length :: type_of(len(data))
+
+main :: proc() {
+    odx_one(0)
+    _ = Length(0)
+}
+`
+
+@(test)
+raw_int_width_leaves_an_alias_in_a_file_with_foreign_declarations :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    lines := checked_raw_int_lines(t, C_ALIAS_SOURCE)
+    testing.expectf(t, len(lines) == 0, "got %v", lines)
+}
+
+@(test)
+raw_int_width_allows_the_ints_inside_an_allocator_proc :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    expect_positions(
+        t,
+        {
+            {
+                "signature and body of an allocator proc",
+                "import \"base:runtime\"\n\n" +
+                "p :: proc(data: rawptr, mode: runtime.Allocator_Mode, size, alignment: int,\n" +
+                "    old: rawptr, old_size: int, loc := #caller_location) ->\n" +
+                "    ([]byte, runtime.Allocator_Error) {\n" +
+                "    n: uint = 0\n    address := uintptr(old)\n    helper :: proc(x: int) {}\n" +
+                "    return nil, nil\n}",
+                {},
+            },
+            {"a bare mode type", "p :: proc(mode: Allocator_Mode, size: int) {}", {}},
+            {
+                "a proc that only mentions the mode in its body",
+                "q :: proc(size: int) {\n    m: runtime.Allocator_Mode\n}",
+                {{3, 17}},
+            },
+            {
+                "the next proc is still checked",
+                "p :: proc(mode: runtime.Allocator_Mode, size: int) {}\n\nq :: proc(size: int) {}",
+                {{5, 17}},
+            },
+        },
+    )
+}

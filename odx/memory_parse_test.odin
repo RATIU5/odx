@@ -1,5 +1,7 @@
 package odx
 
+import "base:runtime"
+import "core:strconv"
 import "core:strings"
 import "core:testing"
 
@@ -618,3 +620,50 @@ truncated_output_parses_without_a_panic :: proc(t: ^testing.T) {
         destroy_test_run_report(&full)
     }
 }
+
+destroy_test_run_report :: proc(report: ^Test_Run_Report) {
+    delete(report.text, report.allocator)
+    delete(report.events)
+    delete(report.failing)
+    report^ = {}
+}
+
+parse_compile_errors :: proc(text: string, allocator: runtime.Allocator) -> []Compile_Error {
+    found := make([dynamic]Compile_Error, allocator)
+    rest := text
+    for line in strings.split_lines_iterator(&rest) {
+        if err, ok := parse_compile_error_line(line); ok {
+            _, _ = append(&found, err)
+        }
+    }
+    return found[:]
+}
+
+parse_compile_error_line :: proc(line: string) -> (err: Compile_Error, ok: bool) {
+    mark := strings.index(line, COMPILE_ERROR_MARK)
+    if mark < 0 || strings.has_prefix(line, "[") {
+        return
+    }
+    open := strings.last_index_byte(line[:mark], '(')
+    if open <= 0 {
+        return
+    }
+    assert(open < mark)
+    row_text, _, col_text := strings.partition(line[open + 1:mark], ":")
+    row, row_ok := strconv.parse_int(row_text)
+    col, col_ok := strconv.parse_int(col_text)
+    if !row_ok || !col_ok || u64(row) > u64(max(u32)) || u64(col) > u64(max(u32)) {
+        return
+    }
+    message := strings.trim_space(line[mark + len(COMPILE_ERROR_MARK):])
+    return Compile_Error{line[:open], u32(row), u32(col), message}, true
+}
+
+Compile_Error :: struct {
+    file:    string,
+    line:    u32,
+    col:     u32,
+    message: string,
+}
+
+COMPILE_ERROR_MARK :: ") Error: "

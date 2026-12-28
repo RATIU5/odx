@@ -1,0 +1,98 @@
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":97}
+{"path":"scripts/check_test_hygiene.odin","line":14,"col":19,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":15,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"scripts/check_test_hygiene.odin","line":40,"col":107,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":43,"col":98,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":63,"col":101,"rule":"line-length","message":"line is 118 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":64,"col":101,"rule":"line-length","message":"line is 117 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":66,"col":101,"rule":"line-length","message":"line is 103 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":132,"col":53,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":136,"col":65,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":140,"col":53,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":145,"col":43,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":149,"col":49,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":150,"col":49,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":154,"col":61,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":155,"col":61,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":159,"col":49,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":160,"col":49,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":182,"col":28,"rule":"resource-defer","message":"`violations` holds memory from `make` that is freed without `defer`"}
+{"path":"scripts/check_test_hygiene.odin","line":184,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"scripts/check_test_hygiene.odin","line":189,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"scripts/check_test_hygiene.odin","line":194,"col":2,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"scripts/check_test_hygiene.odin","line":199,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":216,"col":101,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":250,"col":95,"rule":"line-length","message":"line is 112 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":274,"col":95,"rule":"line-length","message":"line is 101 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":290,"col":46,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":300,"col":94,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":342,"col":101,"rule":"line-length","message":"line is 101 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":344,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":351,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":360,"col":98,"rule":"line-length","message":"line is 116 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":367,"col":52,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":372,"col":98,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":460,"col":63,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":545,"col":62,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":597,"col":101,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":662,"col":95,"rule":"line-length","message":"line is 127 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":666,"col":95,"rule":"line-length","message":"line is 127 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":670,"col":98,"rule":"line-length","message":"line is 115 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":695,"col":98,"rule":"line-length","message":"line is 178 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":706,"col":1,"rule":"assert-density","message":"`documentation_line_is_forbidden` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"scripts/check_test_hygiene.odin","line":762,"col":92,"rule":"line-length","message":"line is 126 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":795,"col":95,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":799,"col":95,"rule":"line-length","message":"line is 112 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":822,"col":2,"rule":"implicit-allocator","message":"`mem.dynamic_arena_init` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"scripts/check_test_hygiene.odin","line":848,"col":23,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":856,"col":43,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":862,"col":28,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":865,"col":95,"rule":"line-length","message":"line is 103 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":866,"col":44,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":867,"col":44,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":867,"col":95,"rule":"line-length","message":"line is 123 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":880,"col":2,"rule":"implicit-allocator","message":"`mem.dynamic_arena_init` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"scripts/check_test_hygiene.odin","line":884,"col":95,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":886,"col":41,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":887,"col":41,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":887,"col":95,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":888,"col":30,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":925,"col":95,"rule":"line-length","message":"line is 131 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":931,"col":101,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1068,"col":95,"rule":"line-length","message":"line is 198 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1072,"col":95,"rule":"line-length","message":"line is 109 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1079,"col":101,"rule":"line-length","message":"line is 122 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1079,"col":109,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scripts/check_test_hygiene.odin","line":1135,"col":71,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1157,"col":2,"rule":"assert-on-error","message":"`assert` tests an error result"}
+{"path":"scripts/check_test_hygiene.odin","line":1164,"col":61,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1165,"col":73,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1166,"col":71,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1167,"col":86,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1167,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1168,"col":73,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1169,"col":88,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1169,"col":98,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1170,"col":61,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1175,"col":98,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1177,"col":95,"rule":"line-length","message":"line is 101 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1180,"col":8,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"scripts/check_test_hygiene.odin","line":1181,"col":8,"rule":"unchecked-error","message":"`os.remove_all` returns an error that this call drops"}
+{"path":"scripts/check_test_hygiene.odin","line":1184,"col":95,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1187,"col":8,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"scripts/check_test_hygiene.odin","line":1191,"col":37,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1217,"col":95,"rule":"line-length","message":"line is 127 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1219,"col":92,"rule":"line-length","message":"line is 121 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1229,"col":98,"rule":"line-length","message":"line is 125 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1232,"col":28,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1235,"col":98,"rule":"line-length","message":"line is 128 columns wide, over the limit of 100"}
+{"path":"scripts/check_test_hygiene.odin","line":1238,"col":28,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"scripts/check_test_hygiene.odin","line":1243,"col":36,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"src/extensions/http/server/compliance_check/test_server.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/asan_death_tests/main.odin","line":10,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/asan_death_tests/main.odin","line":12,"col":92,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
+{"path":"tools/asan_death_tests/main.odin","line":36,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"tools/asan_death_tests/main.odin","line":38,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"tools/asan_death_tests/main.odin","line":39,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"tools/asan_death_tests/main.odin","line":65,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"tools/asan_death_tests/main.odin","line":66,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}

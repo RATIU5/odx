@@ -34,13 +34,13 @@ for i in 1 2 3 4 5; do
 	empty out
 done
 
-printf '\nbadName :: proc() {}\n' >>"$S/clone1/geometry/geometry.odin"
+printf '\n@(private)\nbadName :: proc() {}\n' >>"$S/clone1/geometry/geometry.odin"
 ci "a broken file: exit 1 and its finding" 1 clone1 check
 has out "geometry/geometry.odin:"
 has out ": name-case: procedure 'badName'"
 has out "odx: 1 findings, "
 
-printf '{"version": 4, "odin": ' >"$S/clone2/odx.json"
+printf '{"version": 1, "odin": ' >"$S/clone2/odx.json"
 ci "a corrupt odx.json: exit 2 and an empty stdout" 2 clone2 check
 empty out
 has err "odx: error: config-invalid: "

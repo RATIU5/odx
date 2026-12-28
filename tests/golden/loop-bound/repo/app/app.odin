@@ -25,4 +25,11 @@ f :: proc(cond: bool, n: i64, xs: []i64) {
     }
     for _ in 0 ..< n {
     }
+    rounds := i64(0)
+    for {
+        rounds += 1
+        if rounds > 32 {
+            return
+        }
+    }
 }

@@ -23,6 +23,7 @@ Sanitizer_Override :: enum u8 {
 Sanitizer_Plan :: struct {
     enabled: bool,
     note:    string,
+    reason:  string,
     error:   string,
 }
 
@@ -54,7 +55,7 @@ sanitizer_note :: proc(
 }
 
 // "" when the probe built, and otherwise the short reason it didn't.
-@(private = "file", require_results)
+@(require_results)
 sanitizer_build_failure :: proc(build: Child_End) -> string {
     switch {
     case build.error != "":
@@ -71,7 +72,7 @@ sanitizer_build_failure :: proc(build: Child_End) -> string {
     return ""
 }
 
-@(private = "file", require_results)
+@(require_results)
 sanitizer_run_failure :: proc(run: Child_End, allocator: runtime.Allocator) -> string {
     switch {
     case run.error != "":
@@ -88,16 +89,6 @@ sanitizer_run_failure :: proc(run: Child_End, allocator: runtime.Allocator) -> s
         return fmt.aprintf("exited %d", 128 + status.signal, allocator = allocator)
     }
     return ""
-}
-
-// "" when the probe built and ran, and otherwise the short reason it didn't. The run is judged
-// only when the build passed.
-@(require_results)
-sanitizer_failure :: proc(build, run: Child_End, allocator: runtime.Allocator) -> string {
-    if reason := sanitizer_build_failure(build); reason != "" {
-        return reason
-    }
-    return sanitizer_run_failure(run, allocator)
 }
 
 // Builds and runs a tiny program with `-sanitize:address`, each under a limit with its whole
@@ -119,6 +110,7 @@ plan_sanitizer :: proc(
         return
     case .Fail:
         plan.note = sanitizer_note("link failed", allocator, subject)
+        plan.reason = "link failed"
         return
     case .Probe:
     }
@@ -177,6 +169,27 @@ plan_sanitizer :: proc(
         plan.enabled = true
     } else {
         plan.note = sanitizer_note(reason, allocator, subject)
+        plan.reason = reason
     }
     return
+}
+
+@(require_results)
+skipped_sanitizer_error :: proc(
+    plan: Sanitizer_Plan,
+    config: Config,
+    allocator: runtime.Allocator,
+) -> (
+    error: Error,
+    found: bool,
+) {
+    if !config.require_sanitizer || plan.enabled || plan.reason == "" {
+        return
+    }
+    message := fmt.aprintf(
+        "-sanitize:address doesn't work here (%s) and odx.json sets 'require_sanitizer'",
+        plan.reason,
+        allocator = allocator,
+    )
+    return Error{.Sanitizer_Skipped, message}, true
 }

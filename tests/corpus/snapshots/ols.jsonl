@@ -1,0 +1,132 @@
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":131}
+{"path":"builtin/builtin.odin","line":9,"col":71,"rule":"parse-unsupported","message":"odx can't parse this file: variadic field missing type after '..'"}
+{"path":"builtin/intrinsics.odin","line":33,"col":42,"rule":"parse-unsupported","message":"odx can't parse this file: 'where' clauses are not allowed on procedure literals without a defined body (replaced with ---"}
+{"path":"tests/builtin/builtin.odin","line":7,"col":71,"rule":"parse-unsupported","message":"odx can't parse this file: variadic field missing type after '..'"}
+{"path":"tests/builtin/intrinsics.odin","line":1,"col":1,"rule":"parse-unsupported","message":"odx can't parse this file: Expected a package declaration at the start of the file"}
+{"path":"tools/odinfmt/main.odin","line":11,"col":1,"rule":"import-order","message":"a base or core import and a collection import aren't separated by one blank line"}
+{"path":"tools/odinfmt/main.odin","line":15,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/main.odin","line":36,"col":1,"rule":"proc-length","message":"this procedure has 96 counted lines, over the limit of 70"}
+{"path":"tools/odinfmt/main.odin","line":63,"col":13,"rule":"raw-int-width","message":"`uint` changes width with the target"}
+{"path":"tools/odinfmt/main.odin","line":75,"col":3,"rule":"loop-bound","message":"this loop has no bound"}
+{"path":"tools/odinfmt/main.odin","line":76,"col":4,"rule":"name-abbreviation","message":"variable 'tmp' abbreviates with 'tmp'"}
+{"path":"tools/odinfmt/main.odin","line":168,"col":39,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"tools/odinfmt/tests.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_tests' differs from its directory 'odinfmt'"}
+{"path":"tools/odinfmt/tests.odin","line":3,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/array.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/array.odin","line":3,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/array.odin","line":4,"col":24,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/assignments.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/assignments.odin","line":3,"col":1,"rule":"assert-density","message":"`assignments` has 19 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"tools/odinfmt/tests/assignments.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/assignments.odin","line":4,"col":98,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/attributes.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/attributes.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/attributes.odin","line":4,"col":19,"rule":"bounds-check-directive","message":"'#no_bounds_check' isn't allowed"}
+{"path":"tools/odinfmt/tests/attributes.odin","line":7,"col":19,"rule":"bounds-check-directive","message":"'#no_bounds_check' isn't allowed"}
+{"path":"tools/odinfmt/tests/attributes.odin","line":10,"col":30,"rule":"bounds-check-directive","message":"'#no_bounds_check' isn't allowed"}
+{"path":"tools/odinfmt/tests/attributes.odin","line":12,"col":29,"rule":"bounds-check-directive","message":"'#no_type_assert' isn't allowed"}
+{"path":"tools/odinfmt/tests/attributes.odin","line":16,"col":18,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/binary_expression_trailing_comment.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/binary_expression_trailing_comment.odin","line":3,"col":1,"rule":"assert-density","message":"`binary_expression_trailing_comment` has 9 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"tools/odinfmt/tests/binary_expression_trailing_comment.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/binary_expression_trailing_comment_idempotence.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/binary_expression_trailing_comment_idempotence.odin","line":3,"col":1,"rule":"assert-density","message":"`binary_expression_trailing_comment_idempotence` has 9 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"tools/odinfmt/tests/binary_expression_trailing_comment_idempotence.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/binary_expressions.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/binary_expressions.odin","line":3,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/binary_expressions.odin","line":11,"col":98,"rule":"line-length","message":"line is 121 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/binary_expressions.odin","line":13,"col":98,"rule":"line-length","message":"line is 120 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/binary_expressions.odin","line":20,"col":98,"rule":"line-length","message":"line is 146 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/binary_expressions.odin","line":22,"col":98,"rule":"line-length","message":"line is 145 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/binary_expressions.odin","line":32,"col":98,"rule":"line-length","message":"line is 123 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/calls.odin","line":3,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/calls.odin","line":4,"col":1,"rule":"proc-length","message":"this procedure has 94 counted lines, over the limit of 70"}
+{"path":"tools/odinfmt/tests/calls.odin","line":5,"col":98,"rule":"line-length","message":"line is 242 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":7,"col":98,"rule":"line-length","message":"line is 241 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":9,"col":98,"rule":"line-length","message":"line is 179 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":11,"col":98,"rule":"line-length","message":"line is 178 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":12,"col":98,"rule":"line-length","message":"line is 187 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":13,"col":98,"rule":"line-length","message":"line is 193 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":15,"col":95,"rule":"line-length","message":"line is 143 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":17,"col":95,"rule":"line-length","message":"line is 149 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":20,"col":98,"rule":"line-length","message":"line is 181 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":21,"col":98,"rule":"line-length","message":"line is 186 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":24,"col":95,"rule":"line-length","message":"line is 188 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":27,"col":95,"rule":"line-length","message":"line is 156 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/calls.odin","line":30,"col":95,"rule":"line-length","message":"line is 120 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/collapse_struct_field_blank_lines/structs.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/collapse_struct_field_blank_lines/structs.odin","line":4,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/collapse_struct_field_blank_lines/structs.odin","line":6,"col":10,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comments.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/comments.odin","line":5,"col":1,"rule":"name-case","message":"type 'GetPhysicsBody' isn't Ada_Case"}
+{"path":"tools/odinfmt/tests/comments.odin","line":5,"col":31,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comments.odin","line":5,"col":101,"rule":"line-length","message":"line is 114 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/comments.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/comments.odin","line":12,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comments.odin","line":18,"col":2,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"tools/odinfmt/tests/comments.odin","line":22,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comments.odin","line":31,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comments.odin","line":62,"col":4,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comments.odin","line":62,"col":10,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comments.odin","line":90,"col":31,"rule":"name-abbreviation","message":"parameter 'msg' abbreviates with 'msg'"}
+{"path":"tools/odinfmt/tests/comments.odin","line":103,"col":37,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comments.odin","line":116,"col":1,"rule":"name-case","message":"constant 'asm_comments_are_not_reemitted' isn't SCREAMING_CASE"}
+{"path":"tools/odinfmt/tests/comp_lit.odin","line":1,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/comp_lit.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/comp_lit.odin","line":6,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comp_lit.odin","line":18,"col":61,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comp_lit.odin","line":21,"col":41,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/comp_lit.odin","line":24,"col":41,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/convert_do/convert_do.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/for.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/for.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/for.odin","line":19,"col":98,"rule":"line-length","message":"line is 112 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/for.odin","line":20,"col":98,"rule":"line-length","message":"line is 110 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/for.odin","line":30,"col":98,"rule":"line-length","message":"line is 116 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/if.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/if.odin","line":3,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/if.odin","line":10,"col":5,"rule":"name-abbreviation","message":"variable 'ret' abbreviates with 'ret'"}
+{"path":"tools/odinfmt/tests/matrix_comp_lit.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/matrix_comp_lit.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/matrix_comp_lit.odin","line":4,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/preserve_struct_blank_lines_align_declarations/structs.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/preserve_struct_blank_lines_align_declarations/structs.odin","line":4,"col":10,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/preserve_struct_blank_lines_align_declarations/structs.odin","line":5,"col":16,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/preserve_struct_blank_lines_align_declarations/structs.odin","line":7,"col":21,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/preserve_struct_blank_lines_align_declarations/structs.odin","line":8,"col":6,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/preserve_struct_blank_lines_newline_zero/structs.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/preserve_struct_blank_lines_newline_zero/structs.odin","line":4,"col":9,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/preserve_struct_blank_lines_newline_zero/structs.odin","line":6,"col":20,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/procedures.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/procedures.odin","line":3,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/procedures.odin","line":4,"col":1,"rule":"name-case","message":"type 'GetPhysicsBody' isn't Ada_Case"}
+{"path":"tools/odinfmt/tests/procedures.odin","line":4,"col":31,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/procedures.odin","line":4,"col":101,"rule":"line-length","message":"line is 118 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/procedures.odin","line":12,"col":1,"rule":"name-case","message":"constant 'init' isn't SCREAMING_CASE"}
+{"path":"tools/odinfmt/tests/procedures.odin","line":12,"col":26,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/procedures.odin","line":12,"col":46,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/returns.odin","line":1,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/returns.odin","line":1,"col":9,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/returns.odin","line":3,"col":1,"rule":"assert-density","message":"`return_with_paren_1` has 14 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"tools/odinfmt/tests/returns.odin","line":12,"col":1,"rule":"assert-density","message":"`return_without_paren_1` has 14 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"tools/odinfmt/tests/returns.odin","line":29,"col":101,"rule":"line-length","message":"line is 105 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/returns.odin","line":34,"col":101,"rule":"line-length","message":"line is 118 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/returns.odin","line":45,"col":47,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/returns.odin","line":45,"col":55,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"tools/odinfmt/tests/returns.odin","line":46,"col":24,"rule":"bounds-check-directive","message":"'#no_bounds_check' isn't allowed"}
+{"path":"tools/odinfmt/tests/selectors.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/selectors.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/selectors.odin","line":4,"col":98,"rule":"line-length","message":"line is 129 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/shebang.odin","line":2,"col":1,"rule":"feature-relaxed","message":"this tag relaxes compiler checks: dynamic-literals"}
+{"path":"tools/odinfmt/tests/shebang.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/switch.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/switch.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/ternary.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/ternary.odin","line":3,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"tools/odinfmt/tests/ternary.odin","line":5,"col":98,"rule":"line-length","message":"line is 121 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/ternary.odin","line":10,"col":95,"rule":"line-length","message":"line is 121 columns wide, over the limit of 100"}
+{"path":"tools/odinfmt/tests/unroll.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/unroll.odin","line":6,"col":18,"rule":"parse-unsupported","message":"odx can't parse this file: expected ';', got for"}
+{"path":"tools/odinfmt/tests/when_do.odin","line":1,"col":1,"rule":"package-name","message":"package 'when_do' differs from its directory 'tests'"}
+{"path":"tools/odinfmt/tests/when_do.odin","line":5,"col":1,"rule":"format","message":"the file differs from the formatter's output"}

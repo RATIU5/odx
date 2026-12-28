@@ -99,7 +99,9 @@ static_limits_reads_every_kind_of_condition_and_range_bound :: proc(t: ^testing.
         {"a lower bound", in_proc("for _ in LIMIT ..< n {}")},
         {"an unrolled range", in_proc("#unroll for _ in 0 ..< LIMIT {}")},
         {"a call in a condition", in_proc("if n > min(n, LIMIT) {}")},
-        {"an index in a condition", in_proc("if xs[LIMIT].x > 0 {}")},
+        {"a clamp in a condition", in_proc("if n > clamp(n, 0, LIMIT) {}")},
+        {"a conversion in a condition", in_proc("if n > i32(LIMIT) {}")},
+        {"parentheses in a condition", in_proc("if n > (LIMIT) {}")},
         {
             "a nested proc",
             "f :: proc() {\n    g :: proc(n: i32) {\n        if n > LIMIT {}\n    }\n}",
@@ -141,19 +143,56 @@ static_limits_skips_a_constant_that_no_condition_uses :: proc(t: ^testing.T) {
 }
 
 @(test)
+static_limits_counts_only_an_integer_used_as_an_ordering_bound :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    flagged := []string {
+        "if n > LIMIT {}",
+        "if LIMIT <= n {}",
+        "for _ in 0 ..< LIMIT {}",
+        "for n < LIMIT {}",
+        "if n < LIMIT - 1 {}",
+        "if 2 * LIMIT <= n {}",
+        "if n > (LIMIT + 1) {}",
+    }
+    for use in flagged {
+        got := limit_findings("LIMIT :: 4", in_proc(use))
+        testing.expectf(t, len(got) == 1, "%s: got %v", use, got)
+    }
+    quiet := []string {
+        "if n == LIMIT {}",
+        "if n != LIMIT {}",
+        "if n & LIMIT != 0 {}",
+        "if n | LIMIT > 0 {}",
+        "if n - LIMIT > 0 {}",
+        "if xs[LIMIT] > 0 {}",
+        "switch n {\n    case LIMIT:\n    }",
+        "if min(n, 2) == LIMIT {}",
+        "if n < LIMIT - n {}",
+        "if n < LIMIT * LIMIT {}",
+        "x := LIMIT + 1",
+    }
+    for use in quiet {
+        got := limit_findings("LIMIT :: 4", in_proc(use))
+        testing.expectf(t, len(got) == 0, "%s: got %v", use, got)
+    }
+    got := limit_findings("EPS :: 0.5", "g :: proc(x: f32) {\n    if x < EPS {}\n}")
+    testing.expectf(t, len(got) == 0, "a float: got %v", got)
+    got = limit_findings("LEN :: len(\"abc\")", in_proc("if n > LEN {}"))
+    testing.expectf(t, len(got) == 0, "a length of a literal: got %v", got)
+}
+
+@(test)
 static_limits_takes_every_numeric_constant_and_no_other_kind :: proc(t: ^testing.T) {
     context.allocator = context.temp_allocator
     numeric := []string {
         "4",
         "0x10",
-        "1.5",
         "-1",
         "~u32(0)",
         "max(u32)",
         "(2 + 3)",
         "1 << 4",
         "size_of(u64) * 2",
-        "len(\"abc\")",
         "u16(7)",
         "BASE",
         "BASE * 2",
@@ -167,6 +206,8 @@ static_limits_takes_every_numeric_constant_and_no_other_kind :: proc(t: ^testing
         testing.expectf(t, len(got) == 1, "%s: got %v", value, got)
     }
     other := []string {
+        "1.5",
+        "len(\"abc\")",
         "\"abc\"",
         "'a'",
         "true",

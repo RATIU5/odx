@@ -98,6 +98,7 @@ IR_Decl :: struct {
     is_test:             bool,
     has_require_results: bool,
     has_other_attribute: bool,
+    is_init:             bool,
     has_body:            bool,
     is_generic:          bool,
     has_convention:      bool,
@@ -228,24 +229,8 @@ IR_File :: struct {
     names:     [dynamic]IR_Name,
     constants: [dynamic]IR_Const,
     mentions:  [dynamic]IR_Mention,
+    callbacks: [dynamic]IR_Range,
     degraded:  bool,
-}
-
-destroy_ir_file :: proc(ir: ^IR_File) {
-    delete(ir.decls)
-    delete(ir.members)
-    delete(ir.items)
-    delete(ir.imports)
-    delete(ir.comments)
-    delete(ir.writes)
-    delete(ir.made)
-    delete(ir.copies)
-    delete(ir.type_uses)
-    delete(ir.names)
-    delete(ir.constants)
-    delete(ir.mentions)
-    delete(ir.procs)
-    ir^ = {}
 }
 
 lower_file :: proc(
@@ -270,6 +255,7 @@ lower_file :: proc(
     ir.names = make([dynamic]IR_Name, allocator)
     ir.constants = make([dynamic]IR_Const, allocator)
     ir.mentions = make([dynamic]IR_Mention, allocator)
+    ir.callbacks = make([dynamic]IR_Range, allocator)
     ir.procs = make([dynamic]IR_Proc, allocator)
     low := Lowering {
         ir           = &ir,
@@ -326,6 +312,7 @@ Attribute_Facts :: struct {
     is_test:             bool,
     has_require_results: bool,
     has_other:           bool,
+    is_init:             bool,
 }
 
 @(private = "file")
@@ -647,6 +634,8 @@ read_attribute_elem :: proc(facts: ^Attribute_Facts, elem: ^ast.Expr) {
         facts.is_test = true
     case "require_results":
         facts.has_require_results = true
+    case "init":
+        facts.is_init, facts.has_other = true, true
     case:
         facts.has_other = true
     }
@@ -667,6 +656,7 @@ new_decl :: proc(node: ^ast.Node, name: string, attrs: Attribute_Facts, parent: 
         is_test = attrs.is_test,
         has_require_results = attrs.has_require_results,
         has_other_attribute = attrs.has_other,
+        is_init = attrs.is_init,
     }
 }
 
@@ -836,6 +826,7 @@ visit_item :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         add_signature(low, n.type)
         add_made_results(low, n.type)
         add_first_param_type(low, n.type, u32(n.pos.offset), u32(n.end.offset))
+        add_callback_literal(low, n)
     case ^ast.Defer_Stmt:
         low.defers += 1
     case ^ast.Return_Stmt:
@@ -921,7 +912,7 @@ classify_number :: proc(value: ^ast.Expr) -> (is_number: bool, ref: string) {
         #partial switch v in e.derived {
         case ^ast.Basic_Lit:
             #partial switch v.tok.kind {
-            case .Integer, .Float, .Imag:
+            case .Integer:
                 return true, ""
             }
             return false, ""
@@ -957,7 +948,12 @@ classify_number :: proc(value: ^ast.Expr) -> (is_number: bool, ref: string) {
             }
         case ^ast.Call_Expr:
             switch callee_name(v.expr) {
-            case "len", "cap", "size_of", "align_of", "offset_of", "min", "max", "abs", "clamp":
+            case "len":
+                if len(v.args) == 1 && is_string_literal(v.args[0]) {
+                    return false, ""
+                }
+                return true, ""
+            case "cap", "size_of", "align_of", "offset_of", "min", "max", "abs", "clamp":
                 return true, ""
             }
             directive, is_directive := v.expr.derived.(^ast.Basic_Directive)
@@ -982,6 +978,7 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
     }
     assert(len(low.open) > 0)
     conditioned, claimed := false, false
+    limit_operand := is_limit_operand(low)
     #reverse for node, i in low.open[:len(low.open) - 1] {
         child := low.open[i + 1]
         #partial switch p in node.derived {
@@ -1003,12 +1000,65 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
             claimed |= child != p.expr && assert_callee_kind(low.asserts, p.expr) != .None
         }
     }
+    conditioned &&= limit_operand
     if conditioned || claimed {
         _, _ = append(
             &low.ir.mentions,
             IR_Mention{ident.name, low.owner, u32(ident.pos.offset), claimed},
         )
     }
+}
+
+@(private = "file", require_results)
+is_string_literal :: proc(expr: ^ast.Expr) -> bool {
+    lit, is_lit := expr.derived.(^ast.Basic_Lit)
+    return is_lit && lit.tok.kind == .String
+}
+
+@(private = "file", require_results)
+is_limit_operand :: proc(low: ^Lowering) -> bool {
+    assert(len(low.open) > 0)
+    child := low.open[len(low.open) - 1]
+    #reverse for node in low.open[:len(low.open) - 1] {
+        #partial switch p in node.derived {
+        case ^ast.Paren_Expr, ^ast.Type_Cast:
+        case ^ast.Call_Expr:
+            if !wraps_a_limit(p) {
+                return false
+            }
+        case ^ast.Binary_Expr:
+            #partial switch p.op.kind {
+            case .Lt, .Gt, .Lt_Eq, .Gt_Eq, .Range_Half, .Range_Full:
+                return true
+            case .Add, .Sub, .Mul:
+                if !beside_integer_literal(p, child) {
+                    return false
+                }
+            case:
+                return false
+            }
+        case:
+            return false
+        }
+        child = node
+    }
+    return false
+}
+
+@(private = "file", require_results)
+beside_integer_literal :: proc(binary: ^ast.Binary_Expr, child: ^ast.Node) -> bool {
+    on_left := child == &binary.left.expr_base
+    other := binary.right if on_left else binary.left
+    return is_integer_literal(other)
+}
+
+@(private = "file", require_results)
+wraps_a_limit :: proc(call: ^ast.Call_Expr) -> bool {
+    switch callee_name(call.expr) {
+    case "min", "max", "clamp", "abs":
+        return true
+    }
+    return is_number_type(callee_name(call.expr))
 }
 
 @(private = "file", require_results)
@@ -1111,6 +1161,11 @@ add_sent :: proc(low: ^Lowering, call: ^ast.Call_Expr) {
         if pair, named := arg.derived.(^ast.Field_Value); named {
             value, label = pair.value, text_of(low.ir.source, pair.field)
         }
+        if taken, is_taken := value.derived.(^ast.Unary_Expr); is_taken && taken.op.kind == .And {
+            if ident := as_ident(taken.expr); ident != nil {
+                add_item(low, .Sent_Ident, call, ident.name, label, u32(i), flags)
+            }
+        }
         clear(&low.stack)
         _, _ = append(&low.stack, value)
         for len(low.stack) > 0 {
@@ -1166,7 +1221,7 @@ copies :: proc(call: ^ast.Call_Expr) -> bool {
     return false
 }
 
-@(private = "file", require_results)
+@(require_results)
 callee_name :: proc(callee: ^ast.Expr) -> string {
     if selector, is_selector := callee.derived.(^ast.Selector_Expr); is_selector {
         return selector.field.name if selector.field != nil else ""
@@ -1468,18 +1523,6 @@ add_made_range :: proc(low: ^Lowering, n: ^ast.Range_Stmt) {
     }
 }
 
-@(private = "file", require_results)
-is_pointer_type :: proc(type: ^ast.Expr) -> bool {
-    if type == nil {
-        return false
-    }
-    #partial switch _ in type.derived {
-    case ^ast.Pointer_Type, ^ast.Multi_Pointer_Type:
-        return true
-    }
-    return false
-}
-
 @(private = "file")
 add_signature_types :: proc(low: ^Lowering, signature: ^ast.Proc_Type) {
     if signature == nil {
@@ -1515,26 +1558,6 @@ add_first_param_type :: proc(low: ^Lowering, signature: ^ast.Proc_Type, from, to
         type, role = strip_pointer(t.elem), .Slice_Param
     }
     add_type_use(low, type, role, from, to)
-}
-
-@(private = "file", require_results)
-is_polymorphic_name :: proc(field: ^ast.Field) -> bool {
-    if len(field.names) == 0 || field.names[0] == nil {
-        return false
-    }
-    _, polymorphic := field.names[0].derived.(^ast.Poly_Type)
-    return polymorphic
-}
-
-@(private = "file", require_results)
-strip_pointer :: proc(type: ^ast.Expr) -> ^ast.Expr {
-    if type != nil {
-        if pointer, is_pointer := type.derived.(^ast.Pointer_Type);
-           is_pointer && pointer.elem != nil {
-            return pointer.elem
-        }
-    }
-    return type
 }
 
 @(private = "file")

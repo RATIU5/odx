@@ -1,5 +1,7 @@
 package odx
 
+import "base:runtime"
+import "core:os"
 import "core:testing"
 
 @(private = "file")
@@ -122,4 +124,67 @@ the_fallback_note_can_say_what_runs_without_it :: proc(t: ^testing.T) {
         sanitizer_note("hangs", context.temp_allocator, "the program runs"),
         "odx: -sanitize:address doesn't work here (hangs), so the program runs without it\n",
     )
+}
+
+// "" when the probe built and ran, and otherwise the short reason it didn't. The run is judged
+// only when the build passed.
+@(require_results)
+sanitizer_failure :: proc(build, run: Child_End, allocator: runtime.Allocator) -> string {
+    if reason := sanitizer_build_failure(build); reason != "" {
+        return reason
+    }
+    return sanitizer_run_failure(run, allocator)
+}
+
+@(test)
+a_skipped_sanitizer_is_an_error_only_when_the_config_requires_it :: proc(t: ^testing.T) {
+    skipped := Sanitizer_Plan {
+        note   = sanitizer_note("link failed", context.temp_allocator),
+        reason = "link failed",
+    }
+    _, error_wanted := skipped_sanitizer_error(skipped, Config{}, context.temp_allocator)
+    testing.expect(t, !error_wanted)
+
+    error, found := skipped_sanitizer_error(
+        skipped,
+        Config{require_sanitizer = true},
+        context.temp_allocator,
+    )
+    testing.expect(t, found)
+    testing.expect_value(t, error.code, Error_Code.Sanitizer_Skipped)
+    testing.expect_value(
+        t,
+        error.message,
+        "-sanitize:address doesn't work here (link failed) and odx.json sets 'require_sanitizer'",
+    )
+
+    _, ran := skipped_sanitizer_error(
+        Sanitizer_Plan{enabled = true},
+        Config{require_sanitizer = true},
+        context.temp_allocator,
+    )
+    testing.expect(t, !ran)
+}
+
+@(test)
+an_unwritable_sanitizer_note_is_an_error_not_a_silent_stop :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    closed, open_error := os.open("/dev/null", {.Read})
+    testing.expect_value(t, open_error, nil)
+    defer _ = os.close(closed)
+    result: Result
+    plan := Sanitizer_Plan {
+        note = "note\n",
+    }
+    go_on := settle_sanitizer_plan(plan, Config{}, &result, context.temp_allocator, closed)
+    testing.expect(t, !go_on)
+    testing.expect_value(t, len(result.errors), 1)
+    if len(result.errors) == 1 {
+        testing.expect_value(t, result.errors[0].code, Error_Code.Sanitizer_Skipped)
+    }
+
+    result = {}
+    go_on = settle_sanitizer_plan(plan, Config{}, &result, context.temp_allocator, os.stdout)
+    testing.expect(t, go_on)
+    testing.expect_value(t, len(result.errors), 0)
 }

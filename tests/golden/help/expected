@@ -47,5 +47,6 @@ Error codes, printed on stderr as "odx: error: <code>: <message>":
   dir-unreadable        odx can't list a directory it scans.
   format-timeout        Checking one file's format took too long.
   format-failed         odx can't run the formatter or read a file to check its format.
+  sanitizer-skipped     odx test can't use -sanitize:address and odx.json sets require_sanitizer.
 --- stderr
 --- exit 0

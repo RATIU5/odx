@@ -27,8 +27,8 @@ g :: proc() -> (int, Error) {
     return 0, nil
 }
 
-h :: proc() -> bool {
-    return true
+h :: proc() -> (ok: bool) {
+    return
 }
 
 run :: proc() -> Error {
@@ -351,6 +351,7 @@ a_bare_call_that_returns_an_error_is_reported_once_for_both_targets :: proc(t: ^
         "main.odin:34:5 `g` returns an error that this call drops",
         "main.odin:35:5 `os.remove` returns an error that this call drops",
         "main.odin:36:5 `o.remove` returns an error that this call drops",
+        "main.odin:42:5 `h` returns a `bool` that this call drops",
         "main.odin:44:5 `holder.cb` returns an error that this call drops",
         "main.odin:45:11 `f` returns an error that this call drops",
         "main.odin:47:9 `g` returns an error that this call drops",
@@ -544,4 +545,404 @@ a_dropped_error_from_core_mem_free_is_not_reported :: proc(t: ^testing.T) {
     testing.expectf(t, len(got) == 0, "got %v", got)
     got_allocator := rule_lines(&fx, .Unchecked_Allocator_Error)
     testing.expectf(t, len(got_allocator) == 0, "got %v", got_allocator)
+}
+
+@(private = "file")
+BOOL_SOURCE :: `package fx
+
+import "core:testing"
+
+enabled := true
+
+one :: proc() -> bool {
+    if !enabled {
+        return false
+    }
+    return true
+}
+
+named :: proc() -> (ok: bool) {
+    ok = enabled
+    return
+}
+
+pair :: proc() -> (int, bool) {
+    return 0, true
+}
+
+none :: proc() {}
+
+number :: proc() -> int {
+    return 0
+}
+
+Hook :: proc() -> bool
+
+check :: proc(t: ^testing.T) {
+    testing.expect(t, true)
+}
+
+main :: proc() {
+    hook: Hook = one
+    one()
+    named()
+    pair()
+    none()
+    number()
+    hook()
+    _ = one()
+    ok := named()
+    _ = ok
+    if one() {
+        none()
+    }
+}
+`
+
+@(test)
+a_dropped_lone_bool_result_is_reported_and_a_pair_or_a_used_result_is_not :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = BOOL_SOURCE}})
+    result := semantic_findings(&fx)
+    want := []string {
+        "main.odin:37:5 `one` returns a `bool` that this call drops",
+        "main.odin:38:5 `named` returns a `bool` that this call drops",
+        "main.odin:42:5 `hook` returns a `bool` that this call drops",
+    }
+    got := shown(result)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+    for f in result.findings {
+        testing.expect_value(t, f.rule, Rule.Unchecked_Error)
+    }
+}
+
+@(private = "file")
+STATUS_SOURCE :: `package fx
+
+enabled := true
+
+Ui :: struct {
+    pressed: bool,
+}
+
+ui: Ui
+
+always :: proc() -> bool {
+    return true
+}
+
+branches :: proc(x: i32) -> bool {
+    if x > 0 {
+        return true
+    }
+    return true
+}
+
+named_true :: proc() -> (ok: bool) {
+    return true
+}
+
+through :: proc() -> bool {
+    return always()
+}
+
+through_twice :: proc() -> bool {
+    return through()
+}
+
+inner_false :: proc() -> bool {
+    inner := proc() -> bool {
+        return false
+    }
+    _ = inner
+    return true
+}
+
+compares :: proc(x: i32) -> bool {
+    return x > 0
+}
+
+flag :: proc() -> bool {
+    return enabled
+}
+
+through_flag :: proc() -> bool {
+    return flag()
+}
+
+clicked :: proc() -> bool {
+    return ui.pressed
+}
+
+widget :: proc() -> bool {
+    ui.pressed = false
+    return clicked()
+}
+
+pressed_none :: proc() -> bool {
+    return ui.pressed
+}
+
+pressed_id :: proc(id: i32) -> bool {
+    return ui.pressed && id > 0
+}
+
+pressed :: proc {
+    pressed_none,
+    pressed_id,
+}
+
+group_widget :: proc() -> bool {
+    return pressed()
+}
+
+sometimes :: proc(x: i32) -> bool {
+    if x > 0 {
+        return true
+    }
+    return false
+}
+
+maybe :: proc() -> (i32, bool) {
+    return 0, enabled
+}
+
+tries :: proc() -> bool {
+    _ = maybe() or_return
+    return true
+}
+
+reports :: proc() -> bool {
+    ok := enabled
+    return ok
+}
+
+clears_flag :: proc(x: i32) -> bool {
+    ok := true
+    if x > 0 {
+        ok = false
+    }
+    return ok
+}
+
+named_status :: proc() -> (ok: bool) {
+    ok = enabled
+    return
+}
+
+delegates :: proc() -> bool {
+    return sometimes(1)
+}
+
+Hooks :: struct {
+    next: proc() -> bool,
+}
+
+hooks: Hooks
+
+through_hook :: proc() -> bool {
+    return hooks.next()
+}
+
+diverges :: proc() -> bool {
+    panic("never returns")
+}
+
+via_diverges :: proc() -> bool {
+    return diverges()
+}
+
+ping :: proc() -> bool {
+    return pong()
+}
+
+pong :: proc() -> bool {
+    return ping()
+}
+
+main :: proc() {
+    always()
+    branches(1)
+    named_true()
+    through()
+    through_twice()
+    inner_false()
+    compares(1)
+    flag()
+    through_flag()
+    widget()
+    group_widget()
+    reports()
+    sometimes(1)
+    clears_flag(1)
+    tries()
+    named_status()
+    delegates()
+    through_hook()
+    diverges()
+    via_diverges()
+    ping()
+}
+`
+
+@(test)
+only_a_dropped_bool_that_can_signal_failure_is_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = STATUS_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    want := []string {
+        "main.odin:157:5 `sometimes` returns a `bool` that this call drops",
+        "main.odin:158:5 `clears_flag` returns a `bool` that this call drops",
+        "main.odin:159:5 `tries` returns a `bool` that this call drops",
+        "main.odin:160:5 `named_status` returns a `bool` that this call drops",
+        "main.odin:161:5 `delegates` returns a `bool` that this call drops",
+        "main.odin:162:5 `through_hook` returns a `bool` that this call drops",
+        "main.odin:163:5 `diverges` returns a `bool` that this call drops",
+        "main.odin:164:5 `via_diverges` returns a `bool` that this call drops",
+        "main.odin:165:5 `ping` returns a `bool` that this call drops",
+    }
+    got := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}
+
+@(private = "file")
+IMPORTED_SOURCE :: `package ui
+
+current: i32
+
+through_sibling :: proc() -> bool {
+    return active()
+}
+
+pressed_none :: proc() -> bool {
+    return current > 0
+}
+
+pressed_id :: proc(id: i32) -> bool {
+    return current == id
+}
+
+pressed :: proc {
+    pressed_none,
+    pressed_id,
+}
+
+through_group :: proc() -> bool {
+    return pressed()
+}
+
+through_chain :: proc() -> bool {
+    return through_sibling()
+}
+
+check :: proc(x: i32) -> bool {
+    if x > 0 {
+        return true
+    }
+    return false
+}
+
+through_failing :: proc() -> bool {
+    return check(1)
+}
+`
+
+@(private = "file")
+IMPORTED_HELPERS :: `package ui
+
+active :: proc() -> bool {
+    return current > 0
+}
+`
+
+@(private = "file")
+IMPORTED_APP :: `package main
+
+import "../ui"
+
+main :: proc() {
+    ui.through_sibling()
+    ui.through_group()
+    ui.through_chain()
+    ui.through_failing()
+}
+`
+
+@(test)
+a_proc_in_an_imported_package_is_judged_by_the_procs_it_returns :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(
+        t,
+        {
+            {path = "ui/ui.odin", text = IMPORTED_SOURCE},
+            {path = "ui/helpers.odin", text = IMPORTED_HELPERS},
+            {path = "app/main.odin", text = IMPORTED_APP},
+        },
+    )
+    want := []string {
+        "app/main.odin:9:5 `ui.through_failing` returns a `bool` that this call drops",
+    }
+    got := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
+}
+
+@(private = "file")
+PREDICATE_SOURCE :: `package fx
+
+accept :: proc(n: ^i32) -> bool {
+    if n^ < 0 {
+        return false
+    }
+    n^ += 1
+    return true
+}
+
+reader_accept :: proc(n: ^i32) -> bool {
+    if n^ < 0 {
+        return false
+    }
+    n^ += 1
+    return true
+}
+
+is_ready :: proc(n: i32) -> bool {
+    if n < 0 {
+        return false
+    }
+    return true
+}
+
+has_room :: proc(n: i32) -> bool {
+    if n < 0 {
+        return false
+    }
+    return true
+}
+
+load :: proc(n: ^i32) -> bool {
+    if n^ < 0 {
+        return false
+    }
+    n^ += 1
+    return true
+}
+
+main :: proc() {
+    n: i32
+    accept(&n)
+    reader_accept(&n)
+    is_ready(n)
+    has_room(n)
+    load(&n)
+}
+`
+
+@(test)
+a_dropped_bool_from_an_accept_or_predicate_named_proc_is_not_reported :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    fx, _ := checked_fixture(t, {{path = "main.odin", text = PREDICATE_SOURCE}})
+    testing.expect(t, !package_in(fx, ".").muted, "the fixture does not compile")
+    want := []string{"main.odin:47:5 `load` returns a `bool` that this call drops"}
+    got := rule_lines(&fx, .Unchecked_Error)
+    testing.expectf(t, slice.equal(got, want), "got %v", got)
 }

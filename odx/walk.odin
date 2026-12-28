@@ -25,6 +25,7 @@ File_Walk :: struct {
     casts:          ^[dynamic]Boundary_Cast,
     boundary_casts: map[u32]struct{},
     non_values:     map[^ast.Node]struct{},
+    generated:      bool,
 }
 
 // Runs every rule that reads the AST on `file`, and records in `layout` what `line-length` needs
@@ -54,6 +55,7 @@ walk_file :: proc(
         casts          = casts,
         boundary_casts = make(map[u32]struct{}, context.allocator),
         non_values     = make(map[^ast.Node]struct{}, context.allocator),
+        generated      = has_generated_header(file.src),
     }
     defer {
         delete(w.ancestors)
@@ -165,7 +167,7 @@ visit_node :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         check_condition_complexity(w, n)
     case ^ast.Type_Cast:
         if n.tok.kind == .Transmute {
-            report(w, .Transmute, n.tok.pos, TRANSMUTE_MESSAGE)
+            check_transmute(w, n)
         }
     case ^ast.Branch_Stmt:
         if n.tok.kind == .Fallthrough {
@@ -315,6 +317,17 @@ enclosing_decl_path :: proc(w: ^File_Walk) -> string {
         }
     }
     return strings.to_string(b)
+}
+
+@(require_results)
+finding_at :: proc(path, source: string, offset: u32, rule: Rule, message: string) -> Finding {
+    assert(offset < u32(len(source)))
+    pos := tokenizer.Pos {
+        offset = int(offset),
+        line   = 1 + strings.count(source[:offset], "\n"),
+    }
+    line, col := source_position(source, pos)
+    return Finding{path = path, line = line, col = col, rule = rule, message = message}
 }
 
 // The tokenizer's column counts bytes, and a finding's counts code points.

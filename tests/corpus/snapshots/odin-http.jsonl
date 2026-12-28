@@ -1,0 +1,418 @@
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":417}
+{"path":"body.odin","line":16,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"body.odin","line":27,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
+{"path":"body.odin","line":29,"col":29,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
+{"path":"body.odin","line":29,"col":41,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":29,"col":70,"rule":"name-abbreviation","message":"parameter 'cb' abbreviates with 'cb'"}
+{"path":"body.odin","line":30,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"body.odin","line":40,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"body.odin","line":45,"col":101,"rule":"line-length","message":"line is 114 columns wide, over the limit of 100"}
+{"path":"body.odin","line":47,"col":61,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":47,"col":66,"rule":"name-abbreviation","message":"parameter 'vals' abbreviates with 'vals'"}
+{"path":"body.odin","line":47,"col":72,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":47,"col":82,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":47,"col":98,"rule":"line-length","message":"line is 135 columns wide, over the limit of 100"}
+{"path":"body.odin","line":51,"col":3,"rule":"name-abbreviation","message":"variable 'val' abbreviates with 'val'"}
+{"path":"body.odin","line":53,"col":95,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
+{"path":"body.odin","line":54,"col":95,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
+{"path":"body.odin","line":55,"col":95,"rule":"line-length","message":"line is 121 columns wide, over the limit of 100"}
+{"path":"body.odin","line":63,"col":15,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"body.odin","line":69,"col":2,"rule":"name-abbreviation","message":"variable 'vals' abbreviates with 'vals'"}
+{"path":"body.odin","line":75,"col":4,"rule":"implicit-allocator","message":"`insert` takes an allocator that this call leaves out, so it uses context.temp_allocator"}
+{"path":"body.odin","line":81,"col":2,"rule":"implicit-allocator","message":"`insert` takes an allocator that this call leaves out, so it uses context.temp_allocator"}
+{"path":"body.odin","line":119,"col":37,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
+{"path":"body.odin","line":119,"col":49,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":119,"col":78,"rule":"name-abbreviation","message":"parameter 'cb' abbreviates with 'cb'"}
+{"path":"body.odin","line":148,"col":39,"rule":"raw-int-width","message":"`uintptr` changes width with the target"}
+{"path":"body.odin","line":154,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"body.odin","line":183,"col":38,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}
+{"path":"body.odin","line":183,"col":50,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":183,"col":79,"rule":"name-abbreviation","message":"parameter 'cb' abbreviates with 'cb'"}
+{"path":"body.odin","line":203,"col":92,"rule":"line-length","message":"line is 110 columns wide, over the limit of 100"}
+{"path":"body.odin","line":207,"col":35,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":208,"col":11,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":225,"col":19,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":225,"col":35,"rule":"raw-int-width","message":"`uintptr` changes width with the target"}
+{"path":"body.odin","line":226,"col":38,"rule":"raw-int-width","message":"`uintptr` changes width with the target"}
+{"path":"body.odin","line":242,"col":3,"rule":"unchecked-allocator-error","message":"`strings.write_string` returns an allocator error that this call drops"}
+{"path":"body.odin","line":278,"col":14,"rule":"implicit-allocator","message":"`header_parse` takes an allocator that this call leaves out, so it uses context.temp_allocator"}
+{"path":"body.odin","line":285,"col":95,"rule":"line-length","message":"line is 115 columns wide, over the limit of 100"}
+{"path":"body.odin","line":296,"col":3,"rule":"name-qualifier-order","message":"field 'max_length' should end in 'max'"}
+{"path":"body.odin","line":296,"col":15,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"body.odin","line":298,"col":3,"rule":"name-abbreviation","message":"field 'cb' abbreviates with 'cb'"}
+{"path":"comparisons/empty-ok-all/odin/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'empty_ok_all' differs from its directory 'odin'"}
+{"path":"comparisons/empty-ok-all/odin/main.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"comparisons/empty-ok-all/odin/main.odin","line":17,"col":2,"rule":"unchecked-error","message":"`http.listen_and_serve` returns an error that this call drops"}
+{"path":"cookie.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"cookie.odin","line":21,"col":2,"rule":"name-qualifier-order","message":"field 'max_age_secs' should end in 'max'"}
+{"path":"cookie.odin","line":21,"col":22,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"cookie.odin","line":81,"col":1,"rule":"unused-proc","message":"`cookie_string` is never used"}
+{"path":"cookie.odin","line":83,"col":2,"rule":"unchecked-allocator-error","message":"`strings.builder_init` returns an allocator error that this call drops"}
+{"path":"cookie.odin","line":85,"col":2,"rule":"unchecked-error","message":"`cookie_write` returns an error that this call drops"}
+{"path":"cookie.odin","line":94,"col":1,"rule":"assert-density","message":"`cookie_parse` has 9 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"cookie.odin","line":98,"col":12,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"cookie.odin","line":117,"col":98,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"cookie.odin","line":186,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"cookie.odin","line":191,"col":2,"rule":"assert-density","message":"`iter_delim` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"cookie.odin","line":223,"col":48,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"cookie.odin","line":223,"col":76,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"cookie.odin","line":224,"col":10,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"cookie.odin","line":245,"col":20,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"cookie.odin","line":247,"col":20,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"cookie.odin","line":257,"col":48,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"cookie.odin","line":264,"col":21,"rule":"bounds-check-directive","message":"'#no_bounds_check' isn't allowed"}
+{"path":"cookie.odin","line":304,"col":28,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"cookie.odin","line":308,"col":35,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"cookie.odin","line":368,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"cookie.odin","line":373,"col":1,"rule":"unused-proc","message":"`request_cookie_get` is never used"}
+{"path":"cookie.odin","line":377,"col":15,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"cookie.odin","line":383,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"cookie.odin","line":384,"col":101,"rule":"line-length","message":"line is 109 columns wide, over the limit of 100"}
+{"path":"cookie.odin","line":388,"col":1,"rule":"unused-proc","message":"`request_cookies` is never used"}
+{"path":"cookie.odin","line":388,"col":101,"rule":"line-length","message":"line is 103 columns wide, over the limit of 100"}
+{"path":"cookie.odin","line":394,"col":15,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"cookie.odin","line":402,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"cookie.odin","line":405,"col":1,"rule":"assert-density","message":"`request_cookies_iter` has 13 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"docs/all.odin","line":1,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"docs/all.odin","line":6,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"examples/client/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'client_example' differs from its directory 'client'"}
+{"path":"examples/client/main.odin","line":8,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"examples/client/main.odin","line":14,"col":14,"rule":"implicit-allocator","message":"`client.get` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/client/main.odin","line":19,"col":8,"rule":"implicit-allocator","message":"`client.response_destroy` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/client/main.odin","line":24,"col":28,"rule":"implicit-allocator","message":"`client.response_body` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/client/main.odin","line":29,"col":8,"rule":"implicit-allocator","message":"`client.body_destroy` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/client/main.odin","line":42,"col":2,"rule":"implicit-allocator","message":"`client.request_init` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/client/main.odin","line":51,"col":14,"rule":"implicit-allocator","message":"`client.request` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/client/main.odin","line":56,"col":8,"rule":"implicit-allocator","message":"`client.response_destroy` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/client/main.odin","line":62,"col":28,"rule":"implicit-allocator","message":"`client.response_body` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/client/main.odin","line":67,"col":8,"rule":"implicit-allocator","message":"`client.body_destroy` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/complete/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'complete_example' differs from its directory 'complete'"}
+{"path":"examples/complete/main.odin","line":11,"col":1,"rule":"name-case","message":"constant 'LoggerOpts' isn't SCREAMING_CASE"}
+{"path":"examples/complete/main.odin","line":16,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"examples/complete/main.odin","line":16,"col":19,"rule":"implicit-allocator","message":"`log.create_console_logger` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/complete/main.odin","line":20,"col":3,"rule":"implicit-allocator","message":"`mem.tracking_allocator_init` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/complete/main.odin","line":43,"col":2,"rule":"implicit-allocator","message":"`http.router_init` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/complete/main.odin","line":47,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"examples/complete/main.odin","line":49,"col":98,"rule":"line-length","message":"line is 161 columns wide, over the limit of 100"}
+{"path":"examples/complete/main.odin","line":51,"col":98,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
+{"path":"examples/complete/main.odin","line":53,"col":98,"rule":"line-length","message":"line is 119 columns wide, over the limit of 100"}
+{"path":"examples/complete/main.odin","line":54,"col":95,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"examples/complete/main.odin","line":63,"col":2,"rule":"name-abbreviation","message":"variable 'limit_msg' abbreviates with 'msg'"}
+{"path":"examples/complete/main.odin","line":64,"col":21,"rule":"implicit-allocator","message":"`http.rate_limit` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/complete/main.odin","line":67,"col":95,"rule":"line-length","message":"line is 109 columns wide, over the limit of 100"}
+{"path":"examples/complete/main.odin","line":82,"col":92,"rule":"line-length","message":"line is 138 columns wide, over the limit of 100"}
+{"path":"examples/complete/main.odin","line":100,"col":98,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"examples/complete/main.odin","line":101,"col":2,"rule":"assert-on-error","message":"`fmt.assertf` tests an error result"}
+{"path":"examples/complete/main.odin","line":104,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"examples/complete/main.odin","line":108,"col":2,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"examples/complete/main.odin","line":122,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"examples/complete/main.odin","line":135,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"examples/complete/main.odin","line":142,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"examples/complete/main.odin","line":150,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"examples/complete/main.odin","line":163,"col":13,"rule":"implicit-allocator","message":"`http.body_url_encoded` takes an allocator that this call leaves out, so it uses context.temp_allocator"}
+{"path":"examples/minimal/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'minimal_example' differs from its directory 'minimal'"}
+{"path":"examples/minimal/main.odin","line":10,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"examples/minimal/main.odin","line":10,"col":19,"rule":"implicit-allocator","message":"`log.create_console_logger` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/readme/main.odin","line":1,"col":1,"rule":"package-name","message":"package 'readme_example' differs from its directory 'readme'"}
+{"path":"examples/readme/main.odin","line":11,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"examples/readme/main.odin","line":11,"col":19,"rule":"implicit-allocator","message":"`log.create_console_logger` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/readme/main.odin","line":19,"col":2,"rule":"implicit-allocator","message":"`http.router_init` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"examples/readme/main.odin","line":23,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"examples/readme/main.odin","line":25,"col":98,"rule":"line-length","message":"line is 161 columns wide, over the limit of 100"}
+{"path":"examples/readme/main.odin","line":27,"col":98,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
+{"path":"examples/readme/main.odin","line":29,"col":98,"rule":"line-length","message":"line is 119 columns wide, over the limit of 100"}
+{"path":"examples/readme/main.odin","line":30,"col":95,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"examples/readme/main.odin","line":47,"col":2,"rule":"assert-on-error","message":"`fmt.assertf` tests an error result"}
+{"path":"examples/readme/main.odin","line":51,"col":2,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"handlers.odin","line":12,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"handlers.odin","line":46,"col":98,"rule":"line-length","message":"line is 117 columns wide, over the limit of 100"}
+{"path":"handlers.odin","line":55,"col":12,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"handlers.odin","line":57,"col":98,"rule":"line-length","message":"line is 107 columns wide, over the limit of 100"}
+{"path":"handlers.odin","line":64,"col":30,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"handlers.odin","line":74,"col":101,"rule":"line-length","message":"line is 127 columns wide, over the limit of 100"}
+{"path":"handlers.odin","line":81,"col":35,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"headers.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"headers.odin","line":15,"col":52,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"headers.odin","line":19,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"headers.odin","line":22,"col":1,"rule":"unused-proc","message":"`headers_set` is never used"}
+{"path":"headers.odin","line":24,"col":95,"rule":"line-length","message":"line is 106 columns wide, over the limit of 100"}
+{"path":"headers.odin","line":32,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"headers.odin","line":35,"col":101,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"headers.odin","line":36,"col":98,"rule":"line-length","message":"line is 116 columns wide, over the limit of 100"}
+{"path":"headers.odin","line":40,"col":1,"rule":"unused-proc","message":"`headers_get` is never used"}
+{"path":"headers.odin","line":44,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"headers.odin","line":51,"col":1,"rule":"unused-proc","message":"`headers_entry` is never used"}
+{"path":"headers.odin","line":51,"col":101,"rule":"line-length","message":"line is 135 columns wide, over the limit of 100"}
+{"path":"headers.odin","line":52,"col":98,"rule":"line-length","message":"line is 116 columns wide, over the limit of 100"}
+{"path":"headers.odin","line":57,"col":101,"rule":"line-length","message":"line is 156 columns wide, over the limit of 100"}
+{"path":"headers.odin","line":58,"col":98,"rule":"line-length","message":"line is 116 columns wide, over the limit of 100"}
+{"path":"headers.odin","line":67,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"headers.odin","line":78,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"headers.odin","line":85,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"headers.odin","line":104,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"headers.odin","line":115,"col":19,"rule":"unchecked-allocator-error","message":"`strings.write_rune` returns an allocator error that this call drops"}
+{"path":"headers.odin","line":116,"col":19,"rule":"unchecked-allocator-error","message":"`strings.write_string` returns an allocator error that this call drops"}
+{"path":"headers.odin","line":117,"col":19,"rule":"unchecked-allocator-error","message":"`strings.write_rune` returns an allocator error that this call drops"}
+{"path":"headers.odin","line":122,"col":98,"rule":"line-length","message":"line is 103 columns wide, over the limit of 100"}
+{"path":"http.odin","line":5,"col":1,"rule":"import-order","message":"two base or core imports have a line between them"}
+{"path":"http.odin","line":13,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"http.odin","line":34,"col":1,"rule":"assert-density","message":"`requestline_parse` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"http.odin","line":34,"col":101,"rule":"line-length","message":"line is 122 columns wide, over the limit of 100"}
+{"path":"http.odin","line":38,"col":22,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":42,"col":9,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":46,"col":22,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":52,"col":9,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":68,"col":98,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"http.odin","line":69,"col":98,"rule":"line-length","message":"line is 109 columns wide, over the limit of 100"}
+{"path":"http.odin","line":81,"col":1,"rule":"assert-density","message":"`version_parse` has 6 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"http.odin","line":85,"col":22,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":86,"col":3,"rule":"fallthrough","message":"'fallthrough' isn't allowed"}
+{"path":"http.odin","line":89,"col":22,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":101,"col":3,"rule":"unchecked-error","message":"`io.write_rune` returns an error that this call drops"}
+{"path":"http.odin","line":102,"col":3,"rule":"unchecked-error","message":"`io.write_rune` returns an error that this call drops"}
+{"path":"http.odin","line":108,"col":1,"rule":"unused-proc","message":"`version_string` is never used"}
+{"path":"http.odin","line":114,"col":2,"rule":"unchecked-error","message":"`version_write` returns an error that this call drops"}
+{"path":"http.odin","line":131,"col":1,"rule":"name-case","message":"package-level literal variable '_method_strings' isn't SCREAMING_CASE"}
+{"path":"http.odin","line":131,"col":101,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
+{"path":"http.odin","line":133,"col":18,"rule":"bounds-check-directive","message":"'#no_bounds_check' isn't allowed"}
+{"path":"http.odin","line":134,"col":28,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":138,"col":17,"rule":"bounds-check-directive","message":"'#no_bounds_check' isn't allowed"}
+{"path":"http.odin","line":151,"col":1,"rule":"assert-density","message":"`header_parse` has 13 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"http.odin","line":151,"col":101,"rule":"line-length","message":"line is 119 columns wide, over the limit of 100"}
+{"path":"http.odin","line":166,"col":2,"rule":"name-abbreviation","message":"variable 'tmp_key' abbreviates with 'tmp'"}
+{"path":"http.odin","line":167,"col":15,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":219,"col":3,"rule":"condition-complexity","message":"this condition joins 26 operands with && and ||, more than 4"}
+{"path":"http.odin","line":282,"col":1,"rule":"unused-proc","message":"`date_string` is never used"}
+{"path":"http.odin","line":288,"col":2,"rule":"unchecked-error","message":"`date_write` returns an error that this call drops"}
+{"path":"http.odin","line":293,"col":1,"rule":"assert-density","message":"`date_parse` has 16 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"http.odin","line":293,"col":1,"rule":"unused-proc","message":"`date_parse` is never used"}
+{"path":"http.odin","line":293,"col":15,"rule":"bounds-check-directive","message":"'#no_bounds_check' isn't allowed"}
+{"path":"http.odin","line":294,"col":31,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":315,"col":22,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":330,"col":20,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"http.odin","line":332,"col":28,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":332,"col":39,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":332,"col":57,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":332,"col":67,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":332,"col":78,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":332,"col":91,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":332,"col":98,"rule":"line-length","message":"line is 116 columns wide, over the limit of 100"}
+{"path":"http.odin","line":354,"col":1,"rule":"unused-proc","message":"`request_path` is never used"}
+{"path":"http.odin","line":356,"col":2,"rule":"unchecked-error","message":"`request_path_write` returns an error that this call drops"}
+{"path":"http.odin","line":364,"col":48,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":365,"col":3,"rule":"transmute","message":"'transmute' isn't allowed"}
+{"path":"http.odin","line":369,"col":43,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":392,"col":1,"rule":"name-abbreviation","message":"package-level literal variable 'PADDED_NUMS' abbreviates with 'NUMS'"}
+{"path":"http.odin","line":420,"col":52,"rule":"name-abbreviation","message":"parameter 'val' abbreviates with 'val'"}
+{"path":"http.odin","line":434,"col":9,"rule":"implicit-allocator","message":"`make` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"http.odin","line":434,"col":23,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":441,"col":29,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"http.odin","line":452,"col":29,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"mimes.odin","line":6,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"mimes.odin","line":46,"col":1,"rule":"name-case","message":"package-level literal variable '_mime_to_content_type' isn't SCREAMING_CASE"}
+{"path":"openssl/openssl.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"openssl/openssl.odin","line":39,"col":15,"rule":"raw-int-width","message":"`uint` changes width with the target"}
+{"path":"openssl/openssl.odin","line":40,"col":15,"rule":"raw-int-width","message":"`uint` changes width with the target"}
+{"path":"openssl/openssl.odin","line":41,"col":15,"rule":"raw-int-width","message":"`uint` changes width with the target"}
+{"path":"openssl/openssl.odin","line":42,"col":15,"rule":"raw-int-width","message":"`uint` changes width with the target"}
+{"path":"openssl/openssl.odin","line":45,"col":1,"rule":"name-case","message":"variable 'VERSION' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":59,"col":1,"rule":"name-case","message":"constant 'TLSEXT_NAMETYPE_host_name' isn't SCREAMING_CASE"}
+{"path":"openssl/openssl.odin","line":62,"col":2,"rule":"name-case","message":"procedure 'TLS_client_method' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":63,"col":2,"rule":"name-case","message":"procedure 'SSL_CTX_new' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":64,"col":2,"rule":"name-case","message":"procedure 'SSL_new' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":65,"col":2,"rule":"name-case","message":"procedure 'SSL_set_fd' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":66,"col":2,"rule":"name-case","message":"procedure 'SSL_connect' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":67,"col":2,"rule":"name-case","message":"procedure 'SSL_get_error' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":68,"col":2,"rule":"name-case","message":"procedure 'SSL_read' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":69,"col":2,"rule":"name-case","message":"procedure 'SSL_write' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":70,"col":2,"rule":"name-case","message":"procedure 'SSL_free' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":71,"col":2,"rule":"name-case","message":"procedure 'SSL_CTX_free' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":72,"col":2,"rule":"name-case","message":"procedure 'ERR_print_errors_fp' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":73,"col":2,"rule":"name-case","message":"procedure 'SSL_ctrl' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":74,"col":5,"rule":"name-case","message":"procedure 'OpenSSL_version_num' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":78,"col":1,"rule":"name-case","message":"procedure 'SSL_set_tlsext_host_name' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":79,"col":98,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"openssl/openssl.odin","line":82,"col":1,"rule":"name-case","message":"procedure group 'ERR_print_errors' isn't snake_case"}
+{"path":"openssl/openssl.odin","line":87,"col":1,"rule":"name-case","message":"procedure 'ERR_print_errors_stderr' isn't snake_case"}
+{"path":"request.odin","line":6,"col":1,"rule":"field-leak","message":"field `url_params` of `Request` is mutated outside `Request`, by `routes_try`"}
+{"path":"request.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"request.odin","line":61,"col":98,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
+{"path":"response.odin","line":12,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"response.odin","line":38,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"response.odin","line":42,"col":9,"rule":"assert-pure","message":"`assert` calls `bytes.buffer_length`, which may change state, so turning asserts off changes the program"}
+{"path":"response.odin","line":44,"col":2,"rule":"unchecked-error","message":"`bytes.buffer_write` returns an error that this call drops"}
+{"path":"response.odin","line":47,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"response.odin","line":55,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"response.odin","line":67,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"response.odin","line":71,"col":24,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"response.odin","line":102,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"response.odin","line":120,"col":95,"rule":"line-length","message":"line is 142 columns wide, over the limit of 100"}
+{"path":"response.odin","line":124,"col":18,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"response.odin","line":133,"col":5,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":134,"col":5,"rule":"unchecked-error","message":"`bytes.buffer_write` returns an error that this call drops"}
+{"path":"response.odin","line":135,"col":5,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":156,"col":5,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":167,"col":6,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":187,"col":7,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"response.odin","line":191,"col":6,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"response.odin","line":206,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"response.odin","line":209,"col":101,"rule":"line-length","message":"line is 103 columns wide, over the limit of 100"}
+{"path":"response.odin","line":215,"col":63,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"response.odin","line":216,"col":24,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"response.odin","line":238,"col":2,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":239,"col":2,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":240,"col":2,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":243,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"response.odin","line":244,"col":3,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":245,"col":3,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":246,"col":3,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":255,"col":4,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":257,"col":4,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":259,"col":4,"rule":"assert-split","message":"this assert joins conditions with &&"}
+{"path":"response.odin","line":261,"col":4,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":262,"col":4,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":269,"col":3,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":270,"col":3,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":271,"col":3,"rule":"unchecked-error","message":"`write_escaped_newlines` returns an error that this call drops"}
+{"path":"response.odin","line":272,"col":3,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":276,"col":3,"rule":"unchecked-error","message":"`cookie_write` returns an error that this call drops"}
+{"path":"response.odin","line":277,"col":3,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":281,"col":2,"rule":"unchecked-error","message":"`ws` returns an error that this call drops"}
+{"path":"response.odin","line":329,"col":50,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"response.odin","line":345,"col":47,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"response.odin","line":357,"col":98,"rule":"line-length","message":"line is 112 columns wide, over the limit of 100"}
+{"path":"response.odin","line":371,"col":41,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"response.odin","line":399,"col":98,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"responses.odin","line":13,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"responses.odin","line":27,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"responses.odin","line":40,"col":101,"rule":"line-length","message":"line is 113 columns wide, over the limit of 100"}
+{"path":"responses.odin","line":74,"col":34,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"responses.odin","line":76,"col":31,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"responses.odin","line":98,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"responses.odin","line":103,"col":101,"rule":"line-length","message":"line is 122 columns wide, over the limit of 100"}
+{"path":"responses.odin","line":113,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"responses.odin","line":120,"col":101,"rule":"line-length","message":"line is 101 columns wide, over the limit of 100"}
+{"path":"responses.odin","line":136,"col":98,"rule":"line-length","message":"line is 125 columns wide, over the limit of 100"}
+{"path":"responses.odin","line":141,"col":101,"rule":"line-length","message":"line is 152 columns wide, over the limit of 100"}
+{"path":"responses.odin","line":153,"col":8,"rule":"unchecked-error","message":"`io.close` returns an error that this call drops"}
+{"path":"responses.odin","line":163,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"responses.odin","line":173,"col":98,"rule":"line-length","message":"line is 104 columns wide, over the limit of 100"}
+{"path":"responses.odin","line":180,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"routing.odin","line":5,"col":1,"rule":"import-order","message":"two base or core imports have a line between them"}
+{"path":"routing.odin","line":12,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"routing.odin","line":19,"col":1,"rule":"assert-density","message":"`url_parse` has 8 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"routing.odin","line":52,"col":1,"rule":"assert-density","message":"`query_iter` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"routing.odin","line":53,"col":21,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"routing.odin","line":80,"col":46,"rule":"name-abbreviation","message":"result 'val' abbreviates with 'val'"}
+{"path":"routing.odin","line":90,"col":1,"rule":"unused-proc","message":"`query_get_percent_decoded` is never used"}
+{"path":"routing.odin","line":90,"col":99,"rule":"name-abbreviation","message":"result 'val' abbreviates with 'val'"}
+{"path":"routing.odin","line":90,"col":101,"rule":"line-length","message":"line is 122 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":95,"col":1,"rule":"unused-proc","message":"`query_get_bool` is never used"}
+{"path":"routing.odin","line":106,"col":1,"rule":"unused-proc","message":"`query_get_int` is never used"}
+{"path":"routing.odin","line":106,"col":69,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"routing.odin","line":113,"col":1,"rule":"unused-proc","message":"`query_get_uint` is never used"}
+{"path":"routing.odin","line":113,"col":70,"rule":"raw-int-width","message":"`uint` changes width with the target"}
+{"path":"routing.odin","line":140,"col":3,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"routing.odin","line":146,"col":4,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"routing.odin","line":184,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":192,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":197,"col":1,"rule":"unused-proc","message":"`route_head` is never used"}
+{"path":"routing.odin","line":201,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":205,"col":1,"rule":"unused-proc","message":"`route_put` is never used"}
+{"path":"routing.odin","line":209,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":213,"col":1,"rule":"unused-proc","message":"`route_patch` is never used"}
+{"path":"routing.odin","line":217,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":221,"col":1,"rule":"unused-proc","message":"`route_trace` is never used"}
+{"path":"routing.odin","line":225,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":229,"col":1,"rule":"unused-proc","message":"`route_delete` is never used"}
+{"path":"routing.odin","line":233,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":237,"col":1,"rule":"unused-proc","message":"`route_connect` is never used"}
+{"path":"routing.odin","line":241,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":245,"col":1,"rule":"unused-proc","message":"`route_options` is never used"}
+{"path":"routing.odin","line":249,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":259,"col":2,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"routing.odin","line":261,"col":95,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"routing.odin","line":271,"col":2,"rule":"unchecked-allocator-error","message":"`append` returns an allocator error that this call drops"}
+{"path":"scanner.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"scanner.odin","line":7,"col":1,"rule":"import-order","message":"two base or core imports have a line between them"}
+{"path":"scanner.odin","line":12,"col":90,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":12,"col":101,"rule":"line-length","message":"line is 153 columns wide, over the limit of 100"}
+{"path":"scanner.odin","line":14,"col":81,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":14,"col":101,"rule":"line-length","message":"line is 146 columns wide, over the limit of 100"}
+{"path":"scanner.odin","line":18,"col":1,"rule":"name-abbreviation","message":"procedure 'scan_num_bytes' abbreviates with 'num'"}
+{"path":"scanner.odin","line":18,"col":85,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":18,"col":101,"rule":"line-length","message":"line is 150 columns wide, over the limit of 100"}
+{"path":"scanner.odin","line":20,"col":7,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":20,"col":11,"rule":"raw-int-width","message":"`uintptr` changes width with the target"}
+{"path":"scanner.odin","line":35,"col":19,"rule":"block-comment","message":"block comments aren't allowed"}
+{"path":"scanner.odin","line":40,"col":2,"rule":"name-qualifier-order","message":"field 'max_token_size' should end in 'max'"}
+{"path":"scanner.odin","line":40,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":41,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":42,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":45,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":46,"col":2,"rule":"name-qualifier-order","message":"field 'max_consecutive_empty_reads' should end in 'max'"}
+{"path":"scanner.odin","line":46,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":47,"col":32,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"scanner.odin","line":87,"col":1,"rule":"assert-density","message":"`scanner_scan` has 7 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"scanner.odin","line":87,"col":1,"rule":"proc-length","message":"this procedure has 84 counted lines, over the limit of 70"}
+{"path":"scanner.odin","line":107,"col":95,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"server.odin","line":5,"col":1,"rule":"import-order","message":"two base or core imports have a line between them"}
+{"path":"server.odin","line":21,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"server.odin","line":21,"col":98,"rule":"line-length","message":"line is 111 columns wide, over the limit of 100"}
+{"path":"server.odin","line":24,"col":98,"rule":"line-length","message":"line is 103 columns wide, over the limit of 100"}
+{"path":"server.odin","line":28,"col":98,"rule":"line-length","message":"line is 113 columns wide, over the limit of 100"}
+{"path":"server.odin","line":35,"col":27,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"server.odin","line":39,"col":27,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"server.odin","line":41,"col":27,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"server.odin","line":45,"col":98,"rule":"line-length","message":"line is 101 columns wide, over the limit of 100"}
+{"path":"server.odin","line":53,"col":1,"rule":"name-case","message":"package-level literal variable 'Default_Server_Opts' isn't SCREAMING_CASE"}
+{"path":"server.odin","line":108,"col":98,"rule":"line-length","message":"line is 109 columns wide, over the limit of 100"}
+{"path":"server.odin","line":114,"col":1,"rule":"name-case","message":"package-level literal variable 'Default_Endpoint' isn't SCREAMING_CASE"}
+{"path":"server.odin","line":131,"col":2,"rule":"assert-on-error","message":"`assert` tests an error result"}
+{"path":"server.odin","line":135,"col":3,"rule":"unchecked-error","message":"`nbio.run` returns an error that this call drops"}
+{"path":"server.odin","line":143,"col":29,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"server.odin","line":166,"col":2,"rule":"unchecked-error","message":"`net.shutdown` returns an error that this call drops"}
+{"path":"server.odin","line":168,"col":25,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"server.odin","line":169,"col":2,"rule":"implicit-allocator","message":"`delete` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"server.odin","line":187,"col":13,"rule":"implicit-allocator","message":"`make` takes an allocator that this call leaves out, so it uses context.allocator"}
+{"path":"server.odin","line":193,"col":3,"rule":"assert-on-error","message":"`assert` tests an error result"}
+{"path":"server.odin","line":204,"col":2,"rule":"loop-bound","message":"this loop has no bound"}
+{"path":"server.odin","line":205,"col":30,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"server.odin","line":206,"col":26,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"server.odin","line":207,"col":28,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"server.odin","line":219,"col":42,"rule":"auto-cast","message":"'auto_cast' isn't allowed"}
+{"path":"server.odin","line":264,"col":2,"rule":"loop-bound","message":"this loop has no bound"}
+{"path":"server.odin","line":266,"col":13,"rule":"partial-switch","message":"`#partial switch` on `Connection_State` leaves out 1 of 7 variants and has no `case:` default"}
+{"path":"server.odin","line":284,"col":3,"rule":"assert-on-error","message":"`fmt.assertf` tests an error result"}
+{"path":"server.odin","line":292,"col":2,"rule":"unchecked-error","message":"`nbio.run` returns an error that this call drops"}
+{"path":"server.odin","line":330,"col":1,"rule":"name-case","message":"constant 'Max_Post_Handler_Discard_Bytes' isn't SCREAMING_CASE"}
+{"path":"server.odin","line":330,"col":1,"rule":"name-qualifier-order","message":"constant 'Max_Post_Handler_Discard_Bytes' should end in 'Max'"}
+{"path":"server.odin","line":335,"col":1,"rule":"name-case","message":"constant 'Conn_Close_Delay' isn't SCREAMING_CASE"}
+{"path":"server.odin","line":361,"col":101,"rule":"line-length","message":"line is 103 columns wide, over the limit of 100"}
+{"path":"server.odin","line":362,"col":1,"rule":"tangle","message":"17 declarations know each other in a circle: `Connection`, `Handler`, `Handler_Proc`, `Loop`, `Request`, `Response`, `Response_Writer`, `Scanner`, `Server`, `Server_Thread`, `assert_has_td`, `on_accept`, `on_interrupt_server`, `on_response_sent`, `scanner_on_read`, `server_date_update`, `td`"}
+{"path":"server.odin","line":396,"col":2,"rule":"unchecked-error","message":"`net.shutdown` returns an error that this call drops"}
+{"path":"server.odin","line":448,"col":98,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"server.odin","line":454,"col":2,"rule":"assert-on-error","message":"`assert` tests an error result"}
+{"path":"server.odin","line":465,"col":45,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"server.odin","line":545,"col":15,"rule":"implicit-allocator","message":"`header_parse` takes an allocator that this call leaves out, so it uses context.temp_allocator"}
+{"path":"server.odin","line":578,"col":95,"rule":"line-length","message":"line is 108 columns wide, over the limit of 100"}
+{"path":"server.odin","line":634,"col":29,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"server.odin","line":639,"col":2,"rule":"unchecked-error","message":"`date_write` returns an error that this call drops"}
+{"path":"status.odin","line":5,"col":1,"rule":"import-order","message":"two base or core imports have a line between them"}
+{"path":"status.odin","line":9,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
+{"path":"status.odin","line":90,"col":3,"rule":"unchecked-allocator-error","message":"`strings.write_int` returns an allocator error that this call drops"}
+{"path":"status.odin","line":91,"col":3,"rule":"unchecked-allocator-error","message":"`strings.write_byte` returns an allocator error that this call drops"}
+{"path":"status.odin","line":95,"col":40,"rule":"unchecked-allocator-error","message":"`strings.write_string` returns an allocator error that this call drops"}
+{"path":"status.odin","line":95,"col":95,"rule":"line-length","message":"line is 102 columns wide, over the limit of 100"}
+{"path":"status.odin","line":96,"col":40,"rule":"unchecked-allocator-error","message":"`strings.write_string` returns an allocator error that this call drops"}
+{"path":"status.odin","line":97,"col":40,"rule":"unchecked-allocator-error","message":"`strings.write_string` returns an allocator error that this call drops"}
+{"path":"status.odin","line":101,"col":15,"rule":"unchecked-allocator-error","message":"`strings.write_rune` returns an allocator error that this call drops"}
+{"path":"status.odin","line":102,"col":15,"rule":"unchecked-allocator-error","message":"`strings.write_rune` returns an allocator error that this call drops"}
+{"path":"status.odin","line":123,"col":1,"rule":"assert-density","message":"`status_from_string` has 10 index, arithmetic and dereference operations and no `assert` or `ensure`"}
+{"path":"status.odin","line":124,"col":16,"rule":"one-line-block","message":"this block opens and closes on one line"}
+{"path":"status.odin","line":126,"col":14,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"status.odin","line":126,"col":35,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"status.odin","line":126,"col":55,"rule":"raw-int-width","message":"`int` changes width with the target"}
+{"path":"status.odin","line":143,"col":1,"rule":"unused-proc","message":"`status_is_redirect` is never used"}
+{"path":"status.odin","line":147,"col":1,"rule":"unused-proc","message":"`status_is_client_error` is never used"}
+{"path":"status.odin","line":151,"col":1,"rule":"unused-proc","message":"`status_is_server_error` is never used"}

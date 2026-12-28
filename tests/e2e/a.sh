@@ -33,7 +33,7 @@ has out "odin $(odin version | cut -d' ' -f3)"
 
 step "odx check with no odx.json: every package strict" 1 odx check
 has err "odx: no odx.json"
-has out "app/main.odin:17:18: odin: "
+has out "app/main.odin:18:18: odin: "
 has out "geometry/geometry.odin:3:1: format: "
 has out "vendor/tinyfmt/tinyfmt.odin"
 lacks out "do-stmt"
@@ -46,7 +46,7 @@ has err "odx: error: init-exists: "
 empty out
 
 step "odx check: only the strict package's findings" 1 odx check
-has out "app/main.odin:17:18: odin: "
+has out "app/main.odin:18:18: odin: "
 lacks out "geometry/"
 lacks out "vendor/"
 has out "odx: 1 findings, 0 ignored, 2 pending, 0 skipped"
