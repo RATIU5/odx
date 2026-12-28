@@ -197,3 +197,39 @@ parse_source_refuses_bracket_nesting_past_the_limit_the_compiler_already_rejects
     testing.expect(t, failed & 16 == 0, "brackets in a comment or a string don't count")
     testing.expect(t, failed & 32 == 0, "closed pairs in a row don't count")
 }
+
+@(private = "file", require_results)
+flat_source :: proc(before, piece, after: string, count: i32) -> string {
+    return strings.concatenate(
+        {
+            "package a\n\nX :: ",
+            before,
+            strings.repeat(piece, int(count), context.allocator),
+            after,
+            "\n",
+        },
+        context.allocator,
+    )
+}
+
+@(test)
+parse_source_refuses_a_flat_chain_of_operators_past_the_limit :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    prefix := len("package a\n\nX :: ")
+    _, at_limit := parse_source(flat_source("1", " + 1", "", CHAIN_LIMIT), context.allocator)
+    testing.expect(t, at_limit == nil, "a chain at the limit parses")
+    _, over := parse_source(flat_source("1", " + 1", "", CHAIN_LIMIT + 1), context.allocator)
+    e, found := over.?
+    testing.expect(t, found, "a chain past the limit is refused")
+    testing.expect(t, strings.contains(e.message, "nested too deeply"), e.message)
+    testing.expect(t, e.offset > u32(prefix), "the error points into the chain")
+    _, prefixed := parse_source(flat_source("", "!", "true", CHAIN_LIMIT + 1), context.allocator)
+    testing.expect(t, prefixed != nil, "a run of prefix operators past the limit is refused")
+    items: i32 = CHAIN_LIMIT * 2
+    table := strings.repeat("1 + 1, ", int(items), context.allocator)
+    _, listed := parse_source(
+        strings.concatenate({"package a\n\nX :: []int{", table, "}\n"}, context.allocator),
+        context.allocator,
+    )
+    testing.expect(t, listed == nil, "a long list of short sums parses")
+}

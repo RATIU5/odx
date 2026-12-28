@@ -70,26 +70,63 @@ NEST_LIMIT :: 1000
 
 NEST_MESSAGE :: "Code nested too deeply: the limit is 1000 levels of brackets"
 
+// The parser also recurses once per operator in a run of them, and a run ends at a comma or a
+// semicolon. The work stack carries a run of a million in a debug build, so this stays well under
+// that and over the 17310 unary operators the work stack test parses.
+CHAIN_LIMIT :: 100_000
+
+#assert(CHAIN_LIMIT > 20_000)
+
+CHAIN_MESSAGE :: "Code nested too deeply: the limit is 100000 operators in a row"
+
 @(require_results)
-find_deep_nesting :: proc(source: string) -> (offset: u32, found: bool) {
+find_deep_nesting :: proc(source: string) -> (offset: u32, message: string, found: bool) {
     scanner: tokenizer.Tokenizer
     tokenizer.init(&scanner, source, "", nil)
-    depth: u32
+    depth, chain: u32
     for _ in 0 ..= len(source) {
         token := tokenizer.scan(&scanner)
         #partial switch token.kind {
         case .EOF:
-            return 0, false
+            return 0, "", false
+        case .Comma, .Semicolon:
+            chain = 0
+        case .Add,
+             .Sub,
+             .Mul,
+             .Quo,
+             .Mod,
+             .Mod_Mod,
+             .And,
+             .Or,
+             .Xor,
+             .And_Not,
+             .Shl,
+             .Shr,
+             .Cmp_And,
+             .Cmp_Or,
+             .Cmp_Eq,
+             .Not_Eq,
+             .Lt,
+             .Gt,
+             .Lt_Eq,
+             .Gt_Eq,
+             .Not,
+             .Pointer:
+            chain += 1
+            if chain > CHAIN_LIMIT {
+                return u32(token.pos.offset), CHAIN_MESSAGE, true
+            }
         case .Open_Paren, .Open_Bracket, .Open_Brace:
             depth += 1
             if depth > NEST_LIMIT {
-                return u32(token.pos.offset), true
+                return u32(token.pos.offset), NEST_MESSAGE, true
             }
         case .Close_Paren, .Close_Bracket, .Close_Brace:
             depth -= 1 if depth > 0 else 0
         }
     }
-    return 0, false
+    return 0, "", false
 }
 
 // TODO-UPDATE-COMMENT: `src` is now named `source`
@@ -108,8 +145,8 @@ parse_source :: proc(
     file: ^ast.File,
     parse_error: Maybe(Parse_Error),
 ) {
-    if offset, too_deep := find_deep_nesting(source); too_deep {
-        return nil, Parse_Error{offset, NEST_MESSAGE}
+    if offset, message, too_deep := find_deep_nesting(source); too_deep {
+        return nil, Parse_Error{offset, message}
     }
     first: Maybe(Parse_Error)
     p := parser.default_parser()

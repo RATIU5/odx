@@ -37,6 +37,7 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 
 - An `odx.json` nested more than 128 levels deep now reports `config-invalid` instead of ending odx with a crash.
 - A file with more than 1000 levels of nested brackets now reports `parse-unsupported` instead of ending odx with a crash and no findings.
+- A file with more than 100000 operators in a row, such as a flat `1 + 1 + ...` chain, now reports `parse-unsupported` too.
 
 ### Changed
 
