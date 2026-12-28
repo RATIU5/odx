@@ -23,8 +23,7 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 - `unused-proc` flags a proc in an imported package that nothing calls, and a proc only tests call.
 - `partial-switch` flags a `#partial switch` over an enum or union that your project declares and that has no `case:` default, because a variant added later is dropped with no error. It says how many variants the switch leaves out, or that it handles all of them, in which case `#partial` can go.
 - `partial-switch` also checks a switch on an indexed element such as `kinds[0]` or `events[i]`, and tells two types with the same name apart by the cases the switch names, staying quiet when the cases fit both.
-- `temp-escape` flags memory from the temp allocator that a stored parameter or a store keeps past the next `free_all`.
-- `temp-escape` no longer reads a struct field named `temp_allocator` as the temp allocator, and a store through a pointer parameter (`out^ = ...`) is not a keep.
+- `temp-escape` flags memory from the temp allocator that a stored parameter or a store keeps past the next `free_all`. A struct field named `temp_allocator` is not read as the temp allocator, and a store through a pointer parameter (`out^ = ...`) is not a keep.
 - `odx check --json` findings carry a `fix` key with the same fix text as `odx explain <rule>`.
 - `odx.json` field `require_sanitizer`. When it is true and AddressSanitizer can't run on the host, `odx test` exits 2 with the error code `sanitizer-skipped` instead of a note.
 - The text output is colored on a terminal. `NO_COLOR` and `TERM=dumb` turn it off, and JSON and SARIF are never colored.
@@ -48,10 +47,9 @@ Your findings changed. Until 1.0.0 the rule set number stays at 1, so findings c
 - `static-limits` counts a constant only when it is an integer that a condition uses as a direct operand of `<`, `<=`, `>`, `>=` or a range, also through parentheses, a cast or conversion, or `min`, `max`, `clamp` and `abs`. Float constants, constants compared with `==` or `!=`, bit flags, constants used in arithmetic, and `len` of a string literal are no longer reported.
 - `raw-int-width` flags a type alias of `int`, `uint` or `uintptr`.
 - `raw-int-width` no longer flags an `int` cast that fills a fixed-array field of a core, base or vendor struct whose element type is `int`.
-- `unchecked-error` flags a call that drops a lone `bool` result.
+- `unchecked-error` flags a call that drops a lone `bool` result, only when the proc can signal failure, so a proc that always returns `true` is not flagged.
 - `name-abbreviation` flags `prj`, `edtr` and `asts`.
 - `wide-directory` allows 40 files per directory, or 100 with test files.
-- `unchecked-error` flags a dropped `bool` only when the proc can signal failure, and no longer flags a proc that always returns `true`.
 - `raw-int-width` no longer flags an `int`, `uint` or `uintptr` inside a proc that takes an `Allocator_Mode`, since an allocator proc's signature is fixed by `Allocator_Proc`.
 - `name-abbreviation` no longer flags `buf`, `ptr`, `src`, `dst` or `str`, the names the Odin core library uses.
 - `name-case` accepts one leading underscore on a name, such as `_init`, `_State` and `_LIMIT`.
