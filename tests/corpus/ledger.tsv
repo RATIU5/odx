@@ -334,3 +334,5 @@ name-case	runic	held-out	name-case|renderer/opengl.odin|type 'OpenGL_Renderer' i
 name-case	runic	held-out	name-case|text/tables.odin|enum member 'MidNum' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 name-case	runic	held-out	name-case|text/tables.odin|package-level literal variable 'bracket_pair' isn't SCREAMIN|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
 name-case	runic	held-out	name-case|text/tables.odin|enum member 'SignWriting' isn't Ada_Case|1	false	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/joining.odin|`#partial switch` on `Joining_Form` leaves out 3 of 5 varian|2	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
+partial-switch	runic	held-out	partial-switch|text/joining.odin|`#partial switch` on `Joining_Form` leaves out 3 of 5 varian|1	real	A+B	dev-2026-12-nightly:709b1cf	0.7.0	2026-12-27
