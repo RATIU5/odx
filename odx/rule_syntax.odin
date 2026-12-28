@@ -390,7 +390,7 @@ has_counter_limit :: proc(body: ^ast.Stmt) -> bool {
     if !is_block {
         return false
     }
-    for stmt in block.stmts {
+    for stmt, at in block.stmts {
         step, is_step := stmt.derived.(^ast.Assign_Stmt)
         if !is_step || len(step.lhs) != 1 || len(step.rhs) != 1 {
             continue
@@ -400,9 +400,60 @@ has_counter_limit :: proc(body: ^ast.Stmt) -> bool {
             continue
         }
         counts_up := step.op.kind == .Add_Eq
-        if (counts_up || step.op.kind == .Sub_Eq) &&
-           exits_at_limit(block, counter.name, counts_up) {
+        if !counts_up && step.op.kind != .Sub_Eq {
+            continue
+        }
+        before := block.stmts[:at]
+        if skips_the_step(before) || declares_name(before, counter.name) {
+            continue
+        }
+        if exits_at_limit(block, counter.name, counts_up, is_unit_integer(step.rhs[0])) {
             return true
+        }
+    }
+    return false
+}
+
+@(private = "file", require_results)
+skips_the_step :: proc(before: []^ast.Stmt) -> bool {
+    skipped := false
+    visitor := ast.Visitor {
+        visit = find_continue,
+        data  = &skipped,
+    }
+    for stmt in before {
+        ast.walk(&visitor, stmt)
+    }
+    return skipped
+}
+
+@(private = "file")
+find_continue :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
+    skipped := (^bool)(v.data)
+    if node == nil || skipped^ {
+        return nil
+    }
+    #partial switch n in node.derived {
+    case ^ast.Proc_Lit, ^ast.For_Stmt, ^ast.Range_Stmt:
+        return nil
+    case ^ast.Branch_Stmt:
+        skipped^ = n.tok.kind == .Continue
+    }
+    return v
+}
+
+@(private = "file", require_results)
+declares_name :: proc(before: []^ast.Stmt, name: string) -> bool {
+    for stmt in before {
+        decl, is_decl := stmt.derived.(^ast.Value_Decl)
+        if !is_decl {
+            continue
+        }
+        for declared in decl.names {
+            ident, is_ident := declared.derived.(^ast.Ident)
+            if is_ident && ident.name == name {
+                return true
+            }
         }
     }
     return false
@@ -415,20 +466,31 @@ is_integer_literal :: proc(expr: ^ast.Expr) -> bool {
 }
 
 @(private = "file", require_results)
-is_nonzero_integer :: proc(expr: ^ast.Expr) -> bool {
+integer_value :: proc(expr: ^ast.Expr) -> (value: i64, ok: bool) {
     lit, is_lit := expr.derived.(^ast.Basic_Lit)
     if !is_lit || lit.tok.kind != .Integer {
-        return false
+        return 0, false
     }
-    value, parsed := strconv.parse_i64_maybe_prefixed(lit.tok.text)
+    return strconv.parse_i64_maybe_prefixed(lit.tok.text)
+}
+
+@(private = "file", require_results)
+is_nonzero_integer :: proc(expr: ^ast.Expr) -> bool {
+    value, parsed := integer_value(expr)
     return parsed && value != 0
 }
 
 @(private = "file", require_results)
-exits_at_limit :: proc(block: ^ast.Block_Stmt, name: string, counts_up: bool) -> bool {
+is_unit_integer :: proc(expr: ^ast.Expr) -> bool {
+    value, parsed := integer_value(expr)
+    return parsed && value == 1
+}
+
+@(private = "file", require_results)
+exits_at_limit :: proc(block: ^ast.Block_Stmt, name: string, counts_up, unit_step: bool) -> bool {
     for stmt in block.stmts {
         test, is_if := stmt.derived.(^ast.If_Stmt)
-        if !is_if || test.cond == nil || !tests_limit(test.cond, name, counts_up) {
+        if !is_if || test.cond == nil || !tests_limit(test.cond, name, counts_up, unit_step) {
             continue
         }
         body, is_block := test.body.derived.(^ast.Block_Stmt)
@@ -450,7 +512,7 @@ exits_at_limit :: proc(block: ^ast.Block_Stmt, name: string, counts_up: bool) ->
 }
 
 @(private = "file", require_results)
-tests_limit :: proc(cond: ^ast.Expr, name: string, counts_up: bool) -> bool {
+tests_limit :: proc(cond: ^ast.Expr, name: string, counts_up, unit_step: bool) -> bool {
     binary, is_binary := ast.unparen_expr(cond).derived.(^ast.Binary_Expr)
     if !is_binary {
         return false
@@ -467,7 +529,7 @@ tests_limit :: proc(cond: ^ast.Expr, name: string, counts_up: bool) -> bool {
         return false
     }
     if binary.op.kind == .Cmp_Eq {
-        return true
+        return unit_step
     }
     reaches_past := binary.op.kind == .Gt || binary.op.kind == .Gt_Eq
     reaches_under := binary.op.kind == .Lt || binary.op.kind == .Lt_Eq

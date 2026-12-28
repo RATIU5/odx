@@ -538,6 +538,58 @@ loop_bound_accepts_a_counter_that_exits_at_a_limit :: proc(t: ^testing.T) {
     expect_loop_cases(t, cases)
 }
 
+@(test)
+loop_bound_rejects_a_counter_that_can_miss_the_limit :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    cases := []Loop_Case {
+        {
+            "a step of two tested for equality",
+            "    rounds := 1\n    for {\n        rounds += 2\n        if rounds == 10 {\n" +
+            "            break\n        }\n    }\n",
+            {{5, 5}},
+        },
+        {
+            "a continue before the step",
+            "    rounds := 0\n    for {\n        if cond {\n            continue\n        }\n" +
+            "        rounds += 1\n        if rounds >= 3 {\n            break\n        }\n    }\n",
+            {{5, 5}},
+        },
+        {
+            "a counter declared inside the loop",
+            "    for {\n        rounds := 0\n        rounds += 1\n        if rounds >= 10 {\n" +
+            "            break\n        }\n    }\n",
+            {{4, 5}},
+        },
+        {
+            "a step of one tested for equality",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if rounds == 32 {\n" +
+            "            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a countdown by one tested for equality",
+            "    left := 8\n    for {\n        left -= 1\n        if left == 0 {\n" +
+            "            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a continue inside a nested loop before the step",
+            "    rounds := 0\n    for {\n        for x in xs {\n            if x == 0 {\n" +
+            "                continue\n            }\n        }\n        rounds += 1\n" +
+            "        if rounds >= 8 {\n            break\n        }\n    }\n",
+            {},
+        },
+        {
+            "a continue after the limit test",
+            "    rounds := 0\n    for {\n        rounds += 1\n        if rounds >= 8 {\n" +
+            "            break\n        }\n        if cond {\n            continue\n        }\n" +
+            "    }\n",
+            {},
+        },
+    }
+    expect_loop_cases(t, cases)
+}
+
 @(private = "file")
 Density_Want :: struct {
     line, col: u32,
