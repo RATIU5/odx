@@ -44,7 +44,7 @@ fi
 
 version=$("$odx" --version)
 facts=$(echo "$version" |
-  sed -n -E 's/^odx ([0-9]+\.[0-9]+\.[0-9]+), rule set ([0-9]+), odin ([^ ,]+)$/\1 \2 \3/p')
+  sed -n -E 's/^odx ([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?), rule set ([0-9]+), odin (.+)$/\1 \3 \4/p')
 if [ -z "$facts" ]; then
   echo "dist: can't read the release from 'odx --version': $version" >&2
   exit 1
