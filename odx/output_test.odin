@@ -781,7 +781,7 @@ version_line_names_the_release_the_rule_set_and_the_compiler :: proc(t: ^testing
     testing.expect_value(
         t,
         line,
-        "odx 0.7.0, rule set 1, odin dev-2026-12:f2facfbc6, dev-2026-12-nightly:0cb00f8\n",
+        "odx 0.8.0-rc.1, rule set 1, odin dev-2026-12:f2facfbc6, dev-2026-12-nightly:0cb00f8\n",
     )
 }
 

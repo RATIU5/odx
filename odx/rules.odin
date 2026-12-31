@@ -2,7 +2,7 @@ package odx
 
 import "core:fmt"
 
-RELEASE :: "0.7.0"
+RELEASE :: "0.8.0-rc.1"
 
 // The one rule set this release runs, with or without `odx.json`.
 RULE_SET :: 1

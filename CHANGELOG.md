@@ -1,18 +1,30 @@
 # Changelog
 
-All notable changes to odx are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com). A release supports one rule set and one compiler, and `odx --version` prints all three.
+All notable changes to odx are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com). A release supports one rule set and one or more compilers, and `odx --version` prints all three.
 
-| Release | Rule set | Compiler                      |
-| ------- | -------- | ----------------------------- |
-| 0.7.0   | 1        | `dev-2026-12-nightly:709b1cf` |
-| 0.6.0   | 4        | `dev-2026-12-nightly:709b1cf` |
-| 0.5.0   | 3        | `dev-2026-12-nightly:709b1cf` |
-| 0.4.0   | 2        | `dev-2026-10-nightly:84bc3fc` |
-| 0.3.0   | 2        | `dev-2026-10-nightly:84bc3fc` |
-| 0.2.0   | 2        | `dev-2026-10-nightly:84bc3fc` |
+| Release    | Rule set | Compiler                                               |
+| ---------- | -------- | ------------------------------------------------------ |
+| 0.8.0-rc.1 | 1        | `dev-2026-12:f2facfbc6`, `dev-2026-12-nightly:0cb00f8` |
+| 0.7.0      | 1        | `dev-2026-12-nightly:709b1cf`                          |
+| 0.6.0      | 4        | `dev-2026-12-nightly:709b1cf`                          |
+| 0.5.0      | 3        | `dev-2026-12-nightly:709b1cf`                          |
+| 0.4.0      | 2        | `dev-2026-10-nightly:84bc3fc`                          |
+| 0.3.0      | 2        | `dev-2026-10-nightly:84bc3fc`                          |
+| 0.2.0      | 2        | `dev-2026-10-nightly:84bc3fc`                          |
 | 0.1.0   | 1        | `dev-2026-09-nightly:a2fb372` |
 
 A project on `dev-2026-09` stays on odx 0.1.0.
+
+## 0.8.0-rc.1
+
+A pre-release. It moves odx to newer compilers and keeps rule set 1. Set `"odin"` in `odx.json` to the text `odin version` prints, and change the `odin` entry in `mise.toml` to `dev-2026-12a`.
+
+### Changed
+
+- odx supports two compilers: `dev-2026-12-nightly:0cb00f8`, the dev-2026-12a release, and `dev-2026-12:f2facfbc6`, Odin master at commit f2facfb built from source. A project pinned on `dev-2026-12-nightly:709b1cf` stays on odx 0.7.0.
+- `odx --version` and the `compiler-unsupported` error list both compilers.
+- `format` uses the printer from OLS commit 15b4ebd, which reads the `core:odin` syntax tree of these compilers. A file can print differently from 0.7.0.
+- The compilers' parser now accepts every syntax that odx's parser did, so `parse-unsupported` appears only beside the compiler's own syntax error. The compilers also reject a `do` proc body.
 
 ## 0.7.0
 

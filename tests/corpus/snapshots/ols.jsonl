@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":131}
+{"odx":"0.8.0-rc.1","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":131}
 {"path":"builtin/builtin.odin","line":9,"col":71,"rule":"parse-unsupported","message":"odx can't parse this file: variadic field missing type after '..'"}
 {"path":"builtin/intrinsics.odin","line":33,"col":42,"rule":"parse-unsupported","message":"odx can't parse this file: 'where' clauses are not allowed on procedure literals without a defined body (replaced with ---"}
 {"path":"tests/builtin/builtin.odin","line":7,"col":71,"rule":"parse-unsupported","message":"odx can't parse this file: variadic field missing type after '..'"}

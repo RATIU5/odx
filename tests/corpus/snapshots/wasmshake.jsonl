@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":2101}
+{"odx":"0.8.0-rc.1","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":2101}
 {"rule":"assert-density","dir":"scripts/ml_relocs_src","count":12}
 {"rule":"assert-density","dir":"src/wasm_api","count":7}
 {"rule":"format","dir":"scripts/ml_relocs_src","count":1}
