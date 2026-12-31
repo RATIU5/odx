@@ -145,8 +145,8 @@ jobs:
             tar -xzOf "$asset" VERSIONS >"$RUNNER_TEMP/VERSIONS"
             this=$(sed -n 's/^odx release: //p' "$RUNNER_TEMP/VERSIONS")
             platform=$(sed -n 's/^platform: //p' "$RUNNER_TEMP/VERSIONS")
-            if [[ ! $this =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::VERSIONS in $asset has no 'odx release: <x.y.z>' line; it gives '$this'"
+            if [[ ! $this =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+              echo "::error::VERSIONS in $asset has no 'odx release: <x.y.z>' or '<x.y.z>-<pre>' line; it gives '$this'"
               exit 1
             fi
             if [ "$asset" != "odx-$this-$platform.tar.gz" ]; then
