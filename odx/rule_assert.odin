@@ -334,8 +334,6 @@ visit_shadow :: proc(v: ^ast.Visitor, node: ^ast.Node) -> ^ast.Visitor {
         bind_hoisted(w, n.body, false)
     case ^ast.Range_Stmt:
         bind_exprs(w, n.vals)
-    case ^ast.Unroll_Range_Stmt:
-        bind_exprs(w, {n.val0, n.val1})
     case ^ast.Type_Switch_Stmt:
         if n.tag != nil {
             tag, is_assign := n.tag.derived.(^ast.Assign_Stmt)
@@ -372,7 +370,6 @@ close_shadow_node :: proc(w: ^Shadow_Walk) {
          ^ast.For_Stmt,
          ^ast.Switch_Stmt,
          ^ast.Range_Stmt,
-         ^ast.Unroll_Range_Stmt,
          ^ast.Type_Switch_Stmt:
         resize(&w.bound, int(closed.mark))
     }

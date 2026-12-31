@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":131}
+{"odx":"0.8.0-rc.1","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":131}
 {"path":"builtin/builtin.odin","line":9,"col":71,"rule":"parse-unsupported","message":"odx can't parse this file: variadic field missing type after '..'"}
 {"path":"builtin/intrinsics.odin","line":33,"col":42,"rule":"parse-unsupported","message":"odx can't parse this file: 'where' clauses are not allowed on procedure literals without a defined body (replaced with ---"}
 {"path":"tests/builtin/builtin.odin","line":7,"col":71,"rule":"parse-unsupported","message":"odx can't parse this file: variadic field missing type after '..'"}
@@ -127,6 +127,6 @@
 {"path":"tools/odinfmt/tests/ternary.odin","line":5,"col":98,"rule":"line-length","message":"line is 121 columns wide, over the limit of 100"}
 {"path":"tools/odinfmt/tests/ternary.odin","line":10,"col":95,"rule":"line-length","message":"line is 121 columns wide, over the limit of 100"}
 {"path":"tools/odinfmt/tests/unroll.odin","line":1,"col":1,"rule":"package-name","message":"package 'odinfmt_test' differs from its directory 'tests'"}
-{"path":"tools/odinfmt/tests/unroll.odin","line":6,"col":18,"rule":"parse-unsupported","message":"odx can't parse this file: expected ';', got for"}
+{"path":"tools/odinfmt/tests/unroll.odin","line":4,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"tools/odinfmt/tests/when_do.odin","line":1,"col":1,"rule":"package-name","message":"package 'when_do' differs from its directory 'tests'"}
 {"path":"tools/odinfmt/tests/when_do.odin","line":5,"col":1,"rule":"format","message":"the file differs from the formatter's output"}

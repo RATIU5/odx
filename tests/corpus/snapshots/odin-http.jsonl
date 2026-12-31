@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":417}
+{"odx":"0.8.0-rc.1","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":417}
 {"path":"body.odin","line":16,"col":1,"rule":"block-comment","message":"block comments aren't allowed"}
 {"path":"body.odin","line":27,"col":101,"rule":"line-length","message":"line is 139 columns wide, over the limit of 100"}
 {"path":"body.odin","line":29,"col":29,"rule":"name-qualifier-order","message":"parameter 'max_length' should end in 'max'"}

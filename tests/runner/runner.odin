@@ -426,6 +426,9 @@ render :: proc(b: ^strings.Builder, outcome: Outcome, placeholders: Placeholders
 write_stream :: proc(b: ^strings.Builder, name, raw: string, placeholders: Placeholders) {
     ta := context.temp_allocator
     text, _ := strings.replace_all(raw, placeholders.odin_version, "<odin>", ta)
+    for supported in odx.SUPPORTED_COMPILERS {
+        text, _ = strings.replace_all(text, supported, "<odin>", ta)
+    }
     text, _ = strings.replace_all(text, odx.RELEASE, "<release>", ta)
     text, _ = strings.replace_all(text, placeholders.tests_dir, "<tests>", ta)
     if placeholders.temp_dir != "" {

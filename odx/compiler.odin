@@ -5,9 +5,21 @@ import "core:fmt"
 import "core:strings"
 import "core:time"
 
-// The compiler this release supports, as its `odin version` text. Support is dropped only in a
-// major release.
-SUPPORTED_COMPILER :: "dev-2026-12-nightly:709b1cf"
+// The compilers this release supports, as their `odin version` text. COMPILER_MASTER is an Odin
+// master build from source and COMPILER_RELEASE is the dev-2026-12a release. Support is dropped
+// only in a major release.
+COMPILER_MASTER :: "dev-2026-12:f2facfbc6"
+COMPILER_RELEASE :: "dev-2026-12-nightly:0cb00f8"
+SUPPORTED_COMPILERS :: [?]string{COMPILER_MASTER, COMPILER_RELEASE}
+
+is_supported_compiler :: proc(running: string) -> bool {
+    for supported in SUPPORTED_COMPILERS {
+        if running == supported {
+            return true
+        }
+    }
+    return false
+}
 
 // `running` is the running compiler's version text, and `pin` is odx.json's `odin`, absent without
 // odx.json. A mismatch is reported alone, because support only matters for the compiler that will
@@ -27,11 +39,12 @@ check_compiler :: proc(
             allocator = allocator,
         )
         _, _ = append(errors, Error{.Compiler_Mismatch, message})
-    } else if running != SUPPORTED_COMPILER {
+    } else if !is_supported_compiler(running) {
+        supported := SUPPORTED_COMPILERS
         message := fmt.aprintf(
             "odin %s is outside the range this release supports: %s",
             running,
-            SUPPORTED_COMPILER,
+            strings.join(supported[:], ", ", context.temp_allocator),
             allocator = allocator,
         )
         _, _ = append(errors, Error{.Compiler_Unsupported, message})

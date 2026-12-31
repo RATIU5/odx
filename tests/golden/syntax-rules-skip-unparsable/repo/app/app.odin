@@ -17,5 +17,5 @@ f :: proc(s: []int, y: i64, f: f32, ok: bool) -> i32 {
 }
 
 g :: proc() {
-    defer _ = #branch_location
+    defer _ = 1 +
 }

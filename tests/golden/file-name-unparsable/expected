@@ -1,8 +1,9 @@
 --- stdout
-lib/Bad-Text.odin:1:1: file-name: file name 'Bad-Text.odin' isn't snake_case
-lib/Bad-Text.odin:1:1: package-name: package 'app' differs from its directory 'lib'
-lib/Bad-Text.odin:4:31: parse-unsupported: odx can't parse this file: expected an operand
+lib/Bad-Text.odin:5:1: odin: Syntax Error: Expected an operand
+lib/Bad-Text.odin:5:1: parse-unsupported: odx can't parse this file: expected an operand
+lib/Bad-Text.odin:6:1: odin: Syntax Error: Expected '}', got 'EOF'
 odx: 3 findings, 0 ignored, 0 pending, 0 skipped (rules 1, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 1, the running compiler and every package strict
+odx: lib: compile errors hide this package's other findings
 --- exit 1

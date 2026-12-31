@@ -1,5 +1,5 @@
 package app
 
 f :: proc() {
-    defer _ = #branch_location
+    defer _ = 1 +
 }

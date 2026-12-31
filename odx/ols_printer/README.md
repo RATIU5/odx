@@ -5,8 +5,8 @@ OLS's Odin printer, vendored for odx's `format` rule (`docs/adr/0003-vendored-ol
 | | |
 | --- | --- |
 | Source | `src/odin/printer/{document,printer,visit}.odin` from <https://github.com/DanielGavin/ols> |
-| OLS commit | `dd0f85d31c91e9d04202cc422288d15b52206474` |
-| Compiler odx builds it with | `dev-2026-12-nightly:709b1cf` |
+| OLS commit | `15b4ebdc6ddb5de54e451f94a032e1c664fa3239` |
+| Compilers odx builds it with | `dev-2026-12-nightly:0cb00f8` and `dev-2026-12:f2facfbc6` |
 | License | MIT, in `LICENSE` |
 
 ## Local changes
