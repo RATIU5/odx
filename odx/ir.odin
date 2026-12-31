@@ -994,8 +994,6 @@ add_mention :: proc(low: ^Lowering, ident: ^ast.Ident) {
             conditioned |= child == p.cond
         case ^ast.Range_Stmt:
             conditioned |= child == p.expr && is_range(p.expr)
-        case ^ast.Unroll_Range_Stmt:
-            conditioned |= child == p.expr && is_range(p.expr)
         case ^ast.Call_Expr:
             claimed |= child != p.expr && assert_callee_kind(low.asserts, p.expr) != .None
         }

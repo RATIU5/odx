@@ -108,8 +108,6 @@ visit_named_node :: proc(w: ^File_Walk, node, parent: ^ast.Node) {
     case ^ast.Range_Stmt:
         check_name_expr(w, n.label, .Label)
         check_range_names(w, n.vals)
-    case ^ast.Unroll_Range_Stmt:
-        visit_unroll_range_stmt(w, n)
     case ^ast.Value_Decl:
         check_value_decl_names(w, n)
         check_time_in_test(w, n)
@@ -225,13 +223,6 @@ visit_bit_field_type :: proc(w: ^File_Walk, n: ^ast.Bit_Field_Type) {
     for field in n.fields {
         check_name_expr(w, field.name, .Field)
     }
-}
-
-@(private = "file")
-visit_unroll_range_stmt :: proc(w: ^File_Walk, n: ^ast.Unroll_Range_Stmt) {
-    check_name_expr(w, n.label, .Label)
-    values := [2]^ast.Expr{n.val0, n.val1}
-    check_range_names(w, values[:1 if n.val1 == nil else 2])
 }
 
 @(private = "file")

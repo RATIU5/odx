@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4148}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":4148}
 {"rule":"assert-density","dir":".","count":1}
 {"rule":"assert-density","dir":"anim","count":3}
 {"rule":"assert-density","dir":"backend","count":7}

@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30733}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"counts","reported":30081}
 {"rule":"assert-density","dir":"markdown-core/extensions/syntax/oracle/check","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/bench","count":1}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/block","count":36}
@@ -7,7 +7,6 @@
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":12}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/er","count":26}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":12}
-{"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":26}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":44}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/git","count":8}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":6}
@@ -19,7 +18,6 @@
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":14}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":15}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":36}
-{"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":2}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":3}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":10}
 {"rule":"assert-density","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":11}
@@ -38,7 +36,6 @@
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/diagrams/common","count":3}
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/diagrams/er","count":5}
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":1}
-{"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":2}
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":6}
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/diagrams/journey","count":1}
 {"rule":"condition-complexity","dir":"markdown-core/pkg/diagram/diagrams/radar","count":1}
@@ -63,7 +60,6 @@
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":5}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/er","count":9}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":4}
-{"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":9}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":10}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/git","count":4}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":6}
@@ -75,7 +71,6 @@
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":8}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":6}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":10}
-{"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":1}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":5}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":6}
 {"rule":"format","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":6}
@@ -97,7 +92,6 @@
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":40}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/er","count":130}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":101}
-{"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":147}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":133}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/git","count":53}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":28}
@@ -109,7 +103,6 @@
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":80}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":57}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":158}
-{"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":2}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":31}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":45}
 {"rule":"implicit-allocator","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":38}
@@ -128,7 +121,6 @@
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":9}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/er","count":10}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":7}
-{"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":10}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":16}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/git","count":8}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":7}
@@ -140,7 +132,6 @@
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":10}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":7}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":11}
-{"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":3}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":9}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":11}
 {"rule":"import-alias","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":10}
@@ -157,7 +148,6 @@
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":3}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/er","count":6}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":3}
-{"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":5}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":7}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/git","count":2}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":3}
@@ -169,7 +159,6 @@
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":5}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":3}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":6}
-{"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":1}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":2}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":5}
 {"rule":"import-order","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":5}
@@ -188,7 +177,6 @@
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":32}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/er","count":71}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":48}
-{"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":70}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":129}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/git","count":37}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":30}
@@ -200,7 +188,6 @@
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":31}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":38}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":138}
-{"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":3}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":29}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":27}
 {"rule":"line-length","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":31}
@@ -221,7 +208,6 @@
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/common","count":4}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/er","count":5}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":1}
-{"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":9}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":4}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/git","count":3}
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":1}
@@ -240,7 +226,6 @@
 {"rule":"loop-bound","dir":"markdown-core/pkg/diagram/shared","count":17}
 {"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/common","count":2}
 {"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/er","count":2}
-{"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":4}
 {"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/git","count":2}
 {"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/radar","count":1}
 {"rule":"name-abbreviation","dir":"markdown-core/pkg/diagram/diagrams/railroad","count":1}
@@ -255,7 +240,6 @@
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":1}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/er","count":22}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":17}
-{"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":52}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":60}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/git","count":29}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":1}
@@ -265,7 +249,6 @@
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":37}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":10}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":87}
-{"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":1}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":12}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":17}
 {"rule":"name-case","dir":"markdown-core/pkg/diagram/diagrams/venn","count":1}
@@ -281,7 +264,6 @@
 {"rule":"name-qualifier-order","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":3}
 {"rule":"name-qualifier-order","dir":"markdown-core/pkg/diagram/diagrams/er","count":3}
 {"rule":"name-qualifier-order","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":3}
-{"rule":"name-qualifier-order","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":1}
 {"rule":"name-qualifier-order","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":4}
 {"rule":"name-qualifier-order","dir":"markdown-core/pkg/diagram/diagrams/git","count":4}
 {"rule":"name-qualifier-order","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":5}
@@ -311,7 +293,6 @@
 {"rule":"no-using","dir":"markdown-core/pkg/diagram","count":1}
 {"rule":"no-using","dir":"markdown-core/pkg/diagram/diagrams/block","count":3}
 {"rule":"no-using","dir":"markdown-core/pkg/diagram/diagrams/c4","count":3}
-{"rule":"no-using","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":2}
 {"rule":"no-using","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":2}
 {"rule":"no-using","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":2}
 {"rule":"no-using","dir":"markdown-core/pkg/diagram/diagrams/wardley","count":1}
@@ -325,7 +306,6 @@
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":5}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/er","count":9}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":4}
-{"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":9}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":10}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/git","count":4}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":6}
@@ -337,7 +317,6 @@
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":8}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":6}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":10}
-{"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":1}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":5}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":6}
 {"rule":"package-name","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":6}
@@ -347,7 +326,6 @@
 {"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/block","count":1}
 {"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/er","count":2}
 {"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":1}
-{"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":1}
 {"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":3}
 {"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/railroad","count":9}
 {"rule":"partial-switch","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":1}
@@ -367,7 +345,6 @@
 {"rule":"proc-length","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":1}
 {"rule":"proc-length","dir":"markdown-core/pkg/diagram/diagrams/er","count":7}
 {"rule":"proc-length","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":4}
-{"rule":"proc-length","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":6}
 {"rule":"proc-length","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":8}
 {"rule":"proc-length","dir":"markdown-core/pkg/diagram/diagrams/git","count":2}
 {"rule":"proc-length","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":2}
@@ -397,7 +374,6 @@
 {"rule":"raw-int-width","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":19}
 {"rule":"raw-int-width","dir":"markdown-core/pkg/diagram/diagrams/er","count":70}
 {"rule":"raw-int-width","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":37}
-{"rule":"raw-int-width","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":111}
 {"rule":"raw-int-width","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":125}
 {"rule":"raw-int-width","dir":"markdown-core/pkg/diagram/diagrams/git","count":48}
 {"rule":"raw-int-width","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":28}
@@ -457,7 +433,6 @@
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":75}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/er","count":166}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/eventmodeling","count":142}
-{"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":132}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":112}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/git","count":68}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/ishikawa","count":92}
@@ -469,7 +444,6 @@
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/requirement","count":111}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/sankey","count":61}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/sequence","count":259}
-{"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/swimlane","count":35}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/timeline","count":74}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/treemap","count":67}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/pkg/diagram/diagrams/treeview","count":97}
@@ -482,7 +456,6 @@
 {"rule":"unchecked-allocator-error","dir":"markdown-core/src/extension","count":3}
 {"rule":"unchecked-allocator-error","dir":"markdown-core/src/history","count":15}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/block","count":1}
-{"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":5}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/gantt","count":15}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/diagrams/venn","count":1}
 {"rule":"unchecked-error","dir":"markdown-core/pkg/diagram/layout","count":2}
@@ -490,7 +463,6 @@
 {"rule":"unused-proc","dir":"markdown-core/pkg/diagram","count":2}
 {"rule":"unused-proc","dir":"markdown-core/pkg/diagram/diagrams/block","count":1}
 {"rule":"unused-proc","dir":"markdown-core/pkg/diagram/diagrams/cynefin","count":1}
-{"rule":"unused-proc","dir":"markdown-core/pkg/diagram/diagrams/flowchart","count":2}
 {"rule":"unused-proc","dir":"markdown-core/pkg/diagram/diagrams/journey","count":1}
 {"rule":"unused-proc","dir":"markdown-core/pkg/diagram/diagrams/kanban","count":1}
 {"rule":"unused-proc","dir":"markdown-core/pkg/diagram/diagrams/mindmap","count":1}

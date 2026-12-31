@@ -5,7 +5,7 @@ import "core:os"
 import "core:strings"
 import "core:testing"
 
-PIN :: "dev-2026-12-nightly:709b1cf"
+PIN :: "dev-2026-12-nightly:0cb00f8"
 
 @(test)
 parse_config_rejects_json_that_is_not_strict :: proc(t: ^testing.T) {

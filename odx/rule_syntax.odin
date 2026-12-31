@@ -122,8 +122,6 @@ record_non_values :: proc(w: ^File_Walk, node, parent: ^ast.Node) {
         record_non_value(w, n.label)
     case ^ast.Range_Stmt:
         record_non_value(w, n.label)
-    case ^ast.Unroll_Range_Stmt:
-        record_non_value(w, n.label)
     case ^ast.If_Stmt:
         record_non_value(w, n.label)
     case ^ast.Switch_Stmt:

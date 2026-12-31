@@ -95,7 +95,7 @@ json_list() {
 
 # Writes the odx.json a corpus run uses into the directory $1.
 write_config() {
-	pin=$("$odx" --version | sed 's/.* odin //')
+	pin=$(odin version | sed 's/^odin version //')
 	{
 		printf '{\n\t"version": 1,\n\t"odin": "%s"' "$pin"
 		[ "$2" != "-" ] && printf ',\n\t"vendored": %s' "$(json_list "$2")"

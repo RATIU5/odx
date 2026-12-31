@@ -1,4 +1,4 @@
-{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:709b1cf","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":12}
+{"odx":"0.7.0","rules":1,"odin":"dev-2026-12-nightly:0cb00f8","targets":["darwin_arm64","linux_amd64"],"mode":"full","reported":12}
 {"path":"formats/spall/spall.odin","line":6,"col":1,"rule":"struct-size-assert","message":"packed struct `Manual_Header` has no assert on `size_of(Manual_Header)`"}
 {"path":"formats/spall/spall.odin","line":7,"col":1,"rule":"format","message":"the file differs from the formatter's output"}
 {"path":"formats/spall/spall.odin","line":16,"col":2,"rule":"name-case","message":"enum member 'StreamOver' isn't Ada_Case"}

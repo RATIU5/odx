@@ -160,11 +160,12 @@ Result :: struct {
 // What the release supports, which is not what the working directory's repo pins. Allocates the
 // line with `allocator`.
 version_line :: proc(allocator: runtime.Allocator) -> string {
+    supported := SUPPORTED_COMPILERS
     return fmt.aprintf(
         "odx %s, rule set %d, odin %s\n",
         RELEASE,
         RULE_SET,
-        SUPPORTED_COMPILER,
+        strings.join(supported[:], ", ", context.temp_allocator),
         allocator = allocator,
     )
 }

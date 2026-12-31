@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"odin": "dev-2026-12-nightly:709b1cf",
+	"odin": "dev-2026-12-nightly:0cb00f8",
 	"vendored": ["odx/ols_printer"],
 	"exclude_dirs": ["tests/golden", "tests/fixtures"]
 }

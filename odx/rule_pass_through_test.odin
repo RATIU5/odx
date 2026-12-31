@@ -68,7 +68,6 @@ pass_through_proc_reports_a_proc_that_only_forwards_its_parameters :: proc(t: ^t
         {"a package-qualified callee", "h :: proc(x: ^T) { pkg.free(x) }", 3, 1, "h", "pkg.free"},
         {"a private proc", "@(private)\n" + F, 4, 1, "f", "g"},
         {"a file-private proc", "@(private = \"file\")\n" + F, 4, 1, "f", "g"},
-        {"a body on one line with do", "f :: proc(a: int) do g(a)", 3, 1, "f", "g"},
         {"a grouped parameter", "f :: proc(a, b: int) { g(a, b) }", 3, 1, "f", "g"},
         {"the second name of a declaration", "é, f :: proc() {}, " + F[5:], 3, 4, "f", "g"},
         {

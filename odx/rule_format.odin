@@ -20,8 +20,9 @@ import printer "ols_printer"
 // The printer reads `core:odin` from the compiler that builds odx, so another compiler can change
 // `format` results. `ols_printer/README.md` names the pin.
 #assert(
-    ODIN_VERSION + "-nightly:" + ODIN_VERSION_HASH == SUPPORTED_COMPILER,
-    "odx's printer is pinned to the compiler SUPPORTED_COMPILER names",
+    ODIN_VERSION + ":" + ODIN_VERSION_HASH == COMPILER_MASTER ||
+    ODIN_VERSION + "-nightly:" + ODIN_VERSION_HASH == COMPILER_RELEASE,
+    "odx's printer is pinned to a compiler SUPPORTED_COMPILERS names",
 )
 
 FORMAT_TIMEOUT :: 120 * time.Second

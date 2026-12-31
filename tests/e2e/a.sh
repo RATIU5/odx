@@ -29,7 +29,7 @@ step "odx --help" 0 odx --help
 has out "odx check [--json] [--sarif] [--pending]"
 step "odx --version" 0 odx --version
 has out "odx $(odx --version | cut -d' ' -f2) rule set "
-has out "odin $(odin version | cut -d' ' -f3)"
+has out "$(odin version | cut -d' ' -f3)"
 
 step "odx check with no odx.json: every package strict" 1 odx check
 has err "odx: no odx.json"

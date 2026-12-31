@@ -1,5 +1,7 @@
 --- stdout
-odx: 0 findings, 2 ignored, 0 pending, 0 skipped (rules 1, odx <release>, odin <odin>)
+app/app.odin:8:1: odin: Syntax Error: Expected an operand
+app/app.odin:9:1: odin: Syntax Error: Expected '}', got 'EOF'
+odx: 2 findings, 1 ignored, 0 pending, 0 skipped (rules 1, odx <release>, odin <odin>)
 --- stderr
 odx: no odx.json, so rule set 1, the running compiler and every package strict
---- exit 0
+--- exit 1

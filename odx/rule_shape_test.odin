@@ -26,7 +26,7 @@ code_line_prefix_sums_counts_only_lines_that_hold_code :: proc(t: ^testing.T) {
         },
         {
             "code after a block comment's end",
-            "package a\nx := 0\n/* a\nb */ x += 1\n",
+            "package a\nX :: 0\n/* a\nb */ Y :: 1\n",
             {true, true, false, true},
         },
         {

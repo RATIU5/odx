@@ -778,7 +778,11 @@ help_lists_every_error_code_in_enum_order :: proc(t: ^testing.T) {
 version_line_names_the_release_the_rule_set_and_the_compiler :: proc(t: ^testing.T) {
     line := version_line(context.allocator)
     defer delete(line, context.allocator)
-    testing.expect_value(t, line, "odx 0.7.0, rule set 1, odin dev-2026-12-nightly:709b1cf\n")
+    testing.expect_value(
+        t,
+        line,
+        "odx 0.7.0, rule set 1, odin dev-2026-12:f2facfbc6, dev-2026-12-nightly:0cb00f8\n",
+    )
 }
 
 MUTED_ROOT_LINE :: "odx: .: compile errors hide this package's other findings\n"
